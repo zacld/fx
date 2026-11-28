@@ -68,8 +68,6 @@ jobs:
         if: steps.secrets.outputs.ok == 'true'
         working-directory: apps/web
         run: npm run build
-        env:
-          VITE_COMPANIES_HOUSE_API_KEY: ${{ secrets.VITE_COMPANIES_HOUSE_API_KEY }}
 
       # The KV store and the Pages project (created the first time), the Accounts password, and wrangler.toml
       # binding the store for the functions.

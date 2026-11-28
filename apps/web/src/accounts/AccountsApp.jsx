@@ -1,6 +1,6 @@
 import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { FILINGS_SECTION, learningRows } from "./ranking.js";
-import { fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, whyHere, RATINGS, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, leadProfile, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, QUIET_SOURCES, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, timelyReason, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, outreachPlan, outreachWhyLine, letterAddressee, OUTREACH, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, SIZE_SCALE, parseMoney, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, CALL_RULES, CALL_TODAY_MAX, callToday, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
+import { fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, whyHere, RATINGS, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
 import { pitchFor, pitchLine } from "./pitch.js";
 import { crmDetail, crmNote } from "./crm.js";
 import { TEMPLATES, fillTemplate, stepTemplate } from "./templates.js";
@@ -555,11 +555,6 @@ function Accounts({ data, password }) {
                 {LEAD_VIEWS.map(([v, label]) => <option key={v || "all"} value={v}>{label}{leadCounts[v] !== undefined ? ` (${leadCounts[v].toLocaleString("en-GB")})` : ""}</option>)}
               </select>
             </label>)}
-          <button role="tab" hidden={!inTabs("daily")} style={{ order: tabOrder(tabSection, "daily") }} aria-selected={filters.view === "daily"} className={`tab daily-tab${filters.view === "daily" ? " on" : ""}`}
-                  title="The best-ranked leads you haven't marked: Google it, check for the FD, then ✓ good lead / ✕ not enough FX / ● open lead / ☎ call list"
-                  onClick={() => set({ section: "", view: "daily" })}>
-            Today's list
-          </button>
           <button role="tab" hidden={!inTabs("wrapped")} style={{ order: tabOrder(tabSection, "wrapped") }} aria-selected={filters.view === "wrapped"} className={`tab${filters.view === "wrapped" ? " on" : ""}`}
                   title="Your day, Wrapped-style: how many leads you looked through, how you marked them, the sectors that worked and didn't, your pace"
                   onClick={() => set({ section: "", view: "wrapped" })}>
@@ -569,11 +564,6 @@ function Accounts({ data, password }) {
                   title="New finance directors, refinancing, new owners, charges to FX providers — from Companies House, every 3 hours"
                   onClick={() => set({ section: "", view: "alerts" })}>
             Alerts
-          </button>
-          <button role="tab" hidden={!inTabs("hits")} style={{ order: tabOrder(tabSection, "hits") }} aria-selected={filters.view === "hits"} className={`tab hits-tab${filters.view === "hits" ? " on" : ""}`}
-                  title="Filed lately with an FX loss — and a new finance director, buying companies or a private-equity deal"
-                  onClick={() => set({ section: "", view: "hits" })}>
-            Hit list <span className="tab-n">{open.filter((r) => r.lead_flags?.hit && !isOut(r)).length}</span>
           </button>
           <button role="tab" hidden={!inTabs("goodleads")} style={{ order: tabOrder(tabSection, "goodleads") }} aria-selected={filters.view === "goodleads"} className={`tab${filters.view === "goodleads" ? " on" : ""}`}
                   title="Every new prospect you marked, rated 1–3, each written up from its own records"
@@ -597,50 +587,6 @@ function Accounts({ data, password }) {
                   onClick={() => set({ section: "", view: "research" })}>
             Research harder <span className="tab-n">{researchList(allRows, { checks, lists, contacted }).length}</span>
           </button>
-          <button role="tab" hidden={!inTabs("simple")} style={{ order: tabOrder(tabSection, "simple") }} aria-selected={filters.view === "simple"} className={`tab${filters.view === "simple" ? " on" : ""}`}
-                  title="The same leads as a plain P&L-style sheet: company, Companies House number, type of company and the filed figures"
-                  onClick={() => set({ section: "", view: "simple" })}>
-            P&amp;L sheet
-          </button>
-          <button role="tab" hidden={!inTabs("fresh")} style={{ order: tabOrder(tabSection, "fresh") }} aria-selected={filters.view === "fresh"} className={`tab${filters.view === "fresh" ? " on" : ""}`}
-                  title="Leads few bankers have seen, in one list: new on the lists, found by a job advert / your niche search / a lookalike / an emerging niche, or hidden from the usual filters — not marked yet"
-                  onClick={() => set({ section: "", view: "fresh" })}>
-            Fresh finds <span className="tab-n">{freshRows.filter((r) => !isOut(r) && !r.dropped && freshFind(r).length).length}</span>
-          </button>
-          <button role="tab" hidden={!inTabs("new")} style={{ order: tabOrder(tabSection, "new") }} aria-selected={filters.view === "new"} className={`tab${filters.view === "new" ? " on" : ""}`}
-                  title="Companies that joined the lists in the last 7 days (the finder's new finds and fresh FX filings), best lead score first"
-                  onClick={() => set({ section: "", view: "new" })}>
-            New leads <span className="tab-n">{rows.filter((r) => !contacted[r.company_number] && !isOut(r) && newLead(r, 7)).length}</span>
-          </button>
-          <button role="tab" hidden={!inTabs("hidden")} style={{ order: tabOrder(tabSection, "hidden") }} aria-selected={filters.view === "hidden"} className={`tab${filters.view === "hidden" ? " on" : ""}`}
-                  title="Companies a standard Zint / Market IQ search can't see — and why" onClick={() => set({ section: "", view: "hidden" })}>
-            Hidden from filters <span className="tab-n">{rows.filter((r) => !contacted[r.company_number] && !isOut(r) && hiddenFromFilters(r).length).length}</span>
-          </button>
-          <button role="tab" hidden={!inTabs("foreign")} style={{ order: tabOrder(tabSection, "foreign") }} aria-selected={filters.view === "foreign"} className={`tab${filters.view === "foreign" ? " on" : ""}`}
-                  title="Owned by a company or person abroad (the accounts, the LEI register, Companies House or the owner search say so) — kept here, out of every other list"
-                  onClick={() => set({ section: "", view: "foreign" })}>
-            Foreign-owned <span className="tab-n">{foreignRows.filter((r) => !contacted[r.company_number] && !isOut(r)).length}</span>
-          </button>
-          <button role="tab" hidden={!inTabs("uk")} style={{ order: tabOrder(tabSection, "uk") }} aria-selected={filters.view === "uk"} className={`tab${filters.view === "uk" ? " on" : ""}`}
-                  title="Companies with “UK” in their name — usually a foreign group's UK arm; kept here, out of every other list"
-                  onClick={() => set({ section: "", view: "uk" })}>
-            UK in name <span className="tab-n">{ukRows.filter((r) => !contacted[r.company_number] && !isOut(r)).length}</span>
-          </button>
-          <button role="tab" hidden={!inTabs("fit")} style={{ order: tabOrder(tabSection, "fit") }} aria-selected={filters.view === "fit"} className={`tab${filters.view === "fit" ? " on" : ""}`}
-                  title={`The right companies, whatever the news: FX proof and FX pain, £20m–£300m, a good niche, ownership — Fit ${FIT.min}+, best first`}
-                  onClick={() => set({ section: "", view: "fit" })}>
-            Best fit <span className="tab-n">{open.filter((r) => (r.lead_fit || 0) >= FIT.min && !isOut(r)).length}</span>
-          </button>
-          <button role="tab" hidden={!inTabs("now")} style={{ order: tabOrder(tabSection, "now") }} aria-selected={filters.view === "now"} className={`tab${filters.view === "now" ? " on" : ""}`}
-                  title={`Companies that fit (Fit ${FIT.min}+) with a reason to call now — a new FD, a deal, funding, a fresh filing, a customs or bank change — most timely first`}
-                  onClick={() => set({ section: "", view: "now" })}>
-            Call now <span className="tab-n">{open.filter((r) => (r.lead_fit || 0) >= FIT.min && (r.lead_timing || 0) > 0 && !isOut(r)).length}</span>
-          </button>
-          <button role="tab" hidden={!inTabs("shy")} style={{ order: tabOrder(tabSection, "shy") }} aria-selected={filters.view === "shy"} className={`tab${filters.view === "shy" ? " on" : ""}`}
-                  title="Sectors payment firms often won't take — scrap, bullion, mining, waste, fuel, vehicles, tobacco… where a bank can win"
-                  onClick={() => set({ section: "", view: "shy" })}>
-            Hard to broker <span className="tab-n">{open.filter((r) => ranked.shy_of?.[r.company_number] && !isOut(r)).length}</span>
-          </button>
           <button role="tab" hidden={!inTabs("money")} style={{ order: tabOrder(tabSection, "money") }} aria-selected={filters.view === "money"} className={`tab money-tab${filters.view === "money" ? " on" : ""}`}
                   title="Just bought by private equity, buying companies, just funded, a new overseas owner"
                   onClick={() => set({ section: "", view: "money" })}>
@@ -660,14 +606,6 @@ function Accounts({ data, password }) {
             Contacted <span className="tab-n">{contactedCount}</span>
             {followUpsDue > 0 && <span className="due-n" title="Follow-ups due today or overdue">{followUpsDue} due</span>}
           </button>
-          <button role="tab" hidden={!inTabs("filings")} style={{ order: tabOrder(tabSection, "filings") }} aria-selected={filters.view === "filings"} className={`tab filings-tab${filters.view === "filings" ? " on" : ""}`}
-                  title="Companies of £20m+ whose newly filed accounts show FX" onClick={() => set({ section: "", view: "filings" })}>
-            FX filings
-          </button>
-          <button role="tab" hidden={!inTabs("losses")} style={{ order: tabOrder(tabSection, "losses") }} aria-selected={filters.view === "losses"} className={`tab losses-tab${filters.view === "losses" ? " on" : ""}`}
-                  title="Companies whose latest accounts show a loss on currency" onClick={() => set({ section: "", view: "losses" })}>
-            FX losses
-          </button>
           <button role="tab" hidden={!inTabs("niches")} style={{ order: tabOrder(tabSection, "niches") }} aria-selected={filters.view === "niches"} className={`tab niches-tab${filters.view === "niches" ? " on" : ""}`}
                   title="Which niches prove FX most often, and how their leads score" onClick={() => set({ section: "", view: "niches" })}>
             Niches
@@ -675,10 +613,6 @@ function Accounts({ data, password }) {
           <button role="tab" hidden={!inTabs("search")} style={{ order: tabOrder(tabSection, "search") }} aria-selected={filters.view === "search"} className={`tab niches-tab${filters.view === "search" ? " on" : ""}`}
                   title="Type a product or trade — every UK company whose customs records show it trading those goods" onClick={() => set({ section: "", view: "search" })}>
             Niche search
-          </button>
-          <button role="tab" hidden={!inTabs("emerging")} style={{ order: tabOrder(tabSection, "emerging") }} aria-selected={filters.view === "emerging"} className={`tab niches-tab${filters.view === "emerging" ? " on" : ""}`}
-                  title="Every full / medium / group-accounts company in this week's emerging niches — check them off" onClick={() => set({ section: "", view: "emerging" })}>
-            Emerging leads
           </button>
           <button role="tab" hidden={!inTabs("scoreboard")} style={{ order: tabOrder(tabSection, "scoreboard") }} aria-selected={filters.view === "scoreboard"} className={`tab niches-tab${filters.view === "scoreboard" ? " on" : ""}`}
                   title="Where your good leads come from — by source, niche and industry — and the leads like them" onClick={() => set({ section: "", view: "scoreboard" })}>
@@ -693,7 +627,7 @@ function Accounts({ data, password }) {
             Email drafts <span className="tab-n">{emailItems.length}</span>
           </button>
         </div>
-        {!["daily", "wrapped", "goodleads", "sendout", "research", "fresh", "filings", "email", "losses", "calls", "alerts", "niches", "search", "emerging", "jobs", "scoreboard", "hits", "money", "shy", "outreach", "fit", "now", "uk", "foreign", "today", "new", "hidden", "simple"].includes(filters.view) && !filters.view?.startsWith("list-") && <>
+        {!["daily", "wrapped", "goodleads", "sendout", "research", "fresh", "filings", "email", "losses", "alerts", "niches", "search", "emerging", "jobs", "scoreboard", "hits", "money", "shy", "fit", "now", "uk", "foreign", "today", "new", "hidden", "simple"].includes(filters.view) && !filters.view?.startsWith("list-") && <>
         <div className="groups" role="group" aria-label="Finance contact">
           <span className="groups-l">Finance contact</span>
           {["", ...CONTACT_GROUPS].map((g) => (
@@ -2167,15 +2101,6 @@ function AlertBanner({ summary, seen, onOpen }) {
   );
 }
 
-// The outreach plan (format.js outreachPlan): the top OUTREACH.letters leads for the Investec letter (with the registered
-// office to post it to), then the rest — cold call when there's something timely to say, else the email sequence — each
-// by lead score, one per group. Marking a company Contacted (Letter / Phone / Email…) moves it out and the next one up.
-const OUTREACH_LISTS = [
-  ["letter", "Letter — top", "The Investec outreach letter: the best leads by lead score, one per group."],
-  ["call", "Cold call", "Something happened you can talk about now — a moment, a recently filed FX loss, a new FD, a deal or a trigger."],
-  ["email", "Email sequence", "A good fit with no news yet: the sequence warms them up until something happens."],
-];
-
 function HitList({ rows, onOpen, onContact, onEmail }) {
   const [wider, setWider] = useState(false);
   const recentlyFiled = (r) => { const f = filedIso(r); return f && f >= new Date(Date.now() - 183 * 864e5).toISOString().slice(0, 10); };
@@ -3592,41 +3517,6 @@ function LeadScore({ r }) {
   );
 }
 
-function CallCard({ r, n, onOpen, onEmail, onContact, checks, onCrm }) {
-  const open = (e) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey) { e.preventDefault(); onOpen(r.company_number); } };
-  return (
-    <article className="card loss-card">
-      <div className="card-top">
-        <div className="card-name">
-          <span className="call-n">{n}</span>
-          {r.onList
-            ? <a className="co" href={companyPath(r.company_number)} onClick={open}>{r.company_name}</a>
-            : <a className="co" href={chCompanyUrl(r.company_number)} target="_blank" rel="noreferrer" title="Open on Companies House">{r.company_name}</a>}
-          {r.onList ? <span className="chip own">On your Accounts list</span> : <span className="chip">From FX filings</span>}
-        </div>
-        <div className="loss-fig"><b className="call-turnover">{r.turnover_gbp ? money(r.turnover_gbp) : r.turnover_foreign_gbp ? `≈${money(r.turnover_foreign_gbp)}` : ""}</b><span className="muted">turnover{r.turnover_basis === "group" ? " (group)" : ""}</span></div>
-      </div>
-      <LeadScore r={r} />
-      <ul className="call-why">
-        {r.why.map((w) => <li key={w}>{w}</li>)}
-      </ul>
-      <LeadCheck r={r} checks={checks} onCrm={onCrm} compact />
-      <div className="loss-facts">
-        {presentedContact(r)
-          ? <span><span className="fxl">Ask for</span> {r.finance_contact}{r.finance_contact_role ? ` · ${r.finance_contact_role}` : ""}{r.finance_contact_confidence ? ` (${r.finance_contact_confidence})` : ""}</span>
-          : <span><span className="fxl">Ask for</span> {askFor(r).replace(/^Ask for /, "")} <em>— no one confirmed</em> · <a href={r.fd_search_url || googleFd(r)} target="_blank" rel="noreferrer">Google the FD ↗</a></span>}
-        {r.incumbent_bank && <span><span className="fxl">Bank</span> {r.incumbent_bank.split(":")[0]}</span>}
-        <span><Src href={r.fx_gain_loss_url || r.accounts_url} title="Open the accounts">Accounts ↗</Src></span>
-      </div>
-      <div className="card-foot">
-        {r.onList && <a className="more-btn" href={companyPath(r.company_number)} onClick={open}>Open company page →</a>}
-        <EmailButton r={r} onEmail={onEmail} />
-        {r.onList && <span className="loss-contacted"><ContactedButton number={r.company_number} name={r.company_name} mark={null} onContact={onContact} /></span>}
-      </div>
-    </article>
-  );
-}
-
 // A clean spreadsheet for Cognism's upload (format.js cognismRow): company, domain, postcode, the named finance contact split
 // into first / last name, or the role to find. Enrich it in Cognism; nothing comes back here.
 function downloadCognism(rows, name) {
@@ -3669,23 +3559,6 @@ function LeadCheck({ r, checks = {}, onCrm, compact = false }) {
       </div>
     </div>
   );
-}
-
-// Today's list for a spreadsheet: the copy-ready company + finance contact first, then why, who and where.
-const CALL_EXPORT = ["company_and_fd", "lead_checklist", "reasons_not_to_progress", "rank", "company_name", "company_number", "on_list", "why_today", "turnover_gbp", "filed_fx_score",
-  "finance_contact", "finance_contact_role", "finance_contact_confidence", "incumbent_bank", "accounts_url", "companies_house_url", "email_draft"];
-function exportCalls(rows, checks) {
-  const out = rows.map((r, i) => ({
-    company_and_fd: companyAndFd(r), industry: industryOf(r), lead_checklist: checklistLine(leadChecklist(r, checks)),
-    reasons_not_to_progress: reasonsNotToProgress(r).map((x) => x.text).join(" | "), rank: i + 1, company_name: r.company_name, company_number: r.company_number,
-    on_list: r.onList ? "yes" : "", why_today: r.why.join(" | "), turnover_gbp: r.turnover_gbp || "", filed_fx_score: r.filed_fx_score || "",
-    finance_contact: presentedContact(r) ? r.finance_contact : "", finance_contact_role: presentedContact(r) ? r.finance_contact_role || "" : "",
-    finance_contact_confidence: presentedContact(r) ? r.finance_contact_confidence || "" : "",
-    incumbent_bank: (r.incumbent_bank || "").split(":")[0], accounts_url: r.fx_gain_loss_url || r.accounts_url || "",
-    companies_house_url: chCompanyUrl(r.company_number), email_draft: emailDraft(r).text,
-  }));
-  downloadSheet(out, columnsFor(CALL_EXPORT, { company_and_fd: "Company – Finance Director", turnover_gbp: "Turnover (£)" }, NUMBER_FIELDS),
-                `call-today-${new Date().toISOString().slice(0, 10)}.xlsx`, "Call today");
 }
 
 function LossCard({ r, onOpen, onEmail, onContact }) {
@@ -4081,11 +3954,6 @@ select.input option{background:#0F141F}
 .alert-banner b{color:#FBBF24}
 .alert-banner .ab-item{color:rgba(255,255,255,.75)}
 .alert-banner .ab-go{margin-left:auto;color:#FBBF24}
-.outreach-why{margin:8px 0 4px;display:grid;gap:4px;font-size:12.5px}
-.outreach-why>div{display:grid;grid-template-columns:150px 1fr;gap:10px}
-.outreach-why dt{color:rgba(255,255,255,.5)}
-.outreach-why dd{margin:0;color:rgba(255,255,255,.85)}
-@media (max-width:640px){.outreach-why>div{grid-template-columns:1fr;gap:0}}
 .chip.out{background:rgba(248,113,113,.12);color:#FCA5A5}
 .chip.loss{background:rgba(248,113,113,.14);color:#FCA5A5;font-weight:600}
 .new{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:10px;background:rgba(56,189,248,.15);color:#7DD3FC}
@@ -4200,8 +4068,6 @@ a.co:hover{color:#34D399}
 .loss-fig b{color:#f87171;font-size:16px}
 .loss-facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;font-size:13px;color:rgba(255,255,255,.75)}
 .loss-facts em{color:rgba(255,255,255,.45)}
-.calls-tab{border-color:rgba(245,158,11,.35);color:#FBBF24}
-.calls-tab.on{background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.45);color:#FBBF24}
 .call-n{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:12px;background:rgba(245,158,11,.15);color:#FBBF24;font:700 12px 'Inter',sans-serif;margin-right:8px}
 .call-turnover{color:#e5e7eb !important}
 .lead-check{margin-top:10px;font-size:13px}

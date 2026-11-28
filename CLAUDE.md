@@ -11,7 +11,10 @@ for the desk, and the moment to call them, and puts them on a password-protected
 
 - **The lead sourcer** (live) — `lead-sourcer/` (Python) finds and reads the companies; the dashboard's Accounts page
   (`apps/web`, React + Vite on Cloudflare Pages) ranks them and holds Zac's marks. Docs: `docs/lead-sourcer.md`,
-  `docs/scoring.md`, `docs/signals.md`, `docs/dashboard.md`, `docs/data-and-runs.md`.
+  `docs/scoring.md`, `docs/signals.md`, `docs/dashboard.md`, `docs/data-and-runs.md`. It is the one dashboard — six tabs
+  by job (Today, Good leads, Pipeline, Leads, Sources, Your day), `/` opens it, plus /moves; add a view to one of the
+  six rather than a new tab or page (28 Nov 2026: "there's like a million different dashboards … we need to really
+  streamline it").
 - **The market-event engine** (mostly paused since Nov 2026) — `packages/` (TypeScript), `discovery.yml`: the weekday run
   only refreshes market events (one AI call) for the /moves page's "why it moved"; the full pipeline runs by hand. Its
   three-brain architecture, gates and priorities bind any work on it: `docs/event-engine.md`. (Code comments citing "CLAUDE.md

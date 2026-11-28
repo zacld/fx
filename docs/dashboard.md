@@ -2,6 +2,33 @@
 
 `apps/web/src/accounts/AccountsApp.jsx` and its helpers, behind the Accounts password; the API is `apps/web/api/accounts.mjs`. Plus the /moves page.
 
+- **Six tabs by job — one dashboard** (Zac, 28 Nov 2026: "there's like a million different dashboards that we have. We
+  need to really streamline it." He picked six tabs by job over the 33 tabs in five sections, and retiring the other
+  copies of the dashboard; `TAB_SECTIONS` / `LEAD_VIEWS` in `AccountsApp.jsx`):
+  - **Today** — one page: the follow-ups due today (calls, then emails, then LinkedIn; only the kinds with something
+    due — the old Follow-ups due tab, `Today`), then Today's list to mark.
+  - **Good leads** — Good leads, Send-out, Research harder.
+  - **Pipeline** — Call list, Email list, Mail list, Contacted, Email drafts (a company's sequence starts on its list card).
+  - **Leads** — every view of the leads in one **Show** list, with counts, instead of a row of tabs: All leads (with its
+    section chips), Best fit, Call now, Hit list, FX losses, New this week, Fresh finds, Hidden from filters, Emerging
+    niches, FX filings, Hard to broker, Foreign-owned, UK in name, P&L sheet.
+  - **Sources** — New money, Alerts, Job adverts, Niche search.
+  - **Your day** — Your day, Scoreboard, Niches.
+
+  Gone: **Call today** and **Outreach** — Today and Pipeline cover them; an old link to either opens Today's list or the
+  Call list (`GONE_VIEWS`). The API views behind them (`?view=calls` with the filings run's `filings/calls` item, and
+  `?view=outreach`) stay for now, unused by the page. The tab in use is remembered in the browser, an older layout's
+  name mapping to its new home (`OLD_SECTIONS`); with none the page opens on Today. On a phone the six are two rows of
+  three, and Leads' Show list takes its own line. Headings and hints on the white pages now read dark on white (they
+  were white on white on the follow-ups).
+
+  **One dashboard:** "/" opens the Accounts page, as does any address the site doesn't know (`index.html` is a redirect;
+  Pages serves it for unknown paths). The old Event leads page there was retired with its code (`src/App.jsx`,
+  `src/dashboard/`). /moves stays, without its Event leads link. The event engine's runs still keep their leads in the
+  store, and `/api/leads` still serves them behind the password; no page reads them. Also retired: the Fly.io copy
+  (`deploy-fly.yml`, `Dockerfile`, `deploy/nginx.conf`, `fly.toml`), the Vercel config pointing at the old Netlify site
+  (`vercel.json`), and the GitHub Pages niche finder deploy (`niche-finder-pages.yml`; its folders stay). The hosts
+  themselves are switched off by hand.
 - **Accounts page order:** "Hottest" by default — the strongest filed FX
   proof first (headed Strong FX proof (50+) / Some FX proof / No FX in the
   filings yet), each in the finder's rank: the FD is a quick Google, the FX
@@ -34,7 +61,7 @@
   exposure / People / Company with each fact linked to its filing or charge,
   and a Source documents list (`detailSections`, `sourceDocuments` in
   `format.js`).
-- **Outreach tab** (Zac, 14 Nov 2026: "the best leads ranked top 40, which we send our outreach letter to … then rank
+- **Outreach tab** (retired 28 Nov 2026 with the six tabs — Pipeline covers it; what follows is how it worked) (Zac, 14 Nov 2026: "the best leads ranked top 40, which we send our outreach letter to … then rank
   the rest by either email sequence or cold call"; the Accounts page's first tab, `outreachPlan` / `outreachWhy` in
   `format.js`): every lead not contacted, not qualified out (verdicts included) and with no serious reason not to
   progress, one per group (a group with any company contacted is left out), by lead score. The top `OUTREACH.letters`
@@ -122,7 +149,7 @@
   `format.js`): every company that joined the lists in the last 3 / 7 / 14 / 30 days (7 by default) — the finder's upload
   stamps `first_seen`; an FX filings row counts from its filing date — not contacted, not out, UK-in-name and foreign-owned
   left in their own tabs; highest lead score first, industry filter, Excel export with `added_on`.
-- **Sections and Fresh finds** (Zac, 22 Nov 2026, from the architecture review: ~30 tabs were too many on a phone;
+- **Sections and Fresh finds** (the sections were replaced by the six tabs on 28 Nov 2026, above) (Zac, 22 Nov 2026, from the architecture review: ~30 tabs were too many on a phone;
   `TAB_SECTIONS` in `AccountsApp.jsx`; **reorganised 24 Nov 2026** — "we need to clear up the top of the dash's names,
   reorganise the leads" — into the five sections he picked, nothing removed): a bar over the tabs — **Daily** (Today's
   list, Good leads, Send-out, Research harder, Call list, Your day), **Find more** (Fresh finds, New leads, Emerging leads, Job
@@ -173,7 +200,7 @@
   why), the day report counts them and never names them, and the learning uses them only in totals by niche, source and
   industry. On this tab the freshness strip,
   alert banner and figures row are left off (Zac, 23 Nov 2026: "when on this page remove the banner at top"), and so is the
-  top bar — logo, Market moves, Event leads, Power Automate feed, Lock ("remove the bar at the top which says fx disco and
+  top bar — logo, Market moves, Power Automate feed, Lock (Event leads went with that page, 28 Nov 2026) ("remove the bar at the top which says fx disco and
   market events"; a `daily-view` class on the page body, so the sections bar sits at the very top on a phone). The page
   is **white** (Zac, 23 Nov 2026: "make the page white … the leads today page"): the theme's tokens re-stepped for a light
   surface under `body.daily-view` (Today's list, Good leads, Research harder and Your day; every other tab stays dark), the mark buttons' hues
@@ -319,7 +346,7 @@
   currency, forwards / no hedging named, share of sales abroad — else the customs record), Decides (`financeSeat`;
   "UK-owned", PE sponsor), Pitch (the first two of `pitchLine`), plus Score / Fit / Now. The FX strip, score breakdown,
   chips, call prep and notes editor sit behind "More detail" (a saved note stays shown).
-- **Call today tab** (Accounts page, first tab; `callToday` / `CALL_RULES` in `format.js`): the day's 25 across the
+- **Call today tab** (retired 28 Nov 2026 with the six tabs — Today covers it; what follows is how it worked) (Accounts page, first tab; `callToday` / `CALL_RULES` in `format.js`): the day's 25 across the
   Accounts list and the Recent FX filings list (its candidates precomputed at save as `filings/calls`, `filingsCalls`
   in `api/accounts.mjs`, GET `/api/accounts?view=calls`): turnover £20m–£300m (filed or group) or £5m+ FX a year under
   £20m (`deskSized`), filed FX proof 50+, not

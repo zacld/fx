@@ -72,13 +72,15 @@ If events show `status: ready`, run `npm run discover` directly — no LLM calls
 ## Push updated data to the live dashboard
 
 ```bash
-git add data/events.json data/leads.json apps/web/public/data/
+git add data/events.json apps/web/public/data/
 git commit -m "data: pipeline run $(date +%Y-%m-%d)"
 git push
 ```
 
-The deploy workflows redeploy the dashboard automatically (GitHub Pages:
-https://zacld.github.io/fx · Fly: https://fx-discovery-dashboard.fly.dev/).
+A push to `main` redeploys the dashboard on Cloudflare Pages (`deploy-pages.yml`). The leads file
+(`data/leads.json`: names, phones, emails) is never committed — the discovery workflow keeps it in the
+site's private store (`apps/web/scripts/leads-store.mjs`). The old Event leads page and its Fly.io and
+GitHub Pages copies were retired on 28 Nov 2026: the Accounts page is the one dashboard.
 In production the daily run happens in GitHub Actions — see `.github/workflows/discovery.yml`.
 
 ---
