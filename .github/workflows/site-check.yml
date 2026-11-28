@@ -35,6 +35,8 @@ jobs:
           cache: npm
       - name: Build main as the deploy does
         working-directory: deployed
+        env:   # as the deploy passes it (nothing reads it since the Event leads page went, 28 Nov 2026), so the hashes compare
+          VITE_COMPANIES_HOUSE_API_KEY: ${{ secrets.VITE_COMPANIES_HOUSE_API_KEY }}
         run: npm ci --no-audit --no-fund && npm run build
       - name: Live site against the build
         run: node apps/web/scripts/site-check.mjs https://fx-dashboard-a2y.pages.dev deployed/apps/web/dist
