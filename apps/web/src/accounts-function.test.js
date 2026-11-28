@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alertsSummary, applyEmail, filingsCalls, filingsLosses, filingsMonth, handle, markFirstSeen, recordStatus } from "../api/accounts.mjs";
+import { alertsSummary, applyEmail, carryOver, filingsCalls, filingsLosses, filingsMonth, handle, markFirstSeen, markedCompanies, recordStatus, trimToFit } from "../api/accounts.mjs";
 
 const list = { made_at: "2026-10-21T06:00:00+00:00", count: 1, rows: [{ company_name: "A LTD", rank: 1 }] };
 // An in-memory Blobs store: the list under "latest", Zac's contacted marks under "contacted".
@@ -349,6 +349,36 @@ describe("markFirstSeen", () => {
     const next = { made_at: "2026-10-28", rows: [{ company_number: "01" }, { company_number: "02" }, { company_number: "03" }] };
     expect(markFirstSeen(old, next).rows.map((r) => r.first_seen)).toEqual(["2026-10-01", "2026-10-27", "2026-10-28"]);
     expect(markFirstSeen(null, next).rows.every((r) => r.first_seen === "2026-10-28")).toBe(true);
+  });
+});
+
+describe("The nightly list keeps every company Zac has marked", () => {
+  const row = (n) => ({ company_number: n });
+  it("carries a marked company the night didn't re-check, and after a stopped night every company", () => {
+    const previous = ["01", "02", "03", "04"].map(row);
+    const fresh = ["01", "05"].map(row);
+    const marked = new Set(["03", "09"]);
+    expect(carryOver(previous, fresh, { marked }).map((r) => r.company_number)).toEqual(["03"]);
+    expect(carryOver(previous, fresh, { carry: true, marked }).map((r) => r.company_number)).toEqual(["02", "03", "04"]);
+    expect(carryOver([], fresh, { marked })).toEqual([]);
+  });
+
+  it("leaves out the lowest-ranked to fit the store item, never a marked one", () => {
+    const rows = Array.from({ length: 10 }, (_, i) => row(String(i).padStart(2, "0")));
+    const size = (rs) => rs.length * 100;
+    const fit = trimToFit(rows, 650, size, new Set(["09", "08"]));
+    expect(fit.rows.map((r) => r.company_number)).toEqual(["00", "01", "02", "03", "08", "09"]);   // 07, 06, 05, 04 went
+    expect(fit.trimmed).toBe(4);
+    expect(trimToFit(rows, 5000, size).trimmed).toBe(0);
+    // nothing left that may go: stops rather than dropping a marked company
+    expect(trimToFit(rows.slice(0, 2), 50, size, new Set(["00", "01"])).rows).toHaveLength(2);
+  });
+
+  it("knows every company with a mark of any kind", async () => {
+    const items = { contacted: { "01": {} }, verdicts: { "02": { rating: 2 } }, checks: { "03": { review: "skip" } }, lists: { "04": { list: "call" } },
+                    notes: { "05": { text: "x" } }, emails: { "06": { text: "y" } } };
+    const store = { get: async (key) => items[key] ?? null };
+    expect([...(await markedCompanies(store))].sort()).toEqual(["01", "02", "03", "04", "05", "06"]);
   });
 });
 

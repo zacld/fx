@@ -1295,7 +1295,9 @@ LinkedIn/social scraping, no phone lookups, no outreach.
   of each run). The 6,000 slots a run (`DEFAULT_ENRICH`; 5,000 → 6,000 on 28 Nov 2026, when a night checked its 5,556 in 50 of 180 minutes with 36,771 candidates waiting — the list has room to ~6,800 under the 24 MB item; 3,500 → 5,000 on 14 Nov, when the first run without the contact hunt checked 3,750 in 104 of its 180 minutes and added 1,433 new companies, and the list was slimmed: the long text — every `*_evidence` quote and `DETAIL_FIELDS` in `api/accounts.mjs` — lives in 16 detail items, `details/0..15`, that the company page loads for itself, GET `?view=details&company=…`; the upload prints the biggest fields and, still over the item limit, leaves out the lowest-ranked companies rather than not uploading; forwards maturing within a year is precomputed as `fx_forwards_due`; 14 Nov 2026: a run checked its 2,000 in 13 of its 140 minutes, nearly all
   from the cache — ~30 new companies a night while ~39,000 candidates waited; now the time budget, `FINDER_BUDGET_MIN`
   180, sets the pace, and a night that runs out uploads what it reached with `upload-accounts.mjs --carry`, keeping the
-  last list's other companies, so the list never shrinks; the upload prints the list's size and refuses one over 24 MB;
+  last list's other companies, so the list never shrinks; a company Zac has marked (any mark) always stays on the list
+  with its last reading when a night doesn't re-check it, and is never left out for size (`carryOver`, `trimToFit`,
+  `markedCompanies` in `api/accounts.mjs`; 28 Nov 2026, with the slots raised); the upload prints the list's size and refuses one over 24 MB;
   before that 2,000, and 1,200 until 8 Nov 2026 — a run checked those in ~12 of its
   140 minutes, so scanned paper accounts and the filings backlog were waiting on slots, not OCR time) go to companies still in
   the running: ones the cache already shows are out (filed turnover under the

@@ -264,6 +264,44 @@ export function markFirstSeen(previous, next) {
   return { ...next, rows: (next.rows || []).map((r) => ({ ...r, first_seen: before.get(r.company_number) || next.made_at })) };
 }
 
+// Every company Zac has marked (contacted, a verdict or rating, a review or CRM tick, a list, a note, an email draft):
+// the store's copies of his marks (db-sync keeps them matching the database).
+export async function markedCompanies(store) {
+  const marked = new Set();
+  for (const key of Object.values(MARK_ITEMS)) {
+    const items = await store.get(key);
+    for (const n of Object.keys(items && typeof items === "object" ? items : {})) marked.add(n);
+  }
+  return marked;
+}
+
+// The list being replaced's companies this run didn't bring: all of them after a night the time budget stopped
+// (--carry), and always the ones Zac has marked — the finder's nightly slots follow its own order, which shifts as the
+// niches are re-measured, and a company he marked must never drop off the list because a night didn't reach it
+// (28 Nov 2026, when the slots went 5,000 -> 6,000).
+export function carryOver(previousRows = [], freshRows = [], { carry = false, marked = new Set() } = {}) {
+  const have = new Set(freshRows.map((r) => r.company_number));
+  return previousRows.filter((r) => r.company_number && !have.has(r.company_number) && (carry || marked.has(r.company_number)));
+}
+
+// A list too big for its store item gives up its lowest-ranked companies, from the end, 3% at a time — never a
+// company Zac has marked. size(rows) -> bytes.
+export function trimToFit(rows, maxBytes, size, keep = new Set()) {
+  let out = rows, trimmed = 0;
+  while (size(out) > maxBytes) {
+    const cuttable = out.filter((r) => !keep.has(r.company_number)).length;
+    if (!cuttable) break;
+    let cut = Math.max(1, Math.ceil(out.length * 0.03));
+    const drop = new Set();
+    for (let i = out.length - 1; i >= 0 && cut > 0; i--) {
+      if (!keep.has(out[i].company_number)) { drop.add(i); cut--; }
+    }
+    out = out.filter((_, i) => !drop.has(i));
+    trimmed += drop.size;
+  }
+  return { rows: out, trimmed };
+}
+
 // `store()` gives {get(key, {type: "json"}), setJSON(key, value)} (api/kv.mjs over the KV binding). A save reads the
 // marks the previous one wrote: KV shows a write at once to later requests in the same Cloudflare location, and the
 // page sends saves one at a time.
