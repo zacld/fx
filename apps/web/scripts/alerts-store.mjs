@@ -6,7 +6,7 @@
 //   node scripts/alerts-store.mjs get checks|verdicts|lists|searches file.json; put search_results|lookalikes file.json
 // Counts only in the log (public repo).
 import { readFile, writeFile } from "node:fs/promises";
-import { ALERTS_KEY, CHECKS_KEY, EMERGING_KEY, JOBS_KEY, DEALS_KEY, LISTS_KEY, LOOKALIKES_KEY, SEARCHES_KEY, SEARCH_RESULTS_KEY, VERDICTS_KEY, DISCOVERIES_KEY, DOMAINS_KEY, FILINGS_KEY, KEY, MOMENTS_KEY, NICHES_KEY, OWNERS_KEY, PARENTS_KEY, STORE, STREAM_KEY, filingsMonthKey } from "../api/accounts.mjs";
+import { ALERTS_KEY, CHECKS_KEY, EMERGING_KEY, JOBS_KEY, DEALS_KEY, LISTS_KEY, LOOKALIKES_KEY, SEARCHES_KEY, SEARCH_RESULTS_KEY, VERDICTS_KEY, DISCOVERIES_KEY, DOMAINS_KEY, FILINGS_KEY, KEY, MOMENTS_KEY, NICHES_KEY, OWNERS_KEY, PARENTS_KEY, STORE, STREAM_KEY, filingsMonthKey, readList } from "../api/accounts.mjs";
 import { openStore } from "./store.mjs";
 
 const KEYS = { alerts: ALERTS_KEY, stream: STREAM_KEY, discoveries: DISCOVERIES_KEY, niches: NICHES_KEY, deals: DEALS_KEY, domains: DOMAINS_KEY, moments: MOMENTS_KEY, owners: OWNERS_KEY, parents: PARENTS_KEY,
@@ -19,7 +19,7 @@ if (command === "tracked" ? !name : !(["get", "put"].includes(command) && KEYS[n
 const store = await openStore(STORE);
 if (command === "tracked") {
   const tracked = {};
-  const list = await store.get(KEY, "json");
+  const list = await readList((key) => store.get(key, "json"));
   for (const r of list?.rows || []) if (r.company_number) tracked[r.company_number] = r.company_name || "";
   const index = await store.get(FILINGS_KEY, "json");
   for (const { month } of index?.months || []) {

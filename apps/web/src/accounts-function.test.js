@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alertsSummary, applyEmail, carryOver, filingsCalls, filingsLosses, filingsMonth, handle, markFirstSeen, markedCompanies, recordStatus, trimToFit } from "../api/accounts.mjs";
+import { alertsSummary, applyEmail, carryOver, filingsCalls, filingsLosses, filingsMonth, handle, markFirstSeen, markedCompanies, readList, recordStatus, splitList, trimToFit } from "../api/accounts.mjs";
 
 const list = { made_at: "2026-10-21T06:00:00+00:00", count: 1, rows: [{ company_name: "A LTD", rank: 1 }] };
 // An in-memory Blobs store: the list under "latest", Zac's contacted marks under "contacted".
@@ -379,6 +379,36 @@ describe("The nightly list keeps every company Zac has marked", () => {
                     notes: { "05": { text: "x" } }, emails: { "06": { text: "y" } } };
     const store = { get: async (key) => items[key] ?? null };
     expect([...(await markedCompanies(store))].sort()).toEqual(["01", "02", "03", "04", "05", "06"]);
+  });
+});
+
+describe("The Accounts list in parts, past one store item", () => {
+  const rows = Array.from({ length: 10 }, (_, i) => ({ company_number: String(i).padStart(2, "0"), name: "x".repeat(50) }));
+  it("splits a big list in rank order and puts it back together; a list that fits stays one item", async () => {
+    const pieces = splitList({ made_at: "m", count: 10, rows }, { maxBytes: 400 });
+    expect(pieces.length).toBeGreaterThan(1);
+    expect(pieces[0]).toMatchObject({ made_at: "m", count: 10, parts: pieces.length });
+    expect(pieces.flatMap((p) => p.rows).map((r) => r.company_number)).toEqual(rows.map((r) => r.company_number));
+    const stored = { latest: pieces[0], ...Object.fromEntries(pieces.slice(1).map((p, i) => [`latest/${i + 1}`, p])) };
+    const back = await readList(async (k) => stored[k] ?? null);
+    expect(back.rows.map((r) => r.company_number)).toEqual(rows.map((r) => r.company_number));
+    expect(splitList({ made_at: "m", rows: rows.slice(0, 2) }, { maxBytes: 400 })).toEqual([{ made_at: "m", rows: rows.slice(0, 2) }]);
+    expect(await readList(async () => null)).toBeNull();
+    // a part missing from the store: the best-ranked first part still comes back
+    expect((await readList(async (k) => (k === "latest" ? stored.latest : null))).rows).toEqual(stored.latest.rows);
+  });
+
+  it("hands the page each part past the first as stored", async () => {
+    const s = memory();
+    s.blobs["latest/1"] = JSON.stringify({ part: 1, rows: [{ company_number: "09" }] });
+    const ask = (n) => handle(new Request(`https://x/api/accounts?view=part&n=${n}`, { headers: { authorization: "Bearer s3cret" } }),
+                              { password: "s3cret", store: s, delay: 0 });
+    expect((await (await ask(1)).json()).rows).toEqual([{ company_number: "09" }]);
+    expect((await (await ask(2)).json()).rows).toEqual([]);   // none stored: an empty part
+    expect((await ask(0)).status).toBe(400);
+    expect((await ask(9)).status).toBe(400);
+    const locked = await handle(new Request("https://x/api/accounts?view=part&n=1"), { password: "s3cret", store: s, delay: 0 });
+    expect(locked.status).toBe(401);
   });
 });
 

@@ -97,3 +97,14 @@ The store (Cloudflare KV), the database (D1), the workflows, the clock and the f
   hours late), so the list is ready by the morning (nightly from 8 Nov 2026). `tests/test_lead_sourcer.py`
   `TestEndToEnd` runs the workflow's whole chain (list → CSV → contact search →
   Accounts page file) on every PR.
+- **The list in parts** (28 Nov 2026, the database move's first step): one store item capped the Accounts list at
+  ~6,800 companies (the 25 MB item limit) while 36,771 candidates waited. Past `LIST_PART_BYTES` (20 MB) the upload
+  writes it in rank order across `latest` (the best-ranked rows, with `parts`) and `latest/1`, up to `LIST_MAX_PARTS`
+  (2: ~11,000 companies, what a phone still loads quickly) before the lowest-ranked unmarked companies are left out
+  (`splitList`, `readList`, `listPartKey` in `api/accounts.mjs`). Every workflow reader takes the whole list with
+  `readList` (alerts' tracked list, the ranking, db-sync, the ownership sample, the upload's previous list); anything
+  reading `latest` alone still gets the best-ranked companies. The page asks for the parts past the first
+  (`?view=part&n=…`, sent as stored, never parsed in the Function), each tried three times; a part that won't come
+  leaves the best-ranked showing with "part of the list didn't load — refresh" in the top bar. Next: the finder's
+  slots raised to fill its time budget once a night's run time at 6,000 is known, then the page served from the
+  database a page at a time.

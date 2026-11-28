@@ -284,6 +284,37 @@ export function carryOver(previousRows = [], freshRows = [], { carry = false, ma
   return previousRows.filter((r) => r.company_number && !have.has(r.company_number) && (carry || marked.has(r.company_number)));
 }
 
+// The Accounts list in the store: one item while it fits LIST_PART_BYTES; past that in parts — `latest` holds the
+// best-ranked rows and how many parts there are (`parts`), `latest/1` … the rest in rank order (28 Nov 2026: one item
+// capped the list at ~6,800 companies under the store's 25 MB limit). Anything reading `latest` alone still gets the
+// best-ranked companies; readList puts the parts back together, and the page asks for the rest (?view=part&n=…).
+export const LIST_PART_BYTES = 20 * 1024 * 1024;
+export const LIST_MAX_PARTS = 2;   // ~11,000 companies: what a phone still loads quickly
+export const listPartKey = (i) => `${KEY}/${i}`;
+
+/** [first item (the list's own fields, its best-ranked rows, `parts` when more than one), {part, rows} …]. */
+export function splitList(data = {}, { maxBytes = LIST_PART_BYTES, size = (v) => JSON.stringify(v).length } = {}) {
+  const { rows = [], parts: _old, ...meta } = data;
+  const pieces = [[]];
+  let used = size({ ...meta, rows: [], parts: 99 });
+  for (const r of rows) {
+    const n = size(r) + 1;
+    if (used + n > maxBytes && pieces[pieces.length - 1].length) { pieces.push([]); used = size({ part: 99, rows: [] }); }
+    pieces[pieces.length - 1].push(r);
+    used += n;
+  }
+  return pieces.map((p, i) => (i ? { part: i, rows: p } : { ...meta, rows: p, ...(pieces.length > 1 ? { parts: pieces.length } : {}) }));
+}
+
+/** The whole list from its parts; get(key) -> the stored value or null. */
+export async function readList(get) {
+  const first = await get(KEY);
+  const n = Number(first?.parts) || 1;
+  if (!first || n <= 1) return first;
+  const rest = await Promise.all(Array.from({ length: n - 1 }, (_, i) => get(listPartKey(i + 1))));
+  return { ...first, rows: [...(first.rows || []), ...rest.flatMap((p) => p?.rows || [])] };
+}
+
 // A list too big for its store item gives up its lowest-ranked companies, from the end, 3% at a time — never a
 // company Zac has marked. size(rows) -> bytes.
 export function trimToFit(rows, maxBytes, size, keep = new Set()) {
@@ -631,6 +662,14 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
     const number = String(params.get("company") || "").toUpperCase();
     const shard = number ? await blobs.get(`${DETAILS_PREFIX}${detailShard(number)}`, { type: "json" }) : null;
     return reply({ company_number: number, details: shard?.[number] || {} }, 200);
+  }
+  if (params.get("view") === "part") {
+    const n = Number(params.get("n"));
+    if (!Number.isInteger(n) || n < 1 || n > LIST_MAX_PARTS) return reply({ error: `n is 1 to ${LIST_MAX_PARTS}` }, 400);
+    const text = await blobs.get(listPartKey(n), { type: "text" });
+    return new Response(text || JSON.stringify({ part: n, rows: [] }), {
+      status: 200, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" },
+    });
   }
   if (params.get("view") === "ranked") {
     return reply((await blobs.get(RANKED_KEY, { type: "json" })) || { rows: [], ruled_out: {}, niches: [] }, 200);

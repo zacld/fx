@@ -47,7 +47,20 @@ export default function AccountsApp() {
     try {
       const res = await fetch(API, { headers: { authorization: `Bearer ${pw}` }, cache: "no-store" });
       const body = await res.json().catch(() => ({}));
-      if (res.ok) { setData(body); remember(pw); }
+      if (res.ok) {
+        // a list past one store item comes in parts (api/accounts.mjs splitList): the rest of the companies, in rank
+        // order, each part tried up to three times; a part that still won't come leaves the best-ranked ones showing
+        const part = async (n) => {
+          for (let i = 0; i < 3; i++) {
+            const r = await fetch(`${API}?view=part&n=${n}`, { headers: { authorization: `Bearer ${pw}` }, cache: "no-store" }).catch(() => null);
+            if (r?.ok) return r.json().catch(() => null);
+          }
+          return null;
+        };
+        const more = Number(body.parts) > 1 ? await Promise.all(Array.from({ length: body.parts - 1 }, (_, i) => part(i + 1))) : [];
+        setData({ ...body, rows: [...(body.rows || []), ...more.flatMap((p) => p?.rows || [])], parts_missing: more.filter((p) => !p).length });
+        remember(pw);
+      }
       else { setError(body.error || `HTTP ${res.status}`); if (res.status === 401) { remember(""); setPassword(""); } }
     } catch {
       setError("Couldn't reach the site — check your connection.");
@@ -69,7 +82,7 @@ export default function AccountsApp() {
           <div className="tb-tag">Accounts</div>
         </div>
         <div className="tb-r">
-          {data && <span className="tb-time">list made {ago(data.made_at)}</span>}
+          {data && <span className="tb-time">list made {ago(data.made_at)}{data.parts_missing ? " · part of the list didn't load — refresh" : ""}</span>}
           <a className="btn-sm" href="/moves">Market moves</a>
           <a className="btn-sm" href="/">Event leads</a>
           {data && <FeedButton password={password} />}

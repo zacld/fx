@@ -79,8 +79,8 @@ recalibrated from Zac's marks.
 | Market moves (/moves) | `market-moves/`, `fx-market-moves.yml` |
 | The event engine | `packages/core`, `packages/pipeline`, `discovery.yml`, `evergreen.yml` |
 
-**Data.** The store: Cloudflare Workers KV `fx-dashboard-store` (keys `<store>/<key>`; the Accounts list `latest`, its
-detail shards `details/0..15`, `filings/<month>`, `leads/ranked`, `feed/all`, `alerts`, `moments`, `deals`, `niches/stats`,
+**Data.** The store: Cloudflare Workers KV `fx-dashboard-store` (keys `<store>/<key>`; the Accounts list `latest` — in parts
+past 20 MB, `latest/1`, read with `readList` — its detail shards `details/0..15`, `filings/<month>`, `leads/ranked`, `feed/all`, `alerts`, `moments`, `deals`, `niches/stats`,
 `owners`, `parents`, `domains`, `sendout` …). The database: Cloudflare D1 `fx-dashboard-db` (`companies`, `signals`,
 `marks` — Zac's marks live here — `meta`), mirrored from the store by `db-sync.mjs`. Details: `docs/data-and-runs.md`.
 

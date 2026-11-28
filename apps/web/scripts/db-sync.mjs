@@ -4,8 +4,7 @@
 // checks, email drafts). Run after each workflow that writes them (finder upload, Niche hits, Alerts):
 //   CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… node scripts/db-sync.mjs
 // Counts only in the log (public repo). Without D1 permission on the token it says so and stops, changing nothing.
-import { ALERTS_KEY, CHECKS_KEY, CONTACTED_KEY, DEALS_KEY, DETAIL_SHARDS, DETAILS_PREFIX, EMAILS_KEY, FILINGS_KEY, KEY,
-  MOMENTS_KEY, NICHES_KEY, NOTES_KEY, RANKED_KEY, STORE, VERDICTS_KEY, LISTS_KEY, MARK_ITEMS, MARKS_UNSYNCED_KEY, dealSignals, filingsMonthKey, signalsByCompany } from "../api/accounts.mjs";
+import { ALERTS_KEY, CHECKS_KEY, CONTACTED_KEY, DEALS_KEY, DETAIL_SHARDS, DETAILS_PREFIX, EMAILS_KEY, FILINGS_KEY, KEY, MOMENTS_KEY, NICHES_KEY, NOTES_KEY, RANKED_KEY, STORE, VERDICTS_KEY, LISTS_KEY, MARK_ITEMS, MARKS_UNSYNCED_KEY, dealSignals, filingsMonthKey, signalsByCompany, readList } from "../api/accounts.mjs";
 import { KEY as MARKET_KEY, STORE as MARKET_STORE } from "../api/market.mjs";
 import { adoptMarks, companyRecord, markRecord, marksLive, readMarks, sameMarks, setMark, signalRecord, syncTable } from "../api/db.mjs";
 import { filingRow, groupKey, leadScore, movesByCurrency, nicheTiers, reasonsNotToProgress, setKnownGroups, timelyReason } from "../src/accounts/format.js";
@@ -144,7 +143,8 @@ async function main() {
   const store = await openStore(STORE);
   const get = (k) => store.get(k, "json").catch(() => null);
   const [list, index, ranked, niches, alerts, deals, moments, contacted, notes, verdicts, checks, emails, lists] = await Promise.all(
-    [KEY, FILINGS_KEY, RANKED_KEY, NICHES_KEY, ALERTS_KEY, DEALS_KEY, MOMENTS_KEY, CONTACTED_KEY, NOTES_KEY, VERDICTS_KEY, CHECKS_KEY, EMAILS_KEY, LISTS_KEY].map(get));
+    [KEY, FILINGS_KEY, RANKED_KEY, NICHES_KEY, ALERTS_KEY, DEALS_KEY, MOMENTS_KEY, CONTACTED_KEY, NOTES_KEY, VERDICTS_KEY, CHECKS_KEY, EMAILS_KEY, LISTS_KEY]
+      .map((k) => (k === KEY ? readList(get) : get(k))));
   const details = await Promise.all(Array.from({ length: DETAIL_SHARDS }, (_, i) => get(`${DETAILS_PREFIX}${i}`)));
   let filingRows = [];
   for (const { month } of index?.months || []) filingRows = filingRows.concat((await get(filingsMonthKey(month)))?.rows || []);
