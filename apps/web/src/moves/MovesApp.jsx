@@ -54,7 +54,6 @@ export default function MovesApp() {
         <div className="tb-r">
           {market && <span className="tb-time">ECB rates to {market.as_of}</span>}
           <a className="btn-sm" href="/accounts">Accounts</a>
-          <a className="btn-sm" href="/">Event leads</a>
         </div>
       </div>
 

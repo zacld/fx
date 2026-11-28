@@ -4,7 +4,7 @@ import { fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, se
 import { pitchFor, pitchLine } from "./pitch.js";
 import { crmDetail, crmNote } from "./crm.js";
 import { TEMPLATES, fillTemplate, stepTemplate } from "./templates.js";
-import { GRID_COLUMNS, ROLES, SEQUENCE, START_PER_DAY, callScript, gridCells, nextStep, plan, sequenceRank, todayQueue } from "./sequence.js";
+import { GRID_COLUMNS, ROLES, SEQUENCE, callScript, gridCells, nextStep, plan, sequenceRank, todayQueue } from "./sequence.js";
 import { firstName } from "./email.js";
 import { columnsFor, downloadSheet } from "./xlsx.js";
 import { CEDAR_COLUMNS, DEFAULT_MESSAGE, SENDOUT, addressFlags, cedarRow, companyLabel, sendoutLive, sendoutPick, sendoutWeek, splitAddress } from "./sendout.js";
@@ -84,7 +84,6 @@ export default function AccountsApp() {
         <div className="tb-r">
           {data && <span className="tb-time">list made {ago(data.made_at)}{data.parts_missing ? " · part of the list didn't load — refresh" : ""}</span>}
           <a className="btn-sm" href="/moves">Market moves</a>
-          <a className="btn-sm" href="/">Event leads</a>
           {data && <FeedButton password={password} />}
           {data && <button className="btn-sm" onClick={lock}>Lock</button>}
         </div>
@@ -178,13 +177,14 @@ function Accounts({ data, password }) {
   const markedAbroad = (r) => checks[r.company_number]?.review === "abroad";   // Zac's own "Owned abroad" button
   const foreignRows = useMemo(() => allRows.filter((r) => !ukNamed(r) && (foreignOwned(r) || markedAbroad(r))), [allRows, signals, checks]);   // eslint-disable-line react-hooks/exhaustive-deps
   const rows = useMemo(() => allRows.filter((r) => (!elsewhere(r) && !markedAbroad(r)) || contacted[r.company_number]), [allRows, contacted, signals, checks]);   // eslint-disable-line react-hooks/exhaustive-deps
-  // The section of tabs shown (TAB_SECTIONS): remembered; opens on Daily (Today's list) when none is
+  // The section of tabs shown (TAB_SECTIONS): remembered (an older layout's name maps to its new home, OLD_SECTIONS);
+  // opens on Today when none is
   const [tabSection, setTabSection] = useState(() => {
     try {
       const saved = localStorage.getItem("fx-tab-section"), v = OLD_SECTIONS[saved] || saved;
       if (TAB_SECTIONS.some(([k]) => k === v)) return v;
     } catch { /* storage off */ }
-    return "daily";
+    return "today";
   });
   // Fresh finds: the leads he hasn't marked yet (contacted, a review button or a verdict take a lead out of it)
   const freshRows = useMemo(() => rows.filter((r) => !contacted[r.company_number] && !checks[r.company_number]?.review && !verdicts[r.company_number]?.verdict),
@@ -199,7 +199,7 @@ function Accounts({ data, password }) {
   const [shown, setShown] = useState(PAGE);
   const [notes, setNotes] = useState(data.notes || {});
   const [saveError, setSaveError] = useState("");
-  const set = (patch) => { setFilters((f) => ({ ...f, ...patch })); setShown(PAGE); };
+  const set = (patch) => { setFilters((f) => ({ ...f, ...patch, ...(GONE_VIEWS[patch.view] ? { view: GONE_VIEWS[patch.view] } : {}) })); setShown(PAGE); };
   const [finishing, setFinishing] = useState(false);   // "Finish day" pressed on Today's list: Your day opens on its report
   const pickSection = (k) => {
     setTabSection(k);
@@ -212,7 +212,7 @@ function Accounts({ data, password }) {
     if (sectionOf(filters.view) !== tabSection) setTabSection(sectionOf(filters.view));
   }, [filters.view]);   // eslint-disable-line react-hooks/exhaustive-deps
   const goodCount = useMemo(() => goodLeadsList(allRows, { checks, verdicts, lists }).length, [allRows, checks, verdicts, lists]);
-  const inTabs = (view) => TAB_SECTIONS.find(([k]) => k === tabSection)[2].includes(view);
+  const inTabs = (view) => !["today", "leads"].includes(tabSection) && TAB_SECTIONS.find(([k]) => k === tabSection)[2].includes(view);
   // When the Alerts tab was last opened (this browser): the banner counts hot alerts newer than that.
   const [alertsSeen, setAlertsSeen] = useState(() => { try { return localStorage.getItem("fx-alerts-seen") || ""; } catch { return ""; } });
   useEffect(() => {
@@ -244,7 +244,7 @@ function Accounts({ data, password }) {
   // Today's list and Your day are the whole screen, on white: no top bar (logo, Market moves, Event leads, feed, Lock) —
   // Zac, 23 Nov 2026: "remove the bar at the top", "make the page white"
   useEffect(() => {
-    document.body.classList.toggle("daily-view", ["daily", "wrapped", "goodleads", "sendout", "research"].includes(filters.view) && !pageNo);
+    document.body.classList.toggle("daily-view", ["daily", "today", "wrapped", "goodleads", "sendout", "research"].includes(filters.view) && !pageNo);
     return () => document.body.classList.remove("daily-view");
   }, [filters.view, pageNo]);
   const openCompany = useCallback((number) => {
@@ -453,6 +453,20 @@ function Accounts({ data, password }) {
     return filters.oneGroup ? collapseGroups(sorted) : sorted;   // one row per group, its best lead standing for it
   }, [rows, filters, sort, contacted, notes, data.made_at, ranked]);   // eslint-disable-line react-hooks/exhaustive-deps
   const open = rows.filter((r) => !contacted[r.company_number]);
+  // the Leads tab's Show list: how many each view holds (the counts its tabs carried); FX filings / losses / emerging load
+  // their own lists when opened, so they show none here
+  const leadCounts = {
+    "": open.length,
+    fit: open.filter((r) => (r.lead_fit || 0) >= FIT.min && !isOut(r)).length,
+    now: open.filter((r) => (r.lead_fit || 0) >= FIT.min && (r.lead_timing || 0) > 0 && !isOut(r)).length,
+    hits: open.filter((r) => r.lead_flags?.hit && !isOut(r)).length,
+    new: rows.filter((r) => !contacted[r.company_number] && !isOut(r) && newLead(r, 7)).length,
+    fresh: freshRows.filter((r) => !isOut(r) && !r.dropped && freshFind(r).length).length,
+    hidden: rows.filter((r) => !contacted[r.company_number] && !isOut(r) && hiddenFromFilters(r).length).length,
+    shy: open.filter((r) => ranked.shy_of?.[r.company_number] && !isOut(r)).length,
+    foreign: foreignRows.filter((r) => !contacted[r.company_number] && !isOut(r)).length,
+    uk: ukRows.filter((r) => !contacted[r.company_number] && !isOut(r)).length,
+  };
   const listedNumbers = useMemo(() => new Set(allRows.filter((r) => !r.dropped).map((r) => r.company_number)), [allRows]);
   const rowsByNumber = useMemo(() => new Map(allRows.filter((r) => !r.dropped).map((r) => [r.company_number, r])), [allRows]);
   const groupCounts = useMemo(() => {
@@ -514,7 +528,7 @@ function Accounts({ data, password }) {
     <VerdictContext.Provider value={verdictCtx}>
     <main>
       {/* Today's list starts straight at the sections (Zac, 23 Nov 2026: "when on this page remove the banner at top") */}
-      {!["daily", "wrapped", "goodleads", "sendout", "research"].includes(filters.view) && <>
+      {!["daily", "today", "wrapped", "goodleads", "sendout", "research"].includes(filters.view) && <>
       <StatusStrip status={data.status} />
       <AlertBanner summary={signals.alerts_summary} seen={alertsSeen} onOpen={() => set({ section: "", view: "alerts" })} />
       <div className="stats">
@@ -534,7 +548,13 @@ function Accounts({ data, password }) {
             <button key={k} aria-pressed={tabSection === k} className={`section-btn${tabSection === k ? " on" : ""}`} onClick={() => pickSection(k)}>{label}</button>
           ))}
         </nav>
-        <div className="tabs" role="tablist">
+        <div className={`tabs${tabSection === "leads" ? " tabs-leads" : ""}`} role="tablist">
+          {tabSection === "leads" && (
+            <label className="show-pick">Show
+              <select className="input" value={filters.view} onChange={(e) => set({ section: "", view: e.target.value })} aria-label="Which leads">
+                {LEAD_VIEWS.map(([v, label]) => <option key={v || "all"} value={v}>{label}{leadCounts[v] !== undefined ? ` (${leadCounts[v].toLocaleString("en-GB")})` : ""}</option>)}
+              </select>
+            </label>)}
           <button role="tab" hidden={!inTabs("daily")} style={{ order: tabOrder(tabSection, "daily") }} aria-selected={filters.view === "daily"} className={`tab daily-tab${filters.view === "daily" ? " on" : ""}`}
                   title="The best-ranked leads you haven't marked: Google it, check for the FD, then ✓ good lead / ✕ not enough FX / ● open lead / ☎ call list"
                   onClick={() => set({ section: "", view: "daily" })}>
@@ -545,11 +565,6 @@ function Accounts({ data, password }) {
                   onClick={() => set({ section: "", view: "wrapped" })}>
             Your day
           </button>
-          <button role="tab" hidden={!inTabs("outreach")} style={{ order: tabOrder(tabSection, "outreach") }} aria-selected={filters.view === "outreach"} className={`tab outreach-tab${filters.view === "outreach" ? " on" : ""}`}
-                  title={`The top ${OUTREACH.letters} for the Investec letter, then the rest: cold call (something timely to say) or email sequence`}
-                  onClick={() => set({ section: "", view: "outreach" })}>
-            Outreach <span className="tab-n">{OUTREACH.letters}</span>
-          </button>
           <button role="tab" hidden={!inTabs("alerts")} style={{ order: tabOrder(tabSection, "alerts") }} aria-selected={filters.view === "alerts"} className={`tab alerts-tab${filters.view === "alerts" ? " on" : ""}`}
                   title="New finance directors, refinancing, new owners, charges to FX providers — from Companies House, every 3 hours"
                   onClick={() => set({ section: "", view: "alerts" })}>
@@ -559,11 +574,6 @@ function Accounts({ data, password }) {
                   title="Filed lately with an FX loss — and a new finance director, buying companies or a private-equity deal"
                   onClick={() => set({ section: "", view: "hits" })}>
             Hit list <span className="tab-n">{open.filter((r) => r.lead_flags?.hit && !isOut(r)).length}</span>
-          </button>
-          <button role="tab" hidden={!inTabs("today")} style={{ order: tabOrder(tabSection, "today") }} aria-selected={filters.view === "today"} className={`tab${filters.view === "today" ? " on" : ""}`}
-                  title="The day's sequence work across your lists: calls, emails, LinkedIn, and the companies to start today"
-                  onClick={() => set({ section: "", view: "today" })}>
-            Follow-ups due <span className="tab-n">{todayDue}</span>
           </button>
           <button role="tab" hidden={!inTabs("goodleads")} style={{ order: tabOrder(tabSection, "goodleads") }} aria-selected={filters.view === "goodleads"} className={`tab${filters.view === "goodleads" ? " on" : ""}`}
                   title="Every new prospect you marked, rated 1–3, each written up from its own records"
@@ -636,17 +646,12 @@ function Accounts({ data, password }) {
                   onClick={() => set({ section: "", view: "money" })}>
             New money
           </button>
-          <button role="tab" hidden={!inTabs("calls")} style={{ order: tabOrder(tabSection, "calls") }} aria-selected={filters.view === "calls"} className={`tab calls-tab${filters.view === "calls" ? " on" : ""}`}
-                  title={`Today's ${CALL_TODAY_MAX}: £20m–£300m, strong FX proof, a recent FX loss or a trigger — confirmed contacts first`}
-                  onClick={() => set({ section: "", view: "calls" })}>
-            Call today
-          </button>
           {["", ...(data.sections || []), ...(ranked.rows?.length ? [FILINGS_SECTION] : [])].map((s) => {
             const on = !filters.view && filters.section === s;
             return (
-              <button key={s || "all"} role="tab" hidden={tabSection !== "more"} aria-selected={on} className={`tab${on ? " on" : ""}`}
+              <button key={s || "all"} role="tab" hidden={tabSection !== "leads" || filters.view !== ""} aria-selected={on} className={`tab${on ? " on" : ""}`}
                       onClick={() => set({ section: s, view: "" })}>
-                {s || "Accounts list"} <span className="tab-n">{s ? open.filter((r) => r.section === s).length : open.length}</span>
+                {s || "Every section"} <span className="tab-n">{s ? open.filter((r) => r.section === s).length : open.length}</span>
               </button>
             );
           })}
@@ -747,10 +752,16 @@ function Accounts({ data, password }) {
         </>}
       </div>
 
-      {filters.view === "daily" ? <TodaysList rows={rows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} onOpen={openCompany}
-                                              setVerdict={setVerdict} setReview={setReview} setList={setList} notes={notes} saveNote={saveNote}
-                                              onWrap={() => set({ section: "", view: "wrapped" })}
-                                              onFinish={() => { setFinishing(true); set({ section: "", view: "wrapped" }); }} />
+      {filters.view === "daily" || filters.view === "today" ? <>
+          {todayDue > 0 && <details className="due-block" open>
+            <summary>Follow-ups due today <span className="tab-n">{todayDue}</span></summary>
+            <Today rows={allRows} lists={lists} onOpen={openCompany} />
+          </details>}
+          <TodaysList rows={rows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} onOpen={openCompany}
+                      setVerdict={setVerdict} setReview={setReview} setList={setList} notes={notes} saveNote={saveNote}
+                      onWrap={() => set({ section: "", view: "wrapped" })}
+                      onFinish={() => { setFinishing(true); set({ section: "", view: "wrapped" }); }} />
+        </>
        : filters.view === "wrapped" ? <YourDay rows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} notes={notes}
                                               onOpen={openCompany} onBack={() => set({ section: "", view: "daily" })}
                                               startReport={finishing} onReportClosed={() => setFinishing(false)} />
@@ -760,10 +771,8 @@ function Accounts({ data, password }) {
                                               sharedOf={ranked.shared_of || {}} ready={Boolean(ranked.made_at) && Boolean(signals.alerts_summary)} onOpen={openCompany} />
        : filters.view === "research" ? <ResearchHarder rows={allRows} contacted={contacted} checks={checks} lists={lists} onOpen={openCompany}
                                               setVerdict={setVerdict} setReview={setReview} setList={setList} notes={notes} saveNote={saveNote} />
-       : filters.view === "outreach" ? <Outreach rows={rows} contacted={contacted} password={password} onOpen={openCompany} onContact={contact} onEmail={toEmail} />
        : filters.view === "hits" ? <HitList rows={open} onOpen={openCompany} onContact={contact} onEmail={toEmail} />
        : filters.view?.startsWith("list-") ? <MyLists which={filters.view.slice(5)} rows={allRows} lists={lists} onOpen={openCompany} onContact={contact} onEmail={toEmail} />
-       : filters.view === "today" ? <Today rows={allRows} lists={lists} onOpen={openCompany} />
        : filters.view === "simple" ? <SimpleDash rows={[...rows, ...allRows.filter((r) => markedAbroad(r) && !elsewhere(r) && !contacted[r.company_number])]} onOpen={openCompany} contacted={contacted} checks={checks} onReview={setReview} reviews={reviews} />
        : filters.view === "fresh" ? <FitTiming mode="fresh" rows={freshRows} onOpen={openCompany} onContact={contact} onEmail={toEmail}
                                                links={<>Also: <button className="linkish" onClick={() => set({ section: "", view: "jobs" })}>Job adverts</button> · <button className="linkish" onClick={() => set({ section: "", view: "emerging" })}>Emerging leads</button> · <button className="linkish" onClick={() => set({ section: "", view: "search" })}>Niche search</button></>} />
@@ -775,8 +784,6 @@ function Accounts({ data, password }) {
        : filters.view === "shy" ? <HardToBroker rows={open} shyOf={ranked.shy_of || {}} onOpen={openCompany} onContact={contact} onEmail={toEmail} />
        : filters.view === "money" ? <NewMoney password={password} listed={listedNumbers} onOpen={openCompany} rows={rows} />
        : filters.view === "alerts" ? <Alerts password={password} listed={listedNumbers} onOpen={openCompany} />
-       : filters.view === "calls" ? <CallToday password={password} listRows={open} lead={leadCtx} contacted={contacted} onContact={contact} onOpen={openCompany} onEmail={toEmail}
-                                             checks={checks} onCrm={setCrm} />
        : filters.view === "losses" ? <FxLosses password={password} listRows={rows} contacted={contacted} onContact={contact} onOpen={openCompany} onEmail={toEmail} />
        : filters.view === "niches" ? <Niches measured={signals.niches || {}} madeAt={signals.niches_made_at} learned={ranked.niches || []} verdicts={ranked.verdicts}
                                              headings={signals.headings || []} codes={signals.codes || []} onPick={(name) => set({ section: "", view: "", query: name })} />
@@ -1567,37 +1574,6 @@ function Alerts({ password, listed, onOpen }) {
   );
 }
 
-// The Call today tab: the day's shortlist (format.js callToday) across your Accounts list and the Recent FX filings
-// list — each pick says why today, who to ask for, and links to its accounts. Contacted companies drop off.
-function CallToday({ password, listRows, lead, contacted, onContact, onOpen, onEmail, checks, onCrm }) {
-  const [filingRows, setFilingRows] = useState(null);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    let live = true;
-    fetch(`${API}?view=calls`, { headers: { authorization: `Bearer ${password}` }, cache: "no-store" })
-      .then(async (res) => { const body = await res.json().catch(() => ({})); if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`); return body; })
-      .then((body) => { if (live) setFilingRows(body.rows || []); })
-      .catch((e) => { if (live) { setError(e.message === "Failed to fetch" ? "Couldn't reach the site — check your connection." : e.message); setFilingRows([]); } });
-    return () => { live = false; };
-  }, [password]);
-  const rows = useMemo(() => callToday(listRows, (filingRows || []).filter((r) => !contacted[r.company_number]), { lead }),
-                       [listRows, filingRows, contacted, lead]);
-  if (filingRows === null) return <div className="list"><div className="empty">Picking today's calls…</div></div>;
-  return (
-    <div className="list">
-      {error && <div className="save-error" role="alert">The FX filings list couldn't load ({error}); today's picks are from your Accounts list only.</div>}
-      <div className="filters filings-bar">
-        <span className="muted">Today's {rows.length}: turnover £20m–£300m, filed FX proof {CALL_RULES.minScore}+, and an FX loss of
-          £{CALL_RULES.minLoss / 1000}k+ filed in the last 6 months or a trigger. Highest lead score first. Mark one Contacted and the next moves up.</span>
-        <button className="btn-sm export" onClick={() => exportCalls(rows, checks)} disabled={!rows.length}>Export Excel ({rows.length})</button>
-        <button className="btn-sm" onClick={() => downloadCognism(rows, "call-today")} disabled={!rows.length}>Export for Cognism</button>
-        <button className="btn-sm" onClick={() => downloadCognismCompanies(rows, "call-today")} disabled={!cognismCompanyRows(rows).length}>Cognism company list ({cognismCompanyRows(rows).length})</button>
-      </div>
-      {rows.map((r, i) => <CallCard key={r.company_number} r={r} n={i + 1} onOpen={onOpen} onEmail={onEmail} onContact={onContact} checks={checks} onCrm={onCrm} />)}
-      {!rows.length && <div className="empty">Nothing meets today's rules — try the FX losses or FX filings tabs.</div>}
-    </div>
-  );
-}
 
 // The Niches tab: each niche's measured FX hit rate (tools/niche_hits.py) beside how its leads score (leads/ranked) —
 // which niches are worth the time. Clicking a niche searches the list for it.
@@ -2199,95 +2175,6 @@ const OUTREACH_LISTS = [
   ["call", "Cold call", "Something happened you can talk about now — a moment, a recently filed FX loss, a new FD, a deal or a trigger."],
   ["email", "Email sequence", "A good fit with no news yet: the sequence warms them up until something happens."],
 ];
-function Outreach({ rows, contacted, password, onOpen, onContact, onEmail }) {
-  const [list, setList] = useState("letter");
-  // From the database when the site has one (ranked there, a page at a time — api/db.mjs outreachPage); else the
-  // same plan worked out here from the loaded list (format.js outreachPlan).
-  const local = useMemo(() => outreachPlan(rows, { contacted }), [rows, contacted]);
-  const [server, setServer] = useState(null);
-  useEffect(() => {
-    let live = true;
-    fetch(`${API}?view=outreach&list=${list}&limit=200`, { headers: { authorization: `Bearer ${password}` }, cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null)).then((body) => { if (live) setServer(body?.rows ? body : null); })
-      .catch(() => { if (live) setServer(null); });
-    return () => { live = false; };
-  }, [list, contacted, password]);
-  const fromDb = Boolean(server && server.list === list);
-  const plan = fromDb ? { ...Object.fromEntries(["letter", "call", "email"].map((k) => [k, { length: server.counts[k] }])),
-                          held: { length: server.counts.held }, [list]: server.rows } : local;
-  const shown = (fromDb ? server.rows : plan[list]) || [];
-  const fullList = async () => {
-    if (!fromDb) return shown;
-    const all = [];
-    for (let offset = 0; ; offset += 500) {
-      const res = await fetch(`${API}?view=outreach&list=${list}&limit=500&offset=${offset}`, { headers: { authorization: `Bearer ${password}` }, cache: "no-store" });
-      const body = res.ok ? await res.json() : null;
-      all.push(...(body?.rows || []));
-      if (!body?.rows || body.rows.length < 500) return all;
-    }
-  };
-  const stamp = new Date().toISOString().slice(0, 10);
-  const top = (r) => (r.lead_parts || []).slice(0, 3).map(([w]) => w).join(" · ");
-  const exportList = async () => {
-    const out = (await fullList()).map((r, i) => ({
-      rank: i + 1, company_name: r.company_name, addressee: letterAddressee(r), address: r.registered_address || "",
-      postcode: r.postcode || "", company_number: r.company_number, website: siteOf(r), lead_score: score100(r.lead_score),
-      why_now: r.why_now || "", why: top(r), justification: outreachWhyLine(r), group_companies: (r.group_members || []).map((m) => m.company_name).join("; "),
-      turnover_gbp: r.turnover_gbp || "", companies_house_url: chCompanyUrl(r.company_number),
-    }));
-    const cols = list === "letter"
-      ? ["rank", "company_name", "addressee", "address", "postcode", "company_number", "lead_score", "justification", "why_now", "website", "group_companies", "companies_house_url"]
-      : ["rank", "company_name", "company_number", "website", "lead_score", "justification", "why_now", "addressee", "turnover_gbp", "group_companies", "companies_house_url"];
-    downloadSheet(out, columnsFor(cols, { addressee: list === "letter" ? "Addressee" : "Ask for", why_now: "Why now", justification: "Why this list" },
-      ["rank", "lead_score", "turnover_gbp"]), `outreach-${list}-${stamp}.xlsx`, OUTREACH_LISTS.find(([k]) => k === list)[1]);
-  };
-  return (
-    <div className="list">
-      <div className="filters filings-bar">
-        <div className="groups" role="group" aria-label="Outreach list">
-          {OUTREACH_LISTS.map(([k, label, hint]) => (
-            <button key={k} aria-pressed={list === k} className={`grp${list === k ? " on" : ""}`} title={hint} onClick={() => setList(k)}>
-              {k === "letter" ? `${label} ${OUTREACH.letters}` : label} <span className="tab-n">{plan[k]?.length ?? 0}</span>
-            </button>
-          ))}
-        </div>
-        <button className="btn-sm export" onClick={exportList} disabled={!shown.length}>Export Excel ({plan[list]?.length ?? shown.length})</button>
-        {list !== "letter" && <button className="btn-sm" onClick={() => downloadCognismCompanies(shown, `outreach-${list}`)} disabled={!cognismCompanyRows(shown).length}>
-          Cognism company list ({cognismCompanyRows(shown).length})</button>}
-      </div>
-      <p className="filings-note">{OUTREACH_LISTS.find(([k]) => k === list)[2]} Highest lead score first. Mark one Contacted
-        {list === "letter" ? " → Letter once it's posted" : ""} and the next moves up. {plan.held.length} more leads are held back by a serious
-        reason not to progress (outside £20m–£300m, no FX in the filings, a hold-off); contacted groups are left out.
-        {fromDb && <span className="muted"> Ranked in the database{server.synced_at ? ` (copied ${filedWhen(server.synced_at.slice(0, 10))})` : ""}.</span>}</p>
-      {shown.slice(0, 200).map((r, i) => (
-        <article className="card loss-card" key={r.company_number}>
-          <div className="card-top">
-            <div className="card-name">
-              <span className="call-n">{i + 1}</span>
-              <a className="co" href={companyPath(r.company_number)} onClick={(e) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey) { e.preventDefault(); onOpen(r.company_number); } }}>{r.company_name}</a>
-              {r.group_members?.length > 0 && <span className="chip" title={r.group_members.map((m) => m.company_name).join("; ")}>+{r.group_members.length} group companies</span>}
-              {r.section && <span className="chip">{r.section}</span>}
-            </div>
-            <div className="loss-fig"><b className="call-turnover">{score100(r.lead_score)}</b><span className="muted">score</span></div>
-          </div>
-          {list === "letter"
-            ? <p className="panel-p"><b>{letterAddressee(r)}</b>{r.registered_address ? ` · ${r.registered_address}${r.postcode ? `, ${r.postcode}` : ""}` : " · address: see Companies House"}</p>
-            : r.why_now && <ul className="call-why"><li>{r.why_now}</li></ul>}
-          <dl className="outreach-why">
-            {(r.outreach_why || []).map((w) => <div key={w.label}><dt>{w.label}</dt><dd>{w.text}</dd></div>)}
-          </dl>
-          <div className="card-foot">
-            <a className="more-btn" href={companyPath(r.company_number)} onClick={(e) => { e.preventDefault(); onOpen(r.company_number); }}>Open company page →</a>
-            <EmailButton r={r} onEmail={onEmail} />
-            <span className="loss-contacted"><ContactedButton number={r.company_number} name={r.company_name} mark={null} onContact={onContact} /></span>
-            <VerdictButtons number={r.company_number} />
-          </div>
-        </article>
-      ))}
-      {!shown.length && <div className="empty">Nobody here yet.</div>}
-    </div>
-  );
-}
 
 function HitList({ rows, onOpen, onContact, onEmail }) {
   const [wider, setWider] = useState(false);
@@ -3306,19 +3193,16 @@ function CallLine({ r, seq }) {
   return <div className="call-line"><b>{c.ask}</b>{c.emailed.length > 0 && <span className="muted"> · emailed: {c.emailed.join(", ")}</span>}<div>“{c.line}”</div></div>;
 }
 
-// Today: every list's sequence steps due today or overdue — calls (with who to ask for and the line), emails (the
-// draft one click away), LinkedIn — then the companies to start today: email the FD, FC and finance manager today,
-// call tomorrow. Best leads first; nothing is sent.
+// The follow-ups due, at the top of Today: every list's sequence steps due today or overdue — calls first (each the day
+// after its email, with who to ask for and the line), then emails (the draft one click away), then LinkedIn — overdue
+// and best leads first, only the kinds with something due. Nothing is sent. (Starting a company's sequence is on its
+// Pipeline list card, SequencePanel.)
 function Today({ rows, lists, onOpen }) {
-  const { setList, setSequence } = useContext(VerdictContext);
-  const q = useMemo(() => todayQueue(rows, lists, { fitMin: FIT.min, skip: (r) => isOut(r) || elsewhere(r) }), [rows, lists]);
+  const { setSequence } = useContext(VerdictContext);
+  const q = useMemo(() => todayQueue(rows, lists, { perDay: 0 }), [rows, lists]);
   const today = new Date().toISOString().slice(0, 10);
   const link = (r) => <a className="co" href={companyPath(r.company_number)} onClick={(e) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey) { e.preventDefault(); onOpen(r.company_number); } }}>{r.company_name}</a>;
   const tick = (x) => setSequence(x.r.company_number, { ...x.seq, done: { ...(x.seq.done || {}), [x.step.step]: today } });
-  const start = async (x) => {
-    if (!x.list) await setList(x.r.company_number, "email");
-    await setSequence(x.r.company_number, { start: today, done: {}, ...(x.list === "post" ? { gift: today } : {}) });
-  };
   const Item = ({ x, children }) => (
     <article className="card loss-card">
       <div className="card-top"><div className="card-name">{link(x.r)} <span className="chip">{LIST_NAMES[x.list] || "Not on a list"}</span>
@@ -3328,31 +3212,21 @@ function Today({ rows, lists, onOpen }) {
       {children}
     </article>
   );
-  const Section = ({ title, items, render, empty }) => (
-    <section className="today-sec"><h3 className="panel-h">{title} <span className="tab-n">{items.length}</span></h3>
-      {items.length ? items.map(render) : <div className="empty">{empty}</div>}</section>
+  const Section = ({ title, items, render }) => items.length > 0 && (
+    <section className="today-sec"><h3 className="panel-h">{title} <span className="tab-n">{items.length}</span></h3>{items.map(render)}</section>
   );
   return (
     <div className="list">
-      <div className="filters filings-bar"><span className="muted">The day's work: calls first (each the day after its email — ask if they saw it), then
-        the emails due, then LinkedIn, then up to {START_PER_DAY} new companies to start — email the FD, FC and finance manager today, call tomorrow.</span></div>
-      <Section title="Calls" items={q.calls} empty="No calls due." render={(x) => (
+      <Section title="Calls" items={q.calls} render={(x) => (
         <Item key={x.r.company_number} x={x}><CallLine r={x.r} seq={x.seq} />
           <div className="card-foot"><button className="btn-sm" onClick={() => tick(x)}>Done</button></div></Item>)} />
-      <Section title="Emails" items={q.emails} empty="No emails due." render={(x) => (
+      <Section title="Emails" items={q.emails} render={(x) => (
         <Item key={x.r.company_number} x={x}>
           {x.step.step === 1 && x.list !== "post" && <p className="panel-p">Email the Finance Director, the Financial Controller and the Finance Manager.</p>}
           <details><summary className="btn-link">Draft</summary><StepEmail r={x.r} which={x.list} step={x.step.step} /></details>
           <div className="card-foot"><button className="btn-sm" onClick={() => tick(x)}>Sent</button></div></Item>)} />
-      <Section title="LinkedIn" items={q.linkedin} empty="Nothing on LinkedIn today." render={(x) => (
+      <Section title="LinkedIn" items={q.linkedin} render={(x) => (
         <Item key={x.r.company_number} x={x}><div className="card-foot"><button className="btn-sm" onClick={() => tick(x)}>Done</button></div></Item>)} />
-      <Section title="Start today" items={q.start} empty="Nothing waiting — add companies to a list." render={(x) => (
-        <Item key={x.r.company_number} x={x}>
-          {pitchLine(x.r) && <p className="panel-p"><b>Pitch:</b> {pitchLine(x.r)}</p>}
-          <LeadScore r={x.r} />
-          <div className="card-foot"><button className="btn-sm" onClick={() => start(x)}
-            title="Day 0 today: email the FD, FC and finance manager; the call to ask if they saw it is due tomorrow">
-            {x.list === "post" ? "Gift sent today — start" : "Email today, call tomorrow"}</button></div></Item>)} />
     </div>
   );
 }
@@ -3460,19 +3334,28 @@ function MyLists({ which, rows, lists, onOpen, onContact, onEmail }) {
 
 // Zac's own lists: call list, chocolate / mailing list, email list — one each company; clicking the chosen one again
 // takes it off. Shown beside the verdict buttons wherever they are.
-// The dashboard's sections (Zac, 24 Nov 2026: "we need to clear up the top of the dash's names, reorganise the leads" —
-// he picked these five): his day's work first, then more places to find leads, the follow-ups, what the scanner is
-// learning, and More — every other tab, nothing removed. Tabs show in the order listed; the section in use is
-// remembered in this browser. "" is the Accounts list itself (its own tabs: Accounts list, Core, Above, Below …).
+// The page's six tabs, by job (Zac, 28 Nov 2026: "there's like a million different dashboards — we need to really
+// streamline it"; he chose six tabs by job over the 33 in five sections). Each tab's views, the one it opens on first.
+// Today is one page (the follow-ups due, then today's list to mark); Leads picks its view from one "Show" list (LEAD_VIEWS)
+// instead of a row of tabs; "" is the Accounts list itself. Call today and Outreach went — Today and Pipeline cover them.
 const TAB_SECTIONS = [
-  ["daily", "Daily", ["daily", "goodleads", "sendout", "research", "list-call", "wrapped"]],
-  ["find", "Find more", ["fresh", "new", "emerging", "jobs", "search", "money", "alerts", "hidden"]],
-  ["follow", "Follow up", ["today", "contacted", "list-email", "list-post", "email", "outreach"]],
-  ["learn", "Learn", ["scoreboard", "niches"]],
-  ["more", "More", ["", "simple", "fit", "now", "calls", "hits", "filings", "losses", "shy", "foreign", "uk"]],
+  ["today", "Today", ["daily", "today"]],
+  ["good", "Good leads", ["goodleads", "research", "sendout"]],
+  ["pipeline", "Pipeline", ["list-call", "list-email", "list-post", "contacted", "email"]],
+  ["leads", "Leads", ["", "fit", "now", "hits", "losses", "new", "fresh", "hidden", "emerging", "filings", "shy", "foreign", "uk", "simple"]],
+  ["sources", "Sources", ["money", "alerts", "jobs", "search"]],
+  ["day", "Your day", ["wrapped", "scoreboard", "niches"]],
 ];
-const OLD_SECTIONS = { today: "daily", fresh: "find", lists: "daily", all: "more" };   // remembered from the old layout
-const sectionOf = (view) => TAB_SECTIONS.find(([, , views]) => views.includes(view || ""))?.[0] || "more";
+// remembered from the layouts before (five sections, and the first four) — and the two views that went
+const OLD_SECTIONS = { daily: "today", find: "leads", follow: "pipeline", learn: "day", more: "leads", fresh: "leads", lists: "pipeline", all: "leads" };
+const GONE_VIEWS = { calls: "daily", outreach: "list-call" };
+const sectionOf = (view) => TAB_SECTIONS.find(([, , views]) => views.includes(view || ""))?.[0] || "today";
+// The Leads tab's "Show" list: every view of the leads, with what it shows
+const LEAD_VIEWS = [
+  ["", "All leads"], ["fit", "Best fit"], ["now", "Call now"], ["hits", "Hit list"], ["losses", "FX losses"],
+  ["new", "New this week"], ["fresh", "Fresh finds"], ["hidden", "Hidden from filters"], ["emerging", "Emerging niches"],
+  ["filings", "FX filings"], ["shy", "Hard to broker"], ["foreign", "Foreign-owned"], ["uk", "UK in name"], ["simple", "P&L sheet"],
+];
 // a tab's place in its section (flex order): the order TAB_SECTIONS lists them
 const tabOrder = (section, view) => { const i = TAB_SECTIONS.find(([k]) => k === section)?.[2].indexOf(view); return i >= 0 ? i : 99; };
 const LIST_NAMES = { call: "Call list", email: "Email list", post: "Mail list" };   // post: the chocolate / letter mailing
@@ -4489,6 +4372,18 @@ a{color:var(--accent)}
 .section-btn:last-child{border-right:0}
 .section-btn:hover{background:var(--surface-2);color:var(--text)}
 .section-btn.on{background:#2d3a4d;color:#d2e3fc}
+/* six tabs by job: two rows of three on a phone, so every name reads in full */
+@media(max-width:560px){.sections{display:grid;grid-template-columns:repeat(3,1fr)}.section-btn{border-bottom:1px solid var(--line)}
+  .section-btn:nth-child(3n){border-right:0}.section-btn:nth-last-child(-n+3){border-bottom:0}}
+.show-pick{display:inline-flex;align-items:center;gap:8px;font:600 13px 'Inter',sans-serif;color:var(--text-2);margin-right:6px}
+.show-pick select{min-width:220px}
+/* on a phone the Leads tab's Show list takes its own line and the section chips wrap under it */
+@media(max-width:700px){.tabs.tabs-leads{flex-wrap:wrap;overflow-x:visible}.show-pick{flex:1 0 100%;margin:0 0 4px}.show-pick select{flex:1;min-width:0}}
+.due-block{box-sizing:border-box;width:calc(100% - 80px);max-width:1400px;margin:0 auto 16px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--surface)}
+@media(max-width:700px){.due-block{width:calc(100% - 32px)}}   /* lined up with the list under it (.list's side padding) */
+.due-block>summary{cursor:pointer;font-weight:700;color:var(--text);font-size:14px}
+.due-block[open]>summary{margin-bottom:10px}
+.due-block>.list{padding:0}
 .fresh-kinds{flex-wrap:wrap}
 .daily-view .tb{display:none}
 @media(max-width:700px){.daily-view .sections{top:0}}
@@ -4501,6 +4396,7 @@ body.daily-view .controls{border-bottom:1px solid var(--line)}
 body.daily-view .tab.on,body.daily-view .section-btn.on,body.daily-view .seg button.on{background:#e8f0fe;border-color:#aecbfa;color:#174ea6}
 body.daily-view .btn-sm:hover,body.daily-view .section-btn:hover{background:#e9e9e6;color:var(--text)}
 body.daily-view .empty{color:var(--muted)}
+body.daily-view .panel-h,body.daily-view .panel-p.muted{color:var(--muted)}body.daily-view .panel-p{color:var(--text-2)}
 body.daily-view .rate-btn{--c:#188038}body.daily-view .star{color:#80868b}body.daily-view .star.on,body.daily-view .star:hover,body.daily-view .star:focus-visible{color:#a87b00}
 body.daily-view .dot-good{--c:#188038}body.daily-view .dot-research{--c:#a87b00}body.daily-view .dot-small{--c:#c5221f}
 body.daily-view .dot-open{--c:#e8710a}body.daily-view .dot-call{--c:#1a73e8}body.daily-view .dot-abroad{--c:#9334e6}
