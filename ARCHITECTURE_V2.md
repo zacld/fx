@@ -60,8 +60,7 @@ fx/
     events.json leads.json  # canonical pipeline output (committed; rebuilt into fx.db each run)
     fx.db                   # SQLite working db (gitignored)
     runs/ cache/            # run logs + HTTP/CH caches (gitignored)
-  .github/workflows/        # discovery.yml (TS pipeline cron), deploy.yml (Pages), deploy-fly.yml (Fly)
-  Dockerfile deploy/nginx.conf fly.toml   # Fly deployment of the dashboard
+  .github/workflows/        # discovery.yml (TS pipeline cron), deploy-pages.yml (Cloudflare Pages)
 ```
 
 Tooling: npm workspaces, `tsx` to run TS directly, `vitest` for tests, `drizzle-orm` +
@@ -125,8 +124,8 @@ concurrency (`p-limit`) over search / website / Companies-House fetches. `score`
 7. **`apps/web`** — moved the React dashboard into the monorepo; npm workspaces.
    (Still TODO: build the CRM / follow-up UI on the `crm` table — see CLAUDE.md P15.)
 
-Deploy: `apps/web` static build → Fly (`deploy-fly.yml`) + GitHub Pages (`deploy.yml`),
-both triggered on push to `main` and after a `discovery.yml` run. The pipeline itself
+Deploy: `apps/web` → Cloudflare Pages (`deploy-pages.yml`) on push to `main` (the Fly and GitHub
+Pages copies were retired on 28 Nov 2026). The pipeline itself
 runs in the `discovery.yml` GitHub Actions cron (Mon–Fri 06:00 UTC).
 
 ## Hard constraints (from CLAUDE.md — still in force)

@@ -19,7 +19,7 @@ const get = async (path, init) => {
 
 // Pages and the files they load
 const PAGES = { "/": "index.html", "/accounts": "accounts.html", "/accounts.html": "accounts.html", "/moves": "moves.html", "/moves.html": "moves.html" };
-const assets = new Set(["/manifest.json"]);
+const assets = new Set();   // filled from the pages (the old app manifest went with the Event leads page, 28 Nov 2026)
 const outside = new Map();
 for (const [path, file] of Object.entries(PAGES)) {
   let { res, body } = await get(path);

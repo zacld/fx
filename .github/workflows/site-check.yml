@@ -2,15 +2,16 @@ name: Site check
 
 # Is the live dashboard exactly what main builds — no injected scripts, no tampered files, private data locked?
 # (apps/web/scripts/site-check.mjs: live pages and files hashed against a fresh build of main; outside hosts listed;
-# /api and private data checked without the password; security headers shown.) Weekly, and when it changes.
-# Read-only; prints paths, hashes, hosts and status codes only.
+# /api and private data checked without the password; security headers shown.) Weekly; a change to the check runs on
+# its branch (not again when it lands on main: that run would start with the deploy and compare the old site with the
+# new build). Read-only; prints paths, hashes, hosts and status codes only.
 
 on:
   schedule:
     - cron: '37 7 * * 1'
   workflow_dispatch:
   push:
-    branches: ['main', 'claude/**']
+    branches: ['claude/**']
     paths:
       - .github/workflows/site-check.yml
       - apps/web/scripts/site-check.mjs
@@ -34,7 +35,7 @@ jobs:
           cache: npm
       - name: Build main as the deploy does
         working-directory: deployed
-        env:   # the deploy bakes this into the old dashboard's script; the same here so the hashes compare
+        env:   # as the deploy passes it (nothing reads it since the Event leads page went, 28 Nov 2026), so the hashes compare
           VITE_COMPANIES_HOUSE_API_KEY: ${{ secrets.VITE_COMPANIES_HOUSE_API_KEY }}
         run: npm ci --no-audit --no-fund && npm run build
       - name: Live site against the build

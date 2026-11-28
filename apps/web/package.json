@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "FX Discovery dashboard — read-only Vite + React SPA over data/{events,leads}.json.",
+  "description": "The FX dashboard: the Accounts page and the market moves (Vite + React on Cloudflare Pages).",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

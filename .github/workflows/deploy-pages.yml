@@ -68,7 +68,7 @@ jobs:
         if: steps.secrets.outputs.ok == 'true'
         working-directory: apps/web
         run: npm run build
-        env:
+        env:   # nothing reads it since the Event leads page went (28 Nov 2026); kept so the site check's build matches
           VITE_COMPANIES_HOUSE_API_KEY: ${{ secrets.VITE_COMPANIES_HOUSE_API_KEY }}
 
       # The KV store and the Pages project (created the first time), the Accounts password, and wrangler.toml

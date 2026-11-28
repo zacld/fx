@@ -36,7 +36,7 @@ into:
 | Website scraping | Direct HTTP (`fetch`) + cheerio | Free |
 | Database | SQLite (`data/fx.db`, rebuilt each run from `data/*.json`) → JSON snapshot for the dashboard | Free |
 | Scheduler | GitHub Actions cron | Free |
-| Dashboard | React + Vite SPA (`apps/web`), GitHub Pages + Fly.io | Free |
+| Dashboard | React + Vite (`apps/web`) on Cloudflare Pages: the Accounts page (`/accounts`; `/` opens it) and `/moves` | Free |
 
 Codebase: TypeScript npm-workspace monorepo — `packages/core` (schema, signals,
 scoring, contacts, cache, DB), `packages/pipeline` (the CLI stages + sources),
@@ -177,7 +177,8 @@ fx/
         run.ts             #   per-run logging → runs table + data/runs/<id>.json
   apps/
     web/                   # @fx/web — React + Vite dashboard
-      src/App.jsx          #   reads ${BASE_URL}data/{events,leads}.json
+      src/accounts/        #   the Accounts page: six tabs by job (docs/dashboard.md)
+      src/moves/           #   /moves: the pound's moves and why
       public/data/         #   committed dashboard snapshot (refreshed by `npm run sync-web-data`)
   data/
     events.json leads.json # canonical pipeline output (committed; rebuilt into data/fx.db each run)
@@ -185,9 +186,7 @@ fx/
     runs/  cache/          # run logs + HTTP/CH caches (gitignored)
   .github/workflows/
     discovery.yml          # Mon–Fri 6am cron — runs the TS pipeline, commits data/
-    deploy.yml             # GitHub Pages   (build apps/web after a discovery run / push to main)
-    deploy-fly.yml         # Fly.io         (same trigger)
-  Dockerfile deploy/nginx.conf fly.toml   # Fly deployment of the dashboard
+    deploy-pages.yml       # Cloudflare Pages (the dashboard, on push to main)
   .env.example             # template — copy to .env and fill in your keys
   ARCHITECTURE_V2.md       # monorepo layout + data model
 ```
