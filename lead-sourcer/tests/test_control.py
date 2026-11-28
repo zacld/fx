@@ -48,6 +48,35 @@ class TestUltimateParent(unittest.TestCase):
         self.assertEqual(control.ultimate_parent("The ultimate controlling party is Mr J Smith.")["ultimate_parent"], "")
         self.assertIn("ultimate_parent", control.text_evidence("nothing"))
 
+    def test_named_without_a_country(self):
+        up = lambda t: control.ultimate_parent(t)
+        got = up("The company's ultimate parent undertaking and controlling party is Acme Holdings Limited.")
+        self.assertEqual((got["ultimate_parent"], got["ultimate_parent_country"]), ("Acme Holdings Limited", ""))
+        self.assertEqual(up("The parent company is Kestrel Foods Limited.")["ultimate_parent"], "Kestrel Foods Limited")
+        self.assertEqual(up("The ultimate parent company is Acme (UK) Group Holdings Ltd.")["ultimate_parent"],
+                         "Acme (UK) Group Holdings Ltd")
+        # an ultimate parent named without its country beats an immediate one with it
+        got = up("The immediate parent undertaking is Acme UK Holdings Limited, registered in England. "
+                 "The ultimate parent undertaking is Acme Corporation.")
+        self.assertEqual(got["ultimate_parent"], "Acme Corporation")
+
+    def test_a_subsidiary_of(self):
+        up = lambda t: control.ultimate_parent(t)
+        got = up("The company is a wholly owned subsidiary of Falcon Topco Limited, a company incorporated in Jersey.")
+        self.assertEqual((got["ultimate_parent"], got["ultimate_parent_country"]), ("Falcon Topco Limited", "Jersey"))
+        got = up("The Company is a wholly-owned subsidiary of Acme GmbH and has taken advantage of the exemption under "
+                 "FRS 102 paragraph 33.1A not to disclose transactions with other group members.")
+        self.assertEqual(got["ultimate_parent"], "Acme GmbH")
+
+    def test_never_a_person_or_the_group(self):
+        for t in ("The ultimate controlling party is Mr J Smith.", "The ultimate controlling party is the Smith family.",
+                  "The ultimate controlling party is J Smith and K Smith.",
+                  "The directors consider that there is no ultimate controlling party.",
+                  "The exemption covers transactions with wholly owned subsidiaries of the group.",
+                  "Beta Trading Ltd became a subsidiary of the company in the year.",
+                  "Ultimate parent company means the entity that controls the group."):
+            self.assertEqual(control.ultimate_parent(t)["ultimate_parent"], "", t)
+
 
 if __name__ == "__main__":
     unittest.main()

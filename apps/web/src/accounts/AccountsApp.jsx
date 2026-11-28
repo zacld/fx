@@ -47,7 +47,20 @@ export default function AccountsApp() {
     try {
       const res = await fetch(API, { headers: { authorization: `Bearer ${pw}` }, cache: "no-store" });
       const body = await res.json().catch(() => ({}));
-      if (res.ok) { setData(body); remember(pw); }
+      if (res.ok) {
+        // a list past one store item comes in parts (api/accounts.mjs splitList): the rest of the companies, in rank
+        // order, each part tried up to three times; a part that still won't come leaves the best-ranked ones showing
+        const part = async (n) => {
+          for (let i = 0; i < 3; i++) {
+            const r = await fetch(`${API}?view=part&n=${n}`, { headers: { authorization: `Bearer ${pw}` }, cache: "no-store" }).catch(() => null);
+            if (r?.ok) return r.json().catch(() => null);
+          }
+          return null;
+        };
+        const more = Number(body.parts) > 1 ? await Promise.all(Array.from({ length: body.parts - 1 }, (_, i) => part(i + 1))) : [];
+        setData({ ...body, rows: [...(body.rows || []), ...more.flatMap((p) => p?.rows || [])], parts_missing: more.filter((p) => !p).length });
+        remember(pw);
+      }
       else { setError(body.error || `HTTP ${res.status}`); if (res.status === 401) { remember(""); setPassword(""); } }
     } catch {
       setError("Couldn't reach the site — check your connection.");
@@ -69,7 +82,7 @@ export default function AccountsApp() {
           <div className="tb-tag">Accounts</div>
         </div>
         <div className="tb-r">
-          {data && <span className="tb-time">list made {ago(data.made_at)}</span>}
+          {data && <span className="tb-time">list made {ago(data.made_at)}{data.parts_missing ? " · part of the list didn't load — refresh" : ""}</span>}
           <a className="btn-sm" href="/moves">Market moves</a>
           <a className="btn-sm" href="/">Event leads</a>
           {data && <FeedButton password={password} />}
@@ -713,7 +726,7 @@ function Accounts({ data, password }) {
           <label className="check"><input type="checkbox" checked={filters.fxLossOnly} onChange={(e) => set({ fxLossOnly: e.target.checked })} /> Recent FX loss</label>
           <label className="check"><input type="checkbox" checked={filters.fdOnly} onChange={(e) => set({ fdOnly: e.target.checked })} /> FD named</label>
           <label className="check"><input type="checkbox" checked={filters.triggersOnly} onChange={(e) => set({ triggersOnly: e.target.checked })} /> Triggers</label>
-          <label className="check" title="Like Global Charter, the best lead so far: UK-owned, £20m–£100m, an FX loss of £50k+, no hedging named, still growing"><input type="checkbox" checked={filters.lookalikeOnly} onChange={(e) => set({ lookalikeOnly: e.target.checked })} /> Like Global Charter</label>
+          <label className="check" title="Like your best lead from the first review: UK-owned, £20m–£100m, an FX loss of £50k+, no hedging named, still growing"><input type="checkbox" checked={filters.lookalikeOnly} onChange={(e) => set({ lookalikeOnly: e.target.checked })} /> Like your best lead</label>
           <label className="check" title="A private-equity owner anywhere up the chain, a PE house or fund named in the accounts, or buyout-style debt"><input type="checkbox" checked={filters.peOnly} onChange={(e) => set({ peOnly: e.target.checked })} /> PE-backed</label>
           <label className="check" title="Subsidiaries in an offshore hub (Poland, India, the Philippines, South Africa …) or a job advert naming a team or payroll abroad: monthly payroll and supplier payments in another currency"><input type="checkbox" checked={filters.opsOnly} onChange={(e) => set({ opsOnly: e.target.checked })} /> Teams abroad</label>
           <label className="check" title="A new finance director: appointed (accounts, alerts, news) or being hired (job adverts)"><input type="checkbox" checked={filters.newFdOnly} onChange={(e) => set({ newFdOnly: e.target.checked })} /> New FD</label>

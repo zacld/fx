@@ -92,12 +92,14 @@ def main() -> None:
 
     read = named = abroad = failed = read_owned = 0
     errors: dict = {}
+    unread = 0
     for n in queue[:args.max]:
         read_owned += n in owned
+        error = False
         try:
             facts = accounts.facts_from_latest_accounts(n, key)
         except Exception as e:  # noqa: BLE001 — one bad filing never stops the run
-            facts, failed = None, failed + 1
+            facts, failed, error = None, failed + 1, True
             errors[type(e).__name__] = errors.get(type(e).__name__, 0) + 1   # counted, never named: the queue starts
             if args.numbers:                                                    # with Zac's good leads and this log is public
                 print(f"  {names[n]} ({n}): not read ({type(e).__name__})")
@@ -112,14 +114,18 @@ def main() -> None:
                 print(f"  {names[n]} ({n}): {parent} ({country or 'country not stated'})")
             abroad += not any(w in country.lower() for w in ("united kingdom", "england", "scotland", "wales", "northern ireland",
                                                              "great britain", "jersey", "guernsey", "isle of man", "uk"))
-        elif facts is not None:
-            found[n] = {"none": True, "read": today.isoformat()}
+        elif not error:
+            # none named — or nothing readable (a scanned filing, no accounts on file): either way not read again for
+            # RETRY_DAYS, so the day's reads go to companies not tried yet (28 Nov 2026: unreadable filings came back
+            # empty, weren't kept, and took the same reads every day)
+            found[n] = {"none": True, "read": today.isoformat(), **({} if facts is not None else {"unread": True})}
+            unread += facts is None
     json.dump({"made_at": today.isoformat(), "companies": found}, open(args.out, "w"))
     total = sum(1 for e in found.values() if e.get("ultimate_parent"))
     waiting_owned = sum(1 for n in queue[args.max:] if n in owned)
     print(f"Parents from accounts: {read} read this run"
           f"{f' ({read_owned} with a corporate owner on the register, {waiting_owned} more waiting)' if owned else ''}, "
-          f"{named} name an ultimate parent ({abroad} abroad), {failed} failed"
+          f"{named} name an ultimate parent ({abroad} abroad), {unread} unreadable (scanned or none filed), {failed} failed"
           f"{(' (' + ', '.join(f'{k} {v}' for k, v in sorted(errors.items())) + ')') if errors else ''}; "
           f"{total} companies with a parent from their accounts on file; {max(0, len(queue) - args.max)} still to read")
 

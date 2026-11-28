@@ -1,0 +1,379 @@
+# The dashboard: the Accounts page and its tabs
+
+`apps/web/src/accounts/AccountsApp.jsx` and its helpers, behind the Accounts password; the API is `apps/web/api/accounts.mjs`. Plus the /moves page.
+
+- **Accounts page order:** "Hottest" by default — the strongest filed FX
+  proof first (headed Strong FX proof (50+) / Some FX proof / No FX in the
+  filings yet), each in the finder's rank: the FD is a quick Google, the FX
+  facts aren't. Each card leads with an FX strip — currencies, how they do FX
+  (forwards with their size), FX gain/loss, sales by region, sensitivity,
+  balances — each linked to its page, the quote on hover (in full on the
+  company page). "Confirmed contact first" sort: finance contact Confirmed
+  (Verified/Confirmed) first, then Likely, then "Ask for the FD" (no one
+  confirmed; research clues shown); buttons filter by those groups. "Job role" sort
+  and filter: CFO/FD → Head of Finance/Treasurer → Financial Controller →
+  Finance Manager → Accountant → Other director → other / no one
+  (`ROLES` in `apps/web/src/accounts/format.js`). Companies added
+  by the latest upload are labelled New (`first_seen`, carried over by
+  `upload-accounts.mjs`). The Contacted button moves a company to the
+  Contacted tab (marks kept in the private store under `contacted`, via POST
+  `/api/accounts`; the finder never touches them). Follow-ups
+  (`apps/web/src/accounts/followups.js`, shared by the page and the API):
+  "Contacted" asks the channel (phone / email / LinkedIn / in person) and
+  logs a touch; the next follow-up is due 2, 4, then 7 days after each touch,
+  then nurture (90 days); a reply / meeting / not interested stops it; Zac
+  can move the date. The Contacted tab groups Overdue / Due today / Replied
+  / Upcoming / Nurture / Meeting booked / Not interested, with the suggested
+  next action and a copy-ready line (event reminder → new angle → soft bump
+  → break-up, from the company's own facts; no AI, nothing sent). Each card has a Notes box
+  (store key `notes`, same POST with `{company_number, notes}`; "" deletes;
+  searched by the search box and included in the CSV export). Clicking a
+  company's name opens its own page, `/accounts/<company number>`
+  (`functions/accounts/[[path]].js` serves accounts.html; same password): key figures, finance
+  contact, notes, Contacted, why call, every detail grouped Banking / FX
+  exposure / People / Company with each fact linked to its filing or charge,
+  and a Source documents list (`detailSections`, `sourceDocuments` in
+  `format.js`).
+- **Outreach tab** (Zac, 14 Nov 2026: "the best leads ranked top 40, which we send our outreach letter to … then rank
+  the rest by either email sequence or cold call"; the Accounts page's first tab, `outreachPlan` / `outreachWhy` in
+  `format.js`): every lead not contacted, not qualified out (verdicts included) and with no serious reason not to
+  progress, one per group (a group with any company contacted is left out), by lead score. The top `OUTREACH.letters`
+  (40) get the Investec letter — addressee (the presented finance contact, else "The Finance Director" / "The Managing
+  Director") and the registered office (list rows' own; the FX filings rows' from the bulk file via `niche_hits`
+  enrich → `rankLeads`). The rest: **cold call** when there's something timely to say (`timelyReason`: the strongest
+  moment, a recently filed FX loss, a new FD, buying companies, a PE deal, funding, a trigger), else the **email
+  sequence**. Each card and export row carries its justification (`outreach_why`: why this list, the place in the
+  ranking, what scores it, what counts against it, the group it stands for). Contacted → Letter (a channel in
+  `followups.js`) moves it out and the next one up; the follow-up after a letter is a call. Excel export per list
+  (the letter's with addresses), and a Cognism company list for the call and email lists.
+- **My lists, score bullets, What we can pitch them** (Zac, 15 Nov 2026): every card and company page has **+ Call list
+  / + Chocolate / mailing list / + Email list** (`ListButtons`, beside the verdicts; one list a company, store key `lists`,
+  POST `{company_number, list: "call" | "post" | "email" | null}`, mirrored to the database as mark `list`); the **My lists**
+  tab became three tabs, **Call list / Email list / Mail list** (`list-call` / `list-email` / `list-post`), each with **Ready** and **Can't find info** sections (`missing: true` on the mark, POST `{…, missing: true}`; the card's "Can't find info" / "Found it" button moves it) — the **Call list** leads with a recent FX loss (Zac, 24 Nov 2026: "rank the call list by recent FX loss as the main
+  one", biggest first: £50k+ in accounts filed in the last 6 months, shown on the card with its filing date, linked; then by lead
+  score, then the sequence order; `recentFxLoss` / `byRecentLoss` in `format.js`) and an Excel export laid out like Zac's follow-up grid (Account Name, Companies House Number, Name, Job Title, CRM,
+  blank LinkedIn / Email Address / Mobile Number for him to fill bank-side — never stored here — Send Out or Cold, Gift
+  Send Out Date, address, then Step 1 … Step 18 with each date done ✓ or due). **Outreach sequence** (`src/accounts/
+  sequence.js`, Zac's grid, 15 Nov 2026): 18 steps over 20 working days from Day 0 (the cold email, or the gift — Mail
+  list): calls 1–6 + final call, emails 1–8 (follow-up, intro, treasury, case study, market insight, money, Investec,
+  break-up), two LinkedIn touches (`SEQUENCE`; days counted Mon–Fri, `addWorkingDays`); started per card ("Start
+  sequence today" or a Day 0 date), each step ticked off, the next due shown first (overdue / today), list cards sorted
+  by it (the Call list after its recent FX losses), "N due" on the Ready button. Saved on the list mark as `seq: {start, gift?, done: {step: date}}` (POST
+  `{company_number, sequence}`, `validSequence`; kept when the company changes list). Each email step has an
+  "email" link opening its draft (`StepEmail`; `src/accounts/templates.js`): the desk's emails that worked (Zac, 15 Nov
+  2026) — Chocolates 1 (they've landed), Chocolates 2 (why I reached out), Generic first email (what we do: treasury /
+  lending / corporate finance), Proactive FX risk management (dedicated dealer, FTSE 100 balance sheet), Personalised
+  FX (from their accounts: turnover growth, their own currency's move on the ECB rates, working capital and money market
+  accounts). Mail list steps 1/3/5/8/12 start with choc1 / choc2 / generic / fxdesk / personal, the cold route's 1/3/8
+  with generic / personal / fxdesk (`STEP_TEMPLATES`); case study, money, Investec and break-up have none yet (any
+  template can be picked). Filled from the records only (first name of a presented contact, the company's name, growth,
+  own currency's 3-month move), with where each part came from; gaps stay [placeholders]; the originals' prospect and
+  colleague names aren't kept; signed Zac. Editable, Copy; nothing is sent. **Email the finance team, call the next
+  day** (Zac's rule of thumb, 15 Nov 2026): Step 1 on the cold route ticks who got the email — Finance Director /
+  Financial Controller / Finance Manager (`ROLES`, saved as `seq.roles`) — and Call 1 ("did you see my email?") shows
+  who to ask for (the most senior emailed) and the opening line (`callScript`: "…I sent you and the finance team an
+  email yesterday introducing our FX risk desk; did you get a chance to see it?"; a Monday call after a Friday email
+  still says yesterday). **Today tab** (`todayQueue`): every list's steps due today or overdue — calls first (with the
+  line), then emails (draft one click away), then LinkedIn — overdue and best leads first, each with Done / Sent; then
+  "Start today", up to `START_PER_DAY` (5): companies on a list not started, then the best-scoring leads on no list (Fit
+  30+, not out, no "UK" name) — "Email today, call tomorrow" puts it on the Email list and starts Day 0. The lead score's
+  reasons are bullets grouped Fits because / Why now / Counts against (`ScoreBreakdown`; folded under "Why this score" on
+  cards, open on the company page). **What we can pitch them** (`src/accounts/pitch.js`, `PRODUCTS` / `pitchFor` /
+  `pitchLine`): Investec UK's public corporate products (investec.com/en_gb, read 15 Nov 2026 — corporate deposits:
+  notice 32/65/95-day, fixed-term, instant access in GBP/USD/EUR for £5m+; FX spot/forwards/options; interest-rate and
+  commodity hedging; invoice finance, ABL, RCF, term loans, growth, acquisition/leveraged and asset finance) matched by
+  rule to the company's filed facts (cash £5m+ → deposits, £2m+ asks; foreign balances → currency deposits; a currency
+  with no hedging → forwards, already hedging → a competing quote; an FX loss £100k+ or a sensitivity → options; bank
+  debt £5m+ → rate hedging; commodity niches; buying companies / PE-backed → acquisition finance; facility ending or
+  lending changing → refinance; growth 20%+ → working capital (+ growth finance abroad); plant-heavy industries → asset
+  finance), each with the fact that triggers it and the product page. No rates quoted, nothing from the bank's records,
+  no AI. Company page panel, a Pitch line on My lists cards, export column `what_to_pitch`. FX filings rows now keep
+  `cash_gbp` / `bank_borrowings_gbp` (new and re-read filings).
+- **For CRM** (Zac, 24 Nov 2026: "in the notes section of each company have a separate one which says for CRM and our
+  notes but no hyperlinks etc, who they bank with, all useful info"; `src/accounts/crm.js`, `CrmNote` in
+  `AccountsApp.jsx`): beside his own notes (now headed "Our notes") a plain-text block to paste into the bank's CRM.
+  **A summary first** (Zac, 25 Nov 2026: "way more summarised, because that's what I'm gonna be reading"; `crmNote`,
+  ~7 short lines): the name and CH number; what it does (its first telling sector code in the register's words), size
+  (turnover and growth, else the size estimate), staff, owner (UK-owned / part of …, owned from <country> with where FX
+  is likely decided, PE-backed); Bank (the debenture holder and since when, the bankers its accounts name when different,
+  up to two other lenders — its own other names on the register, NatWest's National Westminster / RBS / Lombard etc., not
+  repeated, `sameBank` — facility end, borrowing, cash); FX (the loss or gain with the filing month and the year before,
+  the currency and which way, sales abroad, hedging or none named, accounts kept in another currency, subsidiaries'
+  countries, borrowing abroad; customs records when nothing else shows FX; led by its FX a year when the finder estimated
+  it, "About £3.6m–£7.2m a year (estimate)" — the Full detail has it with its basis); Why now (two at most: a moment, a new FD,
+  buying companies, a PE deal, funding, else the first trigger — the FX loss is already above); Contact (a presented
+  finance contact only); Pitch (the first three products); then his note. **Full detail** (`crmDetail`, the button
+  beside Copy) is the long version: the company
+  and its Companies House number, its industry in the register's own words (`registeredActivity`: its telling
+  sector codes, at most two, named from `src/accounts/sic.js` — UK SIC 2007, 731 codes — "Butter and cheese production
+  (SIC 10512)"; a holding company's from its trading subsidiaries), turnover and growth, staff, latest accounts filed, **who it banks with**
+  (the all-assets debenture holder with its type and date, else the bankers its accounts name), other lenders, facility end,
+  bank borrowing and cash, the FX (loss or gain with the year before, main currency and direction, currencies, sales abroad,
+  hedging or none named, sensitivity, balances, accounts kept in another currency, borrowing abroad, subsidiaries abroad,
+  customs), the owner and chain, private equity, where FX is decided when owned abroad, the finance contact, a new FD,
+  auditor, buying companies, why now, what to pitch, the source and date, then his own note — "Label: value" lines, no links
+  or web addresses anywhere (stripped from his note too), a fact the records don't give left out; built from the page's own
+  facts, nothing from the CRM comes back. Open on the company page (Notes panel), under More detail on cards, and a "For CRM"
+  button beside "✎ Add note" on Today's list, Research harder and Good leads; Copy puts it on the clipboard. The
+  Ownership sample workflow searches its 30 too; logs print "a person" for a person. **Ownership sample** workflow
+  (`scripts/ownership-sample.mjs`, read-only, on a push of its files or by hand): the best 30 leads with each source's
+  answer side by side, for checking by hand.
+- **New leads tab** (Zac, 18 Nov 2026: "make a section which is new leads"; `newLead` / `addedOn` / `NEW_LEAD_DAYS` in
+  `format.js`): every company that joined the lists in the last 3 / 7 / 14 / 30 days (7 by default) — the finder's upload
+  stamps `first_seen`; an FX filings row counts from its filing date — not contacted, not out, UK-in-name and foreign-owned
+  left in their own tabs; highest lead score first, industry filter, Excel export with `added_on`.
+- **Sections and Fresh finds** (Zac, 22 Nov 2026, from the architecture review: ~30 tabs were too many on a phone;
+  `TAB_SECTIONS` in `AccountsApp.jsx`; **reorganised 24 Nov 2026** — "we need to clear up the top of the dash's names,
+  reorganise the leads" — into the five sections he picked, nothing removed): a bar over the tabs — **Daily** (Today's
+  list, Good leads, Send-out, Research harder, Call list, Your day), **Find more** (Fresh finds, New leads, Emerging leads, Job
+  adverts, Niche search, New money, Alerts, Hidden from filters), **Follow up** (Follow-ups due — the sequence steps, the
+  old "Today" tab — Contacted, Email list, Mail list, Email drafts, Outreach), **Learn** (Scoreboard, Niches) and **More**
+  (the Accounts list and its sections, P&L sheet, Best fit, Call now, Call today, Hit list, FX filings, FX losses, Hard to
+  broker, Foreign-owned, UK in name). Renamed for clarity: Today → Follow-ups due, Simplified dash → P&L sheet, Recent FX
+  filings → FX filings, Email generator → Email drafts, the Accounts list's "All" → Accounts list. Tabs show in the
+  order `TAB_SECTIONS` lists them (CSS `order`, `tabOrder`); the section is remembered in the browser (the old ones map
+  across, `OLD_SECTIONS`), and with none remembered the page opens on Daily; a tab opened from elsewhere brings its
+  section. On a phone the bar sticks under the top bar and the tabs scroll sideways. **Fresh
+  finds** (`freshFind` / `FRESH_KINDS` / `QUIET_SOURCES` in `format.js`; FitTiming mode "fresh"): the leads few bankers
+  have seen, not contacted and not marked yet — new on the lists in the last `FRESH_DAYS` (14; a fresh FX filing doesn't
+  count: every bank reads those), found by a job advert / his Niche search / a lookalike / an emerging niche, in a quiet
+  niche, or hidden from the usual filters — with a why-fresh filter, a source filter, Fit first, Excel export with
+  `fresh_because`, and links to Job adverts, Emerging leads and Niche search.
+- **Today's list** (Zac, 22 Nov 2026: "a button … today's list … just the best ranked companies — company name, next to
+  it the Companies House, Google it, check for FD, then small buttons: a tick to add to good leads, an X for not enough
+  revenue, an orange in the middle which is open and a blue which is call list"; `todaysList` / `TODAYS_MARKS` /
+  `markedToday` / `googleCompany` in `format.js`, `TodaysList` in `AccountsApp.jsx`): the first tab of the Daily section
+  (so a phone opens on it) — the best leads by lead score he hasn't marked, `TODAYS_LIST` (25) at a time with "Show 25
+  more": not contacted, no review / verdict / list on it or on any company in its group, not out, no serious reason not
+  to progress, Fit 30+, one per group. Each line: name (company page), industry · turnover · score, the Companies House
+  number (plain text, one tap selects it — Zac, 22 Nov 2026: not a link), "Google it" (the registered name) and "Check for FD" (`googleFd`),
+  **why it's here** instead of the score (Zac, 24 Nov 2026: "why is it giving me the ones rated 54" — the raw score wasn't out
+  of 100: a perfect fit with no news scored about 50, a fresh reason to call took it past 60; now shown out of 100, see Lead score; `whyHere` in `format.js`:
+  the two strongest reasons that say something about this company, not the ones nearly every lead shares — "£859k FX loss
+  (filed 29 Sept), no hedging · Like your good lead Meridian Research"; the score on hover and on the company page; Research
+  harder lines too), then four round buttons —
+  ✓ green Good lead (verdict good), ✕ red **Not enough FX (under £5m a year)** (Not a fit: reason "Not enough FX" from 25 Nov
+  2026, the desk's measure; "Not enough revenue" — reason "Too small" — before, those marks kept and counted as such in
+  Your day), ● orange Open lead (review open),
+  ☎ blue Call list (list call), and (Zac, 23 Nov 2026: "add the buttons current client and owned abroad") ✈ purple Owned
+  abroad (review abroad: to the Foreign-owned tab) and » grey **Skip** (review `skip`; "Skipped" in the Power Automate
+  feed and the Simplified dash, `Skip:` / `Skipped:` heading in the bulk paste). A mark takes the company off and the next
+  moves up; Undo for the last one; "N marked today". **What the marks mean** (Zac, 23 Nov 2026: "if the bank had an open
+  lead or they were using, I just put them as open" —
+  "the skips were either could not find the finance director at all";
+  `markClass` in `format.js`, mirrored by `discover.good_leads`): a **new prospect** — Good lead, Research harder (a good lead
+  with no contact yet) or Added to mine, and nothing else ("the only good ones are the ones I put in good"); **Open lead** — the bank already has something ongoing with them
+  (his own check), not a new prospect; **on a list** with no other mark (call / email / mail) — counted with the already
+  open, not new; **not for us** — Not a fit (Not enough revenue …), Owned abroad; **Skip** — no finance director found, no
+  judgement of the company. Until that day Open lead counted as good and Call list not at all, so the feedback loop and
+  both lookalike searches learned from his first big day's open leads; then for a few hours the call list counted
+  as new (his day read several times its real count); now they learn from his Good leads, Research harder and Added to mine only. **Open
+  marks are kept** (Zac, 23 Nov 2026, asked whether a per-company record of what the bank already works on belongs here:
+  "keep as is"): his own click after his CRM check, nothing copied from the CRM; the site only ever says "Open lead" (never
+  why), the day report counts them and never names them, and the learning uses them only in totals by niche, source and
+  industry. On this tab the freshness strip,
+  alert banner and figures row are left off (Zac, 23 Nov 2026: "when on this page remove the banner at top"), and so is the
+  top bar — logo, Market moves, Event leads, Power Automate feed, Lock ("remove the bar at the top which says fx disco and
+  market events"; a `daily-view` class on the page body, so the sections bar sits at the very top on a phone). The page
+  is **white** (Zac, 23 Nov 2026: "make the page white … the leads today page"): the theme's tokens re-stepped for a light
+  surface under `body.daily-view` (Today's list, Good leads, Research harder and Your day; every other tab stays dark), the mark buttons' hues
+  darkened to 3:1+ on white (dataviz `validate_palette.js --mode light`; each button keeps its own symbol and label).
+  **Your day** (Zac, 23 Nov 2026: "a tracker of what I do each day — the total of leads I've looked through, the good
+  leads, the open ones … like a Spotify Wrapped of the day; the sectors that worked, didn't work"; `src/accounts/wrapped.js`
+  `dayWrap` / `wrapText`, `YourDay` in `AccountsApp.jsx`; the Daily section's last tab, and "Your day so far →" on
+  Today's list): worked out in the browser from his marks' own times — `checks.review_at`, `verdicts.at`, `lists.at`, a
+  contact's touches, a sequence step's date, a note's `at` — so nothing new is stored and nothing from the bank's records
+  is used; a company counts once, on the day of its latest mark (one marked again later moves to that day; an undone mark
+  isn't counted). Shows: leads looked through (the hero figure) with new prospects (good / research harder /
+  added to mine) · already open or on a list (open leads, call / email / mail list) · not for us (not enough revenue / owned abroad / other not-a-fit) ·
+  skipped (no FD found: left out of the rates); the new-prospect rate (new ÷ new + open + not for us); how he marked them;
+  what worked and what didn't land by sector, niche or source (worked: most new; didn't land: 3+ judged and half the day's
+  usual rate or less, with the commonest reason); the best find (highest lead score among the new); his new prospects'
+  and the rest's average score and median size (is the score pointing the right
+  way); pace (first and last mark, leads an hour, busiest hour); calls / emails / LinkedIn ticked in the sequence,
+  companies contacted, notes written; the last 14 days as columns (click one to see that day; a table under it), the
+  working day before, his average day (days marked in the 4 weeks before), best day and streak (days in a row; an empty
+  weekend doesn't break it). Any earlier day by the arrows; "Copy summary" puts the day in a few lines on the clipboard
+  (company names only, no notes or people); "Every company you marked" lists them with their mark and time. **Finish day**
+  (Zac, 23 Nov 2026: "a button … finish day, then it will compile the report and a document with the good lead names I
+  can put on Notion"; a blue button on Today's list — it opens Your day on the report — and on Your day, "Day report" for
+  an earlier day; `dayReport` / `reportMarkdown` / `reportHtml` in `wrapped.js`): one document — the day's summary
+  (looked through, keepers, keeper rate, best and worst sector, best find, hours worked and pace, what else got done,
+  against other days), then every new prospect under its mark (Good leads, Research harder, Added to mine), best rated
+  then best lead score first, each with its Companies House link, website, industry, size, score and his
+  note; then "Not new prospects": not for us by reason and the skips (no FD found — worth another go) with names, and the
+  open leads and the lists counted, never named ("Already open or on a list: 30 (20 open leads, 10 on your call list)"). **Copy for Notion** puts it on the clipboard as formatted HTML with the Markdown as plain text
+  (Notion, email and Teams paste it with headings, bullets and links); **Download (.md)** saves `fx-day-<date>.md` (Notion
+  imports it); **Good leads in Excel** the keepers with mark, company, number, industry, turnover, score, website, note, time
+  marked and Companies House link. Built from the marks like the rest of the page — nothing saved, so any day's report can
+  be made again. **The day in numbers** (Zac, 23 Nov 2026: "really in depth — what type of companies, how many I did,
+  percentages"; `dayWrap(…).depth` → `depthTables` in `wrapped.js`, `DepthTable` in `AccountsApp.jsx`): the same day cut
+  every way, each row with looked at, % of the day, new, open, not for us, skipped and new % (new ÷ new + open + not for
+  us; skips left out) — how he marked them (with % of the day), type of company (`industryOf`), size (`SIZE_BANDS`: under £20m,
+  £20m–£50m, £50m–£100m, £100m–£300m, £300m+, none filed), lead score (`SCORE_BANDS`: does the ranking agree with him),
+  signs of a new prospect (`SIGNALS`: strong FX proof, FX loss £50k+, no hedging named, growing 20%+, £20m–£300m,
+  subsidiaries abroad, PE-backed, hidden from the usual filters, sized by its group — new % with and without, and the
+  difference in points), niches (top 15), where they came from (`leadSource`), hour by hour, and running totals (this
+  week from Monday, this month, all time: days worked, looked at, new, open, new %). The summary leads with the shares
+  ("27 new prospects (8%), 264 already open or on a list (75%) …"), the type of company most looked at, the strongest sign of a new
+  prospect (3+ judged each side) and the best size band. Shown on
+  Your day ("The day in numbers") and in the report as tables (Markdown tables / HTML tables, which Notion pastes as
+  tables); on a phone each table drops its minor columns (`minor`) and the meters so kept % stays in view.
+  **Notes and Research harder** (Zac, 23 Nov 2026: "a button to add notes. And another button which is good lead but no
+  contact info and add it to a research harder section"): every line has "✎ Add note" / "Edit note" (`LineNote`: the
+  company's note, store key `notes`, the same one cards and the company page show; shown under the links once saved), and
+  a yellow **?** button — review `research` (a good lead in the feedback loop, the lookalikes and `discover.good_leads`;
+  "Research harder" in the feed and the Simplified dash; `Research harder:` paste heading). The **Research harder** tab (My
+  Daily section; `researchList` in `format.js`, `ResearchHarder` in `AccountsApp.jsx`): those companies newest mark first,
+  not on a list, not contacted, not out — the same line plus a Google search for finance people on LinkedIn (a search
+  link, never fetched), the note, and ☎ Call list (found a contact), ✕ Not enough revenue, » Skip, ↺ back to Today's list;
+  Excel export with the notes.
+  **Rated good leads and the Good leads tab** (Zac, 23 Nov 2026, after his first big day — 5 good leads a day to 30, "straight
+  off the scanner as opposed to a G Sheet": "when you click the green add to lead button, it will offer me a 1-3 button so I
+  can rank how good it is … on the good lead section we will take the lead and write a description, use key findings that we
+  found in the company, ie the facts say new finance director … a Gemini search dedicated to each lead finding if it's the
+  ultimate parent"). ✓ on Today's list asks "How good?" — 1 ★ worth a call, 2 ★★ good, 3 ★★★ one of the best (`RATINGS`) —
+  and saves Good lead with its `rating` (POST `{company_number, verdict: "good", rating}`; the bulk paste takes `rating` too);
+  a lead put on a list, Research harder or Added to mine is rated on its own (POST `{company_number, rating: 1–3 | null}`:
+  kept on its `verdicts` entry with no verdict, so it isn't a new mark), and re-rating keeps the time it was judged (Your day
+  doesn't move it). Stars beside "Good lead" on cards and the company page. The **Good leads** tab (Daily section, after Today's list, white
+  like Today's list; `goodLeadsList` / `goodMarkOf` / `GOOD_MARKS` in `format.js`, `GoodLeads` in `AccountsApp.jsx`): every
+  new prospect (`markClass` good), best rated then newest, filters by mark and rating, each **written up** (`leadBrief`:
+  rule-based, no AI — a few sentences, "Skylark Charter Services is a transport, logistics & freight business with £48.0m
+  turnover (up 54% on the year before), UK-owned. New finance director: … Its accounts show a £96k FX loss …, USD as its main
+  currency and 62% of sales abroad — and no hedging named.", then the key findings each linked to its filing: size, new
+  finance director, finance contact, FX loss / gain, main currency, hedging, sales abroad, subsidiaries abroad, borrowing in
+  another currency, customs, buying companies, private equity, why now, bank, owner and the chain up to it, where FX is
+  decided, few bankers see it, niche — what the records don't say is left out); **why it's a good lead** on top (Zac, 24
+  Nov 2026: "add a description like why they're a good — ie FX loss things which makes them a good lead"; `whyGood` in
+  `format.js`, rule-based): the FX first — the loss, the year before, hedged or not ("It lost £96k on currency in the accounts
+  it filed on 28 Sept 2026, with no hedging named — the clearest need for forwards."), sales abroad and the currency, the
+  risk figure the accounts give, accounts kept in another currency (else what the filings show) — then why now (new FD,
+  buying companies, private equity, a moment), size and growth, subsidiaries / borrowing abroad, UK-owned or deciding here,
+  hidden from the usual filters and the good lead it's like; nothing the records don't show, so a lead with none shows the
+  brief as before. The card shows it with the brief's first sentence (`about`: who it is) and the key findings; Copy brief, the
+  Excel (`why_good`) and the Finish day report (on screen, Notion copy, .md, its Excel) carry it too; the stars, website,
+  Google / FD / "Who owns it?" links, Copy brief, the note, Excel export (rating, why it's good, brief, key findings, owner). The owner is `ownership(r)`, so the
+  daily owner search's answer shows once it has run — it searches the good leads and only them (`--first good_leads.json
+  --only-first`, Gemini with Google Search, the owner confirmed on the page it cites or by a search of our own). The Finish day report and its Excel carry each new prospect's rating and brief, best rated first.
+  **Top 20** (Zac, 25 Nov 2026: "we also want it to rank top 20 best leads"; `topGoodLeads` / `topGoodScore` / `TOP_GOOD` /
+  `topGoodLine` in `format.js`): the Good leads tab opens on **Top 20** — his good leads not contacted and not out, ranked
+  by points, each with its reason ("Why it's #1: Your rating ★★★ +30 · Score 100 of 100 +40 · UK-owned: … +15 · …"): his
+  stars (★★★ 30 / ★★ 20 / ★ 10; not rated 10, Research harder 5), the lead score out of 100 × 0.4, who owns it and where FX
+  is decided (`ownership` — the accounts, the registers and the morning's owner check — with `financeSeat`'s lean:
+  UK-owned +15, or −10 when its accounts say the group runs treasury; owned abroad but decides in the UK +5; owned abroad,
+  unclear −10; likely run from abroad −25), size for the desk (+10 £20m–£300m or £5m+ FX a year; −10 under £20m with FX
+  under £5m), why now (a recently filed FX loss +10, a new FD +10, else another timely reason +5; at most 20) and a named
+  finance contact +5. A contacted one drops off and the next moves up; Excel with rank, points and why. Rule-based; the
+  weights are logged here to be recalibrated against what he calls. The white Daily pages' gain / loss colours are darker
+  steps of the same blue / red (6.3:1 / 5.8:1 on white).
+- **Weekly gift send-out — the Send-out tab** (Zac, 27 Nov 2026: "pick on Wednesday evening 15 of my good leads and get their registered address; once I enrich, add
+  the contact name"; he chose a dashboard tab over a Notion page; `src/accounts/sendout.js`, `SendOut` in
+  `AccountsApp.jsx`, Daily section, white): from Wednesday 18:00 UK time (`sendoutWeek`, summer time included) the first
+  time the tab opens it freezes the week's batch — 15 of his good leads (`SENDOUT.n`) in the Top 20 order
+  (`topGoodLeads`), none contacted, out, already in a batch (picked or swapped out — `inBatches`), already gifted from
+  the Mail list, and one per group (`sendoutPick`) — saved in the store (key `sendout`, `{batches: [{week, picked_at,
+  companies, skipped?, sent_at?}]}`, company numbers only; GET `?view=sendout`; POST `{sendout: {week, companies}}` —
+  the first save of a week wins, so two devices can't pick two batches — `{sendout_swap: {week, out, in}}` and
+  `{sendout_sent: {week, sent}}`, `applySendout` in `api/accounts.mjs`; a year of weeks kept). The first batch is the
+  week of 2 Dec 2026 (`SENDOUT.firstWeek`, `sendoutLive`: the tab went live after the 25 Nov gifts had gone out by hand);
+  before it the tab shows what it would pick and saves nothing, so no good lead is used up. Each row: the registered
+  office (`registered_address` + `postcode`) split into the Cedar sheet's Address 1 / Address 2 / City / Postcode
+  (`splitAddress`: county and country dropped, a short "Unit 3" joined to its street, CH's repeated premises once) with a
+  flag when it's probably not where the team works (`addressFlags`: care of someone, a PO box, no address, or a postcode
+  where `SENDOUT.sharedMin` (40)+ companies are registered — an accountant's or a registered-office service; 26 Nov 2026
+  two of fifteen hand-picked addresses were wrong). The count comes from the nightly pass over the register
+  (`bulk.scan(registry=…)` counts companies per postcode → `enrich_tracked`'s `postcode_companies` → `rank-leads.mjs`
+  saves those at 40+ as `leads/ranked.shared_of`). First / Last name boxes for the names he finds in Cognism — kept in
+  that browser tab only (sessionStorage), never sent to the site: what Cognism returns stays there. Swap takes a company
+  out (never picked again) and brings in the next best; Mark gifts sent dates the batch; the Cedar sheet exports the 12
+  columns (`CEDAR_COLUMNS`, `cedarRow`) with each card's message filled ({first_name}, {team} — `teamName`, the company
+  as people say it, Topco / Bidco dropped — {owner_first}; editable per row). His own name, email, phone, the gift and
+  the message template are kept on his device (localStorage), never in the repo or the store.
+- **Simplified dash tab** (Zac, 20 Nov 2026: "company name, CH number, type of company, P&L sheet style … change nothing
+  in how it works, just how it looks"; `SIMPLE_COLUMNS` in `format.js`, `SimpleDash` in `AccountsApp.jsx`, the Sheet's
+  own `SheetView` with other columns): the Accounts list's leads (not contacted, not out — nothing re-scored), best lead
+  score first, as a P&L-style grid — Company, CH number, Type of company (`industryOf`), Turnover, Prior year, Growth,
+  Cost of sales, Gross profit (turnover − cost of sales, only when both filed), Gross margin, FX gain/loss, Cash, Bank
+  borrowing, Net assets, Staff, Score; blanks where the accounts don't say; search, type-of-company filter, sortable
+  headers, Excel export of what's shown. **Status buttons** on each row (Zac, 20 Nov 2026: "add a button, open lead, added
+  to mine and owned abroad"; `REVIEW_BUTTONS`, POST `{company_number, review: "open" | "mine" | "abroad" | null}`, kept
+  in the `checks` store item beside the CRM tick as `review` + `review_at` — his own click, no reason kept): one at a time, beside the CH number (Zac, 20 Nov 2026: "put the buttons next to the ch number and when i click
+  the button take it off the main sheet and put it on its own list"; `SheetView`'s `actions.after`). The dash opens on **To
+  check** (nothing marked); a button moves the company to its own list — **Open lead / Added to mine / Owned abroad** tabs
+  with counts, each exported on its own; clicking the lit button sends it back to To check. **Owned abroad** also puts the
+  company in the Foreign-owned tab and out of the Accounts list.
+- **Power Automate feed** (Zac, 21 Nov 2026: "take all of the accounts in our site and we'll check them all" — his CRM
+  check runs in a Power Automate flow at the bank): GET `/api/feed?key=…` (`api/feed.mjs`, `functions/api/feed.js`) — every lead on
+  the site, flat, best lead score first: the daily ranking's `feed/all` (`ranking.js` `feedRows`, saved by
+  `rank-leads.mjs`: Accounts list + FX filings companies, lead score / fit / now, niche, industry, SIC, turnover, postcode,
+  website) then the Emerging leads companies not in it, each with its status from the page's own marks (`statusOf`:
+  Contacted / Open lead / Added to mine / Owned abroad / Good lead / Not a fit / To check); ruled-out leads left out unless
+  `include_out=1`; `status=To check` (or `to-check`) keeps one status, so a flow loops over `body('HTTP')?['rows']` with no Parse JSON / Filter array; `offset` / `limit` (≤ 20,000, `next_offset`), `format=csv`. **Its own read-only key**, never the
+  Accounts password: `feedKey` = HMAC of the password and the store's `feed/salt`; the page's **Power Automate feed**
+  button (`FeedButton`, GET `?view=feedkey`) shows the URL to paste into the flow's HTTP step, and **New key** (POST
+  `{feed_key}`) retires the old one. Data only goes out: nothing from the CRM comes back through it.
+- **Key points** (Zac, 16 Nov 2026: "the key points on the cards need to be summarised — looks like a lot of info"):
+  `keyPoints` in `format.js` / `KeyPoints` — at most four one-line points on every Accounts and FX filings card and at
+  the top of the company page: Why now (`timelyReason`, else "a good fit to work in the sequence"), FX (loss, own
+  currency, forwards / no hedging named, share of sales abroad — else the customs record), Decides (`financeSeat`;
+  "UK-owned", PE sponsor), Pitch (the first two of `pitchLine`), plus Score / Fit / Now. The FX strip, score breakdown,
+  chips, call prep and notes editor sit behind "More detail" (a saved note stays shown).
+- **Call today tab** (Accounts page, first tab; `callToday` / `CALL_RULES` in `format.js`): the day's 25 across the
+  Accounts list and the Recent FX filings list (its candidates precomputed at save as `filings/calls`, `filingsCalls`
+  in `api/accounts.mjs`, GET `/api/accounts?view=calls`): turnover £20m–£300m (filed or group) or £5m+ FX a year under
+  £20m (`deskSized`), filed FX proof 50+, not
+  qualified Out, and an FX loss of £50k+ in accounts filed in the last 6 months or a trigger; confirmed finance
+  contacts first, then likely, then "ask for the FD", each by FX proof (owned abroad lower) + 30 for the loss + 15 for
+  a trigger. Every pick lists why; Contacted drops it and the next moves up; CSV export. Every CSV export (Accounts,
+  FX losses, Call today) starts with `company_and_fd` (`companyAndFd`): "ACME LIMITED – Jane Smith, Finance
+  Director", or "ACME LIMITED – ask for the Finance Director" — one cell to copy. "Export for Cognism" (Accounts, Call today, FX
+  losses; `cognismRow` / `COGNISM_FIELDS` in `format.js`): company, domain, company number, postcode, the presented
+  finance contact split into first / last name with job title and a linkedin.com/in URL found by the searches, else
+  the role to find — the columns Cognism's upload matches on, with plain headers ("First Name", "Website") and blank
+  Email / Direct Phone / Mobile / Notes columns to fill in. Every export is an Excel file (`apps/web/src/accounts/xlsx.js`,
+  no library: one sheet, bold frozen header with a filter, text as text — nothing runs as a formula, company numbers
+  keep their leading zero — figures as numbers), Nov 2026: a CSV opened in one column and garbled £ / – / ✓. Zac enriches it in Cognism on the bank's licence; what
+  Cognism returns stays there and is never loaded back into this system.
+- **FX losses tab** (Accounts page; the "Recent FX loss" figure at the top opens it; Contacted button and CSV export
+  with each company's email draft; `lossRows` / `filterLosses` / `sortLosses` in `format.js`): every company whose
+  latest accounts show an FX loss — the main list's (finance contact, company page) and the Recent FX filings list's
+  not on it yet (`filings/losses`, written by `filings-store.mjs put` with `filingsLosses`, GET
+  `/api/accounts?view=losses`) — biggest first; filters for size (£50k+ by default), a £20m–£300m button (filed or group turnover in the core band; a size estimate alone doesn't count — `inCoreBand`), filed in the last 6 months, no
+  hedging named in the accounts, worse than last year; sorts by loss, share of turnover, newest, growth. Each loss links
+  to its accounts; figures the sense checks cleared never appear; contacted companies stay in the Contacted tab.
+- **Email generator** (`apps/web/src/accounts/email.js`; the Accounts page's "Email generator"
+  tab: the cards stay as they are, and "Email generator →" at the foot of each card — accounts,
+  filings and the company page — takes the company there, newest first, its draft in an editable
+  box with Copy / Reset / Remove, kept in that browser; also the `email_draft` CSV column): Investec's master
+  cold email, filled from the company's filings. Only the first two paragraphs change —
+  first name (a presented finance contact, never a Guess or an initial), the company's
+  name shortened naturally, regions abroad from the turnover note (else places from the
+  currencies in the accounts), the currency pair (main currency unless only the niche's
+  default, forwards, currencies in the accounts, regions), and the opening of the second
+  paragraph (paying overseas suppliers / sales from overseas / trading activity). The
+  Investec paragraph, the Tuesday-or-Thursday ask and the sign-off never change. Golden
+  rule: researched, not invasive — forwards, lenders, borrowings and FX gains guide the
+  hook but are never quoted back; what the filings can't support stays a [placeholder]
+  ("Fill in: …"), and the draft says where each filled part came from. Nothing is sent. The tab's companies and
+  edits are kept on the site (store key `emails`, POST `{company_number, email: {row} | {text} | null}`, at most
+  `EMAILS_MAX`), so they follow Zac across devices; drafts from before (this browser's storage) moved over once.
+- **Look** (Nov 2026: "clean dark theme, Google-Sheet professional vibe, finances Zint-style"): neutral dark greys,
+  gridlines, flat panels, tabular figures (the theme block at the end of `CSS` in `AccountsApp.jsx`). The Accounts list
+  defaults to a **Sheet** — a dense sortable grid (`SHEET_COLUMNS` in `format.js`: company, turnover, growth, FX proof,
+  FX gain/loss, currencies, how they do FX, finance contact, grade, bank, trigger; sticky header and company column,
+  row numbers) — with a Cards toggle (remembered in the browser). The company page leads with **finance charts**
+  (`FinanceCharts`: size on a £1m–£1bn log scale with the £20m–£300m band shaded, turnover this year v last, sales by
+  region, FX gain/loss this year v last on the diverging blue/red pair, balance sheet) — plain SVG, every bar labelled
+  and titled; colours validated for the dark surface (dataviz skill).
+
+## The /moves page
+
+
+Official ECB reference rates → the pound's moves against each currency
+(1d/1w/1m/3m), material moves flagged (`MOVE_RULES`), "per 1m" impact
+(arithmetic on official rates). The `/moves` page adds the event engine's
+recent events for the pair ("why it moved", read-only from `events.json`)
+and, behind the Accounts password, the accounts each move hits with a call
+line. Workflow `fx-market-moves.yml`; data in the private KV store behind
+`/api/market`. No AI; doesn't touch the company finder or the event engine.

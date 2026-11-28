@@ -5,7 +5,7 @@
 // public). `--numbers` prints just the sample's company numbers (comma-separated), for the owner search to look up;
 // a third argument, owners.json (tools/owner_search.py), adds the web search's answer.
 import { readFile } from "node:fs/promises";
-import { FILINGS_KEY, KEY, NICHES_KEY, RANKED_KEY, STORE, filingsMonthKey } from "../api/accounts.mjs";
+import { FILINGS_KEY, KEY, NICHES_KEY, RANKED_KEY, STORE, filingsMonthKey, readList } from "../api/accounts.mjs";
 import { ownershipOf, OWNERSHIP_LABEL } from "../src/accounts/control.js";
 import { rankLeads } from "../src/accounts/ranking.js";
 import { openStore } from "./store.mjs";
@@ -19,7 +19,8 @@ const count = Number(countArg) || 30;
 let gleif = {};
 try { gleif = JSON.parse(await readFile(gleifPath, "utf8")).companies || {}; } catch { console.log("No LEI file — LEI register column empty"); }
 const store = await openStore(STORE);
-const [list, index, niches, ranked] = await Promise.all([KEY, FILINGS_KEY, NICHES_KEY, RANKED_KEY].map((k) => store.get(k, "json")));
+const [list, index, niches, ranked] = await Promise.all([KEY, FILINGS_KEY, NICHES_KEY, RANKED_KEY]
+  .map((k) => (k === KEY ? readList((key) => store.get(key, "json")) : store.get(k, "json"))));
 let filingRows = index?.rows || [];
 for (const { month } of index?.months || []) filingRows = filingRows.concat((await store.get(filingsMonthKey(month), "json"))?.rows || []);
 const listRows = list?.rows || [];

@@ -58,12 +58,29 @@ on:
 
 # One run at a time; a run that starts while another is going waits for it rather than cancelling it
 # (GitHub's schedule fires hours late, so runs overlapped and the later one killed the earlier one's work).
+# a run by hand with a small max_enrich is a test: labelled so it never stands in for the nightly run (gate.yml)
+run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.max_enrich != '' && format('FX company finder (test, {0})', inputs.max_enrich) || 'FX company finder' }}
+
 concurrency:
   group: fx-company-finder
   cancel-in-progress: false
 
 jobs:
+  # GitHub starts the 19:43 schedule hours late; the clock (apps/web/clock/worker.mjs) starts it on time. A late
+  # scheduled start is skipped when a full run went through in the last 16 hours (gate.yml).
+  gate:
+    permissions:
+      actions: read
+    uses: ./.github/workflows/gate.yml
+    with:
+      workflow: fx-company-finder.yml
+      hours: 16
+      events: workflow_dispatch
+      exclude: test
+
   find:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 240
 

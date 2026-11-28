@@ -68,7 +68,20 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # GitHub starts the 05:00 schedule hours late; the clock (apps/web/clock/worker.mjs) starts it on time. A late scheduled
+  # start is skipped when a run went through in the last 16 hours (gate.yml).
+  gate:
+    permissions:
+      actions: read
+    uses: ./.github/workflows/gate.yml
+    with:
+      workflow: discovery.yml
+      hours: 16
+      events: workflow_dispatch
+
   discover:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90   # a normal run takes 25-75 min; a run stuck out of memory used to burn 3-4 hours
     permissions:

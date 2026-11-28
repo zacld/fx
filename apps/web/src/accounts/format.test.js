@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FIT, ukNamed, industryOf, peBackedOf, outreachPlan, letterAddressee, timelyReason, accountsMoments, fade, movesByCurrency, ownCurrency, setKnownSignals, appointedIso, leadLine, leadScore, nicheTiers, withLeadScores, parseMoney, regionBars, sizePosition, turnoverYears, cognismCsv, cognismRow, ukArmName, cognismCompanyRows, setKnownSites, setKnownGroups, collapseGroups, domainOf, splitName, checklistLine, leadChecklist, reasonsNotToProgress, callToday, companyAndFd, searchBlocked, inCoreBand, searchAllowance, statusLines, filterLosses, hedgingNamed, lossGrew, lossRows, sortLosses, askFor, monthLabel, chCompanyUrl, isGroupFiling, turnoverSearch, filedWhen, filingRow, filterFilings, sortFilings, bankUrl, companyPath, fxFacts, fxGroup, contactClues, contactGroup, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, factUrl, filterRows, fxLine, fxShare, googleFd, hasConfirmedFd, isFinanceDirector, isNew, money, sortRows, toCsv, wallet , lookalike, addedOn, newLead, SIMPLE_COLUMNS, leadSource, reviewLearnings, leadScore, overseasOps, markClass, goodLeadsList, ratingOf, stars, leadBrief, todaysList, whyHere, score100, setScoreScale, recentFxLoss, byRecentLoss, whyGood, leadBrief, fxSizeOf, fxSizeLine, deskSized, fxBigEnough, fxLikelyBig, TODAYS_MARKS, topGoodLeads, topGoodScore, topGoodLine, TOP_GOOD, filedLabel, filedOnIn } from "./format.js";
 
 const rows = [
-  { rank: 1, section: "Core", company_name: "L.J. FAIRBURN AND SON LIMITED", finance_contact: "Alan Metcalfe",
+  { rank: 1, section: "Core", company_name: "L.J. FAIRBURN AND SON LIMITED", finance_contact: "Sam Whitfield",
     finance_contact_role: "Finance Director", finance_contact_confidence: "Confirmed", turnover_gbp: "116362737",
     fx_wallet_low_gbp: "43700000", fx_wallet_high_gbp: "94400000", currency_pairs: "GBP/EUR|GBP/USD",
     triggers: "HSBC facility from 2022-10 — renewal is near" },
@@ -373,7 +373,7 @@ describe("Call today", () => {
     expect(callToday([held], [], { today })).toEqual([]);
   });
   it("exports the columns Cognism matches on", () => {
-    expect(splitName("Mr Alan James Metcalfe")).toEqual({ first: "Alan", last: "Metcalfe" });
+    expect(splitName("Mr Samuel James Whitfield")).toEqual({ first: "Samuel", last: "Whitfield" });
     expect(domainOf("https://www.acme.co.uk/about")).toBe("acme.co.uk");
     const row = cognismRow({ ...list[0], website: "www.loss.co.uk", postcode: "LS1 4AP", finance_contact_linkedin: "https://uk.linkedin.com/in/jane-smith" });
     expect(row).toMatchObject({ company_name: "LOSS LTD", domain: "loss.co.uk", first_name: "Jane", last_name: "Smith", job_title: "Finance Director",
@@ -658,7 +658,7 @@ describe("Outreach plan", () => {
 });
 
 describe("From Zac's first review (16 Nov 2026)", () => {
-  it("lifts a Global Charter-like lead: growing fast, an FX loss with no hedging named, a new lender", () => {
+  it("lifts a lead like the best one so far: growing fast, an FX loss with no hedging named, a new lender", () => {
     const gc = { company_number: "G1", turnover_gbp: "46800000", turnover_growth: "+54%", fx_gain_loss_gbp: "-96000", filed_fx_score: 65,
       triggers: "new charge to Bpce Equipment Solutions UK Limited (2026-03) — new borrowing or a new bank" };
     const s = leadScore(gc, { today: new Date("2026-11-16T12:00:00Z") });
@@ -804,12 +804,12 @@ describe("good leads: rating and the written brief", () => {
   });
 
   it("writes the brief from the company's own records — a new finance director first — and leaves out what they don't say", () => {
-    const r = { company_name: "GLOBAL CHARTER SERVICES LIMITED", company_number: "01234567", sic_codes: ["51102"], turnover_gbp: 48e6, turnover_growth: "+54%",
+    const r = { company_name: "SKYLARK CHARTER SERVICES LIMITED", company_number: "01234567", sic_codes: ["51102"], turnover_gbp: 48e6, turnover_growth: "+54%",
       fx_gain_loss_gbp: -96000, fx_gain_loss_prior_gbp: 12000, accounts_filed_on: "2026-10-12", main_currency: "USD", currency_source: "currency named in accounts",
-      overseas_turnover_share: "62%", subsidiaries_abroad: "Poland (sales), India", ultimate_parent: "GLOBAL CHARTER HOLDINGS LIMITED", ultimate_parent_country: "England",
+      overseas_turnover_share: "62%", subsidiaries_abroad: "Poland (sales), India", ultimate_parent: "SKYLARK CHARTER HOLDINGS LIMITED", ultimate_parent_country: "England",
       lead_flags: { newFd: true, fdWhy: "New finance director: Jane Smith appointed 3 Sep 2026" }, accounts_url: "https://example.org/accounts" };
     const b = leadBrief(r);
-    expect(b.text).toBe("Global Charter Services is a transport, logistics & freight business with £48.0m turnover (up 54% on the year before), UK-owned. "
+    expect(b.text).toBe("Skylark Charter Services is a transport, logistics & freight business with £48.0m turnover (up 54% on the year before), UK-owned. "
       + "New finance director: Jane Smith appointed 3 Sep 2026. Its accounts show a £96k FX loss (filed 12 Oct 2026), USD as its main currency and 62% of sales abroad"
       + " — and no hedging named. Also: subsidiaries in Poland, India.");
     expect(b.facts.map((f) => f.label)).toEqual(["Size", "New finance director", "FX loss", "Main currency", "Hedging", "Sales abroad", "Subsidiaries abroad", "Owner"]);
@@ -825,8 +825,8 @@ describe("Today's list: why it's here", () => {
   it("gives the strongest reasons that say something about this company, not the ones every lead shares", () => {
     const r = { lead_parts: [["Strong FX proof in its filings (60)", 20, "fit"], ["FX loss of £859k", 30, "fit"], [`… in accounts filed 29 Sept ${year}`, 10, "timing"],
       ["FX loss with no hedging named — the clearest need", 10, "fit"], ["Turnover £20m–£300m", 10, "fit"],
-      ["Like your good lead BASIS RESEARCH GROUP HOLDINGS LIMITED (industry, size band)", 8, "fit"], ["Your checks: 33% of X leads were new prospects", 8, "fit"]] };
-    expect(whyHere(r)).toEqual(["£859k FX loss (filed 29 Sept), no hedging", "Like your good lead Basis Research"]);
+      ["Like your good lead MERIDIAN RESEARCH GROUP HOLDINGS LIMITED (industry, size band)", 8, "fit"], ["Your checks: 33% of X leads were new prospects", 8, "fit"]] };
+    expect(whyHere(r)).toEqual(["£859k FX loss (filed 29 Sept), no hedging", "Like your good lead Meridian Research"]);
   });
   it("puts a new finance director first and shortens what it can", () => {
     const r = { lead_parts: [["Niche: Clothing importers (12% of its companies prove FX)", 15, "fit"], ["New finance director: Jane Smith appointed 3 Sep 2026", 20, "timing"],
@@ -882,20 +882,20 @@ describe("Call list: recent FX loss first (Zac, 24 Nov 2026)", () => {
 });
 
 describe("Why it's a good lead (Zac, 24 Nov 2026)", () => {
-  const base = { company_number: "09000001", company_name: "GLOBAL CHARTER SERVICES LIMITED", sic_codes: ["51102"] };
+  const base = { company_number: "09000001", company_name: "SKYLARK CHARTER SERVICES LIMITED", sic_codes: ["51102"] };
   it("leads with the FX loss and whether anything hedges it, then the rest of its reasons", () => {
     const r = { ...base, fx_gain_loss_gbp: "-96000", fx_gain_loss_prior_gbp: "12000", accounts_filed_on: "2026-09-28", overseas_turnover_share: "62%",
       main_currency: "USD", currency_direction: "Sells (exporter)", currency_source: "currency named in accounts", turnover_gbp: "48000000", turnover_growth: "+54%",
       subsidiaries_abroad: "Poland (sales), India", lead_flags: { newFd: true, fdWhy: "New finance director (Jane Smith appointed 3 Nov 2026)" },
-      lead_parts: [["Like your good lead BASIS RESEARCH GROUP HOLDINGS LIMITED (Professional services)", 8, "fit"]] };
+      lead_parts: [["Like your good lead MERIDIAN RESEARCH GROUP HOLDINGS LIMITED (Professional services)", 8, "fit"]] };
     const w = whyGood(r);
     expect(w.reasons[0]).toBe("It lost £96k on currency in the accounts it filed on 28 Sept 2026, after a £12k gain the year before, with no hedging named — the clearest need for forwards.");
     expect(w.reasons[1]).toBe("62% of its sales are abroad and it sells in USD.");
     expect(w.reasons[2]).toBe("New finance director (Jane Smith appointed 3 Nov 2026) — the moment to review how it handles FX.");
     expect(w.text).toContain("Turnover £48.0m, up 54% on the year before — its currency needs grow with it.");
     expect(w.text).toContain("Subsidiaries in Poland, India — money moving across borders.");
-    expect(w.reasons.at(-1)).toBe("Like your good lead Basis Research.");
-    expect(leadBrief(r).about).toMatch(/^Global Charter Services is /);
+    expect(w.reasons.at(-1)).toBe("Like your good lead Meridian Research.");
+    expect(leadBrief(r).about).toMatch(/^Skylark Charter Services is /);
   });
   it("a hedged company: a competing quote; a worse loss than last year says so", () => {
     expect(whyGood({ ...base, fx_forwards: "to purchase US$5.2m", main_currency: "USD", currency_source: "forward contracts", turnover_gbp: "80000000" }).reasons)

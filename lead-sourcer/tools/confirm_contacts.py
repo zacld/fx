@@ -57,7 +57,7 @@ def main() -> None:
     parser.add_argument("--csv-out", help="Also write the confirmed rows to this CSV file")
     parser.add_argument("--top", type=int, help="Only the first N companies checked in full")
     parser.add_argument("--show", action="store_true", help="Print each company's result (names included)")
-    parser.add_argument("--match", help="Only companies whose name contains this text, e.g. --match fairburn")
+    parser.add_argument("--match", help="Only companies whose name contains this text, e.g. --match brightwell")
     parser.add_argument("--debug", action="store_true", help="Print what each search returned (engine, titles, sites)")
     parser.add_argument("--check-providers", action="store_true",
                         help="First, one test search per configured search API, to show which keys work")

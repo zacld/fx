@@ -11,9 +11,9 @@ the next takes over. Only the search engine's own result titles and
 snippets are read — linkedin.com is never fetched, nothing is logged in,
 no emails or phone numbers are kept. Finance people are taken from:
 
-  - LinkedIn profile results: "Alan Metcalfe - Finance Director at LJ Fairburn & Son Limited";
+  - LinkedIn profile results: "Sam Whitfield - Finance Director at LJ Brightwell & Son Limited";
   - any other result naming someone with a finance title next to the
-    company: board pages ("Finance Director Chris Boyle"), news, org charts
+    company: board pages ("Finance Director Chris Hale"), news, org charts
     ("Bhavesh Dobariya (Finance Director)").
 
 Ideas borrowed from browser-search (MIT, fangsylar-pixel): several query
@@ -54,7 +54,7 @@ LINKEDIN = "LinkedIn profile"
 # Our name on every API request. Some APIs sit behind Cloudflare, which refuses Python's default client name with a bare 403.
 USER_AGENT = "fx-lead-sourcer/1.0 (+https://github.com/zacld/fx)"
 _FORMER = re.compile(r"\b(former|formerly|ex-|previously|retired|available immediately|open to work)\b", re.I)
-# Non-finance roles, so a pick shown as "Chris Craven. Managing Director" can be ruled out.
+# Non-finance roles, so a pick shown as "Chris Dalton. Managing Director" can be ruled out.
 _ROLE = (r"Managing Director|Chief Executive(?: Officer)?|CEO|Chief Operating Officer|COO|Chair(?:man|woman)?|"
          r"Founder|Owner|(?:Sales|Operations|Commercial|Purchasing|Accounts|HR|People|Marketing|Trading|Technical) "
          r"Director|Director")
@@ -358,7 +358,7 @@ def _norm(text: str) -> str:
 def company_phrases(company_name: str) -> list[str]:
     """
     How the company's name is written in a search result, normalised:
-    "L.J. FAIRBURN AND SON LIMITED" -> ["lj fairburn"]; "NATCO FOODS LIMITED"
+    "L.J. BRIGHTWELL AND SON LIMITED" -> ["lj brightwell"]; "NATCO FOODS LIMITED"
     -> ["natco foods"]; "FORREST FRESH FOODS LIMITED" -> ["forrest fresh foods", "forrest fresh"].
     """
     words = _norm(re.sub(r"\([^)]*\)", " ", company_name)).split()
@@ -395,7 +395,7 @@ def mentions_company(text: str, company_name: str, url: str = "") -> bool:
 
 
 def _own_site(url: str, phrases: list[str]) -> bool:
-    """The website's name holds the company's ("brindisa.com"; "fairburnseggs.co.uk" for LJ Fairburn)."""
+    """The website's name holds the company's ("brindisa.com"; "brightwellseggs.co.uk" for LJ Brightwell)."""
     host = re.sub(r"[^a-z0-9]", "", _site(url).split(".")[0]) if url else ""
     if not host or _site(url) == "linkedin.com":
         return False
@@ -405,7 +405,7 @@ def _own_site(url: str, phrases: list[str]) -> bool:
 
 
 def plain_name(company_name: str) -> str:
-    """"L.J. FAIRBURN AND SON LIMITED" -> "L.J. Fairburn And Son" (as a person would type it)."""
+    """"L.J. BRIGHTWELL AND SON LIMITED" -> "L.J. Brightwell And Son" (as a person would type it)."""
     name = re.sub(r"[\s,.]*\b(LIMITED|LTD|PLC|LLP)\.?$", "", company_name.strip(), flags=re.I)
     return name.title() if name.isupper() else name
 
@@ -445,7 +445,7 @@ def queries_for(company_name: str) -> list[str]:
 
 
 def split_title(title: str) -> tuple[str, str]:
-    """"Alan Metcalfe - Finance Director at LJ Fairburn | LinkedIn" -> ("Alan Metcalfe", "Finance Director at LJ Fairburn")."""
+    """"Sam Whitfield - Finance Director at LJ Brightwell | LinkedIn" -> ("Sam Whitfield", "Finance Director at LJ Brightwell")."""
     title = re.sub(r"\s*[|\-–—]\s*LinkedIn\s*$", "", title.strip(), flags=re.I)
     parts = re.split(r"\s+[-–—|]\s+", title, maxsplit=1)
     return (parts[0].strip(), parts[1].strip()) if len(parts) == 2 else (title, "")
@@ -473,7 +473,7 @@ def _title_near_company(text: str, company_name: str) -> str:
 def clean_person(name: str, company_name: str) -> str:
     """
     The person's name from the words next to a title, or "" if it isn't one:
-    letters after the name dropped ("Ron Wall, MBA"), cut at a full stop
+    letters after the name dropped ("Ray Holt, MBA"), cut at a full stop
     ("Ratnesh Bagdai. Linton"), the company's or headline words in front
     dropped ("Drinks Gordon Wallace"), and anything still containing a
     non-name word rejected ("IPO Divisional", "Vice President").
@@ -482,7 +482,7 @@ def clean_person(name: str, company_name: str) -> str:
     words: list[str] = []
     for w in name.replace(",", " ").split():
         if people._QUALIFICATION_RE.fullmatch(w.strip("-–(),")) or w.startswith(("-", "–")):
-            continue  # "Himanshu Gandhi -FCCA"
+            continue  # "Arjun Mehta -FCCA"
         if w.endswith(".") and len(w.strip(".")) > 1:
             words.append(w.strip("."))
             break
@@ -491,12 +491,12 @@ def clean_person(name: str, company_name: str) -> str:
     company = {w.upper() for w in _norm(company_name).split()}
     while words and ({_norm(words[0]).upper(), _norm(words[0]).upper().removesuffix("S")} & company
                      or words[0].strip(".").upper() in _NOT_PERSON | people._NOT_NAME):
-        words.pop(0)  # "Fairburn's Eggs", "Photo' Chris Boyle"
+        words.pop(0)  # "Brightwell's Eggs", "Photo' Chris Hale"
     half = len(words) // 2
     if half and len(words) % 2 == 0 and words[:half] == words[half:]:
         words = words[:half]  # "Jim Rowan Jim Rowan"
     if any(w.strip(".").upper() in _NOT_PERSON for w in words) or (words and len(words[-1].strip(".")) == 1):
-        return ""  # a non-name word, or a surname cut to an initial ("Malinka I.")
+        return ""  # a non-name word, or a surname cut to an initial ("Petra K.")
     name = " ".join(words)
     return name if _plausible_name(name) else ""
 
@@ -595,7 +595,7 @@ _NOT_OWN_SITE = ("linkedin.", "company-information.service.gov.uk", "companiesho
 def own_sites_in_cache(company_name: str, limit: int = 2) -> list[str]:
     """
     The company's own web addresses seen in its cached search results (no search is made): only a site whose name
-    holds the company's ("fairburnseggs.co.uk"), never a directory, registry or social site — a stockist's page that
+    holds the company's ("brightwellseggs.co.uk"), never a directory, registry or social site — a stockist's page that
     merely names the company would pass the website check and give us its staff. For the website step to try before
     guessing from the name ("https://host/"); the site must still show the company's number or name.
     """

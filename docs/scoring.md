@@ -1,0 +1,261 @@
+# Lead score, ranking and learning from Zac's marks
+
+How every lead is scored, grouped, owned and qualified (`apps/web/src/accounts/format.js`, `control.js`, `ranking.js`, `scripts/rank-leads.mjs`), and how his marks steer it. The weights are logged here to be recalibrated against what he takes.
+
+- **Lead score** (Zac's steer, 10 Nov 2026: "recent, FX loss, nice industry, new FD, has subsidiaries — extra points";
+  `leadScore` / `LEAD_POINTS` / `leadLine` / `withLeadScores` in `format.js`): points, each with its reason — strong
+  filed FX proof 20 (some 8), FX loss £50k+ 20 (£250k+ 30) and +10 when those accounts were filed in the last 6 months,
+  accounts filed in the last 90 days 10, new on the list 5, the company's niche by its measured tier (15 / 8 / 3,
+  `nicheTiers` from `niches/stats`), a new finance director 20 (an Alerts `new_fd` / `news_fd` in the last 120 days or
+  a trigger naming one), another change 10 (owner, charges), expanding abroad in the news 8, hiring for treasury / FX 5,
+  subsidiaries abroad 10, £20m–£300m 10 (or likely £5m+ FX a year under £20m — see Target), no hedging named 5, owned abroad −10, a name ending in UK / (UK) / U.K. /
+  (GB) −10 (Zac, 13 Nov 2026: "obviously got an overseas owner" — `ukArmName`; not on top of owned abroad, and not when
+  the register shows only people as owners). GET `/api/accounts?view=signals` gives
+  the page the niche tiers and each company's recent alerts. The Accounts list sorts by it by default ("Lead score"),
+  the Sheet has a Score column, cards and Call today show the breakdown, the company page a "Why it ranks" panel, and
+  the exports carry `lead_score` / `lead_reasons`. Call today orders its picks by it. **Fit and Timing** (Zac, 15 Nov 2026: "do the fit and timing split"):
+  each reason counts in **Fit** (the right company — FX proof, the FX loss's size, niche, £20m–£300m, subsidiaries abroad,
+  no hedging named, PE-backed, owned abroad / UK-arm name −; 0–100, `lead_fit`) or **Timing** (why now — the loss filed
+  lately, just filed, new on the list, new FD, deals, funding, owner, moments, currency moved, triggers, news, hiring, the
+  hit-list combo; 0–100, `lead_timing`); an insolvency hold-off stays a stop. `lead_score` = 20 + 0.3 × Fit + 0.3 × Timing
+  (0.5 × Timing until 22 Nov 2026 — the second recalibration below) when Fit ≥ `FIT.min` (30), else Fit ÷ 2 — so good fits rank on timing and news never lifts a poor fit above them.
+  **The score shown is out of 100** (Zac, 24 Nov 2026: "so it's impossible for a lead to be 100?" — the sum above tops out
+  at 89, the best real lead was 68 and only 49 of 8,789 scored 60+; he chose this scale): `score100` in `format.js`, where a
+  lead stands among every lead ranked — the share of the others it scores at or above, so the best reads 100 and 95 is the
+  top 5% — set from every lead's `lead_score` (`setScoreScale`: the page once it has them all, `rank-leads.mjs` for the
+  feed's `score` column and the verdict bands); marks don't change the scale, so a lead's number stays put as he works the
+  list. The ranking underneath (`lead_score`, its sorting, thresholds, the database and the feed's `lead_score`) is
+  unchanged. Shown everywhere a score is (Sheet, P&L sheet, cards, key points, the company page's "Why it ranks: score N of
+  100", Good leads, Outreach, the exports, Your day's score bands 95–100 / 90–94 / 75–89 / 50–74 / under 50, the Niches tab's
+  average); with no scale (a test) the raw score shows.
+  Tabs **Best fit** (Fit 30+, by Fit) and **Call now** (Fit 30+ with Timing > 0, by Timing), each with its half's
+  reasons, an industry filter and Excel export; Sheet columns Fit / Now; exports `lead_fit` / `lead_timing`. The Niches
+  tab's "Fit 60+" counts leads by Fit. The weights are logged here to be
+  recalibrated against what Sales takes. **First recalibration — Zac's review of ranks 35–77 (16 Nov 2026)**: his best
+  lead so far ranked 77th (growing fast, a USD loss, no hedging named, a new equipment-finance lender),
+  so Fit adds growth 20%+ 10 / 40%+ 15 (`growth`, `fastGrowth`) and an FX loss with no hedging named 10 (`lossNoHedge`),
+  and a new charge (new borrowing / a new lender) counts 15 in Timing (`newLender`, a plain change stays 10); a **"Like
+  your best lead"** filter (`lookalike`: UK-owned, £20m–£100m, FX loss £50k+, no hedging named, still growing). The same
+  review: many were already being worked by the bank (not detectable from public records; recorded only as his own
+  Open lead mark, see What the marks mean), several were owned abroad though marked UK-owned (what the owner search fixes), and holding companies (Topco, Holdings)
+  were labelled "Finance & insurance" from their holding-company sector code. **Second recalibration — Zac's review of
+  22 Nov 2026** (the leads he took into his book, against the top 300 by lead score; aggregates only — his Open lead
+  marks are the one per-company record of it, see What the marks mean), his picks against the top 300 by lead score: same Fit (median 91 both) but a lower Now (median 20 v 30 — a freshly filed FX loss draws every bank), sector
+  codes that hide them 38% v 23% (other business support 19% v 6%), emerging / customs-trader niches 20% v 7%, from the
+  FX filings scan 0% v 11%. So: `FIT.timingWeight` 0.5 → 0.3 (simulated on the day's ranking: his picks' median rank
+  383 → 275), `LEAD_POINTS.hidden` 8 → 10, and `quietNiche` +6 Fit for an emerging or customs-trader niche ("A niche
+  few bankers search"). Both groups sat at Fit 91–100, where the cap made them equal, so the **quiet signs** (hidden from
+  the usual filters, a quiet niche, like one of his good leads, his checks' lean — `addQuiet` in `leadScore`) count over
+  the cap in the ranking: `rankFit` = the rest of Fit capped at 100 + the quiet signs (up to `FIT.quietMax` 30);
+  `lead_fit` as shown stays 0–100, and "Fit first" breaks ties on the lead score. The finder follows
+  (`main.FRESH_LIFT` 100): finds from a job advert, his Niche search, a lookalike of a good lead or new to customs are
+  checked before the FX filings scan's strong finds, and within a niche tier emerging niches go first.
+  The CRM status itself can't be scored from public records, so the lever is his marks:
+  **Mark leads in bulk** on the Scoreboard tab (`matchCompanies` in `format.js`: paste names — a unique prefix or
+  a name cut short with "…" will do — or company numbers; heading lines set the mark for the names under them,
+  `markSections`: "Added to mine:" (the default), "Open lead:", "Owned abroad:", "Good lead:", "Not a fit (No real FX):"
+  — the reason mapped to `VERDICT_REASONS`, else Other; `markMany` sets each mark, never toggles one off, in **one bulk
+  save**, POST `{marks: [{company_number, review} | {company_number, verdict, reason?}]}` (≤ `MARKS_MAX` 500: one read and
+  one write of `checks` / `verdicts` — the first paste, saved one company at a time, kept 11 of 54 marks); only the mark
+  and its date kept) feeds the profile lookalikes and the feedback loop.
+- **Every lead ranked** (Zac, 11 Nov 2026: "scan all the leads, rank them in our scoring system, add them to the
+  Accounts page, learn which niches are better — you'll come across some absurd ones"): the "Niche hits" workflow
+  (daily 04:23 UTC) also tags every company on the Accounts and FX filings lists (`alerts-store.mjs tracked`) with its
+  niche (`niches.company_niche`: customs goods first, else its sector), its SIC codes (`bulk.scan(registry=…)`) and an
+  **absurd check** (`sourcer/absurd.py`: dissolved / in liquidation, an FX provider itself, banks, building societies,
+  funds and trusts, insurers, pension schemes, brokers, fund managers, public bodies, trade bodies, not-for-profits —
+  by sector only when all its codes are such, else by type or registered name), then `scripts/rank-leads.mjs` scores
+  every lead with the page's own lead score (`src/accounts/ranking.js` `rankLeads`) and saves `leads/ranked` (GET
+  `?view=ranked`: the filings companies not on the list, slim — `RANKED_FIELDS` — with their niche; `ruled_out` for
+  both lists; `niches`, the per-niche learnings: leads, average score, 60+, in the band, FX loss, ruled out). The page
+  adds those companies to the Accounts list (section "From FX filings", their own company page) and qualifies the
+  absurd ones Out with the reason (seen under "Show qualified out"). The run prints the top 30, the niches by average
+  lead score and the absurd ones by reason. **Niches tab**: each niche's measured hit rate, open share, score and
+  verdict beside its leads' numbers, sortable; clicking a niche searches the list for it; uncovered customs headings
+  listed under it.
+- **Industry** (Zac, 15 Nov 2026: "a type of company section, ie what industry"): `industryOf` in `format.js` from the
+  company's most telling sector code (`sic_codes` on list rows, `sic` on filings rows; `bestSicCodes`: head office, holding
+  company, dormant / non-trading, the "other …" catch-alls, agents for a variety of goods, non-specialised wholesale,
+  management consultancy and property letting go last when it has another code — 24 Nov 2026, Zac: the industry groups
+  were wrong on the For CRM note when the first code filed was one of these) — the register's divisions in ~25 plain
+  groups, wholesale split by what it sells (food & drink, machinery, fuel & metals …) — an "Any industry" filter with
+  counts on the Accounts list and the New money tab (deals carry their own sector codes from the ownership pass; news
+  items take the list row's), an Industry column in the Sheet and New money, a chip on cards, and an `industry` export
+  column.
+- **Groups: one lead per group** (Zac, 14 Nov 2026: Cognism files people under the group or brand, not the subsidiary
+  we list, and one group showed up as several leads): the daily "Niche hits" run's ownership-snapshot pass
+  (`tools/psc_deals.py --groups-out groups.json`, same single read of the file: `owners.tee_parents`) walks every
+  tracked company up its current UK corporate owners with a Companies House number to its top UK parent
+  (`owners.group_of`: `{top, top_name, hops, abroad}` — a joint venture's lowest-numbered UK owner, loops stopped,
+  the owner registered abroad above the top noted), names from the register file; `rank-leads.mjs` saves it in
+  `leads/ranked` as `group_of` and prints the groups with 2+ leads; `find_domains.py --groups` looks up each lead's
+  top parent's website straight after the lead's own. The page (`setKnownGroups`, `groupKey`, `collapseGroups` in
+  `format.js`): the Accounts list shows **one row per group** by default ("One per group" toggle) — the group's best
+  lead by lead score, the others folded in (`group_members`, "+N group companies"), a "Group: …" chip on cards and
+  the company page; the **Cognism company list** is one row per group, named as the group (top parent) with the
+  group's website when known, else the company's own, plus "Registered Company (lead)" and "Group Companies on the
+  List" columns.
+- **UK in name** (Zac, 15 Nov 2026: "move every company that has UK in the name to its own section, remove it from the
+  others"): `ukNamed` / `UK_NAME` in `format.js` — "UK", "U.K." or "(UK)" as a word anywhere in the registered name (not
+  UKAY, PUK). Those companies are only in the **UK in name** tab (highest lead score first, industry filter, Excel
+  export); the Accounts list, Best fit / Call now, Hit list, Hard to broker, FX filings, FX losses and New money leave
+  them out, and `reasonsNotToProgress` gives them a serious reason, so Outreach (browser and database), Call today and
+  the database's `held` column drop them too. Contacted ones stay in Contacted; lists and company pages still find them.
+- **Where finance decisions sit** (Zac, 16 Nov 2026: "come up with indicators that can qualify or disqualify … whether
+  the decisions in terms of finances happen in the UK"): `src/accounts/control.js` `financeSeat` weighs, each with its
+  points and reason — owned from abroad (the owners list / run-from-abroad line / the filings research's owner, −15),
+  the lender (a UK clearing or mid-market bank holding its own facility +20; a US / European / Asian bank −15 — "Goldman
+  Sachs: probably US-run"), its own forward contracts (+25) or FX handled itself (+20), borrowing in its own name in
+  another currency (+10), the board (`board_line`, current directors' country of residence from the officers already
+  read: mostly UK +15 when owned abroad, mostly abroad −15), and the accounts' own words (`lead-sourcer/sourcer/
+  control.py` `text_clues` → `control_clues`, `FACTS_VERSION` 2026-11-16a and the FX filings scan): treasury run
+  centrally by the group −30, FX managed by the group / parent −35, a group cash pool −20, the parent's letter of
+  support −20, funded through the group's facilities −20, amounts owed to the parent −10, its own revolving credit
+  facility +20, a UK-based treasury team +30 (policy boilerplate skipped). Lean: UK-owned (no foreign owner, nothing
+  saying the group runs it), "Owned abroad, but decides in the UK" (owned abroad, net +5), "Likely run from abroad"
+  (net −20 or less), else "Unclear — ask where FX is decided". Lead score (Fit): run from abroad −20, owned abroad but
+  decides in the UK +5, owned abroad unclear −10 (`LEAD_POINTS` runAbroad / decidesHere / ownedAbroad). Company page panel
+  (signs for / against, the questions to ask — "Is FX decided here, or by group treasury in Germany?", own facilities,
+  who signs off a hedge, who sets the policy), a chip on cards, Sheet column "Decided", export `finance_decided`. A
+  lean, never a fact: checked on the call and against the CRM.
+- **Who owns it** (Zac, 16 Nov 2026: "who owns XYZ company … figure out if they are based in the UK — our primary
+  targets"): `ownershipOf` in `src/accounts/control.js` (page: `ownership(r)` with `groupOf`) — best first: the accounts'
+  own "ultimate parent … incorporated in X" sentence (`lead-sourcer/sourcer/control.py` `ultimate_parent` →
+  `ultimate_parent` / `_country` / `_evidence`, `FACTS_VERSION` 2026-11-16b and the FX filings scan; an immediate parent
+  only when no ultimate one is named), else the daily ownership pass's walk up the register (`group_of`: top UK parent,
+  and the owner registered abroad above it), else the owners list. Status UK-owned / Foreign-owned (with country) /
+  Owner not known (Jersey, Guernsey, Isle of Man count as UK), the chain ("ACME LIMITED → ACME UK HOLDINGS (UK) → Acme
+  GmbH (Germany)"), its source, and Google links to check it by hand ("Who owns X?", "Where is <parent> based?", "X
+  parent company" — links only, never fetched). Accounts list "Any owner" filter with counts, Sheet column Owner, the
+  card's Owner key point with "Who owns it? ↗", a company page Ownership panel, exports `ownership` / `ultimate_owner` /
+  `owner_country`; `foreignOwner` (and so `financeSeat`) reads the accounts' ultimate parent too. **The Global LEI register**
+  (Zac: "automated, ideally without API usage"): `lead-sourcer/sourcer/gleif.py` + `tools/gleif_owners.py` read GLEIF's
+  free daily golden-copy files (lei2 / rr / repex, zipped CSV, no key, standard library only) in the daily "Niche hits"
+  run — every tracked company holding an LEI (matched by Companies House number, registration authority RA000585) with
+  its direct and ultimate accounting parent and their countries, or why none ("owned by individuals" …); a company that
+  trades FX forwards must hold an LEI. `rank-leads.mjs` saves it in `leads/ranked` as `gleif_of`; `ownershipOf(r, group,
+  lei)` weighs the accounts, the LEI register and Companies House (a foreign owner any of them names wins — the register
+  can stop at a UK holding company), lists what each says and whether they agree. **Web search for the real owner** (Zac, 16 Nov 2026, after checking the
+  sample by hand: "CH is not reliable enough, we NEED a search" — the register stopped at a buyout vehicle, a holding company and an
+  adviser; the owners were a PE house, a founder and a fund): `lead-sourcer/sourcer/
+  owner_search.py` + `tools/owner_search.py`, in the daily "Niche hits" run after Websites — one search a company
+  (`QUERY` "who owns <name>" — what a person types; Google's answer box and knowledge panel read too — and, Zac's
+  method, "who owns <that company>" again for each owner that is a company, up to `MAX_HOPS` 4, stopping at a person, a
+  PE firm or a loop: `chain`) through the finder's search APIs within their allowances (`profiles.fetch_any`; secrets
+  `SEARCH1API_KEY`, `TAVILY_API_KEY`, `EXA_API_KEY`, `BRAVE_API_KEY` — Brave's free plan, added 16 Nov 2026 when Zac chose
+  free allowances over paid credit ("$50 is a waste for a simple Google search"), `BRAVE_MONTHLY` 1,000 — `SERPER_API_KEY`, the month's usage carried in the store item so the
+  caps hold), best leads first, `--max` 100 companies a day (Zac, 16 Nov 2026: "we want 100 per day"; first route Gemini + Google Search, `gemini_read` — more than
+  the free search allowances cover, so a provider with paid credit takes the rest; a run that runs out stops cleanly) —
+  **Zac's good leads only since 25 Nov 2026** ("only run on good leads": `--first good_leads.json --only-first` in "Niche
+  hits"; the other leads' owners come from their accounts, the LEI register and Companies House). **Gemini 3** (25 Nov
+  2026: 2.5 Flash closed to new keys, and on 3.x the old generateContent call answered from memory, searching in ~1 of 10
+  tests): `gemini-3.8-flash` through the **Interactions API** (POST `/v1beta/interactions`, tool `google_search` — it
+  searched every time), told to use at most `GEMINI_MAX_SEARCHES` (3) searches (it used 5–8 a company in the live checks);
+  it returns no source links, so its answer names the page and the words, and that page is opened (`_page_check`:
+  `website.fetch`, robots.txt respected, never a social site, up to 3 pages) — but what it cites is mostly Google's own
+  redirect link (vertexaisearch.cloud.google.com, robots.txt says no: never opened), so the owner is then confirmed by
+  one search through the search APIs for the company and that owner (`_search_check`: titles and snippets only, never a
+  page). Either way the owner's every telling word — its whole name when it shares the company's ("Acme AB") — a word
+  of the company's and an ownership word must be there; an owner nothing backs is asked the older way (the search APIs +
+  Groq), and the run's log counts why (`GEMINI_DROPS`). Gemini 3 bills each Google search (5,000 free a month, then about
+  $14 per 1,000), so the month's count is carried in the store item (`usage.<month>.gemini_searches`) and Gemini stops at
+  `GEMINI_SEARCHES_MONTHLY` (4,500); 3 failed calls in a row stop it for the run (`GEMINI_FAILS_MAX`). A good lead Gemini
+  hasn't answered for yet (`gemini_at` on its entry — his good leads of 25 Nov had all been searched the older way
+  while Gemini's model was closed to the key) is asked once, whatever the older way found; then the usual 180 / 60 days.
+  About a minute a company, so the step has `--budget` 3600 seconds and leaves the rest for the next night. Live check
+  (25 Nov 2026): two UK subsidiaries traced up to their Swedish and Swiss parents, each
+  confirmed by the search. Key `GEMINI_API_KEY2`, else `GEMINI_API_KEY`; `tools/gemini_key_check.py` (workflow "Gemini key check")
+  lists a key's models and runs this check on two public companies. The Ownership sample's web search runs by hand only
+  (a push doesn't spend searches on its 30 leads) and saves nothing off main;
+  an owner found before is kept when a later search finds nothing;
+  the results read by one checked AI call (Groq — the Priority 1 exception; `ai_read`, the owner and quote must be in
+  the result it names) or, with no key or a failed call, by rules ("owned by X", "subsidiary of X", "acquired by X", "part of the X
+  group", "portfolio company of X", "X acquires …", Serper's knowledge panel "Parent organization: X" counting double),
+  one owner under several spellings merged, a person / PE house / company, the country only when stated. Store key
+  `owners` (found kept 180 days, nothing found retried after 60); `?view=signals` gives `owners_search`; `ownershipOf`
+  takes it as a fourth source and shows its owner (the name a person would give) with the quote and link — but a
+  register (accounts, LEI, Companies House) naming a foreign parent outranks a search naming another country (the
+  search gave a US group's UK arm an Israeli sister company). **Owners from the accounts first** (Zac, 17 Nov 2026: "who owns it" is 80% of his checking time and paid Google
+  search isn't available): `tools/parents_from_accounts.py`, in the daily "Niche hits" run before the owner search —
+  the top leads' latest accounts read best first (Companies House's free API, `accounts.facts_from_latest_accounts`,
+  `--max` 400 a day; companies the ownership register shows with a corporate owner first — `--groups`, 28 Nov 2026:
+  400 read in the lead order had found 3, most being owned by people); the run installs pdftotext so accounts filed as PDFs are read, a filing that can't be read is kept
+  as unread for 120 days instead of taking a read every day, and the reader `control.ultimate_parent` also takes a parent
+  named without its country ("The ultimate parent undertaking is Acme Holdings Limited.") or "the company is a subsidiary
+  of X" — only a name ending as a company's does (Limited, GmbH, Inc …), never a person for the "ultimate parent … incorporated in X" sentence (`control.ultimate_parent`); store key
+  `parents` (found kept a year, none re-read after 120 days); `?view=signals` gives `parents_of`, `ownership(r)` uses it
+  when the row has no parent of its own, and the owner search skips every company these answer (`--parents`). **Foreign-owned tab** (Zac, 16 Nov 2026: "if it's owned by an
+  American company or something like that put it in a different section"): `foreignOwned` / `elsewhere` in
+  `format.js` — every company any source says is owned from abroad lives only in that tab (like UK in name: out of the
+  Accounts list, Best fit / Call now, FX filings, FX losses, Today; a serious reason not to progress, so Outreach and
+  Call today drop it too), highest lead score first, industry filter, Excel export.
+- **Lookalikes by profile, the Scoreboard, Fit first** (Zac, 22 Nov 2026): `leadProfile` / `profileMatch` /
+  `likeGoodLeads` in `format.js` — each good lead's profile (industry with the group's for a holdco, niche, size band,
+  FX proof, holding company, PE-backed, FX loss, growth 20%+, subsidiaries abroad, source; `PROFILE_WEIGHTS`) against every
+  unmarked lead; one sharing `LIKE.min` (70%) of it, industry or niche among it, gets `LEAD_POINTS.likeGood` +8 Fit ("Like
+  your good lead X (…)"). Page and daily ranking both (`leads/ranked.likes`; the database sync uses it and `reviews` too).
+  **The run logs are public** (25 Nov 2026): they count Zac's good leads and their lookalikes but never name one — a reason
+  naming a good lead prints as "Like one of your good leads (…)" (`unnamed` in `rank-leads.mjs`), `niche_hits`' customs
+  lookalikes print without the good lead, and the website and parents lookups (which start with his good leads) print no
+  company names in the nightly run.
+  **Scoreboard tab** (`scoreboard`): by source / niche / industry — leads, Fit 60+, checked, good, good %, Fit 60+ still
+  waiting — and each good lead with its profile and its lookalikes. "Emerging niche" is now a lead source. **Fit first,
+  then Now** (`SORTS.fitFirst`): the default order on New leads and Hidden from filters (a choice on those, Foreign-owned
+  and UK in name), and an Accounts list sort. The daily website / parents / owner lookups work through Zac's new prospects
+  first (best rated, newest first — 23 Nov 2026), then Fit 90+ leads (`lead_order.json`), so his good leads get a website
+  for Cognism and their owner checked soonest; the owner search takes `good_leads.json` (`--first`) and searches every
+  good lead, even one whose accounts already name a parent (his own check of the ultimate owner) — and, since 25 Nov
+  2026 (`--only-first`), no other lead.
+- **Hidden from the usual filters** (Zac, 21 Nov 2026: "everyone uses Market IQ or Zint — we want companies that aren't
+  on there"): those tools are built on the same register, so nobody is missing from them, but a standard search (turnover
+  £20m+, a manufacturing / wholesale sector code, an importer flag) can't see some companies. `hiddenFromFilters` /
+  `HIDDEN_KINDS` in `format.js` say which filter drops each lead: no turnover in the filing (filleted / no profit and loss
+  account — not ours still to read), sized by its group, accounts in another currency, a scanned filing, only hiding
+  sector codes (`HIDING_SIC`: head office, holding company, other business support, dormant, property), too new (moved up
+  from small accounts, incorporated within 3 years), or found by its goods / a job advert / a good lead's goods. +8 Fit
+  (`LEAD_POINTS.hidden`: fewer people calling them); the **Hidden from filters** tab (FitTiming mode "hidden": a reason
+  filter with counts, each card's reasons, Excel with `hidden_because`) and the Accounts export's `hidden_from_filters`.
+  A Zint export as a suppression list would be the direct test — only once Zint's licence and the bank's policy allow it.
+- **Your verdicts** (14 Nov 2026, from the discovery review: the lead score's weights had never been tested against
+  real outcomes): "Good lead" / "Not a fit" (+ reason: Too small, Too big, No real FX, Wrong sector, FX run abroad,
+  Other — `VERDICT_REASONS`; never "client" or anything from the bank's records) on every card, the company page,
+  the Hit list and Hard to broker (`VerdictButtons`); store key `verdicts` (POST `{company_number, verdict, reason}`,
+  `null` clears). Not a fit qualifies the lead Out everywhere. The daily ranking (`ranking.js` `verdictLearnings`,
+  `leads/ranked.verdicts`) splits them by source (finder / FX filings scan), lead-score band, niche and hard-to-broker
+  sector, printed in the run and shown at the top of the Niches tab — the evidence for re-weighting `LEAD_POINTS` and
+  the niches. **The feedback loop** (Zac's origination ideas, 21 Nov 2026: "use previously identified successful
+  prospects to teach the scanner which company profiles produce genuinely new opportunities"; `reviewLearnings` in
+  `format.js`): his own marks by what they mean (`markClass`: new prospects against already open and not for us; skips —
+  no FD found — left out) give each source (`leadSource`), niche and industry a new-prospect rate; with `reviewMin` (5)+
+  judged, a niche (else the lead's source) at `reviewLift` (1.5) × his usual rate or better lifts its leads `reviewGood`
+  +8 and one at `reviewSink` (0.5) × or under lowers them −8 (Fit; the reason "Your checks: 80% of Cut flowers leads were
+  new prospects (5 judged; your usual 45%)") — relative to his usual rate since 23 Nov 2026 (the fixed 60% / 25% were set
+  when Open counted as good), so the score steers to where new prospects come from and away from where companies are
+  already open. The page and the daily ranking (`rank-leads.mjs` reads `checks` + `verdicts` + `lists`;
+  `leads/ranked.reviews`, printed) both apply it, learning from the same rows — each company once, with the niche the page shows (`ranking.js` `leadRows` →
+  `learningRows`, the lookalikes by profile too; until 24 Nov 2026 the daily ranking counted a company on both lists twice: "694 judged,
+  15% new" with 54 new prospects); the
+  Simplified dash shows "What your checks are teaching the score". Only his clicks — nothing from the CRM.
+- **Hard to broker** (Zac, 13 Nov 2026: "a separate section where we go after sectors brokers can't — mining,
+  recyclables etc — no firearms, no gambling"): niches carrying `broker_shy` (the reason payment firms — non-bank FX
+  brokers — often decline or restrict them) in `fx_niches.json`: scrap metal, bullion, jewellery, watches, art &
+  antiques, vapes, shipping, bloodstock, ferro-alloys, and new ones (`shy-*`) — mining / quarrying / ores, metal & ore
+  wholesalers, waste & recycling exporters, fuel & oil traders, used-car exporters (customs exports only, `goods_only`), phone &
+  electronics wholesalers (MTIC), tobacco, diamonds & gemstones, grain / sugar / oilseed traders. The finder searches
+  them like any niche; every tracked lead is tagged in the daily "Niche hits" run (`niches.broker_shy`: customs goods
+  first, else the sector; `enrich.json` `shy` → `rankLeads` `shy_of` → `leads/ranked`; `needs_sic` on phones,
+  vehicles, waste and fuel: their goods are too common — an agency importing laptops or a haulier importing lorries —
+  so the company's own sector code must match too). Never: weapons and firearms,
+  military vehicles, gambling, security dealing (SIC `SHY_NEVER_SIC`), or a name saying firearms / betting / casino /
+  crypto / cannabis / adult… (`SHY_NEVER_NAME`). **Hard to broker tab**: those leads by sector, highest lead score
+  first, with why brokers shy away, Excel export and a Cognism company list; it reminds Zac to check the bank's own
+  sector appetite before calling. No lead-score change.
+- **Lead checklist + reasons not to progress** (the team's onboarding steer, Nov 2026: quality before volume, protect
+  the reputation with Sales, "look at every reason this would not be an opportunity"; `leadChecklist` /
+  `reasonsNotToProgress` / `checklistLine` in `format.js`, shown on Call today cards and the company page, columns
+  `lead_checklist` and `reasons_not_to_progress` in the exports): ownership, turnover £20m–£300m, international
+  activity, business change / trigger, likely FX need, reason to contact — ✓ / ✗ / ? / ! from the records — and "CRM
+  checked", Zac's own tick (store key `checks`, POST `{company_number, crm_checked}`; a date only — nothing from the
+  bank's CRM is kept here). Reasons not to progress: qualified Out, outside the band, no FX in the filings (serious:
+  held off Call today); no turnover filed / sized by its group, owned abroad, already banks with Investec, a named FX
+  provider, a figure sent to check, accounts filed 400+ days ago, other group companies on the list (shown).

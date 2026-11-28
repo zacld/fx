@@ -4,7 +4,7 @@
 // Reads the Accounts list, the Recent FX filings list, the measured niches and the alerts from the site's private store.
 // Prints counts, company names, scores and niche learnings — no people's names (the repo is public).
 import { readFile, writeFile } from "node:fs/promises";
-import { ALERTS_KEY, CHECKS_KEY, DEALS_KEY, FEED_KEY, FILINGS_KEY, KEY, LISTS_KEY, MOMENTS_KEY, NICHES_KEY, RANKED_KEY, STORE, VERDICTS_KEY, dealSignals, filingsMonthKey, signalsByCompany } from "../api/accounts.mjs";
+import { ALERTS_KEY, CHECKS_KEY, DEALS_KEY, FEED_KEY, FILINGS_KEY, KEY, LISTS_KEY, MOMENTS_KEY, NICHES_KEY, RANKED_KEY, STORE, VERDICTS_KEY, dealSignals, filingsMonthKey, signalsByCompany, readList } from "../api/accounts.mjs";
 import { KEY as MARKET_KEY, STORE as MARKET_STORE } from "../api/market.mjs";
 import { likeGoodLeads, markClass, movesByCurrency, reviewLearnings, score100, setKnownGroups, setScoreScale } from "../src/accounts/format.js";
 import { feedRows, filedMonth, leadRows, learningRows, nicheLearnings, rankLeads, verdictLearnings } from "../src/accounts/ranking.js";
@@ -27,7 +27,8 @@ let groupOf = {};
 try { groupOf = groupsPath ? (JSON.parse(await readFile(groupsPath, "utf8")).groups || {}) : {}; } catch { /* no groups this run */ }
 const enrich = enrichPath ? (JSON.parse(await readFile(enrichPath, "utf8")).companies || {}) : {};
 const store = await openStore(STORE);
-const [list, index, niches, alerts, deals, moments] = await Promise.all([KEY, FILINGS_KEY, NICHES_KEY, ALERTS_KEY, DEALS_KEY, MOMENTS_KEY].map((k) => store.get(k, "json")));
+const [list, index, niches, alerts, deals, moments] = await Promise.all([KEY, FILINGS_KEY, NICHES_KEY, ALERTS_KEY, DEALS_KEY, MOMENTS_KEY]
+  .map((k) => (k === KEY ? readList((key) => store.get(key, "json")) : store.get(k, "json"))));
 let moves = {};
 try { moves = movesByCurrency(await (await openStore(MARKET_STORE)).get(MARKET_KEY, "json")); } catch { /* no market data: no currency moments */ }
 let filingRows = index?.rows || [];

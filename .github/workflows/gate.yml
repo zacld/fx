@@ -1,0 +1,73 @@
+name: Gate (skip a late scheduled start)
+
+# Called by the scheduled workflows (jobs.gate: uses: ./.github/workflows/gate.yml). GitHub starts free scheduled runs
+# hours late (Nov 2026: the 04:23 ranking at ~14:00, the 09:23 filings scan at ~19:00) and drops many; the clock
+# (apps/web/clock/worker.mjs, a Cloudflare Cron Trigger) starts them on time with workflow_dispatch, and the ranking
+# starts when the finder ends. A scheduled start goes ahead unless a run of the kinds given went through — succeeded or
+# still running — in the last `hours`; every other start (by hand, the clock, a push, a chain) goes ahead. Can't ask
+# GitHub: goes ahead. The caller grants `actions: read`.
+
+on:
+  workflow_call:
+    inputs:
+      workflow:
+        description: the calling workflow's file name
+        type: string
+        required: true
+      hours:
+        description: a scheduled start is skipped when a counted run went through within this many hours
+        type: number
+        required: true
+      events:
+        description: the triggers that count, comma-separated (workflow_dispatch, workflow_run, push, schedule), or any
+        type: string
+        default: workflow_dispatch
+      title:
+        description: only runs whose title holds this count (e.g. "daily")
+        type: string
+        default: ""
+      exclude:
+        description: runs whose title holds this never count (e.g. "test")
+        type: string
+        default: ""
+    outputs:
+      run:
+        description: "'true' to go ahead"
+        value: ${{ jobs.gate.outputs.run }}
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: read
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          WORKFLOW: ${{ inputs.workflow }}
+          HOURS: ${{ inputs.hours }}
+          EVENTS: ${{ inputs.events }}
+          TITLE: ${{ inputs.title }}
+          EXCLUDE: ${{ inputs.exclude }}
+        run: |
+          if [ "$EVENT" != "schedule" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; echo "Started by $EVENT: going ahead"; exit 0; fi
+          since=$(date -u -d "-$HOURS hours" +%Y-%m-%dT%H:%M:%SZ)
+          recent=$(curl -sf -H "authorization: Bearer $GH_TOKEN" -H "accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/$WORKFLOW/runs?branch=main&per_page=50" \
+            | jq --arg since "$since" --arg me "$GITHUB_RUN_ID" --arg events "$EVENTS" --arg title "$TITLE" --arg exclude "$EXCLUDE" '
+                [.workflow_runs[] | . as $r | select(($r.id|tostring) != $me and $r.created_at >= $since
+                  and ($events == "any" or ($events | split(",") | index($r.event)) != null)
+                  and ($title == "" or (($r.display_title // "") | contains($title)))
+                  and ($exclude == "" or ((($r.display_title // "") | contains($exclude)) | not))
+                  and ($r.status != "completed" or $r.conclusion == "success"))] | length') || recent=""
+          if [ -n "$recent" ] && [ "$recent" -gt 0 ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Already ran in the last $HOURS hours ($recent run(s) started by $EVENTS${TITLE:+, \"$TITLE\"}): this late scheduled start isn't needed"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "${recent:+Nothing in the last $HOURS hours}${recent:-Couldn't ask GitHub about earlier runs}: going ahead"
+          fi

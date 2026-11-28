@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alertsSummary, applyEmail, filingsCalls, filingsLosses, filingsMonth, handle, markFirstSeen, recordStatus } from "../api/accounts.mjs";
+import { alertsSummary, applyEmail, carryOver, filingsCalls, filingsLosses, filingsMonth, handle, markFirstSeen, markedCompanies, readList, recordStatus, splitList, trimToFit } from "../api/accounts.mjs";
 
 const list = { made_at: "2026-10-21T06:00:00+00:00", count: 1, rows: [{ company_name: "A LTD", rank: 1 }] };
 // An in-memory Blobs store: the list under "latest", Zac's contacted marks under "contacted".
@@ -349,6 +349,66 @@ describe("markFirstSeen", () => {
     const next = { made_at: "2026-10-28", rows: [{ company_number: "01" }, { company_number: "02" }, { company_number: "03" }] };
     expect(markFirstSeen(old, next).rows.map((r) => r.first_seen)).toEqual(["2026-10-01", "2026-10-27", "2026-10-28"]);
     expect(markFirstSeen(null, next).rows.every((r) => r.first_seen === "2026-10-28")).toBe(true);
+  });
+});
+
+describe("The nightly list keeps every company Zac has marked", () => {
+  const row = (n) => ({ company_number: n });
+  it("carries a marked company the night didn't re-check, and after a stopped night every company", () => {
+    const previous = ["01", "02", "03", "04"].map(row);
+    const fresh = ["01", "05"].map(row);
+    const marked = new Set(["03", "09"]);
+    expect(carryOver(previous, fresh, { marked }).map((r) => r.company_number)).toEqual(["03"]);
+    expect(carryOver(previous, fresh, { carry: true, marked }).map((r) => r.company_number)).toEqual(["02", "03", "04"]);
+    expect(carryOver([], fresh, { marked })).toEqual([]);
+  });
+
+  it("leaves out the lowest-ranked to fit the store item, never a marked one", () => {
+    const rows = Array.from({ length: 10 }, (_, i) => row(String(i).padStart(2, "0")));
+    const size = (rs) => rs.length * 100;
+    const fit = trimToFit(rows, 650, size, new Set(["09", "08"]));
+    expect(fit.rows.map((r) => r.company_number)).toEqual(["00", "01", "02", "03", "08", "09"]);   // 07, 06, 05, 04 went
+    expect(fit.trimmed).toBe(4);
+    expect(trimToFit(rows, 5000, size).trimmed).toBe(0);
+    // nothing left that may go: stops rather than dropping a marked company
+    expect(trimToFit(rows.slice(0, 2), 50, size, new Set(["00", "01"])).rows).toHaveLength(2);
+  });
+
+  it("knows every company with a mark of any kind", async () => {
+    const items = { contacted: { "01": {} }, verdicts: { "02": { rating: 2 } }, checks: { "03": { review: "skip" } }, lists: { "04": { list: "call" } },
+                    notes: { "05": { text: "x" } }, emails: { "06": { text: "y" } } };
+    const store = { get: async (key) => items[key] ?? null };
+    expect([...(await markedCompanies(store))].sort()).toEqual(["01", "02", "03", "04", "05", "06"]);
+  });
+});
+
+describe("The Accounts list in parts, past one store item", () => {
+  const rows = Array.from({ length: 10 }, (_, i) => ({ company_number: String(i).padStart(2, "0"), name: "x".repeat(50) }));
+  it("splits a big list in rank order and puts it back together; a list that fits stays one item", async () => {
+    const pieces = splitList({ made_at: "m", count: 10, rows }, { maxBytes: 400 });
+    expect(pieces.length).toBeGreaterThan(1);
+    expect(pieces[0]).toMatchObject({ made_at: "m", count: 10, parts: pieces.length });
+    expect(pieces.flatMap((p) => p.rows).map((r) => r.company_number)).toEqual(rows.map((r) => r.company_number));
+    const stored = { latest: pieces[0], ...Object.fromEntries(pieces.slice(1).map((p, i) => [`latest/${i + 1}`, p])) };
+    const back = await readList(async (k) => stored[k] ?? null);
+    expect(back.rows.map((r) => r.company_number)).toEqual(rows.map((r) => r.company_number));
+    expect(splitList({ made_at: "m", rows: rows.slice(0, 2) }, { maxBytes: 400 })).toEqual([{ made_at: "m", rows: rows.slice(0, 2) }]);
+    expect(await readList(async () => null)).toBeNull();
+    // a part missing from the store: the best-ranked first part still comes back
+    expect((await readList(async (k) => (k === "latest" ? stored.latest : null))).rows).toEqual(stored.latest.rows);
+  });
+
+  it("hands the page each part past the first as stored", async () => {
+    const s = memory();
+    s.blobs["latest/1"] = JSON.stringify({ part: 1, rows: [{ company_number: "09" }] });
+    const ask = (n) => handle(new Request(`https://x/api/accounts?view=part&n=${n}`, { headers: { authorization: "Bearer s3cret" } }),
+                              { password: "s3cret", store: s, delay: 0 });
+    expect((await (await ask(1)).json()).rows).toEqual([{ company_number: "09" }]);
+    expect((await (await ask(2)).json()).rows).toEqual([]);   // none stored: an empty part
+    expect((await ask(0)).status).toBe(400);
+    expect((await ask(9)).status).toBe(400);
+    const locked = await handle(new Request("https://x/api/accounts?view=part&n=1"), { password: "s3cret", store: s, delay: 0 });
+    expect(locked.status).toBe(401);
   });
 });
 
