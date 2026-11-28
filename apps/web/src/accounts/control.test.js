@@ -69,6 +69,16 @@ describe("Who owns it, up the chain (16 Nov 2026)", () => {
     expect(ownershipOf({ company_name: "X LIMITED" }).status).toBe("unknown");
     expect(ownershipOf({ company_name: "Y LIMITED", owners: "J SMITH (individual, England)" }).status).toBe("uk");
   });
+  it("shows a parent its accounts name without a country, as not known", () => {
+    const o = ownershipOf({ company_name: "ACME LIMITED", ultimate_parent: "Acme Holdings Limited", ultimate_parent_country: "" },
+      { top: "1", top_name: "ACME UK HOLDINGS LIMITED", hops: 1, abroad: "" });
+    expect([o.status, o.owner]).toEqual(["unknown", "Acme Holdings Limited"]);
+    expect(o.chain).toEqual(["ACME LIMITED", "ACME UK HOLDINGS LIMITED (UK)", "Acme Holdings Limited"]);
+    // a source that says where (the register's foreign owner) still decides the status
+    const abroad = ownershipOf({ company_name: "ACME LIMITED", ultimate_parent: "Acme Holdings Limited" },
+      { top: "1", top_name: "ACME UK HOLDINGS LIMITED", hops: 1, abroad: "ACME INC (United States)" });
+    expect([abroad.status, abroad.country]).toEqual(["foreign", "United States"]);
+  });
   it("names the owner the web search found over the holding company", () => {
     const o = ownershipOf({ company_name: "TXO SYSTEMS LTD" }, { top: "1", top_name: "Txo Delta Topco Ltd", hops: 2, abroad: "" }, null,
       { owner: "TowerBrook Capital Partners", kind: "pe", country: "United States", quote: "acquired by TowerBrook", url: "https://x" });

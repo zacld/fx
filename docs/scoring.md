@@ -179,7 +179,10 @@ How every lead is scored, grouped, owned and qualified (`apps/web/src/accounts/f
   search isn't available): `tools/parents_from_accounts.py`, in the daily "Niche hits" run before the owner search —
   the top leads' latest accounts read best first (Companies House's free API, `accounts.facts_from_latest_accounts`,
   `--max` 400 a day; companies the ownership register shows with a corporate owner first — `--groups`, 28 Nov 2026:
-  400 read in the lead order had found 3, most being owned by people) for the "ultimate parent … incorporated in X" sentence (`control.ultimate_parent`); store key
+  400 read in the lead order had found 3, most being owned by people); the run installs pdftotext so accounts filed as PDFs are read, a filing that can't be read is kept
+  as unread for 120 days instead of taking a read every day, and the reader `control.ultimate_parent` also takes a parent
+  named without its country ("The ultimate parent undertaking is Acme Holdings Limited.") or "the company is a subsidiary
+  of X" — only a name ending as a company's does (Limited, GmbH, Inc …), never a person for the "ultimate parent … incorporated in X" sentence (`control.ultimate_parent`); store key
   `parents` (found kept a year, none re-read after 120 days); `?view=signals` gives `parents_of`, `ownership(r)` uses it
   when the row has no parent of its own, and the owner search skips every company these answer (`--parents`). **Foreign-owned tab** (Zac, 16 Nov 2026: "if it's owned by an
   American company or something like that put it in a different section"): `foreignOwned` / `elsewhere` in

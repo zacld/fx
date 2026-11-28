@@ -97,6 +97,9 @@ export function ownershipOf(r = {}, group = null, lei = null, search = null) {
   const says = [];
   if (r.ultimate_parent && r.ultimate_parent_country) {
     says.push({ from: "accounts", status: UK.test(r.ultimate_parent_country) ? "uk" : "foreign", owner: r.ultimate_parent, country: r.ultimate_parent_country });
+  } else if (r.ultimate_parent) {
+    // named in the accounts without where it's incorporated ("The ultimate parent undertaking is Acme Holdings Limited.")
+    says.push({ from: "accounts", status: "unknown", owner: r.ultimate_parent, country: "", note: "named in its accounts, country not stated" });
   }
   if (lei) {
     const top = lei.ultimate || lei.direct;

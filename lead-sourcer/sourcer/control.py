@@ -95,19 +95,68 @@ _ULTIMATE = re.compile(
     r"([A-Z][A-Za-z.]+(?:\s+(?:of\s+)?[A-Z][A-Za-z.]+){0,3})", re.S)
 
 
+# Many accounts name the parent without saying where it's incorporated ("The ultimate parent undertaking and
+# controlling party is Acme Holdings Limited.") or only as "The company is a wholly owned subsidiary of Acme GmbH"
+# (28 Nov 2026: ten subsidiaries' accounts read, none matched the sentence-with-a-country above). Those count when the
+# name ends as a company's does (Limited, GmbH, Inc …) — never a person ("The ultimate controlling party is Mr J Smith").
+_NAME = (r"([A-Z0-9][\w&'’\-.]*(?:\s+(?:\(?[A-Z0-9&][\w&'’\-.]*\)?|of|and|de|du|des|la|le|van|von|der|den|et|y))*)")
+# the lead-in words in any case ("Ultimate parent company: …" as a heading), the name as written (capitalised words)
+_PARENT_NAMED = re.compile(
+    r"\b((?i:ultimate (?:parent(?: undertaking| company| entity)?|holding company|controlling (?:party|entity|undertaking))|"
+    r"immediate (?:parent(?: undertaking| company)?|holding company)|parent (?:company|undertaking)))\b[^.]{0,60}?"
+    r"\b(?i:is|was|being)\s+(?:(?i:the)\s+)?" + _NAME, re.S)
+_SUBSIDIARY_OF = re.compile(
+    r"\b(?i:company\s+is\s+(?:a\s+)?(?:wholly[- ]owned\s+)?subsidiary(?:\s+undertaking|\s+company)?\s+of)\s+(?:(?i:the)\s+)?"
+    + _NAME + r"(?:[^.]{0,100}?\b(?:incorporated|registered|domiciled)\s+(?:and\s+\w+\s+)?in\s+(?:the\s+)?"
+    r"([A-Z][A-Za-z.]+(?:\s+(?:of\s+)?[A-Z][A-Za-z.]+){0,3}))?", re.S)
+_COMPANY_END = re.compile(
+    r"(?:limited|ltd|plc|p\.l\.c|llp|llc|inc|incorporated|corporation|corp|company|co|gmbh|ag|se|sa|s\.a|bv|b\.v|nv|n\.v|ab|"
+    r"a/s|asa|as|oy|oyj|spa|s\.p\.a|sas|s\.a\.s|srl|s\.r\.l|sarl|lp|l\.p|holdings|group|pty|kk|k\.k|bhd|pte|kg|ltda|sl|s\.l|nl)"
+    r"\.?$", re.I)
+_CONNECTORS = {"of", "and", "de", "du", "des", "la", "le", "van", "von", "der", "den", "et", "y"}
+_DEFINITION = re.compile(r"\b(?:is defined as|means\b)", re.I)
+
+
+def _company_name(raw: str) -> str:
+    """The name as the accounts give it, when it ends as a company's does; '' otherwise (a person, 'the Smith family')."""
+    words = (raw or "").strip(" ,;").split()
+    while words and words[-1].lower() in _CONNECTORS:
+        words.pop()
+    if len(words) < 2 or not _COMPANY_END.search(words[-1]) or re.match(r"(?:Mr|Mrs|Ms|Miss|Dr|Sir|Lord|Lady)\.?$", words[0]):
+        return ""
+    return " ".join(words).rstrip(".")[:100]
+
+
 def ultimate_parent(text: str) -> dict:
     """{ultimate_parent, ultimate_parent_country, ultimate_parent_evidence} — the ultimate parent the accounts name and
-    where it's incorporated (an immediate parent only when no ultimate one is named); blank when none."""
-    best = None
-    for m in _ULTIMATE.finditer(text or ""):
+    where it's incorporated; best first: an ultimate parent with its country, one named without, an immediate parent
+    with its country, an immediate / plain parent named without, then "the company is a subsidiary of X". Blank when
+    none."""
+    text = text or ""
+    found: list[tuple[int, int, dict]] = []
+    for m in _ULTIMATE.finditer(text):
         kind, name, country = m.group(1).lower(), m.group(2).strip(" ,"), m.group(3).strip(" .")
         if re.match(r"(?:the company|the group|this company)$", name, re.I):
             continue
         quote = _sentence(text, m.start(), m.end())
         if _POLICY.search(quote):
             continue
-        found = {"ultimate_parent": name[:100], "ultimate_parent_country": country[:40], "ultimate_parent_evidence": quote}
-        if kind.startswith("ultimate"):
-            return found
-        best = best or found
-    return best or {"ultimate_parent": "", "ultimate_parent_country": "", "ultimate_parent_evidence": ""}
+        found.append((0 if kind.startswith("ultimate") else 2, m.start(),
+                      {"ultimate_parent": name[:100], "ultimate_parent_country": country[:40], "ultimate_parent_evidence": quote}))
+    for m in _PARENT_NAMED.finditer(text):
+        name = _company_name(m.group(2))
+        quote = _sentence(text, m.start(), m.end())
+        if not name or _DEFINITION.search(quote):
+            continue
+        found.append((1 if m.group(1).lower().startswith("ultimate") else 3, m.start(),
+                      {"ultimate_parent": name, "ultimate_parent_country": "", "ultimate_parent_evidence": quote}))
+    for m in _SUBSIDIARY_OF.finditer(text):
+        name = _company_name(m.group(1))
+        quote = _sentence(text, m.start(), m.end())
+        if not name or _DEFINITION.search(quote):
+            continue
+        found.append((4, m.start(), {"ultimate_parent": name, "ultimate_parent_country": (m.group(2) or "").strip(" .")[:40],
+                                     "ultimate_parent_evidence": quote}))
+    if not found:
+        return {"ultimate_parent": "", "ultimate_parent_country": "", "ultimate_parent_evidence": ""}
+    return min(found, key=lambda f: (f[0], f[1]))[2]

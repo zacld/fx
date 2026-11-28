@@ -177,6 +177,8 @@ jobs:
           PYTHONUNBUFFERED: "1"
           COMPANIES_HOUSE_API_KEY: ${{ secrets.COMPANIES_HOUSE_API_KEY }}
         run: |
+          # pdftotext for accounts filed as PDFs (28 Nov 2026: without it they came back empty and were read again daily)
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils > /dev/null || echo "pdftotext not installed: PDF accounts skipped"
           cd apps/web && (node scripts/alerts-store.mjs get parents ../../lead-sourcer/parents_cache.json || echo '{}' > ../../lead-sourcer/parents_cache.json)
           cd ../../lead-sourcer && python3 tools/parents_from_accounts.py --tracked tracked.json --order lead_order.json --groups groups.json --cache parents_cache.json --out parents.json --max $([ "$STORE_READ_ONLY" = 1 ] && echo 10 || echo 400)
           cd ../apps/web && node scripts/alerts-store.mjs put parents ../../lead-sourcer/parents.json
