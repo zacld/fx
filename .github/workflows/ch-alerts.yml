@@ -14,12 +14,19 @@ on:
     - cron: '17 */3 * * *'   # every 3 hours
     - cron: '41 6 * * *'     # the morning digest (UTC; ~7am UK in winter, ~8am in summer)
   workflow_dispatch:
+    inputs:
+      daily:
+        description: "Also the once-a-day parts — news, job adverts and the digest (the clock says no for its 3-hourly starts)"
+        required: false
+        default: 'yes'
   push:
     branches: ['main', 'claude/**']
     paths:
       - .github/workflows/ch-alerts.yml
       - lead-sourcer/tools/ch_alerts.py
       - lead-sourcer/sourcer/jobs.py
+
+run-name: ${{ ((github.event_name == 'workflow_dispatch' && inputs.daily != 'no') || github.event.schedule == '41 6 * * *') && 'Alerts · daily' || 'Alerts' }}
 
 concurrency:
   group: ch-alerts-${{ github.ref }}
@@ -29,7 +36,21 @@ permissions:
   contents: read
 
 jobs:
+  # GitHub runs the 3-hourly schedule late or not at all; the clock (apps/web/clock/worker.mjs) starts it on time. A late
+  # scheduled start is skipped when the clock went through lately: 3 hours for the alerts, 20 for the daily parts.
+  gate:
+    permissions:
+      actions: read
+    uses: ./.github/workflows/gate.yml
+    with:
+      workflow: ch-alerts.yml
+      hours: ${{ github.event.schedule == '41 6 * * *' && 20 || 3 }}
+      events: workflow_dispatch
+      title: ${{ github.event.schedule == '41 6 * * *' && 'daily' || '' }}
+
   alerts:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
@@ -72,7 +93,7 @@ jobs:
       # winners) and job adverts (treasury / FX / export roles; Adzuna and Reed free keys, optional) — the lists'
       # companies as alerts, others found on Companies House by exact name as new leads.
       - name: News and job adverts
-        if: github.event.schedule == '41 6 * * *' || github.event_name != 'schedule'
+        if: github.event.schedule == '41 6 * * *' || (github.event_name != 'schedule' && inputs.daily != 'no')
         working-directory: lead-sourcer
         env:
           COMPANIES_HOUSE_API_KEY: ${{ secrets.COMPANIES_HOUSE_API_KEY }}
@@ -98,7 +119,7 @@ jobs:
         continue-on-error: true
         run: cd apps/web && node scripts/db-sync.mjs
       - name: Morning digest
-        if: github.event.schedule == '41 6 * * *'
+        if: github.event.schedule == '41 6 * * *' || (github.event_name == 'workflow_dispatch' && inputs.daily != 'no')
         working-directory: lead-sourcer
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

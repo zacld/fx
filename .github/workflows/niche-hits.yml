@@ -49,31 +49,16 @@ permissions:
   contents: read
 
 jobs:
-  # A late scheduled run isn't needed when the ranking already ran after the finder (or by hand, or on a push to main)
-  # in the last 16 hours and didn't fail; every other start goes ahead. Can't ask GitHub: goes ahead.
+  # A late scheduled run isn't needed when the ranking already ran (after the finder, by hand or on a push to main) in
+  # the last 16 hours and didn't fail; every other start goes ahead (gate.yml).
   gate:
-    runs-on: ubuntu-latest
     permissions:
       actions: read
-    outputs:
-      run: ${{ steps.check.outputs.run }}
-    steps:
-      - id: check
-        env:
-          GH_TOKEN: ${{ github.token }}
-          EVENT: ${{ github.event_name }}
-        run: |
-          if [ "$EVENT" != "schedule" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; echo "Started by $EVENT: going ahead"; exit 0; fi
-          since=$(date -u -d '-16 hours' +%Y-%m-%dT%H:%M:%SZ)
-          recent=$(curl -sf -H "authorization: Bearer $GH_TOKEN" -H "accept: application/vnd.github+json" \
-            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/niche-hits.yml/runs?branch=main&per_page=30" \
-            | jq --arg since "$since" --arg me "$GITHUB_RUN_ID" '[.workflow_runs[] | select((.id|tostring) != $me and .created_at >= $since
-                and (.status != "completed" or .conclusion == "success"))] | length') || recent=""
-          if [ -n "$recent" ] && [ "$recent" -gt 0 ]; then
-            echo "run=false" >> "$GITHUB_OUTPUT"; echo "The ranking already ran in the last 16 hours ($recent run(s)): this late scheduled start isn't needed"
-          else
-            echo "run=true" >> "$GITHUB_OUTPUT"; echo "${recent:+No ranking run in the last 16 hours}${recent:-Couldn't ask GitHub about earlier runs}: going ahead"
-          fi
+    uses: ./.github/workflows/gate.yml
+    with:
+      workflow: niche-hits.yml
+      hours: 16
+      events: any
 
   niches:
     needs: gate

@@ -1302,7 +1302,16 @@ LinkedIn/social scraping, no phone lookups, no outreach.
   floor, an unconfirmed subsidiary) don't take one, so the next candidates in line
   get checked. The ranking ("Niche hits") starts the moment the finder finishes (`workflow_run`, 28 Nov 2026: its own
   04:23 schedule was starting ~10 hours late) and keeps the schedule only as a fallback — a gate job skips a scheduled
-  start when a run has gone through in the last 16 hours. The workflows' store and database calls are tried again on a
+  start when a run has gone through in the last 16 hours. **The clock** (28 Nov 2026; `apps/web/clock/worker.mjs`, put
+  on Cloudflare Workers by `scripts/clock-deploy.mjs` in the deploy workflow): a Cron Trigger every 5 minutes starts the
+  finder, alerts (3-hourly with `daily: no`, 06:41 with the news, job adverts and digest), the filings scan, niche
+  searches, market moves and market events on time with `workflow_dispatch` (`CLOCK` — GitHub dropped most 3-hourly
+  alerts and started the rest hours late). Needs the GitHub secret `CLOCK_GITHUB_TOKEN` (fine-grained, this repository,
+  Actions: Read and write) and Workers Scripts: Edit on `CLOUDFLARE_API_TOKEN`; without them the deploy says which is
+  missing and the GitHub schedules run as before. Each workflow keeps its schedule as a fallback behind
+  `.github/workflows/gate.yml` (a reusable job: a scheduled start is skipped when a run of the given kind — the clock's,
+  `title`/`exclude` on the run's name: "Alerts · daily", "FX company finder (test, 50)" — went through in the last
+  `hours`). The workflows' store and database calls are tried again on a
   Cloudflare 5xx or a dropped connection (`store.mjs` `RETRY`, `d1.mjs` `D1_TRANSIENT`; 26 Nov 2026 one 504 ended a
   day's ranking run). Scheduled every evening, 19:43 UTC (GitHub starts free scheduled runs
   hours late), so the list is ready by the morning (nightly from 8 Nov 2026). `tests/test_lead_sourcer.py`
