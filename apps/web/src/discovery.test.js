@@ -110,8 +110,8 @@ describe("second recalibration (22 Nov 2026)", () => {
     expect(matched.map((m) => m.row.company_number)).toEqual(["10303149", "13582451", "02532281", "1"]);
     expect(unmatched).toEqual(["NOBODY LTD"]);
     // a name starting with digits is a name, not a list number; a numbered list still works
-    const rows2 = [{ company_number: "2", company_name: "360 BRAND GROUP LTD" }, { company_number: "3", company_name: "ACME LIMITED" }];
-    expect(matchCompanies("360 BRAND GROUP LTD\n12. Acme Ltd", rows2).matched.map((m) => m.row.company_number)).toEqual(["2", "3"]);
+    const rows2 = [{ company_number: "2", company_name: "123 EXAMPLE GROUP LTD" }, { company_number: "3", company_name: "ACME LIMITED" }];
+    expect(matchCompanies("123 EXAMPLE GROUP LTD\n12. Acme Ltd", rows2).matched.map((m) => m.row.company_number)).toEqual(["2", "3"]);
   });
 });
 

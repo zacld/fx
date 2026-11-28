@@ -591,7 +591,7 @@ export function likeGoodLeads(rows = [], checks = {}, verdicts = {}, lists = {})
 const nameKey = (s) => String(s || "").toUpperCase().replace(/&/g, " AND ").replace(/\b(?:LIMITED|LTD|PLC|LLP)\b\.?/g, " ")
   .replace(/[^A-Z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 export function matchCompanies(text = "", rows = []) {
-  // each line as written first ("360 BRAND GROUP LTD" is a name, not a numbered list), then with a list number dropped
+  // each line as written first ("123 EXAMPLE GROUP LTD" is a name, not a numbered list), then with a list number dropped
   // ("12. ACME LIMITED", "3) ACME")
   const items = String(text).split(/[\n;]+|,(?![^(]*\))/).map((t) => t.replace(/\s+£[\d.,]+m?.*$/i, "").trim()).filter(Boolean);
   const byNumber = new Map(rows.map((r) => [String(r.company_number || "").toUpperCase(), r]));
@@ -920,7 +920,7 @@ export const filedOnIn = (r) => { const when = filedLabel(r); return `${/^\d/.te
 // Hedging named in the company's own accounts: its forward contracts, or "Uses …" (forwards, options, a provider).
 // turnover growth on last year in % ("+54%" → 54), NaN when not known
 export const growthPct = (r) => parseFloat(String(r?.turnover_growth || "").replace(/[+%,\s]/g, ""));
-// "Like Global Charter" (Zac's best lead from his first review, 16 Nov 2026): UK-owned, £20m–£100m, an FX loss of £50k+,
+// "Like your best lead" (Zac's best lead from his first review, 16 Nov 2026): UK-owned, £20m–£100m, an FX loss of £50k+,
 // no hedging named, still growing — the closest matches to the profile that converts
 export function lookalike(r) {
   const t = Number(r.turnover_gbp) || Number(r.turnover_foreign_gbp) || 0;
@@ -1346,7 +1346,7 @@ export const LEAD_POINTS = {
   currencyMoved: 10, moveWeek: 3, moveMonth: 5,
   // an insolvency filing or case, or a winding-up petition: hold off
   insolvency: -60,
-  // From Zac's first review (16 Nov 2026 — Global Charter, "the best so far", ranked 77th: growing 54%, a USD loss, no
+  // From Zac's first review (16 Nov 2026 — his best lead so far ranked 77th: growing 54%, a USD loss, no
   // hedging named, a new equipment-finance lender): growth 20%+ 10 (40%+ 15), an FX loss with no hedging named 10, and
   // a new charge — new borrowing or a new lender — 15 rather than a plain change's 10.
   growth: 10, fastGrowth: 15, growthMin: 20, fastGrowthMin: 40, lossNoHedge: 10, newLender: 15,

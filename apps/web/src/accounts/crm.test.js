@@ -4,7 +4,7 @@ import { industryOf, setKnownGroups } from "./format.js";
 
 describe("For CRM, full detail (Zac, 24 Nov 2026)", () => {
   const today = new Date("2026-11-24T12:00:00Z");
-  const r = { company_number: "09000001", company_name: "GLOBAL CHARTER SERVICES LIMITED", sic_codes: ["51102"], fx_gain_loss_gbp: "-96000",
+  const r = { company_number: "09000001", company_name: "SKYLARK CHARTER SERVICES LIMITED", sic_codes: ["51102"], fx_gain_loss_gbp: "-96000",
     fx_gain_loss_prior_gbp: "12000", accounts_filed_on: "2026-09-28", overseas_turnover_share: "62%", main_currency: "USD", currency_direction: "Sells (exporter)",
     currency_source: "currency named in accounts", turnover_gbp: "48000000", turnover_growth: "+54%", employees: "212",
     incumbent_bank: "HSBC UK BANK PLC: all-assets debenture since 12 Mar 2021 (Companies House charges register)", bank_type: "clearing",
@@ -17,7 +17,7 @@ describe("For CRM, full detail (Zac, 24 Nov 2026)", () => {
   it("puts who they bank with, the FX and the rest in plain lines", () => {
     const text = crmDetail(r, { today });
     const lines = text.split("\n");
-    expect(lines[0]).toBe("GLOBAL CHARTER SERVICES LIMITED (Companies House 09000001)");
+    expect(lines[0]).toBe("SKYLARK CHARTER SERVICES LIMITED (Companies House 09000001)");
     expect(lines[1]).toBe("Industry: Non-scheduled passenger air transport (SIC 51102)");   // the register's own words
     expect(lines).toContain("Bank: HSBC UK BANK PLC (clearing) - all-assets debenture since 12 Mar 2021");
     expect(lines).toContain("Other lenders: CLOSE BROTHERS LIMITED: asset finance, registered 3 Oct 2026");   // the bank itself isn't repeated
@@ -45,7 +45,7 @@ describe("For CRM, full detail (Zac, 24 Nov 2026)", () => {
 });
 
 describe("For CRM summary (Zac, 25 Nov 2026: \"way more summarised, because that's what I'm gonna be reading\")", () => {
-  const r = { company_number: "09000001", company_name: "GLOBAL CHARTER SERVICES LIMITED", sic_codes: ["51102"], fx_gain_loss_gbp: "-96000",
+  const r = { company_number: "09000001", company_name: "SKYLARK CHARTER SERVICES LIMITED", sic_codes: ["51102"], fx_gain_loss_gbp: "-96000",
     fx_gain_loss_prior_gbp: "12000", accounts_filed_on: "2026-09-28", overseas_turnover_share: "62%", main_currency: "USD", currency_direction: "Sells (exporter)",
     currency_source: "currency named in accounts", turnover_gbp: "48000000", turnover_growth: "+54%", employees: "212",
     incumbent_bank: "HSBC: all-assets debenture since 12 Mar 2021 (Companies House charges register)", main_bank: "HSBC", bank_type: "high-street",
@@ -57,7 +57,7 @@ describe("For CRM summary (Zac, 25 Nov 2026: \"way more summarised, because that
   it("is a few short lines: who, bank, FX, why now, contact, pitch", () => {
     const lines = crmNote(r).split("\n");
     expect(lines).toEqual([
-      "GLOBAL CHARTER SERVICES LIMITED (CH 09000001)",
+      "SKYLARK CHARTER SERVICES LIMITED (CH 09000001)",
       "Non-scheduled passenger air transport (SIC 51102). £48.0m turnover (up 54%), 212 staff.",
       "Bank: HSBC (debenture since Mar 2021); also CLOSE BROTHERS LIMITED (asset finance); cash £3.1m.",
       "FX: £96k loss in accounts filed Sept 2026, after a £12k gain; sells in USD; 62% of sales abroad; no hedging named.",
@@ -83,8 +83,8 @@ describe("For CRM summary (Zac, 25 Nov 2026: \"way more summarised, because that
   it("says who owns it, and where FX is likely decided when that's abroad", () => {
     const abroad = crmNote({ ...r, ultimate_parent: "ACME GMBH", ultimate_parent_country: "Germany" }).split("\n")[1];
     expect(abroad).toMatch(/212 staff\. Owned from Germany \(ACME GMBH\), (ask where FX is decided|FX likely run from abroad|decides FX in the UK)\.$/);
-    expect(crmNote({ ...r, ultimate_parent: "GLOBAL CHARTER GROUP LIMITED", ultimate_parent_country: "England" }).split("\n")[1])
-      .toMatch(/UK-owned \(part of GLOBAL CHARTER GROUP LIMITED\)\.$/);
+    expect(crmNote({ ...r, ultimate_parent: "SKYLARK CHARTER GROUP LIMITED", ultimate_parent_country: "England" }).split("\n")[1])
+      .toMatch(/UK-owned \(part of SKYLARK CHARTER GROUP LIMITED\)\.$/);
   });
   it("falls back to customs records and a size estimate, and leaves out what the records don't give", () => {
     expect(crmNote({ company_number: "1", company_name: "BARE LTD" })).toBe("BARE LTD (CH 1)");

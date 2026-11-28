@@ -1348,8 +1348,8 @@ class TestPeople(unittest.TestCase):
                                 ("JBS Global CFO says prices rise", "JBS GLOBAL (UK) LIMITED TradingView")):
             with self.subTest(text=text):
                 self.assertEqual(people.finance_people(text, not_names), [])
-        self.assertEqual(people.finance_people("Fairburn names Jane Fairburn as CFO", "Fairburn"),
-                         [{"name": "Jane Fairburn", "title": "CFO"}])
+        self.assertEqual(people.finance_people("Brightwell names Jane Brightwell as CFO", "Brightwell"),
+                         [{"name": "Jane Brightwell", "title": "CFO"}])
 
     def test_finance_people_in_text(self):
         self.assertEqual(people.finance_people("Directors J A Smith (Chairman) Jane Doe (Finance Director) Bob Jones (MD)"),
@@ -1718,13 +1718,13 @@ def search_answer(*results):
     return json.dumps({"results": [{"title": t, "link": u, "snippet": s} for u, t, s in results]})
 
 
-FAIRBURN = "L.J. FAIRBURN AND SON LIMITED"
-ALAN = ("https://uk.linkedin.com/in/metcalfealan", "Alan Metcalfe - Finance Director at LJ Fairburn & Son Limited",
+BRIGHTWELL = "L.J. BRIGHTWELL AND SON LIMITED"
+ALAN = ("https://uk.linkedin.com/in/whitfieldsam", "Sam Whitfield - Finance Director at LJ Brightwell & Son Limited",
         "I am involved in a wide range of corporate finance transactions.")
-DANIEL = ("https://uk.linkedin.com/in/daniel-fairburn-1", "Daniel Fairburn - Managing Director, Farmer at LJ ...",
-          "Managing Director. LJ Fairburn & Son Ltd. Jan 2000 - Present")
-COMPANY_PAGE = ("https://uk.linkedin.com/company/l-j-fairburn", "L J Fairburn & Son Limited | LinkedIn",
-                "Vicki Taylor. Head of Finance, L J Fairburn & So Ltd ; Alan Metcalfe. Finance Director at LJ Fairburn & Son…")
+DANIEL = ("https://uk.linkedin.com/in/daniel-brightwell-1", "Daniel Brightwell - Managing Director, Farmer at LJ ...",
+          "Managing Director. LJ Brightwell & Son Ltd. Jan 2000 - Present")
+COMPANY_PAGE = ("https://uk.linkedin.com/company/l-j-brightwell", "L J Brightwell & Son Limited | LinkedIn",
+                "Nina Turner. Head of Finance, L J Brightwell & So Ltd ; Sam Whitfield. Finance Director at LJ Brightwell & Son…")
 
 
 class TestMostSeniorFinanceContact(unittest.TestCase):
@@ -1758,8 +1758,8 @@ class TestMostSeniorFinanceContact(unittest.TestCase):
 
 
 class TestConfirmation(unittest.TestCase):
-    ROW = {"company_number": "01182857", "company_name": FAIRBURN, "untapped_reasons": "x",
-           "finance_contact": "Daniel James Fairburn", "finance_contact_role": "Director",
+    ROW = {"company_number": "01182857", "company_name": BRIGHTWELL, "untapped_reasons": "x",
+           "finance_contact": "Daniel James Brightwell", "finance_contact_role": "Director",
            "finance_contact_confidence": "Guess", "finance_contact_evidence": "Companies House: director since 2001"}
 
     def setUp(self):
@@ -1771,49 +1771,49 @@ class TestConfirmation(unittest.TestCase):
 
     def test_reading_search_results(self):
         results = profiles.parse(search_answer(ALAN, DANIEL, COMPANY_PAGE,
-                                               ("https://pe.linkedin.com/company/l-j-fairburn", COMPANY_PAGE[1], COMPANY_PAGE[2]),
-                                               ("https://uk.linkedin.com/in/jeff", "Jeff Fairburn - Chief Executive - Berkeley DeVeer", "")))
+                                               ("https://pe.linkedin.com/company/l-j-brightwell", COMPANY_PAGE[1], COMPANY_PAGE[2]),
+                                               ("https://uk.linkedin.com/in/jeff", "Jeff Brightwell - Chief Executive - Berkeley DeVeer", "")))
         self.assertEqual(len(results), 4)  # the second country copy of the company page is dropped
-        found = {p["name"]: p for p in profiles.people_in_results(results, FAIRBURN)}
-        self.assertEqual(sorted(found), ["Alan Metcalfe", "Daniel Fairburn", "Vicki Taylor"])  # not the namesake
-        self.assertEqual((found["Alan Metcalfe"]["title"], found["Alan Metcalfe"]["url"]), ("Finance Director", ALAN[0]))
-        self.assertEqual(found["Daniel Fairburn"]["title"], "Managing Director, Farmer")
-        self.assertEqual(found["Vicki Taylor"]["title"], "Head of Finance")
+        found = {p["name"]: p for p in profiles.people_in_results(results, BRIGHTWELL)}
+        self.assertEqual(sorted(found), ["Daniel Brightwell", "Nina Turner", "Sam Whitfield"])  # not the namesake
+        self.assertEqual((found["Sam Whitfield"]["title"], found["Sam Whitfield"]["url"]), ("Finance Director", ALAN[0]))
+        self.assertEqual(found["Daniel Brightwell"]["title"], "Managing Director, Farmer")
+        self.assertEqual(found["Nina Turner"]["title"], "Head of Finance")
         # The MCP's shape (url/text) reads the same; something else is not a results answer.
         mcp = json.dumps({"results": [{"title": ALAN[1], "url": ALAN[0], "text": ALAN[2]}]})
         self.assertEqual(profiles.parse(mcp), [ALAN])
         self.assertIsNone(profiles.parse('{"error": "insufficient credits"}'))
-        self.assertEqual(profiles.queries_for(FAIRBURN)[0], "L.J. Fairburn And Son finance director")
+        self.assertEqual(profiles.queries_for(BRIGHTWELL)[0], "L.J. Brightwell And Son finance director")
 
     def test_other_sites_and_roles(self):
         board = ("https://www.cjlang.co.uk/about-us/directors", "Board of Directors & Executives - CJ Lang",
-                 "Finance Director Chris Boyle Finance Director Frank McCarron, Company Owned Stores Director")
+                 "Finance Director Chris Hale Finance Director Frank McCarron, Company Owned Stores Director")
         org = ("https://rocketreach.co/cj-lang", "CJ Lang & Son Limited Management Team",
-               "The CJ Lang & Son Limited management team includes. Chris Boyle (Financial Director), and Paula Middleton.")
+               "The CJ Lang & Son Limited management team includes. Chris Hale (Financial Director), and Paula Middleton.")
         found = profiles.people_in_results(profiles.parse(search_answer(board, org)), "C.J. LANG & SON LIMITED")
-        self.assertEqual([(p["name"], p["sites"]) for p in found], [("Chris Boyle", ["cjlang.co.uk", "rocketreach.co"])])
+        self.assertEqual([(p["name"], p["sites"]) for p in found], [("Chris Hale", ["cjlang.co.uk", "rocketreach.co"])])
         about = ("https://forrestfoods.com/about-us", "About Us - Forrest Fresh Foods",
-                 "Chris Craven. Managing Director ; Shona Craven. Accounts Director")
-        mine = ("https://uk.linkedin.com/in/chris-craven", "Chris Craven - Forrest Fresh Foods Ltd | LinkedIn", "")
+                 "Chris Dalton. Managing Director ; Shona Dalton. Accounts Director")
+        mine = ("https://uk.linkedin.com/in/chris-dalton", "Chris Dalton - Forrest Fresh Foods Ltd | LinkedIn", "")
         found = {p["name"]: p for p in profiles.people_in_results(profiles.parse(search_answer(mine, about)),
                                                                   "FORREST FRESH FOODS LIMITED")}
-        self.assertEqual(found["Chris Craven"]["title"], "Managing Director")  # headline was only the employer
+        self.assertEqual(found["Chris Dalton"]["title"], "Managing Director")  # headline was only the employer
 
     def test_namesakes_and_headline_words_are_not_people(self):
         # The company's name must appear as a phrase: "Forrest" alone is another firm.
         self.assertEqual(profiles.company_phrases("MORRIS & SON (LEEDS) LIMITED"), ["morris and son"])
-        self.assertEqual(profiles.company_phrases(FAIRBURN), ["lj fairburn"])
+        self.assertEqual(profiles.company_phrases(BRIGHTWELL), ["lj brightwell"])
         self.assertEqual(profiles.company_phrases("DUNNS FOOD & DRINKS LIMITED"), ["dunns food and drinks", "dunns food"])
-        self.assertTrue(profiles.mentions_company("Finance Director at L J Fairburn & Son", FAIRBURN))
+        self.assertTrue(profiles.mentions_company("Finance Director at L J Brightwell & Son", BRIGHTWELL))
         self.assertTrue(profiles.mentions_company("Our team", "BRINDISA LIMITED", "https://www.brindisa.com/team"))
-        other = ("https://www.linkedin.com/in/sg", "Scott Goodrich - Chief Financial Officer - Forrest Lumber | LinkedIn", "")
-        abroad = ("https://kr.linkedin.com/in/jr", "Jungki Ro - CFO at Korea Foods | LinkedIn", "")
+        other = ("https://www.linkedin.com/in/sg", "Scott Harlow - Chief Financial Officer - Forrest Lumber | LinkedIn", "")
+        abroad = ("https://kr.linkedin.com/in/jr", "Jisoo Han - CFO at Korea Foods | LinkedIn", "")
         junk = ("https://news.example.com/x", "Brand Factory IPO Divisional CFO",
                 "Brand Factory Vice President, Chief Financial Officer")
         dunns = ("https://news.example.com/y", "Scottish wholesale moves",
                  "Dunns Food & Drinks Gordon Wallace, Finance Manager. " + "Elsewhere in the trade... " * 6 +
                  "Brand Factory named Jane Doe as Finance Director.")
-        ron = ("https://www.linkedin.com/in/ron-wall", "Ron Wall, MBA - Chief Financial Officer - Lomond Fine Foods", "")
+        ron = ("https://www.linkedin.com/in/ray-holt", "Ray Holt, MBA - Chief Financial Officer - Lomond Fine Foods", "")
         stop = ("https://uk.linkedin.com/company/brindisa", "Brindisa | LinkedIn",
                 "Finance Director Ratnesh Bagdai. Linton Rees, Head Chef")
         results = profiles.parse(search_answer(other, abroad, junk, dunns, ron, stop))
@@ -1824,42 +1824,42 @@ class TestConfirmation(unittest.TestCase):
         self.assertEqual([p["name"] for p in profiles.people_in_results(results, "DUNNS FOOD & DRINKS LIMITED")],
                          ["Gordon Wallace"])
         self.assertEqual([p["name"] for p in profiles.people_in_results(results, "LOMOND FINE FOODS LIMITED")],
-                         ["Ron Wall"])
+                         ["Ray Holt"])
         self.assertEqual([p["name"] for p in profiles.people_in_results(results, "BRINDISA LIMITED")],
                          ["Ratnesh Bagdai"])
 
     def test_trading_name_sites_letters_and_past_jobs(self):
-        own = ("https://www.fairburnseggs.co.uk/news", "News - Fairburn´s Eggs",
-               "Fairburn’s Eggs finance director scoops top award. Alan Metcalfe, our finance director, has been recognised")
-        self.assertEqual([(p["name"], p["title"]) for p in profiles.people_in_results([own], FAIRBURN)],
-                         [("Alan Metcalfe", "Finance Director")])   # the company's site under its trading name
+        own = ("https://www.brightwellseggs.co.uk/news", "News - Brightwell´s Eggs",
+               "Brightwell’s Eggs finance director scoops top award. Sam Whitfield, our finance director, has been recognised")
+        self.assertEqual([(p["name"], p["title"]) for p in profiles.people_in_results([own], BRIGHTWELL)],
+                         [("Sam Whitfield", "Finance Director")])   # the company's site under its trading name
         cff = "CLASSIC FINE FOODS UK LIMITED"
         site = ("https://classicfinefoods.co.uk/about-us", "Classic Fine Foods",
                 "#### Kolitha Wickramasekera Finance & Administration Director Kolitha brings over 20 years")
-        leaver = ("https://uk.linkedin.com/in/hg", "Himanshu Gandhi -FCCA - Director of Finance and ...",
+        leaver = ("https://uk.linkedin.com/in/hg", "Arjun Mehta -FCCA - Director of Finance and ...",
                   "Headline: Director of Finance and Administration at Classic Fine Foods UK Ltd Available "
                   "Immediately Location: London")
-        moved = ("https://uk.linkedin.com/in/mi", "Malinka I. - Malinka Ivanova FCCA",
+        moved = ("https://uk.linkedin.com/in/mi", "Petra K. - Petra Kovacs FCCA",
                  "## Experience - Financial Controller at Finalto (Feb 2025 to present) - Finance Manager at "
                  "Classic Fine Foods UK (2019 to 2021)")
         moved2 = ("https://uk.linkedin.com/in/mi2", "Jo Smith - Accountant",
                   "## Experience - Financial Controller at Finalto (Feb 2025 to present) - Finance Manager at "
                   "Classic Fine Foods UK (2019 to 2021)")
         found = {p["name"]: p for p in profiles.people_in_results(profiles.parse(search_answer(site, leaver, moved, moved2)), cff)}
-        self.assertEqual(sorted(found), ["Himanshu Gandhi", "Jo Smith", "Kolitha Wickramasekera"])  # not "Malinka I"
+        self.assertEqual(sorted(found), ["Arjun Mehta", "Jo Smith", "Kolitha Wickramasekera"])  # not "Petra I"
         self.assertEqual(found["Kolitha Wickramasekera"]["title"], "Finance & Administration Director")
-        self.assertFalse(found["Himanshu Gandhi"]["current"])   # open to work
+        self.assertFalse(found["Arjun Mehta"]["current"])   # open to work
         self.assertFalse(found["Jo Smith"]["current"])          # works elsewhere now
         directory = ("https://leadiq.com/c/hyperama", "Hyperama Company Overview",
                      "Mobile Phone Email Finance Director at Hyperama F. P. Finance Director")
         self.assertEqual(profiles.people_in_results([directory], "HYPERAMA PLC"), [])
-        self.assertEqual(profiles.clean_person("Photo' Chris Boyle", "C.J. LANG & SON LIMITED"), "Chris Boyle")
+        self.assertEqual(profiles.clean_person("Photo' Chris Hale", "C.J. LANG & SON LIMITED"), "Chris Hale")
         self.assertEqual(profiles.clean_person("Jim Rowan Jim Rowan", "DUNNS FOOD & DRINKS LIMITED"), "Jim Rowan")
         self.assertEqual(people.finance_people("Mr. Joaquim Bauló Miralles - Chief Financial Officer"),
                          [{"name": "Joaquim Bauló Miralles", "title": "Chief Financial Officer"}])
 
     def test_finance_director_over_controller(self):
-        fc = ("https://uk.linkedin.com/in/ds", "Devinder Shinh - Financial Controller at Natco Foods", "")
+        fc = ("https://uk.linkedin.com/in/ds", "Ravi Sandhu - Financial Controller at Natco Foods", "")
         fd = ("https://www.natcofoods.com/team", "Our team - Natco Foods", "Amit Parekh, Finance Director")
         asked = []
 
@@ -1896,7 +1896,7 @@ class TestConfirmation(unittest.TestCase):
             return profiles._own_site(f"https://{site}", profiles.company_phrases(name))
         self.assertFalse(own("VILLAGE QUALITY PRODUCTS LIMITED", "villagemd.com"))   # a US healthcare firm
         self.assertFalse(own("HT DRINKS LTD", "drinks.com"))
-        self.assertTrue(own("L.J. FAIRBURN AND SON LIMITED", "fairburnseggs.co.uk"))
+        self.assertTrue(own("L.J. BRIGHTWELL AND SON LIMITED", "brightwellseggs.co.uk"))
         self.assertTrue(own("FAYREFIELD FOODS LIMITED", "fayrefield.com"))
 
     def test_search_under_the_trading_name(self):
@@ -1982,11 +1982,11 @@ class TestConfirmation(unittest.TestCase):
     def test_most_named_person_replaces_a_guess(self):
         found = [{"name": "Old Cfo", "title": "Chief Financial Officer", "url": "", "current": True,
                   "sites": ["news.example.com"], "source": "news.example.com"},
-                 {"name": "Alan Metcalfe", "title": "Finance Director", "url": ALAN[0], "current": True,
-                  "sites": ["linkedin.com", "ljfairburn.co.uk"], "source": profiles.LINKEDIN}]
+                 {"name": "Sam Whitfield", "title": "Finance Director", "url": ALAN[0], "current": True,
+                  "sites": ["linkedin.com", "ljbrightwell.co.uk"], "source": profiles.LINKEDIN}]
         row, outcome = confirm.confirm_row(dict(self.ROW), found)
         self.assertEqual((row["finance_contact"], row["finance_contact_confidence"], outcome),
-                         ("Alan Metcalfe", "Verified", "replaced the guess"))
+                         ("Sam Whitfield", "Verified", "replaced the guess"))
 
     def test_providers_rotate_retry_and_keep_allowances(self):
         calls = []
@@ -2039,28 +2039,28 @@ class TestConfirmation(unittest.TestCase):
         self.assertEqual(profiles.usage(), {"tavily": 90})
 
     def test_confirm_row_outcomes(self):
-        team = profiles.people_in_results(profiles.parse(search_answer(ALAN, DANIEL, COMPANY_PAGE)), FAIRBURN)
+        team = profiles.people_in_results(profiles.parse(search_answer(ALAN, DANIEL, COMPANY_PAGE)), BRIGHTWELL)
         # The search shows our "Director" guess is the MD, and names the FD: he replaces it.
         row, outcome = confirm.confirm_row(dict(self.ROW), team)
         self.assertEqual((row["finance_contact"], row["finance_contact_confidence"], outcome),
-                         ("Alan Metcalfe", "Confirmed", "replaced a wrong pick"))
-        self.assertIn("earlier pick: Daniel James Fairburn (Director)", row["finance_contact_evidence"])
+                         ("Sam Whitfield", "Confirmed", "replaced a wrong pick"))
+        self.assertIn("earlier pick: Daniel James Brightwell (Director)", row["finance_contact_evidence"])
         self.assertIn("finance+director", row["verify_finance_contact_url"])
         self.assertEqual(row["finance_contact_linkedin"], ALAN[0])
-        row, outcome = confirm.confirm_row({**self.ROW, "finance_contact": "Alan Metcalfe"}, team)
+        row, outcome = confirm.confirm_row({**self.ROW, "finance_contact": "Sam Whitfield"}, team)
         self.assertEqual((row["finance_contact_confidence"], outcome), ("Verified", "agrees"))
-        row, outcome = confirm.confirm_row({**self.ROW, "finance_contact": "Vicki Taylor",
+        row, outcome = confirm.confirm_row({**self.ROW, "finance_contact": "Nina Turner",
                                             "finance_contact_confidence": "Confirmed"}, team)
         self.assertEqual(outcome, "agrees")  # a Head of Finance pick agreeing is kept, not swapped
         row, outcome = confirm.confirm_row({**self.ROW, "finance_contact": "Pat Jones"}, team)
-        self.assertEqual((row["finance_contact"], outcome), ("Alan Metcalfe", "replaced the guess"))  # FD beats Head of Finance
+        self.assertEqual((row["finance_contact"], outcome), ("Sam Whitfield", "replaced the guess"))  # FD beats Head of Finance
         row, outcome = confirm.confirm_row(dict(self.ROW), [])
         self.assertEqual((row["search_check"], outcome), ("no finance person found", "nobody found"))
         # A Confirmed controller / manager we picked gives way when the search names a current FD; kept in the evidence.
         for role in ("Financial Controller", "Finance Manager"):
             row, outcome = confirm.confirm_row({**self.ROW, "finance_contact": "Pat Jones", "finance_contact_role": role,
                                                 "finance_contact_confidence": "Confirmed"}, team)
-            self.assertEqual((row["finance_contact"], outcome), ("Alan Metcalfe", "replaced a controller / manager with the FD"))
+            self.assertEqual((row["finance_contact"], outcome), ("Sam Whitfield", "replaced a controller / manager with the FD"))
             self.assertIn(f"earlier pick: Pat Jones ({role})", row["finance_contact_evidence"])
         row, outcome = confirm.confirm_row({**self.ROW, "finance_contact": "Pat Jones", "finance_contact_role": "CFO",
                                             "finance_contact_confidence": "Confirmed"}, team)
@@ -2113,7 +2113,7 @@ class TestConfirmation(unittest.TestCase):
         fetcher = lambda query, key: asked.append(query) or search_answer(ALAN)
         out, stats = confirm.confirm_rows(rows, fetcher=fetcher, pause=0, key="k", max_searches=1)
         self.assertEqual(len(asked), 1)
-        self.assertEqual([r["finance_contact"] for r in out], ["Pat Jones", "Alan Metcalfe", "Kim Fox"])   # the guess went first
+        self.assertEqual([r["finance_contact"] for r in out], ["Pat Jones", "Sam Whitfield", "Kim Fox"])   # the guess went first
         self.assertEqual((stats["to check"], stats["not searched: FD already confirmed"]), (2, 1))
 
     def test_sized_companies_searched_first_and_contradicted_picks_become_clues(self):
@@ -2128,15 +2128,15 @@ class TestConfirmation(unittest.TestCase):
         self.assertIn("TARRANT", asked[0].upper())
         self.assertEqual((stats["to check: filed turnover passes"], stats["checked: filed turnover passes"]), (1, 1))
         # the search shows our pick as MD: a Guess, so the name moves to the clues and nobody is presented
-        row = {**self.ROW, "finance_contact": "Alan Metcalfe", "finance_contact_role": "Director",
+        row = {**self.ROW, "finance_contact": "Sam Whitfield", "finance_contact_role": "Director",
                "finance_contact_confidence": "Likely"}
-        found = [{"name": "Alan Metcalfe", "title": "Managing Director", "current": True, "sites": ["linkedin.com"],
+        found = [{"name": "Sam Whitfield", "title": "Managing Director", "current": True, "sites": ["linkedin.com"],
                   "url": "https://uk.linkedin.com/in/x"}]
         out, outcome = confirm.confirm_row(row, found)
         self.assertEqual((outcome, out["finance_contact_confidence"]), ("pick is not finance (other title)", "Guess"))
         out = people.weak_contact_to_clue(out)
         self.assertEqual(out["finance_contact"], "")
-        self.assertTrue(out["finance_contact_clues"].startswith("Alan Metcalfe (Director) — not confirmed: shown as Managing Director"))
+        self.assertTrue(out["finance_contact_clues"].startswith("Sam Whitfield (Director) — not confirmed: shown as Managing Director"))
 
     def test_cached_companies_still_checked_when_the_budget_runs_out(self):
         fetcher = lambda query, key: search_answer(ALAN)
@@ -2144,7 +2144,7 @@ class TestConfirmation(unittest.TestCase):
         rows = [{**self.ROW, "company_number": "9", "company_name": "TARRANT FOODS LIMITED"},   # new: needs a search
                 dict(self.ROW)]
         out, stats = confirm.confirm_rows(rows, fetcher=fetcher, pause=0, key="k", max_searches=0)
-        self.assertEqual([r["finance_contact"] for r in out], ["Daniel James Fairburn", "Alan Metcalfe"])
+        self.assertEqual([r["finance_contact"] for r in out], ["Daniel James Brightwell", "Sam Whitfield"])
         self.assertEqual((stats["checked"], stats["search budget of 0 searches reached"]), (1, 1))
 
     def test_confirm_rows_budget_cache_and_skips(self):
@@ -2155,7 +2155,7 @@ class TestConfirmation(unittest.TestCase):
         fetcher = lambda query, key: asked.append(query) or search_answer(ALAN, DANIEL)
         out, stats = confirm.confirm_rows(rows, fetcher=fetcher, pause=0, key="k")
         self.assertEqual([r["finance_contact"] for r in out],
-                         ["Alan Metcalfe", "Daniel James Fairburn", "Daniel James Fairburn", "Daniel James Fairburn"])
+                         ["Sam Whitfield", "Daniel James Brightwell", "Daniel James Brightwell", "Daniel James Brightwell"])
         self.assertEqual(stats["to check"], 1)   # not checked, already Verified and qualified Out are skipped
         self.assertEqual(len(asked), 1)  # one company; the first wording found the FD
         self.assertEqual((stats["replaced a wrong pick"], stats["Guess -> Confirmed"]), (1, 1))
@@ -2164,7 +2164,7 @@ class TestConfirmation(unittest.TestCase):
         _, stats = confirm.confirm_rows([{**self.ROW, "company_name": "OTHER CO LIMITED"}], fetcher=fetcher, pause=0,
                                         key="k", max_searches=0)
         self.assertEqual(stats["search budget of 0 searches reached"], 1)
-        self.assertEqual(profiles.finance_team_many([("1", FAIRBURN)], key="")[1], "no search API key")
+        self.assertEqual(profiles.finance_team_many([("1", BRIGHTWELL)], key="")[1], "no search API key")
         self.assertEqual(confirm.fields_with_confirmation(["a", "finance_contact_evidence", "b"]),
                          ["a", "finance_contact_evidence", "search_check", "finance_contact_linkedin", "no_fd_likely", "b"])
 

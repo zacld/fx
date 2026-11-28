@@ -17,11 +17,11 @@ describe("naturalCompany", () => {
 
 describe("firstName", () => {
   it("uses a presented finance contact's first name, never a Guess or an initial", () => {
-    expect(firstName({ finance_contact: "Alan Metcalfe", finance_contact_confidence: "Confirmed" })).toBe("Alan");
+    expect(firstName({ finance_contact: "Sam Whitfield", finance_contact_confidence: "Confirmed" })).toBe("Sam");
     expect(firstName({ finance_contact: "Mrs Jane Smith", finance_contact_confidence: "Likely" })).toBe("Jane");
     expect(firstName({ finance_contact: "JANE SMITH", finance_contact_confidence: "Verified" })).toBe("Jane");
     expect(firstName({ finance_contact: "J. Smith", finance_contact_confidence: "Verified" })).toBe("");
-    expect(firstName({ finance_contact: "Alan Metcalfe", finance_contact_confidence: "Guess" })).toBe("");
+    expect(firstName({ finance_contact: "Sam Whitfield", finance_contact_confidence: "Guess" })).toBe("");
     expect(firstName({})).toBe("");
   });
 });
@@ -51,13 +51,13 @@ describe("currenciesFor", () => {
 describe("emailDraft", () => {
   it("fills the master template from the filings and keeps the Investec paragraph and ask as written", () => {
     const { text, gaps, basis } = emailDraft({
-      company_name: "BRITISH BAKELS LIMITED", finance_contact: "Alan Metcalfe", finance_contact_confidence: "Confirmed",
+      company_name: "BRITISH BAKELS LIMITED", finance_contact: "Sam Whitfield", finance_contact_confidence: "Confirmed",
       turnover_regions: "United Kingdom £73.5m · Rest of Europe £5.8m · Rest of the World £1m",
       main_currency: "EUR", currency_source: "text", currency_direction: "Buys (importer)",
       fx_forwards: "Forward contracts to buy €2m", fx_gain_loss_gbp: "-1600000",
     });
     expect(text).toBe([
-      "Hi Alan,",
+      "Hi Sam,",
       "Given British Bakels’ trading relationships across Europe, I thought it would be worth getting in touch.",
       "With overseas suppliers to pay, I imagine movements in GBP/EUR are a regular consideration. I’d be interested to " +
         "hear how you’re approaching this and explore where Investec might be able to support.",

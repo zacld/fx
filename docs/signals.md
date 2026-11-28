@@ -1,0 +1,141 @@
+# Signals: triggers, deals and new-lead sources
+
+What tells us it's time to call, and where new companies come from (`tools/ch_alerts.py`, `sourcer/owners.py`, `sourcer/deals.py`, `sourcer/jobs.py`, `sourcer/hmrc.py`).
+
+- **Deals: the Hit list and New money** (Zac, 12 Nov 2026: "forget the contact etc — go hard on companies who filed
+  recently with an FX loss and a new FD, or are purchasing subsidiaries; and companies just funded which will have FX,
+  or just bought by a PE"). Three sources: (1) the filing's own text (`sourcer/deals.py`, in every FX filings row —
+  rescan round 4, `files_rescanned_r4`): companies bought in the year (`acquisitions`, `acquired_abroad`, the sentence
+  in `acquisitions_evidence`; policy text skipped; every word of a bought company's name capitalised — "the acquisition of
+  the Company by X Limited" is the filer being bought, not buying; `deals.tidy_row` in `filings.tidy` clears older reads) and a finance director / CFO the directors' list says was appointed
+  (`new_fd_in_accounts`); (2) Companies House's free daily ownership snapshot (`sourcer/owners.py`,
+  `tools/psc_deals.py`, in the daily "Niche hits" workflow; ~2.6GB, corporate owners only): every company with a new
+  corporate owner in the last 120 days — `pe_buyout` (a Bidco / Topco / Midco … vehicle, a named UK PE house, a fund),
+  `eot`, `overseas_buyer`, and `acquired` (a UK trading company bought it: the buyer is the lead); a group reshuffle
+  (owner sharing the target's name, one vehicle replacing another, a buyer taking 4+ companies in a day), a company the
+  buyer just set up, and a dormant / estate-management / nominee company bought skipped; kept when active, filing full / medium /
+  group accounts (or on the lists) and with an FX sign (on the lists, HMRC trader `traders.json` from niche_hits, an FX
+  niche, a buyer abroad); store key `deals`, also the finder's discoveries (`DEALS_FILE`, 60 for PE / buying, 50
+  others); (3) the news (`tools/ch_alerts.py --signals`: `news_pe` — buyouts, "backed by" / "acquired by" a PE house
+  — and `news_funding` — "raises £25m Series B"). Lead score (`LEAD_POINTS`): buying companies 15, a PE deal 15, just
+  funded 10, a new overseas owner / EOT 10, a new FD named in accounts filed within 365 days 20, and the **hit-list
+  combo** 15 when an FX loss of £50k+ in accounts filed in the last 6 months comes with a new FD, a purchase or a PE
+  deal (`lead_flags.hit`). **Hit list tab**: those companies, highest score first ("Also without an FX loss" widens
+  it), Excel export. **New money tab** (GET `?view=deals`): the ownership register's deals and the news of PE deals and
+  funding, newest first, filters, each with its FX sign. Contact-finding is no longer being extended.
+- **Private equity and new finance directors** (Zac, 15 Nov 2026: "improve the FD, PE-backed and private equity
+  companies"). **PE-backed** (`sourcer/pe.py`; one house list, `pe.HOUSES`, shared with `owners.py`): a PE house, fund
+  (LP) or buyout vehicle (Topco / Bidco / Midco — not Holdco alone) as an owner **anywhere up the chain** (the daily
+  ownership pass: `owners.pe_owner`, saved as `group_of[number].pe` by `psc_deals.py --groups-out`), a PE house or fund
+  the accounts name as **ultimate controlling party** / "funds managed by" (`pe.text_evidence` → `pe_sponsor`, every
+  accounts reading, `FACTS_VERSION` 2026-11-15a, and the FX filings scan), or an outstanding charge to a **private-credit
+  lender or loan agency** (Ares, Pemberton, GLAS, Lucid … — `pe.lender_kind`; a bank "as security agent" alone isn't
+  counted). Main list and filings research: `pe_backed` + `pe_backed_evidence` (`pe.backed`; the evidence stays on the
+  list — `LIST_EVIDENCE` — for the chip's hover). Page: `peBackedOf` (all of these), +10 lead points (`peBacked`; a fresh
+  PE deal's 15 instead), a "PE-backed: …" chip and a PE-backed filter. Alerts: a new charge to such a lender is
+  `pe_debt` (hot, any company: a discovery at 55 when not on the lists; counted as a PE deal; in New money as
+  "Buyout-style debt"); the Alerts tab has a Private equity filter. **New FD**: finance director / CFO / head of finance
+  job adverts (Adzuna, `FD_JOB_QUERIES`, two pages each; interim / assistant / deputy left out) are `hiring_fd` — hot, a
+  new FD for the lead score (20) with its own reason and timely line (`fdWhy`), and a discovery by exact registered name
+  for a company not on the lists; `news_fd` headlines now discover too (`DISCOVER_FROM_NEWS`). The accounts' directors
+  list read on the main list as well (`deals.fd_columns` in every accounts reading: `new_fd_in_accounts`), and a director
+  shown as appointed with no title counts when the accounts name them with a finance title elsewhere (the signature
+  block, "Jane Smith, Chief Financial Officer"). A "New FD" filter and chip on the Accounts list.
+- **Moments: the time to call** (Zac, 14 Nov 2026: "a company which just got funded, a new FD, large FX losses — let's
+  think of more … add all of these"). Each a signal (kind, at, title, detail) the lead score reads, **fading with age**
+  (`fade`: full points for 30 days, half by 90, half until 120, then none; `LEAD_POINTS` fullDays / halfDays /
+  momentDays), one per group (a funding round beats its parts; a new trader beats trade growing):
+  (1) **Companies House streams** (`tools/ch_alerts.py`, the filings and insolvency-cases feeds added to officers /
+  charges / owners): new shares issued (SH01, `shares_allotted` 8), new articles / share classes (MA, SH08, SH10, SH02,
+  resolutions adopting articles — `articles_changed` 5), both within 60 days = `funding_round` (15, hot), a new
+  auditor (`auditor_changed` 8), the year-end moved (AA01, `year_end_changed` 8), a new director resident abroad
+  (`director_abroad` 5; the register still gives the country of residence), and a **bank switch** — a new or paid-off
+  charge reads that company's charges register once (`SWITCH_CHECKS_MAX` 60 a run) and an all-assets charge to one bank
+  paid off with a new one to another within 180 days is `bank_switch` (15, hot; its charge isn't counted again as a
+  "Change"). (2) **HMRC customs** (`hmrc.moment`, in the daily "Niche hits" run, 24 months of trader files read and
+  cached as `hmrc-24m-*`; niches still measured on the latest 12, `codes_since`): first customs records in 24 months
+  within the latest 3 months of the files = `new_trader` (20), imports or exports started when it traded the other way
+  before = `new_import` / `new_export` (15), 4+ more months active than the year before or twice the kinds of goods =
+  `trade_up` (10); dated two months after the month (the files' lag). When uktradeinfo is down (502s, 14 Nov 2026) `hmrc.download` carries on with the files already downloaded (`cached_files`) instead of stopping the run; when only its archive page fails (15 Nov 2026 — the run read ~3 months as 24, 17,000 companies became "new traders" and the lead scores and database churned), the months it didn't list come from the cached files too, and `niche_hits.write_moments` writes nothing when the files cover under `MOMENT_MIN_MONTHS` (15) months, so the store keeps the last good moments. Months the files still leave out are filled from **uktradeinfo's own data API** (18 Nov 2026, found by recording the site's traffic — the reverse-api-engineer method; `api.uktradeinfo.com`, OData, free, no key: Trader / Import / Export with 8-digit codes): `hmrc.gaps` → `fill_from_api`, newest first, `HMRC_API_MONTHS` (6) a run, each saved as an ordinary monthly file (`imports-M2607.zip`, the bulk layout) so it's cached and read unchanged; checked against September's real exporters file (99.96% of traders, 99% identical codes). No gaps, no calls. Store key `moments`; the lists' companies are
+  signals and show in the Alerts tab ("Customs"); companies not on them filing full / medium / group accounts with a
+  new flow are the finder's discoveries (`MOMENTS_FILE`, 55 new trader / 50 a flow started). (3) **The accounts
+  already read** (`accountsMoments` in `format.js`): overseas share up 5+ points on last year (10; last year's share
+  from tagged filings only — `accounts.overseas_share_prior`, `overseas_turnover_share_prior`, `FACTS_VERSION`
+  2026-11-14a), an FX gain last year turned into a £25k+ loss (`fxSwing` 10), forward contracts the accounts say mature
+  within a year (5: renewal coming). A rise in the sensitivity figure isn't read (last year's isn't kept). (4) **Its
+  currency moved**: the company's own main currency (not a niche default, `ownCurrency`) moved 3%+ against the pound in
+  a week or 5%+ in a month on the market moves page's ECB rates (`currencyMoved` 10; the page reads `/api/market`,
+  `rank-leads.mjs` the `fx-market/latest` store item). (5) **Hold off**: an insolvency filing or case, or a winding-up
+  petition in the Gazette (`gazette_petitions`, notice code 2450, daily with the news; matched by company number, else
+  name) — −60 and a serious reason not to progress, so it's never on Call today. Call today takes the strongest moment
+  as its trigger. The Alerts tab filters Money in / Banks & charges / Owners & deals / Customs / Hold off. **Growth
+  lists** (the Sunday Times International Track 200, King's Award winners): `tools/growth_lists_probe.py` (workflow
+  "Growth lists probe", read-only) checks the publisher's terms, robots.txt and format first — no importer until they
+  allow it.
+- **Job finder v2** (Zac, 22 Nov 2026: "make our job finder new"; `sourcer/jobs.py`, run by `tools/ch_alerts.py
+  --signals` each morning): Adzuna + Reed (free keys) searched for five kinds of role (`jobs.QUERIES`, ~65 Adzuna calls a
+  run paced under 25 a minute, `ADZUNA_CALLS_MAX` 80): currency work (accounts / payments roles naming it), treasury / FX,
+  import / export / shipping / customs / sourcing (Reed: direct employers only), finance director, teams / payroll abroad.
+  Agencies' adverts are left out (the name, or "our client …" in the text: the employer would be the agency). Reed's
+  snippet is read in full for the promising ones (`REED_DETAILS_MAX` 150). Each advert read (`read_advert`): the sentences
+  naming currency work, currencies named, countries named beside trade words (suppliers, customers, offices, payments),
+  trade terms (letters of credit, Incoterms, customs declarations …), an advert score (`ADVERT_POINTS`: wording 30, each
+  currency 8, country 4, term 6, FD role 20, treasury 15, trade role 8). One record per employer (`employers`; more adverts
+  naming FX +5 each). Matching: a company on the lists by name, else a Companies House name search — the registered name
+  exactly, else the only active company with the same core name (Group / Holdings / UK aside: `pick_company`, flagged
+  "Name matched loosely") — cached between runs in the `jobs` item (`lookups`; not found tried again after 30 days), best
+  employers first, `JOB_LOOKUPS_MAX` 250 new searches a run, those scoring `LOOKUP_MIN` (30)+ or naming FX or an FD.
+  Left out (`jobs.excluded`, status "excluded" with the reason; the first live run's "new leads" were mostly recruiters,
+  plus a job board, an FX payments firm and an actuarial consultancy): recruitment agencies, job boards, accountancy
+  practices and consultancies by their sector codes (78… / 6312 / 692… / 7022…, from the matched company's profile —
+  `JOB_PROFILES_MAX` 300 a run, cached with the lookup), payments / FX firms (64… / 66… and a payments word in the name),
+  agency names, whatever `absurd.reason` rules out, and an employer advertising `AGENCY_SPREAD` (4 kinds / 8 roles) at once.
+  The second live run showed brand names matching namesakes (an advert by "Citi" → CITIGROUP LIMITED, a builder; "Wells
+  Fargo" → a food company): the matched company's last accounts (profile, cached) — dormant / micro → left out as a
+  namesake (`NAMESAKE_ACCOUNTS`), small / total exemption / unaudited abridged → "Matched" with a note to check, not sent
+  to the finder (`SMALL_ACCOUNTS`); also left out: dormant / non-trading codes, any 78… code, schools, LLPs, payments / FX
+  names (`FX_FIRM_NAME`), banks and financial groups (`BIG_FINANCE`), property (68…), lenders and financial services
+  (6491 / 6492 / 6499 / 66… — a holding company's 6420x stays), public bodies, housing associations and colleges by name.
+  Third live run: 2,437 adverts → 808 employers → 12 new leads,
+  13 to check by hand, 92 left out (agencies 49, payments / FX firms 6, banks 6, consultancies 5 …).
+  New lead (a discovery, filed FX score 50–60): an FD advert, `LEAD_MIN` (40)+, or currency wording beside a currency /
+  treasury / trade role (payroll-abroad wording alone is mostly payroll bureaux). Store key `jobs`
+  (GET `?view=jobs`, the cache left out): every employer of the last `KEEP_DAYS` (60) with its status (New lead / On our
+  lists / Matched / Not matched / Not looked up yet / Left out), score, currencies, countries, terms, quotes and adverts, plus each
+  search's yield (`queries`: adverts, kept, naming FX, leads). **Job adverts tab**: status buttons, kind / currency filters,
+  "Names currency work", the advert's words, Zac's review buttons, Excel export, "Which searches pay".
+- **Alerts** (`tools/ch_alerts.py`, workflow "Alerts" every 3 hours + a morning digest; the Accounts page's Alerts tab,
+  GET `/api/accounts?view=alerts`, store keys `alerts`, `discoveries`, `ch/stream`; `apps/web/scripts/alerts-store.mjs`):
+  Companies House's streaming feeds (officers, charges, owners, filings, insolvency cases — secret `CH_STREAM_KEY`, a "Streaming API" key from the
+  developer hub, not the REST key) read from the last timepoint for the Accounts + FX filings lists' companies: new
+  director (confirmed as the new finance director when Google News names them with a finance title in the last 150
+  days — `confirm_fd`; Companies House no longer shows occupations), director left, new charge (refinancing), charge
+  paid off, new corporate owner (private-equity backed: hot), and a charge in favour of an FX provider or for trade
+  finance / foreign exchange (`FX_PROVIDERS`, `FX_PURPOSE`; hot) — for any company: one not on the lists becomes a
+  discovery (`discoveries`, filed FX score 60) that the finder checks first (`DISCOVERIES_FILE`, merged into
+  `priority_from_filings`). Hot alerts live **on the dashboard** (Zac, 14 Nov 2026: "forget the email, just have the alert on the dash"): the
+  Accounts page's banner (hot alerts in the last 7 days, new since the Alerts tab was last opened — `alerts_summary` in
+  `?view=signals`) and the Alerts tab. Telegram (`TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`) only if ever set; nothing to
+  prospects. Counts only in the log.
+  **News and job adverts** (same tool, `--signals`, daily before the digest): Google News RSS headlines (last
+  `NEWS_DAYS` 10) classified by what they say (`headline_kind`) — a finance director / CFO appointed (`news_fd`), or
+  buying / opening / selling abroad, a King's Award for International Trade, UK Export Finance backing (`news_abroad`)
+  — and job adverts for treasury / FX / export roles from Adzuna and Reed's free APIs (`hiring`; secrets
+  `ADZUNA_APP_ID` + `ADZUNA_APP_KEY`, `REED_API_KEY`, skipped when unset; recruiters left out). A company on the
+  lists is matched by name. Since 14 Nov 2026 (discovery review: the noisiest source) headlines and adverts are
+  triggers on listed companies only; just a private-equity deal or funding round about a company not on them
+  (`DISCOVER_FROM_NEWS`) is looked up on Companies House by its exact registered name (active, `LOOKUPS_MAX` 40 a
+  run) and becomes a discovery (filed FX score 50–55) — a new FD, expansion abroad or job advert elsewhere isn't. King's Award and UKEF lists come in
+  through the headlines (their gov.uk lists' formats weren't verifiable from here).
+  **Job adverts that name currency work** (Zac's brief, 19 Nov 2026: "the bottleneck is companies not already
+  prospected" — a mid-sized company advertising a role "paying suppliers in EUR and USD" shows real FX flows decided in
+  the UK and is rarely on anyone's list): `FX_JOB_QUERIES` (multi-currency / foreign-currency / overseas-supplier
+  payments, hedging, forward contracts, letters of credit … two pages each on Adzuna, Reed's keyword search) and
+  `fx_wording` (the advert's title and text, `FX_WORDING`; recruiter pitches and gardening "hedge" skipped) — an
+  employer not on the lists, found by exact registered name (`JOB_LOOKUPS_MAX` 150 a run — 60 until 21 Nov 2026, when the first run used them all and Reed was added, currency-worded and FD adverts
+  first), becomes a discovery with the quote (`discovered_by`, `source` job_advert, `source_url`, filed FX score 55; since 22 Nov 2026 the Job finder v2 rules below);
+  the finder checks it (niche "FX work in a job advert", `main.JOBS_NICHE`) and every discovery's row carries
+  `found_via` / `found_via_url` (`main.FOUND_VIA`). The New leads tab shows each lead's source (`leadSource` /
+  `LEAD_SOURCES` in `format.js`: Job advert, News, Charge / owner alert, FX filings, Modern slavery register, Customs
+  records, Niche search), a source filter and a `found_via` export column; the company page lists "Found via" with
+  the advert's link.
