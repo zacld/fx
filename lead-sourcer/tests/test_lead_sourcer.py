@@ -3931,6 +3931,22 @@ class TestFindDomains(unittest.TestCase):
         self.assertEqual(fd.queue(tracked, ["4", "2", "1"], cache, date(2026, 11, 12)), [("4", "D"), ("1", "A")])
 
 
+class TestParentsFromAccounts(unittest.TestCase):
+    """tools/parents_from_accounts.py: companies the register shows with a corporate owner are read first."""
+
+    def test_corporate_owned_first_in_lead_order(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+        import parents_from_accounts as pfa
+        from datetime import date
+        names = {n: f"CO {n}" for n in ("1", "2", "3", "4", "5")}
+        found = {"5": {"none": True, "read": "2026-11-20"}}                       # read lately: not again yet
+        groups = {"3": {"hops": 1}, "4": {"hops": 0, "abroad": "Acme GmbH (Germany)"}, "2": {"hops": 0, "pe": "X"}}
+        owned = pfa.corporate_owned(groups)
+        self.assertEqual(owned, {"3", "4"})                                        # PE alone isn't an owner to name
+        self.assertEqual(pfa.build_queue(["2", "4", "1", "3"], names, found, date(2026, 11, 28), owned), ["4", "3", "2", "1"])
+        self.assertEqual(pfa.build_queue(["2", "4", "1", "3"], names, found, date(2026, 11, 28)), ["2", "4", "1", "3"])
+
+
 class TestDeals(unittest.TestCase):
     """sourcer/deals.py (acquisitions, FD appointments in a filing) and sourcer/owners.py (who bought whom)."""
 

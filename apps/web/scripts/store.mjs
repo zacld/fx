@@ -31,14 +31,38 @@ export function accountIdProblem(id = process.env.CLOUDFLARE_ACCOUNT_ID || "") {
 }
 export const netlifyConfigured = () => Boolean(process.env.NETLIFY_SITE_ID && process.env.NETLIFY_AUTH_TOKEN);
 
+// Cloudflare's API now and then answers a 5xx or drops the connection (26 Nov 2026: one 504 reading a filings month
+// ended that day's ranking run after a minute — no ranking, owner checks or websites that day). A call that can safely
+// be made twice (GET / PUT / DELETE: the same value lands either way) is tried again, a few seconds apart; a POST that
+// may already have happened isn't repeated, and a 4xx (a wrong key, a missing permission) is never retried.
+export const RETRY = { tries: 4, waitMs: [2000, 5000, 10000] };
+const TRANSIENT = new Set([408, 429, 500, 502, 503, 504, 520, 521, 522, 523, 524, 525, 526, 527, 530]);
+export const transientStatus = (status) => TRANSIENT.has(Number(status));
+
 async function cf(path, init = {}) {
   const problem = accountIdProblem();
   if (problem) throw new Error(problem);
-  const res = await fetch(`${API}/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}${path}`, {
-    ...init,
-    headers: { authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}`, ...(init.headers || {}) },
-  });
-  return res;
+  const method = String(init.method || "GET").toUpperCase();
+  const repeatable = ["GET", "HEAD", "PUT", "DELETE"].includes(method);
+  for (let attempt = 1; ; attempt++) {
+    let res, error;
+    try {
+      res = await fetch(`${API}/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}${path}`, {
+        ...init,
+        headers: { authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}`, ...(init.headers || {}) },
+      });
+    } catch (e) {
+      error = e;
+    }
+    if (!(error || transientStatus(res.status)) || !repeatable || attempt >= RETRY.tries) {
+      if (error) throw error;
+      return res;
+    }
+    const wait = RETRY.waitMs[Math.min(attempt, RETRY.waitMs.length) - 1] ?? 0;
+    console.log(`Cloudflare ${method} ${path.split("?")[0].replace(/^\/storage\/kv\/namespaces\/[^/]+/, "")}: ` +
+                `${error ? error.message : `HTTP ${res.status}`} — trying again in ${wait / 1000}s (try ${attempt + 1} of ${RETRY.tries})`);
+    await new Promise((r) => setTimeout(r, wait));
+  }
 }
 
 async function cfJson(path, init) {

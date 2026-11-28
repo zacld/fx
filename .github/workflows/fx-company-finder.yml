@@ -190,7 +190,10 @@ jobs:
           # the rest of the last list (upload --carry); the next night carries on from the cache.
           # 3,500 -> 5,000 the same day: the first such run checked its 3,750 in 104 of 180 minutes (1,433 new) and the
           # list's long text moved to separate detail items (upload-accounts.mjs), so the list item fits more companies.
-          DEFAULT_ENRICH: "5000"
+          # 5,000 -> 6,000 on 28 Nov 2026: the night before checked its 5,556 in 50 of its 180 minutes while 36,771
+          # candidates waited; the list (4,907 companies, 17.2 MB) has room to about 6,800 before the store item's
+          # 24 MB cap (upload-accounts.mjs leaves out the lowest-ranked past that). The database move lifts the cap.
+          DEFAULT_ENRICH: "6000"
           # 21 Nov 2026 (Zac: "focus on finding niche companies — I have paid services for contacts and exact
           # financials"): less time on exact figures, more on new companies. The FX gain/loss line's OCR on scanned
           # filings 1,800s -> 900s a run, and cached accounts read again for newer fields 300 -> 100 a run; turnover
