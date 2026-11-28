@@ -13,6 +13,14 @@ name: Niche hits
 on:
   schedule:
     - cron: '23 4 * * *'     # every morning: after the evening finder run, before the day
+  # GitHub starts scheduled runs hours late (Nov 2026: the 04:23 run started at ~14:00–15:00 UK time, so the morning's
+  # ranking, owner checks and websites landed in the afternoon). The ranking now starts the moment the nightly finder
+  # finishes, and the schedule is only the fallback: the gate below skips it when a run has gone through since the
+  # evening before.
+  workflow_run:
+    workflows: ["FX company finder"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
   push:
     branches: ['main', 'claude/**']
@@ -41,7 +49,35 @@ permissions:
   contents: read
 
 jobs:
+  # A late scheduled run isn't needed when the ranking already ran after the finder (or by hand, or on a push to main)
+  # in the last 16 hours and didn't fail; every other start goes ahead. Can't ask GitHub: goes ahead.
+  gate:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != "schedule" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; echo "Started by $EVENT: going ahead"; exit 0; fi
+          since=$(date -u -d '-16 hours' +%Y-%m-%dT%H:%M:%SZ)
+          recent=$(curl -sf -H "authorization: Bearer $GH_TOKEN" -H "accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/niche-hits.yml/runs?branch=main&per_page=30" \
+            | jq --arg since "$since" --arg me "$GITHUB_RUN_ID" '[.workflow_runs[] | select((.id|tostring) != $me and .created_at >= $since
+                and (.status != "completed" or .conclusion == "success"))] | length') || recent=""
+          if [ -n "$recent" ] && [ "$recent" -gt 0 ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"; echo "The ranking already ran in the last 16 hours ($recent run(s)): this late scheduled start isn't needed"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"; echo "${recent:+No ranking run in the last 16 hours}${recent:-Couldn't ask GitHub about earlier runs}: going ahead"
+          fi
+
   niches:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 130
     env:
@@ -157,7 +193,7 @@ jobs:
           COMPANIES_HOUSE_API_KEY: ${{ secrets.COMPANIES_HOUSE_API_KEY }}
         run: |
           cd apps/web && (node scripts/alerts-store.mjs get parents ../../lead-sourcer/parents_cache.json || echo '{}' > ../../lead-sourcer/parents_cache.json)
-          cd ../../lead-sourcer && python3 tools/parents_from_accounts.py --tracked tracked.json --order lead_order.json --cache parents_cache.json --out parents.json --max $([ "$STORE_READ_ONLY" = 1 ] && echo 10 || echo 400)
+          cd ../../lead-sourcer && python3 tools/parents_from_accounts.py --tracked tracked.json --order lead_order.json --groups groups.json --cache parents_cache.json --out parents.json --max $([ "$STORE_READ_ONLY" = 1 ] && echo 10 || echo 400)
           cd ../apps/web && node scripts/alerts-store.mjs put parents ../../lead-sourcer/parents.json
       # Who really owns each lead (a PE house, a founder, the group abroad) by web search — Zac's good leads first, every
       # one of them even when its accounts name a parent (23 Nov 2026), then the best leads — the registers stop at the UK

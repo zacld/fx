@@ -148,6 +148,49 @@ describe("the workflows' store (scripts/store.mjs)", () => {
     expect(methods).not.toContain("PUT");
   });
 
+  it("tries a read or write again when Cloudflare hiccups (a 5xx or a dropped connection), never a 4xx or a POST", async () => {
+    Object.assign(process.env, { CLOUDFLARE_API_TOKEN: "t", CLOUDFLARE_ACCOUNT_ID: "0123456789abcdef0123456789abcdef" });
+    delete process.env.NETLIFY_SITE_ID;
+    delete process.env.STORE_READ_ONLY;
+    const answers = { GET: [504, "drop", 200], PUT: [502, 200] };
+    const seen = [];
+    vi.stubGlobal("fetch", async (url, init = {}) => {
+      const method = init.method || "GET";
+      const path = new URL(url).pathname;
+      if (path.endsWith("/storage/kv/namespaces")) return Response.json({ success: true, result: [{ id: "ns1", title: "fx-dashboard-store" }] });
+      seen.push(method);
+      const next = answers[method].shift();
+      if (next === "drop") throw new TypeError("fetch failed");
+      return next === 200 ? new Response(JSON.stringify({ rows: [1] })) : new Response("", { status: next });
+    });
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const { openStore, RETRY } = await import("../scripts/store.mjs");
+    RETRY.waitMs = [0, 0, 0];
+    const store = await openStore("fx-accounts");
+    expect((await store.get("filings/2025-10")).rows).toEqual([1]);   // 504, dropped, then read
+    await store.set("leads/ranked", { rows: [] });                    // 502, then written
+    expect(seen).toEqual(["GET", "GET", "GET", "PUT", "PUT"]);
+
+    // a 403 (a token without the permission) is reported at once; four 503s in a row give up
+    seen.length = 0;
+    answers.GET = [403];
+    await expect(store.get("latest")).rejects.toThrow(/HTTP 403/);
+    answers.GET = [503, 503, 503, 503, 200];
+    await expect(store.get("latest")).rejects.toThrow(/HTTP 503/);
+    expect(seen).toEqual(["GET", "GET", "GET", "GET", "GET"]);
+    console.log.mockRestore();
+  });
+
+  it("knows which database errors are worth one more go", async () => {
+    const { D1_TRANSIENT } = await import("../scripts/d1.mjs");
+    expect(D1_TRANSIENT.test("Cloudflare API POST /d1/database/x/query failed — HTTP 504")).toBe(true);
+    expect(D1_TRANSIENT.test("fetch failed")).toBe(true);
+    expect(D1_TRANSIENT.test("7500: internal error")).toBe(true);
+    expect(D1_TRANSIENT.test("Cloudflare API POST /d1/database/x/query failed — HTTP 429")).toBe(false);   // the day's limit
+    expect(D1_TRANSIENT.test("Cloudflare API POST /d1/database/x/query failed — 7400: syntax error")).toBe(false);
+    expect(D1_TRANSIENT.test("Cloudflare API GET /d1/database failed — HTTP 403")).toBe(false);
+  });
+
   it("refuses to run with no store configured", async () => {
     for (const k of ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "NETLIFY_SITE_ID", "NETLIFY_AUTH_TOKEN"]) delete process.env[k];
     const { openStore } = await import("../scripts/store.mjs");

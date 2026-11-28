@@ -5,6 +5,9 @@ import { DB_NAME, applySchema } from "../api/db.mjs";
 import { cfJson, cloudflareConfigured } from "./store.mjs";
 
 let opened;
+// errors worth one more go: D1's own transient ones, a 5xx from the API, or the connection dropping (not a 429: from D1
+// that's the day's limit, which db-sync says plainly — LIMIT_HIT)
+export const D1_TRANSIENT = /internal error|temporarily unavailable|network connection lost|HTTP 5\d\d\b|fetch failed|ECONNRESET|ETIMEDOUT|socket hang up|other side closed/i;
 export async function databaseId({ create = true } = {}) {
   const found = (await cfJson(`/d1/database?name=${encodeURIComponent(DB_NAME)}`)) || [];
   const db = found.find((d) => d.name === DB_NAME);
@@ -31,8 +34,9 @@ export async function openD1({ schema = true } = {}) {
   }
   // D1 reports the rows each statement read and wrote (what the free plan's daily limits count): kept in `used`.
   const used = { read: 0, written: 0 };
-  // D1 now and then answers "7500: internal error" (15 Nov 2026, a CREATE TABLE IF NOT EXISTS): tried again up to
-  // 3 times, a few seconds apart; the daily limit and other errors aren't retried.
+  // D1 now and then answers "7500: internal error" (15 Nov 2026, a CREATE TABLE IF NOT EXISTS), and Cloudflare's API a
+  // 5xx or a dropped connection: tried again up to 3 times, a few seconds apart — every statement here is an upsert or
+  // a delete by key, so running one twice lands the same rows. The daily limit and other errors aren't retried.
   const post = (sql, params) => cfJson(`/d1/database/${id}/query`, {
     method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sql, params }),
   });
@@ -43,7 +47,7 @@ export async function openD1({ schema = true } = {}) {
         result = await post(sql, params);
         break;
       } catch (e) {
-        if (attempt >= 3 || !/internal error|temporarily unavailable|network connection lost/i.test(e.message)) throw e;
+        if (attempt >= 3 || !D1_TRANSIENT.test(e.message)) throw e;
         await new Promise((r) => setTimeout(r, 3000 * (attempt + 1)));
       }
     }

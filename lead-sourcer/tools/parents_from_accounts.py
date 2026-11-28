@@ -11,6 +11,10 @@ API, no search, no AI.
 
 Kept per company: {ultimate_parent, country, evidence, accounts_url, read}; a company whose accounts name none is kept as
 {none: True, read} and read again after RETRY_DAYS (new accounts get filed). Prints counts and company names only.
+
+With --groups (the ownership register pass's groups.json, psc_deals --groups-out), companies the register shows with a
+corporate owner (a UK parent or one abroad) are read first: only they have an ultimate parent for their accounts to name
+(28 Nov 2026: 400 accounts read in the lead order found 3 — most were owned by people, which the register already says).
 """
 
 from __future__ import annotations
@@ -43,6 +47,21 @@ def due(entry: dict, today: date) -> bool:
     return when < today - timedelta(days=FOUND_DAYS if entry.get("ultimate_parent") else RETRY_DAYS)
 
 
+def build_queue(order: list, names: dict, found: dict, today: date, owned: set | None = None) -> list:
+    """Companies to read, in the lead order then the rest, each once, skipping those read lately; with `owned` (companies
+    the register shows with a corporate owner) those come first, each half keeping that order."""
+    seen: set = set()
+    queue = [n for n in list(order) + list(names) if not (n in seen or seen.add(n)) and names.get(n) and due(found.get(n), today)]
+    if owned:
+        queue.sort(key=lambda n: n not in owned)   # stable: the lead order within each half
+    return queue
+
+
+def corporate_owned(groups: dict) -> set:
+    """Company numbers the ownership register shows with a corporate owner: a UK parent (hops) or one abroad."""
+    return {n for n, g in (groups or {}).items() if isinstance(g, dict) and (g.get("hops") or g.get("abroad"))}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tracked", required=True)
@@ -51,6 +70,7 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--max", type=int, default=400)
     ap.add_argument("--numbers", default="", help="comma-separated company numbers: read just these (the ownership sample)")
+    ap.add_argument("--groups", default="", help="groups.json from psc_deals --groups-out: companies with a corporate owner first")
     args = ap.parse_args()
 
     today = date.today()
@@ -65,14 +85,15 @@ def main() -> None:
         return
     order = _load(args.order, [])
     order = order.get("order", order) if isinstance(order, dict) else order
-    seen: set = set()
-    queue = [n for n in list(order) + list(names) if not (n in seen or seen.add(n)) and names.get(n) and due(found.get(n), today)]
+    owned = corporate_owned((_load(args.groups, {}) or {}).get("groups", {})) if args.groups else set()
+    queue = build_queue(order, names, found, today, owned)
     if args.numbers:
         queue = [n.strip() for n in args.numbers.split(",") if n.strip() and names.get(n.strip())]
 
-    read = named = abroad = failed = 0
+    read = named = abroad = failed = read_owned = 0
     errors: dict = {}
     for n in queue[:args.max]:
+        read_owned += n in owned
         try:
             facts = accounts.facts_from_latest_accounts(n, key)
         except Exception as e:  # noqa: BLE001 — one bad filing never stops the run
@@ -95,7 +116,10 @@ def main() -> None:
             found[n] = {"none": True, "read": today.isoformat()}
     json.dump({"made_at": today.isoformat(), "companies": found}, open(args.out, "w"))
     total = sum(1 for e in found.values() if e.get("ultimate_parent"))
-    print(f"Parents from accounts: {read} read this run, {named} name an ultimate parent ({abroad} abroad), {failed} failed"
+    waiting_owned = sum(1 for n in queue[args.max:] if n in owned)
+    print(f"Parents from accounts: {read} read this run"
+          f"{f' ({read_owned} with a corporate owner on the register, {waiting_owned} more waiting)' if owned else ''}, "
+          f"{named} name an ultimate parent ({abroad} abroad), {failed} failed"
           f"{(' (' + ', '.join(f'{k} {v}' for k, v in sorted(errors.items())) + ')') if errors else ''}; "
           f"{total} companies with a parent from their accounts on file; {max(0, len(queue) - args.max)} still to read")
 

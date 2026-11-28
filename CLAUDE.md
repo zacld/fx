@@ -794,7 +794,8 @@ LinkedIn/social scraping, no phone lookups, no outreach.
   search gave Motorola UK an Israeli sister company). **Owners from the accounts first** (Zac, 17 Nov 2026: "who owns it" is 80% of his checking time and paid Google
   search isn't available): `tools/parents_from_accounts.py`, in the daily "Niche hits" run before the owner search —
   the top leads' latest accounts read best first (Companies House's free API, `accounts.facts_from_latest_accounts`,
-  `--max` 400 a day) for the "ultimate parent … incorporated in X" sentence (`control.ultimate_parent`); store key
+  `--max` 400 a day; companies the ownership register shows with a corporate owner first — `--groups`, 28 Nov 2026:
+  400 read in the lead order had found 3, most being owned by people) for the "ultimate parent … incorporated in X" sentence (`control.ultimate_parent`); store key
   `parents` (found kept a year, none re-read after 120 days); `?view=signals` gives `parents_of`, `ownership(r)` uses it
   when the row has no parent of its own, and the owner search skips every company these answer (`--parents`). **Foreign-owned tab** (Zac, 16 Nov 2026: "if it's owned by an
   American company or something like that put it in a different section"): `foreignOwned` / `elsewhere` in
@@ -1291,7 +1292,7 @@ LinkedIn/social scraping, no phone lookups, no outreach.
   are cached 7 days (`sourcer/register_cache.py`, `REGISTER_CACHE_DAYS`; sooner
   when newer accounts are filed) to keep within the GitHub Actions minutes; its
   website and news lookups likewise (`LOOKUP_CACHE_DAYS`, 7 — they took ~20 min
-  of each run). The 5,000 slots a run (`DEFAULT_ENRICH`; 3,500 → 5,000 the same day, when the first run without the contact hunt checked 3,750 in 104 of its 180 minutes and added 1,433 new companies, and the list was slimmed: the long text — every `*_evidence` quote and `DETAIL_FIELDS` in `api/accounts.mjs` — lives in 16 detail items, `details/0..15`, that the company page loads for itself, GET `?view=details&company=…`; the upload prints the biggest fields and, still over the item limit, leaves out the lowest-ranked companies rather than not uploading; forwards maturing within a year is precomputed as `fx_forwards_due`; 14 Nov 2026: a run checked its 2,000 in 13 of its 140 minutes, nearly all
+  of each run). The 6,000 slots a run (`DEFAULT_ENRICH`; 5,000 → 6,000 on 28 Nov 2026, when a night checked its 5,556 in 50 of 180 minutes with 36,771 candidates waiting — the list has room to ~6,800 under the 24 MB item; 3,500 → 5,000 on 14 Nov, when the first run without the contact hunt checked 3,750 in 104 of its 180 minutes and added 1,433 new companies, and the list was slimmed: the long text — every `*_evidence` quote and `DETAIL_FIELDS` in `api/accounts.mjs` — lives in 16 detail items, `details/0..15`, that the company page loads for itself, GET `?view=details&company=…`; the upload prints the biggest fields and, still over the item limit, leaves out the lowest-ranked companies rather than not uploading; forwards maturing within a year is precomputed as `fx_forwards_due`; 14 Nov 2026: a run checked its 2,000 in 13 of its 140 minutes, nearly all
   from the cache — ~30 new companies a night while ~39,000 candidates waited; now the time budget, `FINDER_BUDGET_MIN`
   180, sets the pace, and a night that runs out uploads what it reached with `upload-accounts.mjs --carry`, keeping the
   last list's other companies, so the list never shrinks; the upload prints the list's size and refuses one over 24 MB;
@@ -1299,7 +1300,11 @@ LinkedIn/social scraping, no phone lookups, no outreach.
   140 minutes, so scanned paper accounts and the filings backlog were waiting on slots, not OCR time) go to companies still in
   the running: ones the cache already shows are out (filed turnover under the
   floor, an unconfirmed subsidiary) don't take one, so the next candidates in line
-  get checked. Scheduled every evening, 19:43 UTC (GitHub starts free scheduled runs
+  get checked. The ranking ("Niche hits") starts the moment the finder finishes (`workflow_run`, 28 Nov 2026: its own
+  04:23 schedule was starting ~10 hours late) and keeps the schedule only as a fallback — a gate job skips a scheduled
+  start when a run has gone through in the last 16 hours. The workflows' store and database calls are tried again on a
+  Cloudflare 5xx or a dropped connection (`store.mjs` `RETRY`, `d1.mjs` `D1_TRANSIENT`; 26 Nov 2026 one 504 ended a
+  day's ranking run). Scheduled every evening, 19:43 UTC (GitHub starts free scheduled runs
   hours late), so the list is ready by the morning (nightly from 8 Nov 2026). `tests/test_lead_sourcer.py`
   `TestEndToEnd` runs the workflow's whole chain (list → CSV → contact search →
   Accounts page file) on every PR.
