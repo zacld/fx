@@ -2304,8 +2304,13 @@ function TodaysList({ rows, contacted, checks, verdicts, lists, onOpen, setVerdi
   const all = useMemo(() => todaysList(rows, { contacted, checks, verdicts, lists }), [rows, contacted, checks, verdicts, lists]);
   const done = markedToday({ checks, verdicts, lists });
   // Ranked (one list, best first) or Blocks of 20 (TEST_BLOCKS: one block a kind of lead, to see which kind works best)
-  const [mode, setMode] = useState(() => { try { return localStorage.getItem("fx-today-mode") || "ranked"; } catch { return "ranked"; } });
-  const pickMode = (m) => { setMode(m); try { localStorage.setItem("fx-today-mode", m); } catch { /* storage off */ } };
+  // Blocks every morning (Zac, 29 Nov 2026: "get the list ready tomorrow with 20 from each … recurring" — he chose the
+  // blocks of each kind): a switch to Ranked holds for the rest of that day only.
+  const today = new Date().toISOString().slice(0, 10);
+  const [mode, setMode] = useState(() => {
+    try { const s = JSON.parse(localStorage.getItem("fx-today-mode-day") || "{}"); return s.day === today && s.mode ? s.mode : "blocks"; } catch { return "blocks"; }
+  });
+  const pickMode = (m) => { setMode(m); try { localStorage.setItem("fx-today-mode-day", JSON.stringify({ mode: m, day: today })); } catch { /* storage off */ } };
   const blocks = useMemo(() => (mode === "blocks" ? todaysBlocks(rows, { contacted, checks, verdicts, lists }) : []), [mode, rows, contacted, checks, verdicts, lists]);
   const [since, setSince] = useState("today");
   const sinceDay = since === "today" ? new Date().toISOString().slice(0, 10) : since === "week" ? new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10) : "";
