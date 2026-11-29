@@ -1,6 +1,6 @@
 import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { FILINGS_SECTION, learningRows } from "./ranking.js";
-import { leadFacts, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, whyHere, RATINGS, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
+import { leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, whyHere, RATINGS, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
 import { pitchFor, pitchLine } from "./pitch.js";
 import { crmDetail, crmNote } from "./crm.js";
 import { TEMPLATES, fillTemplate, stepTemplate } from "./templates.js";
@@ -1448,7 +1448,7 @@ const ALERT_GROUPS = {
   trouble: /^(insolvency|petition)$/, directors: /director/, pe: /^(pe_buyout|news_pe|new_owner_pe|pe_debt)$/,
 };
 const alertMatches = (a, f) => !f || (f === "hot" ? a.hot : f === "new_fd" ? /^(new|news|hiring)_fd$/.test(a.kind)
-  : f === "abroad" ? a.kind === "news_abroad" : f === "hiring" ? a.kind === "hiring" : ALERT_GROUPS[f]?.test(a.kind));
+  : f === "abroad" ? a.kind === "news_abroad" : f === "hiring" ? /^hiring(_treasury)?$/.test(a.kind) : ALERT_GROUPS[f]?.test(a.kind));
 const alertSource = (a) => (/companieshouse|company-information/.test(a.url || "") ? "Companies House ↗"
   : /uktradeinfo/.test(a.url || "") ? "HMRC lists ↗" : /thegazette/.test(a.url || "") ? "The Gazette ↗"
   : /^hiring/.test(a.kind) ? "Job advert ↗" : /^news/.test(a.kind) ? "Article ↗" : "Source ↗");
@@ -2303,6 +2303,13 @@ function TodaysList({ rows, contacted, checks, verdicts, lists, onOpen, setVerdi
   const [rating, setRatingFor] = useState("");   // the company whose ✓ asked "how good?" (1–3)
   const all = useMemo(() => todaysList(rows, { contacted, checks, verdicts, lists }), [rows, contacted, checks, verdicts, lists]);
   const done = markedToday({ checks, verdicts, lists });
+  // Ranked (one list, best first) or Blocks of 20 (TEST_BLOCKS: one block a kind of lead, to see which kind works best)
+  const [mode, setMode] = useState(() => { try { return localStorage.getItem("fx-today-mode") || "ranked"; } catch { return "ranked"; } });
+  const pickMode = (m) => { setMode(m); try { localStorage.setItem("fx-today-mode", m); } catch { /* storage off */ } };
+  const blocks = useMemo(() => (mode === "blocks" ? todaysBlocks(rows, { contacted, checks, verdicts, lists }) : []), [mode, rows, contacted, checks, verdicts, lists]);
+  const [since, setSince] = useState("today");
+  const sinceDay = since === "today" ? new Date().toISOString().slice(0, 10) : since === "week" ? new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10) : "";
+  const results = useMemo(() => (mode === "blocks" ? blockResults(rows, { checks, verdicts, lists }, sinceDay) : []), [mode, rows, checks, verdicts, lists, sinceDay]);
   const labelOf = (key, k = 0) => `${TODAYS_MARKS.find(([x]) => x === key)[2]}${k ? ` ${stars(k)}` : ""}`;
   const mark = (r, key, k = 0) => {
     const n = r.company_number;
@@ -2322,18 +2329,7 @@ function TodaysList({ rows, contacted, checks, verdicts, lists, onOpen, setVerdi
     setLast(null);
   };
   const open = (e, n) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey) { e.preventDefault(); onOpen(n); } };
-  return (
-    <div className="list daily">
-      <div className="daily-head">
-        <span className="muted">The best-ranked leads you haven't marked yet — {all.length.toLocaleString()} waiting{done ? `, ${done} marked today` : ""}.
-          A mark takes the company off and the next one moves up. {onWrap && <button className="linkish" onClick={onWrap}>Your day so far →</button>}</span>
-        <span className="daily-key">{TODAYS_MARKS.map(([k, sym, label]) => (
-          <span key={k}><span className={`dot-btn dot-${k} dot-key`} aria-hidden="true">{sym}</span>{label}</span>))}</span>
-        {onFinish && <button className="btn-sm wrap-primary" onClick={onFinish} title="Compile today's report and a document of the good leads to paste into Notion">Finish day</button>}
-      </div>
-      {last && <div className="daily-undo" role="status">{last.name}: {labelOf(last.key, last.rating)}. <button className="linkish" onClick={undo}>Undo</button></div>}
-      <ol className="daily-rows">
-        {all.slice(0, shown).map((r, i) => (
+  const row = (r, i) => (
           <li className="daily-row" key={r.company_number}>
             <span className="daily-n">{i + 1}</span>
             <div className="daily-main">
@@ -2363,10 +2359,49 @@ function TodaysList({ rows, contacted, checks, verdicts, lists, onOpen, setVerdi
                     <button key={k} className={`dot-btn dot-${k}`} title={k === "good" ? `${label} — then rate it 1–3` : label} aria-label={`${label}: ${r.company_name}`} onClick={() => mark(r, k)}>{sym}</button>))}
                 </span>}
           </li>
-        ))}
+  );
+  return (
+    <div className="list daily">
+      <div className="daily-head">
+        <span className="muted">The best-ranked leads you haven't marked yet — {all.length.toLocaleString()} waiting{done ? `, ${done} marked today` : ""}.
+          A mark takes the company off and the next one moves up. {onWrap && <button className="linkish" onClick={onWrap}>Your day so far →</button>}</span>
+        <span className="daily-key">{TODAYS_MARKS.map(([k, sym, label]) => (
+          <span key={k}><span className={`dot-btn dot-${k} dot-key`} aria-hidden="true">{sym}</span>{label}</span>))}</span>
+        {onFinish && <button className="btn-sm wrap-primary" onClick={onFinish} title="Compile today's report and a document of the good leads to paste into Notion">Finish day</button>}
+      </div>
+      {last && <div className="daily-undo" role="status">{last.name}: {labelOf(last.key, last.rating)}. <button className="linkish" onClick={undo}>Undo</button></div>}
+      <div className="seg daily-mode" role="group" aria-label="How to show the list">
+        <button className={mode === "ranked" ? "on" : ""} onClick={() => pickMode("ranked")}>Ranked</button>
+        <button className={mode === "blocks" ? "on" : ""} onClick={() => pickMode("blocks")} title="The best 20 of each kind of lead — new FD, job adverts, top of their niche … — to test which kind turns into good leads">Blocks of {TEST_BLOCKS.per}</button>
+      </div>
+      {mode === "blocks" && <>
+        <details className="block-results" open>
+          <summary>How each block is doing</summary>
+          <div className="seg" role="group" aria-label="Marked since">
+            {[["today", "Today"], ["week", "Last 7 days"], ["all", "All time"]].map(([k, l]) => <button key={k} className={since === k ? "on" : ""} onClick={() => setSince(k)}>{l}</button>)}
+          </div>
+          <table className="sheet block-table">
+            <thead><tr><th>Block</th><th>Marked</th><th title="Good lead, research harder, added to yours">New prospects</th><th title="Open lead or on a list">Already open</th><th title="Not enough FX or owned abroad">Not for us</th><th title="No FD found">Skipped</th><th title="New prospects out of those judged (skips aside)">Good %</th></tr></thead>
+            <tbody>{results.map((b) => (
+              <tr key={b.key}><td>{b.label}</td><td>{b.marked}</td><td>{b.good}</td><td>{b.taken}</td><td>{b.bad}</td><td>{b.neutral}</td><td><b>{b.rate === null ? "–" : `${b.rate}%`}</b></td></tr>))}
+            </tbody>
+          </table>
+          <p className="muted panel-p">A company counts in every block whose sign it has, read from the lead again — nothing extra is saved. Mark the blocks evenly for a fair test.</p>
+        </details>
+        {blocks.map((b) => (
+          <section key={b.key} className="daily-block">
+            <h3 className="block-h">{b.label} <span className="tab-n">{b.rows.length}</span></h3>
+            <ol className="daily-rows">{b.rows.map((r, i) => row(r, i))}</ol>
+          </section>))}
+        {!blocks.length && <div className="empty">Nothing left to mark in any block.</div>}
+      </>}
+      {mode === "ranked" && <>
+      <ol className="daily-rows">
+        {all.slice(0, shown).map((r, i) => row(r, i))}
       </ol>
       {all.length > shown && <button className="btn-sm daily-more" onClick={() => setShown(shown + TODAYS_LIST)}>Show {TODAYS_LIST} more</button>}
       {!all.length && <div className="empty">Nothing left to mark — every ranked lead has a mark.</div>}
+      </>}
     </div>
   );
 }
@@ -4292,6 +4327,9 @@ body .daily-row:hover{background:#fafaf8}
 .fact-chip{display:inline-flex;align-items:baseline;gap:5px;font:500 12px/1.5 'Inter',sans-serif;padding:1px 8px;border-radius:10px;
   border:1px solid #dddcd7;background:#f3f3f1;color:#3d3c39;white-space:nowrap}
 .fact-chip b{font-weight:700;font-size:11px;color:#6f6e69}
+.daily-mode{margin:6px 0 10px;align-self:flex-start}.block-results .seg{display:inline-flex}.block-results{margin:0 0 14px}.block-results>summary{cursor:pointer;font-weight:700;margin-bottom:8px}
+.block-table{margin:8px 0}.block-table td,.block-table th{padding:6px 10px;text-align:right}.block-table td:first-child,.block-table th:first-child{text-align:left}
+.daily-block{margin:16px 0 6px}.block-h{font:700 15px 'Inter',sans-serif;margin:0 0 6px;color:var(--text)}
 .fact-now{background:#e8f0fe;border-color:#aecbfa;color:#174ea6}.fact-now b{color:#174ea6}
 .fact-minus{background:#fce8e6;border-color:#f6aea9;color:#a50e0e}.fact-minus b{color:#a50e0e}
 body .co{color:var(--text)}body a.co:hover{color:var(--accent)}

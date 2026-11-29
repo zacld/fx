@@ -55,6 +55,10 @@ export function financeSeat(r = {}) {
   if (r.fx_forwards) add("Its own forward contracts in the accounts", 25);
   else if (/^Uses/i.test(r.fx_today || "")) add(`Handles FX itself: ${r.fx_today}`, 20);
   if (r.fx_borrowings) add(`Borrows in its own name in another currency (${r.fx_borrowings})`, 10);
+  // its accounts say it runs money for the group, or is a region's headquarters / hub (lead-sourcer sourcer/hub.py)
+  const roles = String(r.regional_role || "").split(" | ").filter(Boolean);
+  if (/treasury/.test(r.regional_role_kind || "")) add(`Runs money here: ${roles.filter((x) => /treasury|cash|intercompany/i.test(x)).join(", ") || roles[0]}`, 20);
+  if (/hub/.test(r.regional_role_kind || "")) add(`A regional role in the UK: ${roles.filter((x) => !/treasury|cash|intercompany/i.test(x)).join(", ") || roles[0]}`, 10);
   for (const clue of String(r.control_clues || "").split(" ‖ ").filter(Boolean)) {
     const [, kind, quote] = clue.split("|");
     const [text, points] = CLUE_TEXT[kind] || [];

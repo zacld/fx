@@ -120,7 +120,7 @@ export const DETAILS_PREFIX = "details/";
 export const DETAIL_SHARDS = 16;
 export const DETAIL_FIELDS = ["fx_wallet_basis", "currency_evidence", "fx_evidence", "hmrc_goods", "all_directors",
   "banking_relationships", "untapped_reasons", "verify_finance_contact_url", "fx_exposure", "turnover_source",
-  "company_secretary", "accounts_signed_by", "generic_emails", "search_check"];
+  "company_secretary", "accounts_signed_by", "generic_emails", "search_check", "regional_role_evidence"];
 // short evidence the list's chips show on hover stays on the list (why it's PE-backed)
 export const LIST_EVIDENCE = ["pe_backed_evidence"];
 export const isDetailField = (k) => (k.endsWith("_evidence") && !LIST_EVIDENCE.includes(k)) || DETAIL_FIELDS.includes(k);

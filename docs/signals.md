@@ -72,6 +72,9 @@ What tells us it's time to call, and where new companies come from (`tools/ch_al
   lists** (the Sunday Times International Track 200, King's Award winners): `tools/growth_lists_probe.py` (workflow
   "Growth lists probe", read-only) checks the publisher's terms, robots.txt and format first — no importer until they
   allow it.
+- **Treasury duties in job adverts** (29 Nov 2026): an advert giving the role treasury duties (executing FX, hedging,
+  foreign-currency bank accounts, group cash management, intercompany settlements) is a `hiring_treasury` alert —
+  "Hiring with treasury duties (…): <title>" — and +12 Timing; details in `docs/lead-sourcer.md`.
 - **Job finder v2** (Zac, 22 Nov 2026: "make our job finder new"; `sourcer/jobs.py`, run by `tools/ch_alerts.py
   --signals` each morning): Adzuna + Reed (free keys) searched for five kinds of role (`jobs.QUERIES`, ~65 Adzuna calls a
   run paced under 25 a minute, `ADZUNA_CALLS_MAX` 80): currency work (accounts / payments roles naming it), treasury / FX,

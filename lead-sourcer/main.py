@@ -62,7 +62,7 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Optional, Union
 
 from sourcer import (
-    accounts, banks, bulk, companies_house, currency, excel, filings, fx_notes, group as groups, hmrc, hooks, incumbent,
+    accounts, banks, bulk, companies_house, currency, excel, filings, fx_notes, group as groups, hmrc, hooks, hub, incumbent,
     matching, niches as niche_rules,
     news, pdf, pe, people, control, profiles, qualify, register_cache, registries, roles, signals, timing, triggers, website)
 
@@ -111,6 +111,10 @@ CSV_FIELDS = [
     "lenders",
     "fx_today",
     "fx_today_evidence",
+    "regional_role",
+    "regional_role_kind",
+    "regional_role_evidence",
+    "regional_role_url",
     "turnover_gbp",
     "turnover_period_end",
     "turnover_basis",
@@ -851,6 +855,8 @@ def company_row(
         # What the accounts' currency notes say (forwards, currencies, balances, sensitivity, turnover by region),
         # and how much the filings themselves prove about the company's FX.
         talking.update(fx_notes.columns(f, company["company_name"], links["accounts_url"]))
+        # what it does for a wider group or region, and whether it runs money itself (sourcer/hub.py)
+        talking.update(hub.columns(f, links["accounts_url"], hooks._source_accounts(f).replace(", tagged figure", "")))
         filed_score, filed_lines = fx_notes.filed_proof(
             {**talking, "fx_gain_loss_gbp": _money(f.get("fx_gain_loss")) if not f.get("fx_gain_loss_check") else ""})
         # the UK parent's consolidated accounts (sourcer/group.py): the group's treasury often holds the FX
