@@ -839,12 +839,12 @@ export const topGoodLine = (top) => top.parts.map(([why, p]) => `${why} ${p > 0 
 // in its filings, the £20m–£300m band, his checks' lean) — each cut short; an FX loss carries when it was filed and
 // whether any hedging is named. Biggest first, the timely one first on a tie. Never empty: falls back to the top reason.
 const WHY_SHARED = /^(Strong FX proof|Some FX proof|Turnover £20m|No hedging named|… in accounts filed|FX loss with no hedging|Your checks:)/;
-export function whyHere(r, max = 2) {
-  const parts = (r?.lead_parts || []).filter(([, p]) => p > 0);
+// The short wording of a lead score reason (leadScore parts), for one line: "FX loss of £96k" with its filing date and
+// "no hedging" folded in, a good lead's name tidied, the tail after " — " dropped.
+function reasonSayer(parts) {
   const filed = parts.find(([w]) => /^… in accounts filed/.test(w));
   const noHedge = parts.find(([w]) => /^FX loss with no hedging/.test(w));
-  const cut = (t, n = 46) => (t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t);
-  const said = (w) => {
+  const say = (w) => {
     let m;
     if ((m = /^FX loss of (\S+)/.exec(w))) {
       const when = filed ? filed[0].replace(/^… in accounts filed /, "").replace(new RegExp(` ${new Date().getFullYear()}$`), "") : "";
@@ -862,10 +862,33 @@ export function whyHere(r, max = 2) {
     if ((m = /^Overseas operations: (.+)$/.exec(w))) return m[1].charAt(0).toUpperCase() + m[1].slice(1);
     return w.replace(/ — .*$/, "");
   };
+  return { say, filed, noHedge };
+}
+const cutTo = (t, n = 46) => (t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t);
+export function whyHere(r, max = 2) {
+  const parts = (r?.lead_parts || []).filter(([, p]) => p > 0);
+  const { say, filed, noHedge } = reasonSayer(parts);
   const weight = ([w, p, cat]) => p + (w.startsWith("FX loss of") ? (filed?.[1] || 0) + (noHedge?.[1] || 0) : 0) + (cat === "timing" ? 0.5 : 0);
   const own = parts.filter(([w]) => !WHY_SHARED.test(w)).sort((a, b) => weight(b) - weight(a));
   const picked = (own.length ? own : parts.slice().sort((a, b) => b[1] - a[1])).slice(0, max);
-  return picked.map((part) => cut(said(part[0])));
+  return picked.map((part) => cutTo(say(part[0])));
+}
+// Every factor in a lead's score, for the chips beside its name on Today's list (Zac, 29 Nov 2026: "each of the
+// factors, like say if they got a new FD, all of that, have that ping up when we see the company name, just like the
+// facts"): {text, points, kind} — "now" for a reason to call now (a new FD, a deal, a fresh filing), "fit" for the
+// right company, "minus" for one counting against it (owned abroad, naturally hedged, hold off). The FX loss carries its
+// filing date and "no hedging" with their points; the rest biggest first, the minuses last.
+export function leadFacts(r, max = 10) {
+  const parts = r?.lead_parts || [];
+  const { say, filed, noHedge } = reasonSayer(parts);
+  const folded = new Set([filed, noHedge].filter(Boolean).map(([w]) => w));
+  const facts = parts.filter(([w, p]) => p && !folded.has(w)).map(([w, p, cat]) => {
+    const points = p + (w.startsWith("FX loss of") ? (filed?.[1] || 0) + (noHedge?.[1] || 0) : 0);
+    const text = /^Strong FX proof in its filings/.test(w) ? w.replace(" in its filings", "") : /^Naturally hedged/.test(w) ? "Naturally hedged" : say(w);
+    return { text: cutTo(text, 48), why: w, points, kind: points < 0 ? "minus" : cat === "timing" ? "now" : "fit" };
+  });
+  const order = { now: 0, fit: 1, minus: 2 };
+  return facts.sort((a, b) => order[a.kind] - order[b.kind] || Math.abs(b.points) - Math.abs(a.points)).slice(0, max);
 }
 export function todaysList(rows, { contacted = {}, checks = {}, verdicts = {}, lists = {} } = {}) {
   const marked = (n) => contacted[n] || checks[n]?.review || verdicts[n]?.verdict || lists[n];
@@ -928,6 +951,8 @@ export function lookalike(r) {
     && growthPct(r) > 0 && !foreignOwned(r) && !ukNamed(r);
 }
 export const hedgingNamed = (r) => Boolean(r.fx_forwards) || /^Uses\b/.test(r.fx_today || "");
+// its accounts say it's naturally hedged (currency income and costs offset): little need for an FX desk
+export const naturallyHedged = (r) => !r.fx_forwards && /^Natural hedge/.test(r.fx_today || "");
 
 // Every company with an FX loss in its latest accounts: the main list's (full research, finance contact) first, then
 // the Recent FX filings list's companies not on it yet. Each with loss (positive £), prior (last year's figure, signed),
@@ -1346,6 +1371,10 @@ export const LEAD_POINTS = {
   currencyMoved: 10, moveWeek: 3, moveMonth: 5,
   // an insolvency filing or case, or a winding-up petition: hold off
   insolvency: -60,
+  // Zac, 29 Nov 2026: "if you see that a company says naturally hedged in the accounts, just minus it like 99 points,
+  // because obviously they're naturally hedged" — its own accounts say its currency income and costs offset
+  // (sourcer/incumbent.py fx_today "Natural hedge"; only when no forwards or options are named)
+  naturalHedge: -99,
   // From Zac's first review (16 Nov 2026 — his best lead so far ranked 77th: growing 54%, a USD loss, no
   // hedging named, a new equipment-finance lender): growth 20%+ 10 (40%+ 15), an FX loss with no hedging named 10, and
   // a new charge — new borrowing or a new lender — 15 rather than a plain change's 10.
@@ -1514,6 +1543,7 @@ export function leadScore(r, { today = new Date(), niches = {}, signals = {}, mo
   const holdOff = all.find((s) => HOLD_OFF_KINDS.includes(s.kind));
   cat = "stop";
   if (holdOff) add(rules.insolvency, `${holdOff.title} — hold off`);
+  if (naturallyHedged(r)) add(rules.naturalHedge, "Naturally hedged, its accounts say — little need for an FX desk");
   cat = "timing";
   const other = triggers.find((t) => !NEW_FD.test(t)) ||
     recent.find((s) => /^(new_owner|new_charge|charge_paid|fx_charge)$/.test(s.kind) && !(switched && /charge/.test(s.kind)))?.title;
@@ -1532,8 +1562,9 @@ export function leadScore(r, { today = new Date(), niches = {}, signals = {}, mo
   if (hid.length) addQuiet(rules.hidden, `Hidden from the usual filters: ${hid.map((h) => h.label.toLowerCase()).join(", ")}`);
   if (inCoreBand(r)) add(rules.band, "Turnover £20m–£300m");
   else if (deskSized(r) && fxLikelyBig(r)) add(rules.band, `Likely £5m+ FX a year (${fxSizeLine(fxSizeOf(r))}, estimate)`);
-  add(fx > 0 && !hedgingNamed(r) ? rules.open : 0, "No hedging named — probably on the bank's rate");
-  add(loss >= rules.lossMin && !hedgingNamed(r) ? rules.lossNoHedge : 0, "FX loss with no hedging named — the clearest need");
+  const unhedged = !hedgingNamed(r) && !naturallyHedged(r);
+  add(fx > 0 && unhedged ? rules.open : 0, "No hedging named — probably on the bank's rate");
+  add(loss >= rules.lossMin && unhedged ? rules.lossNoHedge : 0, "FX loss with no hedging named — the clearest need");
   const growth = growthPct(r);
   add(growth >= rules.fastGrowthMin ? rules.fastGrowth : growth >= rules.growthMin ? rules.growth : 0, `Growing fast: turnover ${r.turnover_growth} on last year`);
   // where finance decisions sit (control.js): owned abroad counts against it unless its own records show the UK decides
@@ -1658,7 +1689,8 @@ export function keyPoints(r, pitch = "") {
   const loss = -Number(r.fx_gain_loss_gbp) || 0;
   const cur = r.main_currency && !/niche default/.test(r.currency_source || "") ? r.main_currency : "";
   const fx = [loss >= 10000 ? `FX loss ${money(loss)}` : "", cur || (r.currencies_in_accounts ? cut(r.currencies_in_accounts, 40) : ""),
-    r.fx_forwards ? "uses forwards" : /^Uses/.test(r.fx_today || "") ? cut(r.fx_today.toLowerCase(), 40) : (cur || loss) ? "no hedging named" : "",
+    r.fx_forwards ? "uses forwards" : /^Uses/.test(r.fx_today || "") ? cut(r.fx_today.toLowerCase(), 40) : naturallyHedged(r) ? "naturally hedged"
+      : (cur || loss) ? "no hedging named" : "",
     r.overseas_turnover_share ? `${r.overseas_turnover_share} of sales abroad` : ""].filter(Boolean);
   out.push(["FX", fx.length ? fx.join(" · ") : r.hmrc_trade ? cut(r.hmrc_trade) : "Nothing in the filings yet"]);
   const own = ownership(r);
@@ -1708,6 +1740,7 @@ export function leadBrief(r = {}) {
   else if (r.currencies_in_accounts) add("Currencies", cut(r.currencies_in_accounts), r.fx_notes_url || r.accounts_url);
   const hedged = r.fx_forwards ? `Forward contracts: ${cut(r.fx_forwards, 100)}` : /^Uses/.test(r.fx_today || "") ? cut(r.fx_today, 100) : "";
   if (hedged) add("Hedging", hedged, r.fx_notes_url || r.accounts_url);
+  else if (naturallyHedged(r)) add("Hedging", "Naturally hedged, its accounts say — little need for an FX desk", r.fx_today_url || r.accounts_url);
   else if (loss >= 10000 || cur || r.currencies_in_accounts || r.overseas_turnover_share) add("Hedging", "No hedging named in its accounts");
   if (r.overseas_turnover_share) add("Sales abroad", `${r.overseas_turnover_share} of sales abroad${r.turnover_regions ? ` (${cut(r.turnover_regions, 90)})` : ""}`, r.turnover_regions_url || r.accounts_url);
   else if (r.turnover_regions) add("Sales by region", cut(r.turnover_regions, 120), r.turnover_regions_url || r.accounts_url);
