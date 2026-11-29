@@ -4,8 +4,8 @@
 
 - **Today's list in blocks of 20, to test which kind of lead works** (29 Nov 2026). Zac: "do blocks where the first 20
   will be the highest ranking of the niche, there's a new FD or the job board one — we'll do 20 of each category and then
-  we can test which categories perform the best". A Ranked / Blocks of 20 switch on Today's list (remembered in the
-  browser). Blocks (`TEST_BLOCKS` in `format.js`): Top of their niche, New finance director, Job adverts, UK hub / runs
+  we can test which categories perform the best". A Ranked / Blocks of 20 switch on Today's list. Blocks every morning (later the same day — Zac: "get the list ready
+  tomorrow with 20 from each … recurring", the blocks of each kind): a switch to Ranked holds for that day only. Blocks (`TEST_BLOCKS` in `format.js`): Top of their niche, New finance director, Job adverts, UK hub / runs
   money here, Owned abroad, decides in the UK (added the same day: where finance sits leans UK), Recent FX loss, Deals & private equity, Like your good leads — each the 20 best-ranked unmarked leads with
   that sign; a lead sits in the first block that claims it, narrowest sign first (the niche block last: nearly every
   lead has a niche). "How each block is doing" (`blockResults`): for today, the last 7 days or all time, his marks on
