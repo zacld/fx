@@ -2393,9 +2393,11 @@ function TodaysList({ rows, contacted, checks, verdicts, lists, onOpen, setVerdi
           </table>
           <p className="muted panel-p">A company counts in every block whose sign it has, read from the lead again — nothing extra is saved. Mark the blocks evenly for a fair test.</p>
         </details>
+        {blocks.length > 0 && blocks[0].key !== "focus" && <div className="empty">This week's niche (owned abroad, run from the UK): none left unmarked today — the next finder run adds more.</div>}
         {blocks.map((b) => (
           <section key={b.key} className="daily-block">
             <h3 className="block-h">{b.label} <span className="tab-n">{b.rows.length}</span></h3>
+            {b.note && <p className="muted block-note">{b.note}</p>}
             <ol className="daily-rows">{b.rows.map((r, i) => row(r, i))}</ol>
           </section>))}
         {!blocks.length && <div className="empty">Nothing left to mark in any block.</div>}
@@ -4334,7 +4336,7 @@ body .daily-row:hover{background:#fafaf8}
 .fact-chip b{font-weight:700;font-size:11px;color:#6f6e69}
 .daily-mode{margin:6px 0 10px;align-self:flex-start}.block-results .seg{display:inline-flex}.block-results{margin:0 0 14px}.block-results>summary{cursor:pointer;font-weight:700;margin-bottom:8px}
 .block-table{margin:8px 0}.block-table td,.block-table th{padding:6px 10px;text-align:right}.block-table td:first-child,.block-table th:first-child{text-align:left}
-.daily-block{margin:16px 0 6px}.block-h{font:700 15px 'Inter',sans-serif;margin:0 0 6px;color:var(--text)}
+.daily-block{margin:16px 0 6px}.block-h{font:700 15px 'Inter',sans-serif;margin:0 0 6px;color:var(--text)}.block-note{margin:-2px 0 8px;font-size:12.5px}
 .fact-now{background:#e8f0fe;border-color:#aecbfa;color:#174ea6}.fact-now b{color:#174ea6}
 .fact-minus{background:#fce8e6;border-color:#f6aea9;color:#a50e0e}.fact-minus b{color:#a50e0e}
 body .co{color:var(--text)}body a.co:hover{color:var(--accent)}

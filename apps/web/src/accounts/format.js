@@ -1,4 +1,4 @@
-import { financeSeat, foreignOwner, SEAT_LABEL, ownershipOf, OWNERSHIP_LABEL } from "./control.js";
+import { financeSeat, foreignOwner, runFromUk, SEAT_LABEL, ownershipOf, OWNERSHIP_LABEL } from "./control.js";
 import { naturalCompany } from "./email.js";
 // Helpers for the Accounts page: money, filters and CSV export over the
 // finder's rows (lead-sourcer/tools/to_accounts_json.py).
@@ -945,13 +945,15 @@ export function leadFacts(r, max = 10) {
   const order = { now: 0, fit: 1, minus: 2 };
   return facts.sort((a, b) => order[a.kind] - order[b.kind] || Math.abs(b.points) - Math.abs(a.points)).slice(0, max);
 }
-export function todaysList(rows, { contacted = {}, checks = {}, verdicts = {}, lists = {} } = {}) {
+// `abroad`: keep the companies owned abroad or with "UK" in the name (otherwise left to their own tabs) — for this week's
+// niche, owned abroad but run from the UK; every other serious reason (too small, no FX, hold off …) still applies.
+export function todaysList(rows, { contacted = {}, checks = {}, verdicts = {}, lists = {} } = {}, { abroad = false } = {}) {
   const marked = (n) => contacted[n] || checks[n]?.review || verdicts[n]?.verdict || lists[n];
   const judged = new Set(rows.filter((r) => marked(r.company_number)).map(groupKey));
   const seen = new Set();
   return rows
     .filter((r) => !r.dropped && !isOut(r) && (r.lead_fit || 0) >= FIT.min && !judged.has(groupKey(r))
-      && !reasonsNotToProgress(r).some((x) => x.serious))
+      && !reasonsNotToProgress(r).some((x) => x.serious && !(abroad && x.kind === "abroad")))
     .sort((a, b) => (b.lead_score || 0) - (a.lead_score || 0) || (b.lead_fit || 0) - (a.lead_fit || 0))
     .filter((r) => { const k = groupKey(r); if (seen.has(k)) return false; seen.add(k); return true; });
 }
@@ -970,31 +972,41 @@ export function markedToday({ checks = {}, verdicts = {}, lists = {} } = {}, tod
 // claims last — and the blocks show in the order listed. `blockResults` then counts his marks on each block's kind of
 // lead: nothing new is stored, the sign is read from the lead again.
 const partsOf = (r) => (r.lead_parts || []).map(([w]) => w);
+// A block is [key, label, test, size (default `per`), note]. This week's niche (Zac, 29 Nov 2026: "companies … owned
+// abroad but treasury's active in the UK — what bank account they use … and if directors live in the UK"; control.js
+// runFromUk) comes first with 40, its looser cousins under it.
 export const TEST_BLOCKS = {
   per: 20,
   blocks: [
+    ["focus", "This week: owned abroad, run from the UK", (r) => runFromUk(r).strict, 40,
+      "Owned abroad · its own UK bank · most directors live in the UK · no group treasury in its accounts"],
     ["niche", "Top of their niche", (r) => partsOf(r).some((w) => /^(?:Niche: |A niche few bankers search)/.test(w))],
     ["fd", "New finance director", (r) => Boolean(r.lead_flags?.newFd)],
     ["jobs", "Job adverts", (r) => leadSource(r) === "Job advert" || partsOf(r).some((w) => /^Hiring\b/.test(w))],
     ["hub", "UK hub / runs money here", (r) => partsOf(r).some((w) => /^(?:UK hub for other countries|Runs money here)/.test(w))],
     // Zac, 29 Nov 2026: "the key is that they are owned by a company abroad but the decisions are made in the UK"
-    ["ukdecides", "Owned abroad, decides in the UK", (r) => financeSeat(r).lean === "uk"],
+    ["ukdecides", "Owned abroad, partly run from the UK", (r) => runFromUk(r).partly, 0,
+      "Owned abroad, not run by group treasury, with a UK bank or a UK board (not both) — or its accounts lean UK"],
     ["loss", "Recent FX loss", (r) => Boolean(r.lead_flags?.recentLoss)],
     ["deals", "Deals & private equity", (r) => Boolean(r.lead_flags?.buying || r.lead_flags?.pe || r.lead_flags?.funded)],
     ["like", "Like your good leads", (r) => partsOf(r).some((w) => /^(?:Like your good lead|Same business model)/.test(w))],
   ],
 };
-const CLAIM_ORDER = ["fd", "jobs", "hub", "ukdecides", "deals", "loss", "like", "niche"];
+const ABROAD_BLOCKS = new Set(["focus", "ukdecides"]);
+const CLAIM_ORDER = ["focus", "fd", "jobs", "hub", "ukdecides", "deals", "loss", "like", "niche"];
 export function todaysBlocks(rows, marks = {}, per = TEST_BLOCKS.per) {
   const list = todaysList(rows, marks);
+  const abroadList = todaysList(rows, marks, { abroad: true });   // the two owned-abroad blocks read this one
   const used = new Set();
   const picked = {};
   for (const key of CLAIM_ORDER) {
-    const test = TEST_BLOCKS.blocks.find(([k]) => k === key)[2];
-    picked[key] = list.filter((r) => !used.has(r.company_number) && test(r)).slice(0, per);
+    const [, , test, size] = TEST_BLOCKS.blocks.find(([k]) => k === key);
+    // a block's own size scales with `per` (40 at the usual 20)
+    const limit = size ? Math.round((size * per) / TEST_BLOCKS.per) : per;
+    picked[key] = (ABROAD_BLOCKS.has(key) ? abroadList : list).filter((r) => !used.has(r.company_number) && test(r)).slice(0, limit);
     for (const r of picked[key]) used.add(r.company_number);
   }
-  return TEST_BLOCKS.blocks.map(([key, label]) => ({ key, label, rows: picked[key] })).filter((b) => b.rows.length);
+  return TEST_BLOCKS.blocks.map(([key, label, , , note = ""]) => ({ key, label, note, rows: picked[key] })).filter((b) => b.rows.length);
 }
 // How his marks went on each block's kind of lead, marked on or after `since` (YYYY-MM-DD; "" for all time): {key,
 // label, marked, good, taken, bad, neutral, rate} — rate the share of the judged (skips aside) that were new prospects.
@@ -1209,11 +1221,12 @@ let knownSignals = {};
 export const setKnownSignals = (map) => { knownSignals = map || {}; };
 export function reasonsNotToProgress(r, { today = new Date(), signals = knownSignals } = {}) {
   const out = [];
-  const add = (text, serious = false) => out.push({ text, serious });
+  const add = (text, serious = false, kind = "") => out.push({ text, serious, ...(kind ? { kind } : {}) });
   const t = Number(r.turnover_gbp) || 0;
   const trouble = (signals[r.company_number] || []).find((s) => HOLD_OFF_KINDS.includes(s.kind));
-  if (ukNamed(r)) add("“UK” in its name — kept in the UK in name tab, out of the other lists", true);
-  else if (foreignOwned(r)) add(`Owned from abroad${ownership(r).owner ? ` (${ownership(r).owner}${ownership(r).country ? `, ${ownership(r).country}` : ""})` : ""} — kept in the Foreign-owned tab, out of the other lists`, true);
+  // kind "abroad": the one serious reason this week's niche (owned abroad, run from the UK) sets aside — todaysList's `abroad`
+  if (ukNamed(r)) add("“UK” in its name — kept in the UK in name tab, out of the other lists", true, "abroad");
+  else if (foreignOwned(r)) add(`Owned from abroad${ownership(r).owner ? ` (${ownership(r).owner}${ownership(r).country ? `, ${ownership(r).country}` : ""})` : ""} — kept in the Foreign-owned tab, out of the other lists`, true, "abroad");
   if (trouble) add(`${trouble.title}${trouble.at ? ` (${String(trouble.at).slice(0, 10)})` : ""} — hold off`, true);
   if (r.qualified === "Out") add(`Qualified out${r.qualify_reason ? `: ${r.qualify_reason}` : ""}`, true);
   if (t > CORE_BAND[1]) add(`Turnover ${money(t)} — above £300m (check the desk's upper limit)`, true);

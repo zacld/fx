@@ -678,6 +678,21 @@ describe("Moments in the lead score", () => {
     expect(res.niche).toMatchObject({ marked: 3, good: 1, bad: 1, neutral: 1, rate: 50 });   // A, B, C all top of a niche
     expect(res.loss).toMatchObject({ marked: 0, rate: null });   // D was marked before the date
   });
+  it("puts this week's niche first — owned abroad, run from the UK — with twice the leads, the looser ones under it", () => {
+    const lead = (n, score, extra = {}) => ({ company_number: n, company_name: `CO ${n} LIMITED`, lead_score: score, lead_fit: 60,
+      filed_fx_score: 60, turnover_gbp: 40e6, ...extra });
+    const abroad = { ultimate_parent: "Acme Holdings Inc", ultimate_parent_country: "United States" };
+    const rows = [lead("F1", 50, { ...abroad, main_bank: "Barclays Bank UK PLC", board_line: "3 of 3 directors live in the UK", lead_flags: { newFd: true } }),
+      lead("F2", 40, { ...abroad, main_bank: "Lloyds Bank plc", board_line: "2 of 3 directors live in the UK" }),
+      lead("F3", 30, { ...abroad, main_bank: "NatWest", board_line: "1 of 1 directors live in the UK" }),
+      lead("P1", 90, { ...abroad, main_bank: "HSBC UK Bank plc", board_line: "0 of 2 directors live in the UK" }),
+      lead("U1", 95, { main_bank: "HSBC UK Bank plc", board_line: "2 of 2 directors live in the UK" })];
+    const blocks = todaysBlocks(rows, {}, 1);   // per 1: the focus block takes 2
+    expect(blocks[0]).toMatchObject({ key: "focus", label: "This week: owned abroad, run from the UK" });
+    expect(blocks[0].note).toMatch(/its own UK bank/);
+    expect(blocks.map((b) => [b.key, b.rows.map((r) => r.company_number)])).toEqual([["focus", ["F1", "F2"]], ["ukdecides", ["P1"]]]);
+    expect(todaysBlocks(rows, {}).find((b) => b.key === "focus").rows.length).toBe(3);   // up to 40 at the usual 20
+  });
   it("never buries a lead whose accounts show its natural hedge isn't complete (Zac, 29 Nov 2026)", () => {
     // shaped like a good lead: says natural hedge, yet a £901k FX loss — exposure clearly remains
     const r = { company_number: "S1", filed_fx_score: 70, turnover_gbp: "83700000", fx_gain_loss_gbp: "-901227", fx_today: "Natural hedge" };

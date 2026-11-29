@@ -2,6 +2,20 @@
 
 `apps/web/src/accounts/AccountsApp.jsx` and its helpers, behind the Accounts password; the API is `apps/web/api/accounts.mjs`. Plus the /moves page.
 
+- **This week's niche first: owned abroad, run from the UK** (29 Nov 2026, evening). Zac: "the niche we want to focus on
+  this week is companies like [a good lead] who are owned abroad but treasury's active in the UK — by what bank account
+  they use, if they use Barclays, HSBC etc., and if directors live in the UK" — "make them high level, make no mistake".
+  Today's list's first block, **This week: owned abroad, run from the UK** (40 leads at the usual 20 a block), is
+  `control.js runFromUk().strict`: a parent registered abroad, a UK bank in its own name (its main bank — the accounts'
+  bankers line, else its newest bank charge — or UK bankers named in its accounts; no foreign group bank holding a
+  charge; Investec itself doesn't count, it already banks with us), half or more of its directors living in the UK
+  (Companies House country of residence), and no group treasury / FX / cash pool in its accounts. The old "Owned
+  abroad, decides in the UK" block is now **Owned abroad, partly run from the UK** (`partly`: owned abroad, not run by
+  the group, with one of the two signs or the wider lean). Each block says its rule under its heading. **A fix found
+  on the way:** Today's list leaves out companies owned abroad or with "UK" in the name (they have their own tabs), so
+  the owned-abroad block had always been empty; these two blocks now read `todaysList(…, { abroad: true })`, which sets
+  only that reason aside (too small, no FX, hold-offs still apply). The ranking run prints the niche's counts ("This
+  week's niche — owned abroad, run from the UK: …").
 - **Today's list in blocks of 20, to test which kind of lead works** (29 Nov 2026). Zac: "do blocks where the first 20
   will be the highest ranking of the niche, there's a new FD or the job board one — we'll do 20 of each category and then
   we can test which categories perform the best". A Ranked / Blocks of 20 switch on Today's list. Blocks every morning (later the same day — Zac: "get the list ready

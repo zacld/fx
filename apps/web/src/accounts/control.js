@@ -89,6 +89,33 @@ export function financeSeat(r = {}) {
   return { verdict, lean, score, signs, questions, owner };
 }
 
+// This week's niche (Zac, 29 Nov 2026: "companies like [a good lead] who are owned abroad but treasury's active in the
+// UK — by what bank account they use, if they use Barclays, HSBC etc., and if directors live in the UK"). Strict:
+//   owned abroad   a parent registered abroad (foreignOwner)
+//   UK bank        a UK bank in its own name — its main bank (the accounts' bankers line, else its newest bank charge)
+//                  or the accounts naming UK bankers — and no foreign group bank holding a charge; Investec itself
+//                  doesn't count (it already banks with us: a CRM check, not a new prospect)
+//   UK board       half or more of its directors live in the UK (Companies House country of residence)
+// and nothing in its accounts saying the group runs its treasury, FX or cash pool. `partly`: owned abroad, not run by
+// the group, with one of the two (or the wider lean, financeSeat, says the UK) — the block under the strict one.
+const GROUP_RUN = new Set(["group_treasury", "fx_by_group", "cash_pool"]);
+const clueKinds = (r) => String(r.control_clues || "").split(" ‖ ").filter(Boolean).map((c) => c.split("|")[1]);
+const titleCase = (s) => s.replace(/\b\w+/g, (w) => w[0] + w.slice(1).toLowerCase());
+export function runFromUk(r = {}) {
+  const owner = foreignOwner(r);
+  const kinds = clueKinds(r);
+  const groupRun = kinds.some((k) => GROUP_RUN.has(k));
+  const own = [r.main_bank, r.incumbent_bank, r.bankers].filter(Boolean).join(" ; ");
+  const ukBanks = [...own.matchAll(new RegExp(UK_BANKS.source, "gi"))].map((m) => m[0]).filter((b) => !/^INVESTEC$/i.test(b));
+  const foreignBank = FOREIGN_BANKS.some(([rx]) => rx.test(lenders(r)));
+  const bank = foreignBank || r.own_bank_client ? "" : ukBanks.length ? titleCase(ukBanks[0]) : kinds.includes("uk_bankers") ? "UK bankers named in its accounts" : "";
+  const m = /^(\d+) of (\d+) directors/.exec(r.board_line || "");
+  const board = m && Number(m[2]) > 0 && Number(m[1]) / Number(m[2]) >= 0.5 ? r.board_line : "";
+  const strict = Boolean(owner && bank && board && !groupRun);
+  const partly = Boolean(owner && !strict && !groupRun && (bank || board || financeSeat(r).lean === "uk"));
+  return { owner, bank, board, groupRun, strict, partly };
+}
+
 export const SEAT_LABEL = { "uk-owned": "UK-owned", uk: "Decides in UK", abroad: "Run from abroad", unclear: "Ask where decided" };
 
 // Who owns it, all the way up, and is that in the UK (Zac, 16 Nov 2026: "figure out if they're based in the UK —
