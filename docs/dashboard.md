@@ -2,6 +2,17 @@
 
 `apps/web/src/accounts/AccountsApp.jsx` and its helpers, behind the Accounts password; the API is `apps/web/api/accounts.mjs`. Plus the /moves page.
 
+- **Every tab white, and every factor on Today's list** (29 Nov 2026). Zac: "the colour back to white as we had it" —
+  he chose every tab white, not only the Today pages: the page's colour tokens take the white values, and the dark
+  theme's hard-coded colours (about 180 declarations, the stat figures and contact badges) were moved to their
+  counterparts on white, darkened for contrast (the green, amber, red and blue of the white Today page). The top bar and
+  figures stay hidden on the Today pages only (`.daily-view`). On Today's list (Zac: "we obviously want it to be ranked,
+  the companies, and each of the factors, like say if they got a new FD, all of that, have that ping up when we see
+  the company name, just like the facts"): each row shows its score out of 100 beside the name and a chip for every
+  factor in it (`leadFacts` in `format.js`, `LeadFacts`) with its points — blue for a reason to call now (new FD, a
+  deal, a fresh filing), grey for the right company (FX loss, FX proof, size, niche, growth), red for one against it
+  (owned abroad, naturally hedged, hold off); the full reason on hover. Natural hedging now takes 99 off the score
+  (`docs/scoring.md`).
 - **Six tabs by job — one dashboard** (Zac, 28 Nov 2026: "there's like a million different dashboards that we have. We
   need to really streamline it." He picked six tabs by job over the 33 tabs in five sections, and retiring the other
   copies of the dashboard; `TAB_SECTIONS` / `LEAD_VIEWS` in `AccountsApp.jsx`):

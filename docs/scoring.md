@@ -17,7 +17,7 @@ How every lead is scored, grouped, owned and qualified (`apps/web/src/accounts/f
   each reason counts in **Fit** (the right company — FX proof, the FX loss's size, niche, £20m–£300m, subsidiaries abroad,
   no hedging named, PE-backed, owned abroad / UK-arm name −; 0–100, `lead_fit`) or **Timing** (why now — the loss filed
   lately, just filed, new on the list, new FD, deals, funding, owner, moments, currency moved, triggers, news, hiring, the
-  hit-list combo; 0–100, `lead_timing`); an insolvency hold-off stays a stop. `lead_score` = 20 + 0.3 × Fit + 0.3 × Timing
+  hit-list combo; 0–100, `lead_timing`); an insolvency hold-off stays a stop, and so does **naturally hedged −99** (Zac, 29 Nov 2026: "if you see that a company says naturally hedged in the accounts, just minus it like 99 points, because obviously they're naturally hedged"; `naturallyHedged`: the finder's `fx_today` is "Natural hedge" and no forwards are named — it no longer earns the "No hedging named" points either, and its brief says naturally hedged). `lead_score` = 20 + 0.3 × Fit + 0.3 × Timing
   (0.5 × Timing until 22 Nov 2026 — the second recalibration below) when Fit ≥ `FIT.min` (30), else Fit ÷ 2 — so good fits rank on timing and news never lifts a poor fit above them.
   **The score shown is out of 100** (Zac, 24 Nov 2026: "so it's impossible for a lead to be 100?" — the sum above tops out
   at 89, the best real lead was 68 and only 49 of 8,789 scored 60+; he chose this scale): `score100` in `format.js`, where a
