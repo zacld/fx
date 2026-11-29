@@ -6,7 +6,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { ALERTS_KEY, CHECKS_KEY, DEALS_KEY, FEED_KEY, FILINGS_KEY, KEY, LISTS_KEY, MOMENTS_KEY, NICHES_KEY, RANKED_KEY, STORE, VERDICTS_KEY, dealSignals, filingsMonthKey, signalsByCompany, readList } from "../api/accounts.mjs";
 import { KEY as MARKET_KEY, STORE as MARKET_STORE } from "../api/market.mjs";
-import { likeGoodLeads, markClass, movesByCurrency, reviewLearnings, score100, setKnownGroups, setScoreScale } from "../src/accounts/format.js";
+import { likeGoodLeads, markClass, movesByCurrency, reviewLearnings, score100, setKnownGroups, setKnownLei, setScoreScale } from "../src/accounts/format.js";
 import { feedRows, filedMonth, leadRows, learningRows, nicheLearnings, rankLeads, verdictLearnings } from "../src/accounts/ranking.js";
 import { SENDOUT } from "../src/accounts/sendout.js";
 import { openStore } from "./store.mjs";
@@ -20,7 +20,7 @@ try {
   const all = gleifPath ? (JSON.parse(await readFile(gleifPath, "utf8")).companies || {}) : {};
   for (const [n, v] of Object.entries(all)) {
     gleifOf[n] = Object.fromEntries(Object.entries({ ultimate: v.ultimate, ultimate_country: v.ultimate_country, direct: v.direct,
-      direct_country: v.direct_country, exception: v.exception }).filter(([, x]) => x));
+      direct_country: v.direct_country, exception: v.exception, lei: v.lei ? 1 : 0 }).filter(([, x]) => x));
   }
 } catch { /* no LEI owners this run */ }
 let groupOf = {};
@@ -40,6 +40,7 @@ const verdicts = (await store.get(VERDICTS_KEY, "json")) || {};
 const checks = (await store.get(CHECKS_KEY, "json")) || {};
 const lists = (await store.get(LISTS_KEY, "json")) || {};
 setKnownGroups(groupOf);   // PE up the chain, a holding company's group activity: read by the score as on the page
+setKnownLei(gleifOf);      // holds an LEI (needed to trade FX forwards): read by the score as on the page
 // each company once, with the niche the page shows — the rows the page learns from too (ranking.js learningRows; until
 // 24 Nov 2026 every list row plus every filings row, so a company on both lists counted twice)
 const marked = learningRows(listRows, leadRows(listRows, filingRows, { enrich, niches: niches?.niches || {}, groups: groupOf }));

@@ -172,12 +172,15 @@ jobs:
           # companies found by what they trade: the page's Niche search, and lookalikes of Zac's good leads
           node scripts/alerts-store.mjs get search_results ../../lead-sourcer/search_results.json || true
           node scripts/alerts-store.mjs get lookalikes ../../lead-sourcer/lookalikes.json || true
+          # UK companies owned from abroad that hold an LEI (niche-hits.yml, the Global LEI register): likely hedgers
+          node scripts/alerts-store.mjs get lei_finds ../../lead-sourcer/lei_finds.json || true
 
       - name: Find companies
         working-directory: lead-sourcer
         timeout-minutes: 200
         env:
           DISCOVERIES_FILE: discoveries.json
+          LEI_FINDS_FILE: lei_finds.json
           NICHE_STATS_FILE: niche_stats.json
           DEALS_FILE: deals.json
           MOMENTS_FILE: moments.json

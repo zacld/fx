@@ -9,6 +9,17 @@ what's built working, but build nothing more for reading companies' accounts, cu
 New work goes into **finding the right companies and the moment to call them**: new sources of FX-heavy companies
 (uncontacted niches), triggers (new FD, refinancing, expansion abroad, hiring), and getting those to Zac fast.
 
+**UK arms of foreign groups from the LEI register** (29 Nov 2026, a new source: Zac — "the key is that they are owned
+by a company abroad but the decisions are made in the UK"). A company needs an LEI to trade FX forwards or other
+derivatives, so `tools/gleif_owners.py --finds` (in the ranking run, one read of GLEIF's free daily files) also lists
+the Companies House companies not tracked yet with an active LEI whose ultimate, else direct, parent is registered
+abroad — current LEIs first, up to `gleif.FINDS_MAX` (3,000) — as the finder's discoveries (store key `lei_finds`,
+`LEI_FINDS_FILE`; a current LEI at the strong-find score 50, a lapsed one 45). Found via "LEI register: UK arm of X
+(country)"; the page's source "LEI register (owned abroad)". Also new: `control.py` clues for a UK company running
+its own money (`own_fx_policy`, `uk_bankers`, `uk_management`), a natural hedge stated with its limits read as
+"Partly naturally hedged" (`incumbent.py`), and the new-owner trigger widened to 24 months (`triggers.py`);
+`FACTS_VERSION` 2026-11-29b. Scoring: `docs/scoring.md`.
+
 **Regional role and money run here** (29 Nov 2026, from the strategic review: "which UK entities really run the money";
 `sourcer/hub.py`, `FACTS_VERSION` 2026-11-29a so cached filings are read again under the usual cap): the accounts'
 own words that a UK company is a region's headquarters, a spare-parts / service / distribution hub for other countries,

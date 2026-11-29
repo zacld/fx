@@ -197,6 +197,14 @@ def local_fx_signs(row: dict) -> str:
         return (row.get("fx_today") or "").lower()
     if row.get("incumbent_bank"):
         return "its own bank facility (" + row["incumbent_bank"].split(":")[0] + ")"
+    # its accounts: the company's own words on its currency, its own UK bankers or treasury, its own facility
+    # (sourcer/control.py clues, 29 Nov 2026 — a good lead owned abroad but run from the UK had only these)
+    clues = {c.split("|")[1] for c in str(row.get("control_clues") or "").split(" ‖ ") if c.count("|") >= 2 and c.startswith("uk|")}
+    # (UK bankers alone aren't: most UK subsidiaries name one — they count in where finance sits, control.js)
+    for kind, says in (("uk_treasury", "a treasury team in the UK"), ("own_rcf", "its own revolving facility"),
+                       ("own_fx_policy", "its own currency policy, in its accounts")):
+        if kind in clues:
+            return says
     return ""
 
 

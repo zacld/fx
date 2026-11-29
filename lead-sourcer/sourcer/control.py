@@ -32,6 +32,17 @@ _CLUES = [
     ("own_rcf", "uk", r"\b(?:the company|the group|we)\b[^.]{0,60}\b(?:has|have|holds?|entered into|agreed|renewed|extended)\b[^.]{0,60}\brevolving credit facilit(?:y|ies)\b"
                       r"|\brevolving credit facilit(?:y|ies)\b[^.]{0,60}\bwith (?:HSBC|Barclays|Lloyds|NatWest|Santander|Bank of Scotland|Royal Bank|Investec|Clydesdale|Virgin Money|Close Brothers|Shawbrook|Allica)"),
     ("uk_treasury", "uk", r"\btreasury (?:function|team|department)\b[^.]{0,60}\b(?:in|based in|located in) the (?:UK|United Kingdom)\b"),
+    # Signs the UK company runs its own money (29 Nov 2026, from a good lead owned abroad but run from the UK: its
+    # strategic report says how *the company* handles its currency, its accounts name its own UK bankers, and a UK
+    # senior management board): the company's own voice on its currency risk (a sentence naming the group or parent
+    # isn't — that's the group's); its bankers named in the company information; a UK management board.
+    ("own_fx_policy", "uk", r"\b(?:the company|we)(?:'s)?\b[^.]{0,30}\b(?:achieves?|manages?|mitigates?|monitors?|hedges?|reduces?|"
+                            r"minimi[sz]es?|seeks? to|uses?)\b[^.]{0,100}\b(?:foreign (?:exchange|currency)|currenc(?:y|ies)|exchange rates?)\b"),
+    ("uk_bankers", "uk", r"\bBankers\s*:?\s+(?:HSBC|Barclays|Lloyds|NatWest|National Westminster|Santander|Bank of Scotland|"
+                         r"Royal Bank of Scotland|Clydesdale|Yorkshire Bank|Virgin Money|Handelsbanken|Metro Bank|Coutts|Allica|"
+                         r"Investec|Close Brothers|Shawbrook|Arbuthnot|Cynergy|Aldermore|Co-operative Bank|Nationwide)"),
+    ("uk_management", "uk", r"\b(?:senior management board|UK (?:management|leadership|executive) (?:team|board)|"
+                            r"local management (?:team|board))\b"),
 ]
 _COMPILED = [(k, side, re.compile(p, re.I)) for k, side, p in _CLUES]
 _POLICY = re.compile(r"\b(?:accounting polic|is defined as|means\b|IFRS|FRS 10[0-9]|standard requires)", re.I)
@@ -57,6 +68,9 @@ def text_clues(text: str) -> list[dict]:
                 continue
             # a revolving facility that belongs to the parent is the group's, not the company's own
             if kind == "own_rcf" and re.search(r"\b(?:parent|group's|ultimate)\b", quote, re.I) and not re.search(r"\bthe group\b", quote, re.I):
+                continue
+            # the company's own voice on currency, not the group's or the parent's
+            if kind == "own_fx_policy" and re.search(r"\b(?:group|parent|holding company|ultimate)\b", quote, re.I):
                 continue
             found[kind] = {"kind": kind, "side": side, "quote": quote}
             break

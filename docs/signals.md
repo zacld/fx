@@ -72,6 +72,11 @@ What tells us it's time to call, and where new companies come from (`tools/ch_al
   lists** (the Sunday Times International Track 200, King's Award winners): `tools/growth_lists_probe.py` (workflow
   "Growth lists probe", read-only) checks the publisher's terms, robots.txt and format first — no importer until they
   allow it.
+- **New owner abroad: 24 months, and the LEI register as a source** (29 Nov 2026): the finder's new-owner trigger
+  (`triggers.OWNER_WINDOW_DAYS`) looks back 24 months, was 18 — a foreign buyer's review of banking and treasury runs
+  past a year (a good lead was bought from Japan 20 months before it was read). On the page: "New owner abroad: X
+  (date) (country) — banking and treasury under review" +10 Timing. New companies from the Global LEI register — UK
+  arms of foreign groups not tracked yet — come in as the finder's discoveries; details in `docs/lead-sourcer.md`.
 - **Treasury duties in job adverts** (29 Nov 2026): an advert giving the role treasury duties (executing FX, hedging,
   foreign-currency bank accounts, group cash management, intercompany settlements) is a `hiring_treasury` alert —
   "Hiring with treasury duties (…): <title>" — and +12 Timing; details in `docs/lead-sourcer.md`.

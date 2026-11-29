@@ -53,6 +53,11 @@ _NO_HEDGE_RE = re.compile(
     r"no\s+(?:derivative|forward)\s+(?:financial\s+)?(?:instruments|contracts)\s+(?:are|were)\s+(?:used|held)", re.I)
 _NATURAL_RE = re.compile(r"natural(?:ly)?\s+hedg|match(?:es|ing)?\s+(?:its\s+)?(?:foreign\s+)?currency\s+"
                          r"(?:receipts|income|sales)\s+(?:and|with|against)\s+(?:payments|costs|purchases)", re.I)
+# A natural hedge stated with its limits: only partly one, so the company still has currency to manage (29 Nov 2026)
+_PARTIAL_HEDGE = re.compile(r"\b(?:a (?:large|significant|substantial|major|high) (?:proportion|part|portion|share|degree)|"
+                            r"(?:the )?majority of|partial(?:ly)?|in part|to (?:some|a (?:large|certain|significant)) extent|"
+                            r"some (?:exposure|risk)|residual|remaining (?:exposure|risk)|not (?:fully|entirely|completely)|"
+                            r"where possible|as far as possible|however)\b", re.I)
 _NEGATED_BEFORE = re.compile(r"\b(?:not|no|never|nor|without)\b[^.;,]{0,40}$", re.I)   # "does not use forward ..."
 _NEGATED_AFTER = re.compile(r"^\s+(?:are|were|is|was|have\s+been)\s+not\s+(?:used|held|entered)(?!\s+for\s+(?:speculat|trading))",
                             re.I)                                                          # "... contracts are not used"
@@ -191,6 +196,8 @@ def text_evidence(text: str) -> dict:
                     continue  # "... to manage interest rate costs" is about borrowing, not currency
                 if name == "Natural hedge" and _NEGATED_BEFORE.search(text[max(0, m.start() - 40):m.start()]):
                     continue  # "not naturally hedged"
+                if name == "Natural hedge" and _PARTIAL_HEDGE.search(sentence + " " + text[m.end():m.end() + 200].split(". ")[0]):
+                    name = "Partly naturally hedged"   # "a large proportion of its exposure … some exposure does still remain"
                 policy = {"policy": name, "sentence": sentence}
                 break
             if policy:

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIT, ukNamed, industryOf, peBackedOf, outreachPlan, letterAddressee, timelyReason, accountsMoments, fade, movesByCurrency, ownCurrency, setKnownSignals, appointedIso, leadLine, leadScore, nicheTiers, withLeadScores, parseMoney, regionBars, sizePosition, turnoverYears, cognismCsv, cognismRow, ukArmName, cognismCompanyRows, setKnownSites, setKnownGroups, collapseGroups, domainOf, splitName, checklistLine, leadChecklist, reasonsNotToProgress, callToday, companyAndFd, searchBlocked, inCoreBand, searchAllowance, statusLines, filterLosses, hedgingNamed, lossGrew, lossRows, sortLosses, askFor, monthLabel, chCompanyUrl, isGroupFiling, turnoverSearch, filedWhen, filingRow, filterFilings, sortFilings, bankUrl, companyPath, fxFacts, fxGroup, contactClues, contactGroup, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, factUrl, filterRows, fxLine, fxShare, googleFd, hasConfirmedFd, isFinanceDirector, isNew, money, sortRows, toCsv, wallet , lookalike, addedOn, newLead, SIMPLE_COLUMNS, leadSource, reviewLearnings, leadScore, overseasOps, markClass, goodLeadsList, ratingOf, stars, leadBrief, todaysList, whyHere, score100, setScoreScale, recentFxLoss, byRecentLoss, whyGood, leadBrief, fxSizeOf, fxSizeLine, deskSized, fxBigEnough, fxLikelyBig, TODAYS_MARKS, topGoodLeads, topGoodScore, topGoodLine, TOP_GOOD, filedLabel, filedOnIn, leadFacts, likeGoodLeads, modelProfile, modelMatch, todaysBlocks, blockResults } from "./format.js";
+import { FIT, ukNamed, industryOf, peBackedOf, outreachPlan, letterAddressee, timelyReason, accountsMoments, fade, movesByCurrency, ownCurrency, setKnownSignals, appointedIso, leadLine, leadScore, nicheTiers, withLeadScores, parseMoney, regionBars, sizePosition, turnoverYears, cognismCsv, cognismRow, ukArmName, cognismCompanyRows, setKnownSites, setKnownGroups, collapseGroups, domainOf, splitName, checklistLine, leadChecklist, reasonsNotToProgress, callToday, companyAndFd, searchBlocked, inCoreBand, searchAllowance, statusLines, filterLosses, hedgingNamed, lossGrew, lossRows, sortLosses, askFor, monthLabel, chCompanyUrl, isGroupFiling, turnoverSearch, filedWhen, filingRow, filterFilings, sortFilings, bankUrl, companyPath, fxFacts, fxGroup, contactClues, contactGroup, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, factUrl, filterRows, fxLine, fxShare, googleFd, hasConfirmedFd, isFinanceDirector, isNew, money, sortRows, toCsv, wallet , lookalike, addedOn, newLead, SIMPLE_COLUMNS, leadSource, reviewLearnings, leadScore, overseasOps, markClass, goodLeadsList, ratingOf, stars, leadBrief, todaysList, whyHere, score100, setScoreScale, recentFxLoss, byRecentLoss, whyGood, leadBrief, fxSizeOf, fxSizeLine, deskSized, fxBigEnough, fxLikelyBig, TODAYS_MARKS, topGoodLeads, topGoodScore, topGoodLine, TOP_GOOD, filedLabel, filedOnIn, leadFacts, likeGoodLeads, modelProfile, modelMatch, todaysBlocks, blockResults, setKnownLei } from "./format.js";
 
 const rows = [
   { rank: 1, section: "Core", company_name: "L.J. FAIRBURN AND SON LIMITED", finance_contact: "Sam Whitfield",
@@ -677,6 +677,27 @@ describe("Moments in the lead score", () => {
     expect(res.fd).toMatchObject({ marked: 1, good: 1, rate: 100 });
     expect(res.niche).toMatchObject({ marked: 3, good: 1, bad: 1, neutral: 1, rate: 50 });   // A, B, C all top of a niche
     expect(res.loss).toMatchObject({ marked: 0, rate: null });   // D was marked before the date
+  });
+  it("never buries a lead whose accounts show its natural hedge isn't complete (Zac, 29 Nov 2026)", () => {
+    // shaped like a good lead: says natural hedge, yet a £901k FX loss — exposure clearly remains
+    const r = { company_number: "S1", filed_fx_score: 70, turnover_gbp: "83700000", fx_gain_loss_gbp: "-901227", fx_today: "Natural hedge" };
+    const parts = leadScore(r, { today }).parts;
+    expect(parts.some(([w]) => w.startsWith("Naturally hedged"))).toBe(false);
+    expect(parts.find(([w]) => w.startsWith("Only partly naturally hedged"))).toEqual(
+      ["Only partly naturally hedged — exposure remains (an FX loss of £901k in its accounts)", 5, "fit"]);
+    expect(parts.find(([w]) => w.startsWith("FX loss despite a natural hedge"))[1]).toBe(10);
+    // the finder's own "Partly naturally hedged" (the wording had limits): no penalty either
+    const partly = leadScore({ ...r, fx_gain_loss_gbp: "", fx_today: "Partly naturally hedged" }, { today }).parts;
+    expect(partly.some(([w, p]) => p < 0)).toBe(false);
+  });
+  it("names a new owner abroad and gives an LEI holder its points (29 Nov 2026)", () => {
+    const r = { company_number: "S2", filed_fx_score: 60, turnover_gbp: "60000000", triggers: "new owner ACME HOLDINGS KK (2025-03)",
+      ultimate_parent: "ACME HOLDINGS KK", ultimate_parent_country: "Japan" };
+    setKnownLei({ S2: { lei: 1 } });
+    const parts = leadScore(r, { today }).parts;
+    setKnownLei({});
+    expect(parts.find(([w]) => w.startsWith("New owner abroad"))).toEqual(["New owner abroad: ACME HOLDINGS KK (2025-03) (Japan) — banking and treasury under review", 10, "timing"]);
+    expect(parts.find(([w]) => w.startsWith("Holds an LEI"))[1]).toBe(5);
   });
   it("takes 99 off a company whose accounts say it's naturally hedged (Zac, 29 Nov 2026)", () => {
     const r = { company_number: "N1", filed_fx_score: 70, turnover_gbp: "40000000", fx_gain_loss_gbp: "-90000" };

@@ -557,7 +557,9 @@ def priority_from_filings(path: str, min_score: int = FILINGS_PRIORITY_MIN_SCORE
     fresh: set[str] = set()   # found by a source few bankers see: FRESH_LIFT
     # the FX filings list, plus the companies the alerts job found holding a charge to an FX provider or for trade
     # finance (tools/ch_alerts.py: discoveries, DISCOVERIES_FILE) — checked like the filings list's strong finds
-    for p in [path, os.environ.get("DISCOVERIES_FILE", "")]:
+    # and UK companies owned from abroad that hold an LEI (tools/gleif_owners.py --finds, LEI_FINDS_FILE: an LEI is
+    # needed to trade FX forwards) — a current LEI at the strong-find score, a lapsed one just under it
+    for p in [path, os.environ.get("DISCOVERIES_FILE", ""), os.environ.get("LEI_FINDS_FILE", "")]:
         if not p:
             continue
         try:
@@ -868,7 +870,8 @@ def company_row(
         talking.update(filed_fx_score=str(filed_score), filed_fx=" | ".join(filed_lines), **group_cols)
         # owned from abroad, no sign of running FX locally: the decision is probably made at head office
         parent = hooks.overseas_owner(owners)
-        talking["run_from_abroad"] = hooks.run_from_abroad(parent["name"], parent["country"], talking) if parent else ""
+        talking["run_from_abroad"] = hooks.run_from_abroad(parent["name"], parent["country"],
+                                                           {**talking, "control_clues": f.get("control_clues", "")}) if parent else ""
     # private-equity backed: a PE owner on the register, a PE house or fund named as controlling party in the accounts,
     # or a charge to a private-credit lender / loan agency (sourcer/pe.py); the owner chain above is added by the page
     pe_backed, pe_evidence = pe.backed(triggers.investor_owner(owners), charges or [], f.get("pe_sponsor", ""),

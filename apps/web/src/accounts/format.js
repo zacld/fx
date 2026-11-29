@@ -1,4 +1,4 @@
-import { financeSeat, SEAT_LABEL, ownershipOf, OWNERSHIP_LABEL } from "./control.js";
+import { financeSeat, foreignOwner, SEAT_LABEL, ownershipOf, OWNERSHIP_LABEL } from "./control.js";
 import { naturalCompany } from "./email.js";
 // Helpers for the Accounts page: money, filters and CSV export over the
 // finder's rows (lead-sourcer/tools/to_accounts_json.py).
@@ -452,12 +452,13 @@ const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "Ju
 // Where a lead came from (Zac's brief, 19 Nov 2026: measure which sources find companies not already prospected):
 // the finder's `found_via` (tools/ch_alerts.py discoveries — a job advert naming currency work, a news story, a charge
 // alert), else the FX filings scan, the modern slavery register, the customs records or a niche.
-export const LEAD_SOURCES = ["Your niche search", "Like your good leads", "Job advert", "News", "Charge / owner alert", "FX filings", "Emerging niche", "Modern slavery register", "Customs records", "Niche search"];
+export const LEAD_SOURCES = ["Your niche search", "Like your good leads", "Job advert", "LEI register (owned abroad)", "News", "Charge / owner alert", "FX filings", "Emerging niche", "Modern slavery register", "Customs records", "Niche search"];
 export function leadSource(r) {
   const via = String(r.found_via || "");
   if (/^niche search:/i.test(via)) return "Your niche search";
   if (/^like /i.test(via)) return "Like your good leads";
   if (/^job advert/i.test(via)) return "Job advert";
+  if (/^LEI register/i.test(via)) return "LEI register (owned abroad)";
   if (/^news/i.test(via)) return "News";
   if (via) return "Charge / owner alert";
   if (r.from_filings || r.fx_niche === "FX in their filed accounts") return "FX filings";
@@ -976,12 +977,14 @@ export const TEST_BLOCKS = {
     ["fd", "New finance director", (r) => Boolean(r.lead_flags?.newFd)],
     ["jobs", "Job adverts", (r) => leadSource(r) === "Job advert" || partsOf(r).some((w) => /^Hiring\b/.test(w))],
     ["hub", "UK hub / runs money here", (r) => partsOf(r).some((w) => /^(?:UK hub for other countries|Runs money here)/.test(w))],
+    // Zac, 29 Nov 2026: "the key is that they are owned by a company abroad but the decisions are made in the UK"
+    ["ukdecides", "Owned abroad, decides in the UK", (r) => financeSeat(r).lean === "uk"],
     ["loss", "Recent FX loss", (r) => Boolean(r.lead_flags?.recentLoss)],
     ["deals", "Deals & private equity", (r) => Boolean(r.lead_flags?.buying || r.lead_flags?.pe || r.lead_flags?.funded)],
     ["like", "Like your good leads", (r) => partsOf(r).some((w) => /^(?:Like your good lead|Same business model)/.test(w))],
   ],
 };
-const CLAIM_ORDER = ["fd", "jobs", "hub", "deals", "loss", "like", "niche"];
+const CLAIM_ORDER = ["fd", "jobs", "hub", "ukdecides", "deals", "loss", "like", "niche"];
 export function todaysBlocks(rows, marks = {}, per = TEST_BLOCKS.per) {
   const list = todaysList(rows, marks);
   const used = new Set();
@@ -1049,8 +1052,17 @@ export function lookalike(r) {
     && growthPct(r) > 0 && !foreignOwned(r) && !ukNamed(r);
 }
 export const hedgingNamed = (r) => Boolean(r.fx_forwards) || /^Uses\b/.test(r.fx_today || "");
-// its accounts say it's naturally hedged (currency income and costs offset): little need for an FX desk
-export const naturallyHedged = (r) => !r.fx_forwards && /^Natural hedge/.test(r.fx_today || "");
+// Its accounts say it's naturally hedged (currency income and costs offset): little need for an FX desk — but only when
+// nothing in them says otherwise (Zac, 29 Nov 2026: "if that lead said naturally hedged and it obviously isn't, we don't
+// want to discount a good lead because of our rule"). Not when the wording has limits ("a large proportion … some
+// exposure does still remain": the finder's "Partly naturally hedged"), forwards are named, or the accounts show an FX
+// gain or loss of NATURAL_HEDGE_MAX_FX or more — the currency still moves its results.
+export const NATURAL_HEDGE_MAX_FX = 100000;
+export const naturallyHedged = (r) => !r.fx_forwards && /^Natural hedge/.test(r.fx_today || "")
+  && Math.abs(Number(r.fx_gain_loss_gbp) || 0) < NATURAL_HEDGE_MAX_FX;
+// …and the companies that say so with limits, or whose FX gain / loss shows it isn't so: exposure remains
+export const partlyHedged = (r) => !r.fx_forwards && (/^Partly naturally hedged/.test(r.fx_today || "")
+  || (/^Natural hedge/.test(r.fx_today || "") && !naturallyHedged(r)));
 
 // Every company with an FX loss in its latest accounts: the main list's (full research, finance contact) first, then
 // the Recent FX filings list's companies not on it yet. Each with loss (positive £), prior (last year's figure, signed),
@@ -1437,6 +1449,8 @@ export const LEAD_POINTS = {
   // suggest — or that it runs treasury, cash pooling or intercompany settlements for the group (lead-sourcer
   // sourcer/hub.py); and a job advert giving a UK role treasury duties (executing FX, hedging, currency accounts).
   regionalHub: 10, runsTreasury: 12, treasuryHire: 12,
+  // holds an LEI (the Global LEI register, 29 Nov 2026): a company needs one to trade FX forwards or other derivatives
+  lei: 5,
   subsidiaries: 10, open: 5, ownedAbroad: -10, runAbroad: -20, decidesHere: 5,
   // Zac, 13 Nov 2026: "if a company is NAME then UK, score it lower — it's obviously got an overseas owner"
   ukArmName: -10,
@@ -1654,7 +1668,12 @@ export function leadScore(r, { today = new Date(), niches = {}, signals = {}, mo
   const other = triggers.find((t) => !NEW_FD.test(t)) ||
     recent.find((s) => /^(new_owner|new_charge|charge_paid|fx_charge)$/.test(s.kind) && !(switched && /charge/.test(s.kind)))?.title;
   const lender = other && /new charge|new borrowing|new lender|new bank/i.test(other);
-  add(other && !owner ? (lender ? rules.newLender : rules.trigger) : 0, lender ? `New borrowing / lender: ${other}` : `Change: ${other}`);
+  // a new owner registered abroad (the finder's "new owner NAME (YYYY-MM)", 24 months): its banking and treasury are
+  // being reshaped by a group that doesn't know the UK banks yet (29 Nov 2026, a good lead's new Japanese owner)
+  const abroadOwner = foreignOwner(r);
+  const newAbroad = other && /^new owner /i.test(other) && abroadOwner && other.toUpperCase().includes(abroadOwner.name.toUpperCase().slice(0, 12));
+  add(other && !owner ? (lender ? rules.newLender : newAbroad ? rules.newOwner : rules.trigger) : 0,
+      lender ? `New borrowing / lender: ${other}` : newAbroad ? `New owner abroad: ${other.replace(/^new owner /i, "")} (${abroadOwner.country}) — banking and treasury under review` : `Change: ${other}`);
   const abroad = recent.find((s) => s.kind === "news_abroad");
   add(abroad ? rules.abroadNews : 0, `In the news: ${abroad?.title || ""}`);
   const treasuryHire = recent.find((s) => s.kind === "hiring_treasury");
@@ -1663,6 +1682,7 @@ export function leadScore(r, { today = new Date(), niches = {}, signals = {}, mo
   add(hiring ? rules.hiring : 0, `${hiring?.title || ""}`);
   cat = "fit";
   add(r.subsidiaries_abroad ? rules.subsidiaries : 0, `Subsidiaries abroad: ${r.subsidiaries_abroad}`);
+  add(knownLei[r.company_number]?.lei ? rules.lei : 0, "Holds an LEI — needed to trade FX forwards (Global LEI register)");
   const roles = String(r.regional_role || "").split(" | ").filter(Boolean);
   const moneyRoles = roles.filter((x) => /treasury|cash|intercompany/i.test(x));
   const hubRoles = roles.filter((x) => !moneyRoles.includes(x));
@@ -1676,8 +1696,11 @@ export function leadScore(r, { today = new Date(), niches = {}, signals = {}, mo
   if (inCoreBand(r)) add(rules.band, "Turnover £20m–£300m");
   else if (deskSized(r) && fxLikelyBig(r)) add(rules.band, `Likely £5m+ FX a year (${fxSizeLine(fxSizeOf(r))}, estimate)`);
   const unhedged = !hedgingNamed(r) && !naturallyHedged(r);
-  add(fx > 0 && unhedged ? rules.open : 0, "No hedging named — probably on the bank's rate");
-  add(loss >= rules.lossMin && unhedged ? rules.lossNoHedge : 0, "FX loss with no hedging named — the clearest need");
+  const partly = partlyHedged(r);
+  const fxMoved = Number(r.fx_gain_loss_gbp) || 0;
+  add(fx > 0 && unhedged ? rules.open : 0, partly ? `Only partly naturally hedged — exposure remains${Math.abs(fxMoved) >= NATURAL_HEDGE_MAX_FX
+    ? ` (an FX ${fxMoved < 0 ? "loss" : "gain"} of ${money(Math.abs(fxMoved))} in its accounts)` : ""}` : "No hedging named — probably on the bank's rate");
+  add(loss >= rules.lossMin && unhedged ? rules.lossNoHedge : 0, partly ? "FX loss despite a natural hedge — the clearest need" : "FX loss with no hedging named — the clearest need");
   const growth = growthPct(r);
   add(growth >= rules.fastGrowthMin ? rules.fastGrowth : growth >= rules.growthMin ? rules.growth : 0, `Growing fast: turnover ${r.turnover_growth} on last year`);
   // where finance decisions sit (control.js): owned abroad counts against it unless its own records show the UK decides
@@ -1803,6 +1826,7 @@ export function keyPoints(r, pitch = "") {
   const cur = r.main_currency && !/niche default/.test(r.currency_source || "") ? r.main_currency : "";
   const fx = [loss >= 10000 ? `FX loss ${money(loss)}` : "", cur || (r.currencies_in_accounts ? cut(r.currencies_in_accounts, 40) : ""),
     r.fx_forwards ? "uses forwards" : /^Uses/.test(r.fx_today || "") ? cut(r.fx_today.toLowerCase(), 40) : naturallyHedged(r) ? "naturally hedged"
+      : partlyHedged(r) ? "only partly naturally hedged"
       : (cur || loss) ? "no hedging named" : "",
     r.overseas_turnover_share ? `${r.overseas_turnover_share} of sales abroad` : ""].filter(Boolean);
   out.push(["FX", fx.length ? fx.join(" · ") : r.hmrc_trade ? cut(r.hmrc_trade) : "Nothing in the filings yet"]);
@@ -1854,6 +1878,7 @@ export function leadBrief(r = {}) {
   const hedged = r.fx_forwards ? `Forward contracts: ${cut(r.fx_forwards, 100)}` : /^Uses/.test(r.fx_today || "") ? cut(r.fx_today, 100) : "";
   if (hedged) add("Hedging", hedged, r.fx_notes_url || r.accounts_url);
   else if (naturallyHedged(r)) add("Hedging", "Naturally hedged, its accounts say — little need for an FX desk", r.fx_today_url || r.accounts_url);
+  else if (partlyHedged(r)) add("Hedging", "Only partly naturally hedged — exposure remains", r.fx_today_url || r.accounts_url);
   else if (loss >= 10000 || cur || r.currencies_in_accounts || r.overseas_turnover_share) add("Hedging", "No hedging named in its accounts");
   if (r.overseas_turnover_share) add("Sales abroad", `${r.overseas_turnover_share} of sales abroad${r.turnover_regions ? ` (${cut(r.turnover_regions, 90)})` : ""}`, r.turnover_regions_url || r.accounts_url);
   else if (r.turnover_regions) add("Sales by region", cut(r.turnover_regions, 120), r.turnover_regions_url || r.accounts_url);

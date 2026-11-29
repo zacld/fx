@@ -129,6 +129,20 @@ def _table(path: str, wanted: dict) -> Iterator[dict]:
 def owners(paths: dict, tracked: set[str]) -> dict:
     """{company number: {lei, direct, direct_country, ultimate, ultimate_country, exception}} for the tracked companies
     that hold an LEI; parents by name and full country name; `exception` says why a parent isn't given."""
+    return owners_and_finds(paths, tracked)[0]
+
+
+# UK companies owned from abroad that hold an LEI — a new source (29 Nov 2026, from a good lead owned abroad but run
+# from the UK): a company needs an LEI to trade FX forwards or other derivatives (UK EMIR reporting), so a UK-registered
+# company with an LEI and a parent abroad is very likely a foreign group's UK arm that hedges. Ones whose LEI is kept
+# current (registration ISSUED) first — a lapsed LEI may mean it stopped trading derivatives. Open data (GLEIF, CC0).
+FINDS_MAX = 3000
+
+
+def owners_and_finds(paths: dict, tracked: set[str], finds_max: int = 0) -> tuple[dict, list[dict]]:
+    """(owners of the tracked companies — see owners(); up to finds_max untracked Companies House companies with an
+    active LEI whose ultimate, else direct, parent is registered outside the UK: [{company_number, company_name, lei,
+    lei_status, parent, parent_country}], current LEIs first) — one read of the three files."""
     # pass 1 — relationships (small): child LEI → {direct, ultimate} parent LEI
     rel: dict[str, dict] = {}
     for row in _table(paths["rr"], {"child": ("StartNode.NodeID",), "parent": ("EndNode.NodeID",),
@@ -140,20 +154,26 @@ def owners(paths: dict, tracked: set[str]) -> dict:
             rel.setdefault(row["child"], {})["ultimate"] = row["parent"]
         elif "DIRECTLY" in kind:
             rel.setdefault(row["child"], {})["direct"] = row["parent"]
-    # pass 2 — every LEI: our companies by number; names and countries of every parent
+    # pass 2 — every LEI: our companies by number; names and countries of every parent; untracked UK children
     parents = {p for r in rel.values() for p in r.values()}
     lei_of: dict[str, str] = {}
     entity: dict[str, tuple[str, str]] = {}
+    children: list[dict] = []
     for row in _table(paths["lei2"], {"lei": ("LEI",), "name": ("Entity.LegalName", "LegalName"),
                                       "country": ("Entity.LegalAddress.Country", "LegalAddress.Country"),
                                       "authority": ("RegistrationAuthority.RegistrationAuthorityID", "RegistrationAuthorityID"),
-                                      "number": ("RegistrationAuthority.RegistrationAuthorityEntityID", "RegistrationAuthorityEntityID")}):
+                                      "number": ("RegistrationAuthority.RegistrationAuthorityEntityID", "RegistrationAuthorityEntityID"),
+                                      "entity_status": ("Entity.EntityStatus", "EntityStatus"),
+                                      "reg_status": ("Registration.RegistrationStatus", "RegistrationStatus")}):
         lei = row.get("lei", "")
         if row.get("authority", "").upper() in COMPANIES_HOUSE:
             number = normalise_number(row.get("number", ""))
             if number in tracked:
                 lei_of[number] = lei
                 entity[lei] = (row.get("name", ""), row.get("country", ""))
+            elif finds_max and lei in rel and row.get("entity_status", "ACTIVE").upper() in ("ACTIVE", ""):
+                children.append({"company_number": number, "company_name": row.get("name", ""), "lei": lei,
+                                 "lei_status": row.get("reg_status", "").upper()})
         if lei in parents:
             entity[lei] = (row.get("name", ""), row.get("country", ""))
     # pass 3 — reporting exceptions for our LEIs (why no ultimate parent is given)
@@ -171,7 +191,24 @@ def owners(paths: dict, tracked: set[str]) -> dict:
         out[number] = {"lei": lei, "direct": d[0], "direct_country": country_name(d[1]), "ultimate": u[0],
                        "ultimate_country": country_name(u[1]), "uk": (u[1] or d[1] or "GB").upper() in UK_CODES if (u[0] or d[0]) else None,
                        "exception": why.get(lei, "")}
-    return out
+    finds = []
+    for c in children:
+        r = rel[c["lei"]]
+        name, country = entity.get(r.get("ultimate") or r.get("direct", ""), ("", ""))
+        if name and country and country.upper() not in UK_CODES:
+            finds.append({**c, "parent": name, "parent_country": country_name(country)})
+    finds.sort(key=lambda f: (f["lei_status"] != "ISSUED", f["company_name"]))
+    return out, finds[:finds_max]
+
+
+def discoveries(finds: list[dict], today: str) -> dict:
+    """The finder's discoveries file (main.py LEI_FINDS_FILE): each find as a row it checks, with how it was found."""
+    return {"made_at": today, "rows": [{
+        "company_number": f["company_number"], "company_name": f["company_name"], "discovered": today,
+        "discovered_by": f"LEI register: UK arm of {f['parent']} ({f['parent_country']})"
+                         + ("" if f["lei_status"] == "ISSUED" else f" — LEI {f['lei_status'].lower() or 'not current'}"),
+        "source": "lei_register", "source_url": f"https://search.gleif.org/#/record/{f['lei']}",
+        "filed_fx_score": 50 if f["lei_status"] == "ISSUED" else 45} for f in finds]}
 
 
 def save(out: dict, path: str) -> None:

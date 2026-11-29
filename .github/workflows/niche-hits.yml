@@ -145,14 +145,16 @@ jobs:
           # no file when the customs history was cut short (niche_hits.py): the last good moments stay
           if [ -f ../../lead-sourcer/moments.json ]; then node scripts/alerts-store.mjs put moments ../../lead-sourcer/moments.json; fi
       # Who owns each tracked company, from the Global LEI register's free daily files (direct and ultimate parent, or why
-      # none): one read of three files, no searching. Never fails the run.
+      # none): one read of three files, no searching. The same read finds UK companies not tracked yet that hold an LEI
+      # and are owned from abroad (needed to trade FX forwards) — the finder's next night checks them. Never fails the run.
       - name: Owners from the LEI register
         working-directory: lead-sourcer
         continue-on-error: true
         env:
           PYTHONUNBUFFERED: "1"
         run: |
-          python3 tools/gleif_owners.py --tracked tracked.json --out gleif.json
+          python3 tools/gleif_owners.py --tracked tracked.json --out gleif.json --finds lei_finds.json
+          if [ -f lei_finds.json ]; then cd ../apps/web && node scripts/alerts-store.mjs put lei_finds ../../lead-sourcer/lei_finds.json; fi
       - name: Rank every lead
         run: cd apps/web && node scripts/rank-leads.mjs ../../lead-sourcer/enrich.json ../../lead-sourcer/lead_order.json ../../lead-sourcer/groups.json ../../lead-sourcer/gleif.json ../../lead-sourcer/good_leads.json
       # The Accounts database (D1, stage 1: a mirror of the store, only what changed written): skipped with a note
