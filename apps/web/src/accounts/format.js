@@ -962,6 +962,50 @@ export function markedToday({ checks = {}, verdicts = {}, lists = {} } = {}, tod
   for (const [k, v] of Object.entries(lists)) if (String(v?.at || "").startsWith(today)) n.add(k);
   return n.size;
 }
+// Today's list in blocks (Zac, 29 Nov 2026: "do blocks where the first 20 will be the highest ranking of the niche,
+// there's a new FD or the job board one — we'll do 20 of each category and then we can test which categories perform
+// the best"): each block the best-ranked unmarked leads with its sign, TEST_BLOCKS.per a block. A lead belongs to the
+// first block that claims it, narrowest sign first (CLAIM_ORDER) — nearly every lead has a niche, so the niche block
+// claims last — and the blocks show in the order listed. `blockResults` then counts his marks on each block's kind of
+// lead: nothing new is stored, the sign is read from the lead again.
+const partsOf = (r) => (r.lead_parts || []).map(([w]) => w);
+export const TEST_BLOCKS = {
+  per: 20,
+  blocks: [
+    ["niche", "Top of their niche", (r) => partsOf(r).some((w) => /^(?:Niche: |A niche few bankers search)/.test(w))],
+    ["fd", "New finance director", (r) => Boolean(r.lead_flags?.newFd)],
+    ["jobs", "Job adverts", (r) => leadSource(r) === "Job advert" || partsOf(r).some((w) => /^Hiring\b/.test(w))],
+    ["hub", "UK hub / runs money here", (r) => partsOf(r).some((w) => /^(?:UK hub for other countries|Runs money here)/.test(w))],
+    ["loss", "Recent FX loss", (r) => Boolean(r.lead_flags?.recentLoss)],
+    ["deals", "Deals & private equity", (r) => Boolean(r.lead_flags?.buying || r.lead_flags?.pe || r.lead_flags?.funded)],
+    ["like", "Like your good leads", (r) => partsOf(r).some((w) => /^(?:Like your good lead|Same business model)/.test(w))],
+  ],
+};
+const CLAIM_ORDER = ["fd", "jobs", "hub", "deals", "loss", "like", "niche"];
+export function todaysBlocks(rows, marks = {}, per = TEST_BLOCKS.per) {
+  const list = todaysList(rows, marks);
+  const used = new Set();
+  const picked = {};
+  for (const key of CLAIM_ORDER) {
+    const test = TEST_BLOCKS.blocks.find(([k]) => k === key)[2];
+    picked[key] = list.filter((r) => !used.has(r.company_number) && test(r)).slice(0, per);
+    for (const r of picked[key]) used.add(r.company_number);
+  }
+  return TEST_BLOCKS.blocks.map(([key, label]) => ({ key, label, rows: picked[key] })).filter((b) => b.rows.length);
+}
+// How his marks went on each block's kind of lead, marked on or after `since` (YYYY-MM-DD; "" for all time): {key,
+// label, marked, good, taken, bad, neutral, rate} — rate the share of the judged (skips aside) that were new prospects.
+export function blockResults(rows, { checks = {}, verdicts = {}, lists = {} } = {}, since = "") {
+  const marks = { checks, verdicts, lists };
+  const when = (n) => [checks[n]?.review_at, verdicts[n]?.at, lists[n]?.at].filter(Boolean).sort().pop() || "";
+  const done = rows.filter((r) => markClass(r.company_number, marks) && (!since || when(r.company_number).slice(0, 10) >= since));
+  return TEST_BLOCKS.blocks.map(([key, label, test]) => {
+    const c = { key, label, marked: 0, good: 0, taken: 0, bad: 0, neutral: 0 };
+    for (const r of done.filter(test)) { c.marked += 1; c[markClass(r.company_number, marks)] += 1; }
+    const judged = c.marked - c.neutral;
+    return { ...c, rate: judged ? Math.round((100 * c.good) / judged) : null };
+  });
+}
 // A recent FX loss (the lead score's: £50k+ in accounts filed in the last 6 months — LEAD_POINTS lossMin / recentDays):
 // the loss in pounds, else 0.
 export function recentFxLoss(r, today = new Date(), rules = LEAD_POINTS) {

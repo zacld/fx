@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIT, ukNamed, industryOf, peBackedOf, outreachPlan, letterAddressee, timelyReason, accountsMoments, fade, movesByCurrency, ownCurrency, setKnownSignals, appointedIso, leadLine, leadScore, nicheTiers, withLeadScores, parseMoney, regionBars, sizePosition, turnoverYears, cognismCsv, cognismRow, ukArmName, cognismCompanyRows, setKnownSites, setKnownGroups, collapseGroups, domainOf, splitName, checklistLine, leadChecklist, reasonsNotToProgress, callToday, companyAndFd, searchBlocked, inCoreBand, searchAllowance, statusLines, filterLosses, hedgingNamed, lossGrew, lossRows, sortLosses, askFor, monthLabel, chCompanyUrl, isGroupFiling, turnoverSearch, filedWhen, filingRow, filterFilings, sortFilings, bankUrl, companyPath, fxFacts, fxGroup, contactClues, contactGroup, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, factUrl, filterRows, fxLine, fxShare, googleFd, hasConfirmedFd, isFinanceDirector, isNew, money, sortRows, toCsv, wallet , lookalike, addedOn, newLead, SIMPLE_COLUMNS, leadSource, reviewLearnings, leadScore, overseasOps, markClass, goodLeadsList, ratingOf, stars, leadBrief, todaysList, whyHere, score100, setScoreScale, recentFxLoss, byRecentLoss, whyGood, leadBrief, fxSizeOf, fxSizeLine, deskSized, fxBigEnough, fxLikelyBig, TODAYS_MARKS, topGoodLeads, topGoodScore, topGoodLine, TOP_GOOD, filedLabel, filedOnIn, leadFacts, likeGoodLeads, modelProfile, modelMatch } from "./format.js";
+import { FIT, ukNamed, industryOf, peBackedOf, outreachPlan, letterAddressee, timelyReason, accountsMoments, fade, movesByCurrency, ownCurrency, setKnownSignals, appointedIso, leadLine, leadScore, nicheTiers, withLeadScores, parseMoney, regionBars, sizePosition, turnoverYears, cognismCsv, cognismRow, ukArmName, cognismCompanyRows, setKnownSites, setKnownGroups, collapseGroups, domainOf, splitName, checklistLine, leadChecklist, reasonsNotToProgress, callToday, companyAndFd, searchBlocked, inCoreBand, searchAllowance, statusLines, filterLosses, hedgingNamed, lossGrew, lossRows, sortLosses, askFor, monthLabel, chCompanyUrl, isGroupFiling, turnoverSearch, filedWhen, filingRow, filterFilings, sortFilings, bankUrl, companyPath, fxFacts, fxGroup, contactClues, contactGroup, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, factUrl, filterRows, fxLine, fxShare, googleFd, hasConfirmedFd, isFinanceDirector, isNew, money, sortRows, toCsv, wallet , lookalike, addedOn, newLead, SIMPLE_COLUMNS, leadSource, reviewLearnings, leadScore, overseasOps, markClass, goodLeadsList, ratingOf, stars, leadBrief, todaysList, whyHere, score100, setScoreScale, recentFxLoss, byRecentLoss, whyGood, leadBrief, fxSizeOf, fxSizeLine, deskSized, fxBigEnough, fxLikelyBig, TODAYS_MARKS, topGoodLeads, topGoodScore, topGoodLine, TOP_GOOD, filedLabel, filedOnIn, leadFacts, likeGoodLeads, modelProfile, modelMatch, todaysBlocks, blockResults } from "./format.js";
 
 const rows = [
   { rank: 1, section: "Core", company_name: "L.J. FAIRBURN AND SON LIMITED", finance_contact: "Sam Whitfield",
@@ -660,6 +660,23 @@ describe("Moments in the lead score", () => {
     const parts = leadScore(other, { today, likes }).parts;
     expect(parts.find(([w]) => w.startsWith("Same business model"))[1]).toBe(6);
     expect(modelMatch(modelProfile(good), modelProfile(domestic)).score).toBe(0);
+  });
+  it("splits Today's list into blocks of each kind of lead and counts how each block's leads were marked (Zac, 29 Nov 2026)", () => {
+    const lead = (n, score, extra = {}) => ({ company_number: n, company_name: `CO ${n} LIMITED`, lead_score: score, lead_fit: 60,
+      filed_fx_score: 60, turnover_gbp: 40e6, ...extra });
+    const niche = [["Niche: Timber (40% of its companies prove FX)", 15, "fit"]];
+    const rows = [lead("A", 90, { lead_parts: niche, lead_flags: { newFd: true } }), lead("B", 80, { lead_parts: niche }),
+      lead("C", 70, { found_via: "job advert: Financial Controller", lead_parts: niche }), lead("D", 60, { lead_parts: niche, lead_flags: { recentLoss: true } }),
+      lead("E", 50, { lead_parts: niche })];
+    const blocks = todaysBlocks(rows, {}, 2);
+    expect(blocks.map((b) => [b.key, b.rows.map((r) => r.company_number)])).toEqual([
+      ["niche", ["B", "E"]], ["fd", ["A"]], ["jobs", ["C"]], ["loss", ["D"]]]);   // each lead once, narrowest sign first
+    const verdicts = { A: { verdict: "good", at: "2026-11-30T10:00:00Z" }, B: { verdict: "not_fit", at: "2026-11-30T10:05:00Z" } };
+    const checks = { C: { review: "skip", review_at: "2026-11-30T10:10:00Z" }, D: { review: "open", review_at: "2026-11-20T10:00:00Z" } };
+    const res = Object.fromEntries(blockResults(rows, { checks, verdicts }, "2026-11-30").map((b) => [b.key, b]));
+    expect(res.fd).toMatchObject({ marked: 1, good: 1, rate: 100 });
+    expect(res.niche).toMatchObject({ marked: 3, good: 1, bad: 1, neutral: 1, rate: 50 });   // A, B, C all top of a niche
+    expect(res.loss).toMatchObject({ marked: 0, rate: null });   // D was marked before the date
   });
   it("takes 99 off a company whose accounts say it's naturally hedged (Zac, 29 Nov 2026)", () => {
     const r = { company_number: "N1", filed_fx_score: 70, turnover_gbp: "40000000", fx_gain_loss_gbp: "-90000" };
