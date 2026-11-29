@@ -94,7 +94,9 @@ The store (Cloudflare KV), the database (D1), the workflows, the clock and the f
   (`workflow_dispatch`), to put the clock up without waiting for a push. Each workflow keeps its schedule as a fallback behind
   `.github/workflows/gate.yml` (a reusable job: a scheduled start is skipped when a run of the given kind — the clock's,
   `title`/`exclude` on the run's name: "Alerts · daily", "FX company finder (test, 50)" — went through in the last
-  `hours`). The workflows' store and database calls are tried again on a
+  `hours`). 29 Nov 2026: the gate's own script failed on every scheduled start (an apostrophe inside `${…:-…}` read as
+  a quote), so the fallback never ran — only the clock's and pushes' starts did; fixed, and checked with `bash -n`.
+  The workflows' store and database calls are tried again on a
   Cloudflare 5xx or a dropped connection (`store.mjs` `RETRY`, `d1.mjs` `D1_TRANSIENT`; 26 Nov 2026 one 504 ended a
   day's ranking run). Scheduled every evening, 19:43 UTC (GitHub starts free scheduled runs
   hours late), so the list is ready by the morning (nightly from 8 Nov 2026). `tests/test_lead_sourcer.py`
