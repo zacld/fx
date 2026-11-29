@@ -22,7 +22,8 @@ _DEAL_VEHICLE_WORDS = ("BIDCO", "TOPCO", "MIDCO", "ACQUISITIONCO", "ACQUICO", "N
 _INVESTOR_WORDS = ("PRIVATE EQUITY", "EQUITY PARTNERS", "CAPITAL PARTNERS", "GROWTH PARTNERS", " FUND ",
                    " LP", " L.P.", "VENTURES")
 
-OWNER_WINDOW_DAYS = 548        # 18 months: a new owner is still reshaping the banking
+OWNER_WINDOW_DAYS = 730        # 24 months (18 until 29 Nov 2026: a good lead's new foreign owner of 20 months had dropped
+                               # out): a new owner is still reshaping the banking
 CHARGE_WINDOW_DAYS = 365
 DIRECTOR_WINDOW_DAYS = 365
 RENEWAL_YEARS = (3, 5)         # typical term of a bank facility
@@ -52,7 +53,7 @@ def investor_owner(owners: list[dict]) -> str:
 def find(owners: list[dict], charges: list[dict], directors: list[dict], today: Optional[date] = None) -> list[str]:
     """
     Trigger lines, newest kind of evidence first:
-      - change of owner in the last 18 months (new PSC notified, or one ceased);
+      - change of owner in the last 24 months (new PSC notified, or one ceased);
       - charge created, or paid off, in the last 12 months;
       - newest bank facility 3-5 years old (renewal due);
       - director appointed in the last 12 months.

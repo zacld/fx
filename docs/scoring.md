@@ -189,6 +189,22 @@ How every lead is scored, grouped, owned and qualified (`apps/web/src/accounts/f
   `format.js` — every company any source says is owned from abroad lives only in that tab (like UK in name: out of the
   Accounts list, Best fit / Call now, FX filings, FX losses, Today; a serious reason not to progress, so Outreach and
   Call today drop it too), highest lead score first, industry filter, Excel export.
+- **Owned abroad, decided in the UK — and a natural hedge only counts when it's real** (29 Nov 2026, from reading a
+  good lead's accounts: owned from Japan since March 2025, 94% of sales abroad, a £901k FX loss after a £1.09m gain, its
+  strategic report describing *its own* currency handling, its own UK bankers named, a UK senior management board — yet
+  the scanner would have scored it badly). Zac: "if that lead said naturally hedged and it obviously isn't, we don't want
+  to discount a good lead because of our rule". So:
+  - `naturallyHedged` (−99) only when the accounts state it without limits, no forwards are named and the FX gain / loss
+    is under `NATURAL_HEDGE_MAX_FX` (£100k). Otherwise `partlyHedged`: "Only partly naturally hedged — exposure
+    remains" +5 and "FX loss despite a natural hedge" +10 (the finder now writes "Partly naturally hedged" when the
+    sentence says "a large proportion", "some exposure remains", "however" …).
+  - Where finance sits (`control.js CLUE_TEXT`): its own currency policy in its own words +15, its own UK bankers named
+    +10, a UK management board +5 (lead-sourcer `control.py` clues `own_fx_policy`, `uk_bankers`, `uk_management`). The
+    finder's "run from abroad" label (−10 in the FX ranking) no longer applies when its own currency policy, a UK
+    treasury team or its own facility is in the accounts (UK bankers alone don't clear it).
+  - A new owner abroad (the finder's trigger, now 24 months, was 18): "New owner abroad: X (date) (country) — banking
+    and treasury under review" +10 Timing.
+  - Holds an LEI (the Global LEI register — needed to trade FX forwards) +5 Fit (`LEAD_POINTS.lei`).
 - **Regional role, money run here, and lookalikes by business model** (29 Nov 2026, the strategic review). A UK hub for
   other countries (its accounts: European headquarters, spare parts / service hub, shared services, sales across EMEA)
   +10 Fit (`regionalHub`); money run here (treasury, cash pooling, intercompany settlements for the group) +12 Fit

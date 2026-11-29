@@ -24,6 +24,10 @@ const CLUE_TEXT = {
   owed_to_parent: ["Owes money to its parent", -10],
   own_rcf: ["Has its own revolving credit facility", 20],
   uk_treasury: ["Treasury team based in the UK", 30],
+  // 29 Nov 2026, from a good lead owned abroad but run from the UK
+  own_fx_policy: ["Handles its own currency risk, in its own words", 15],
+  uk_bankers: ["Its own bankers in the UK", 10],
+  uk_management: ["A UK management board", 5],
 };
 
 // The owner registered abroad, from the owners list ("ACME GMBH (corporate, Germany); …") or the run-from-abroad line.

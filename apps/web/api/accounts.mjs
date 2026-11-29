@@ -88,6 +88,7 @@ export function filingsLosses(rows = []) {
 }
 
 export const ALERTS_KEY = "alerts";          // {made_at, count, items}: tools/ch_alerts.py — new FD, charges, owners…
+export const LEI_FINDS_KEY = "lei_finds";   // {made_at, rows}: UK companies owned from abroad holding an LEI (gleif_owners.py --finds)
 export const DISCOVERIES_KEY = "discoveries";   // {made_at, rows}: companies found by a charge to an FX provider / trade finance
 // The ownership register's purchases as signals: {company_number, kind, at, title}.
 export const dealSignals = (items = []) => items.map((d) => ({ company_number: d.company_number, kind: d.kind, at: d.date,

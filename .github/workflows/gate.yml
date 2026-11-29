@@ -69,5 +69,7 @@ jobs:
             echo "Already ran in the last $HOURS hours ($recent run(s) started by $EVENTS${TITLE:+, \"$TITLE\"}): this late scheduled start isn't needed"
           else
             echo "run=true" >> "$GITHUB_OUTPUT"
-            echo "${recent:+Nothing in the last $HOURS hours}${recent:-Couldn't ask GitHub about earlier runs}: going ahead"
+            # no apostrophe inside ${…:-…}: bash reads it as an opening quote (29 Nov 2026, every scheduled start failed)
+            if [ -n "$recent" ]; then echo "Nothing in the last $HOURS hours: going ahead"
+            else echo "Could not ask GitHub about earlier runs: going ahead"; fi
           fi

@@ -23,6 +23,12 @@ describe("Where finance decisions sit (16 Nov 2026)", () => {
       ["A regional role in the UK: European headquarters", 10]]));
     expect(hub.lean).toBe("uk");
   });
+  it("its own currency policy, UK bankers and a UK management board tip an owned-abroad company to the UK (29 Nov 2026)", () => {
+    const seat = financeSeat({ ...owned, board_line: "1 of 2 directors live in the UK",
+      control_clues: "uk|own_fx_policy|The company achieves a natural hedge of a large proportion of its exposure. ‖ uk|uk_bankers|Bankers HSBC UK Bank plc ‖ uk|uk_management|members of the senior management board" });
+    expect(seat.signs.map((s) => s.points)).toEqual(expect.arrayContaining([15, 10, 5]));
+    expect(seat.lean).toBe("uk");
+  });
   it("group treasury, cash pool or a US bank tip it abroad", () => {
     const run = financeSeat({ ...owned, control_clues: "abroad|group_treasury|Treasury is managed centrally by the parent. ‖ abroad|cash_pool|The company is in the group cash pool.",
       incumbent_bank: "JPMORGAN CHASE BANK N.A.", board_line: "1 of 4 directors live in the UK" });
