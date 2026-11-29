@@ -112,7 +112,21 @@ TERMS = {"letters of credit": r"letters? of credit", "Incoterms": r"incoterms?",
          "proforma invoices": r"pro-?forma", "freight": r"\bfreight\b", "revaluation": r"revaluation|retranslation"}
 _TERM_RE = {k: re.compile(p, re.I) for k, p in TERMS.items()}
 ADVERT_POINTS = {"wording": 30, "currency": 8, "currency_max": 24, "country": 4, "country_max": 16, "term": 6, "term_max": 18,
-                 "fd": 20, "treasury": 15, "trade": 8, "repeat": 5, "repeat_max": 15}
+                 "fd": 20, "treasury": 15, "trade": 8, "repeat": 5, "repeat_max": 15, "duty": 10, "duty_max": 20}
+# Treasury duties an advert gives the role (the strategic review of 29 Nov 2026: "these responsibilities might be
+# published in a job advertisement but never explicitly disclosed in the company's accounts" — a UK controller who
+# executes FX or runs the currency accounts means the money is run here). Matched in the advert's own sentences.
+# Overseas payroll isn't one: payroll-abroad wording alone is mostly payroll bureaux (the "abroad" kind covers it).
+TREASURY_DUTIES = {
+    "executes FX": r"\b(?:execut\w+|book\w*|plac\w+|arrang\w+|deal\w*)\s+(?:the\s+)?(?:FX|foreign exchange|currency)\s+"
+                   r"(?:trades?|deals?|transactions?|contracts?|forwards?|payments?)",
+    "currency hedging": r"\b(?:manag\w+|execut\w+|responsib\w+ for|implement\w+|overs\w+)\s+(?:the\s+)?(?:group'?s\s+)?"
+                        r"(?:FX |foreign exchange |currency )?hedg\w+",
+    "currency bank accounts": r"\b(?:foreign currency|multi[- ]currency|EUR|USD|euro|dollar)\s+bank accounts?",
+    "group cash management": r"\b(?:group|global)\s+(?:cash management|cash pool\w*|treasury|liquidity)",
+    "intercompany settlements": r"\b(?:intercompany|inter-company|intra-group)\s+(?:settlements?|netting|payments?|recharges?)",
+}
+_DUTY_RE = {k: re.compile(p, re.I) for k, p in TREASURY_DUTIES.items()}
 # Employers whose adverts describe other companies' work, not their own currency flows (the first live run, 22 Nov 2026:
 # most "new leads" were recruitment agencies — Morgan McKinley, Robertson Bell, Office Angels — plus a job board, an FX
 # payments firm and an actuarial consultancy): by the register's sector codes (all of them in these), else the name, else
@@ -171,7 +185,7 @@ def fx_wording(advert: dict) -> str:
 
 
 def read_advert(advert: dict) -> dict:
-    """{kind, quote, quotes, currencies, countries, terms, score, why} for one advert."""
+    """{kind, quote, quotes, currencies, countries, terms, duties, score, why} for one advert."""
     title = advert.get("title", "")
     text = _plain(f"{title}. {advert.get('text', '')}")
     quotes = []
@@ -190,6 +204,7 @@ def read_advert(advert: dict) -> dict:
                 if name not in countries:
                     countries.append(name)
     terms = [k for k, rx in _TERM_RE.items() if rx.search(text)]
+    duties = [k for k, rx in _DUTY_RE.items() if any(rx.search(s) and not AGENCY_TEXT.search(s) for s in _sentences(text))]
     fd = bool(FD_TITLE.search(title)) and not NOT_FD.search(title)
     kind = ("fd" if fd else "treasury" if TREASURY_TITLE.search(title) else "abroad" if re.search(r"payroll|offshore|nearshore", text, re.I) and quotes
             else "currency" if quotes else "trade" if TRADE_TITLE.search(title) else advert.get("query_kind") or "other")
@@ -208,9 +223,12 @@ def read_advert(advert: dict) -> dict:
     if terms:
         score += min(p["term_max"], p["term"] * len(terms))
         why.append(", ".join(terms[:3]))
+    if duties:
+        score += min(p["duty_max"], p["duty"] * len(duties))
+        why.append("treasury duties: " + ", ".join(duties))
     score += p["fd"] if kind == "fd" else p["treasury"] if kind == "treasury" else p["trade"] if kind == "trade" else 0
     return {"kind": kind, "quote": quotes[0] if quotes else "", "quotes": quotes, "currencies": currencies,
-            "countries": countries, "terms": terms, "score": min(100, score), "why": why, "fd": fd}
+            "countries": countries, "terms": terms, "duties": duties, "score": min(100, score), "why": why, "fd": fd}
 
 
 # --- fetching -------------------------------------------------------------------------------------------------------
@@ -326,6 +344,7 @@ def employers(adverts: Iterable[dict]) -> dict[str, dict]:
         e["terms"] = sorted({t for x in e["adverts"] for t in x["terms"]})
         e["quote"] = next((x["quote"] for x in e["adverts"] if x["quote"]), "")
         e["fd"] = any(x["fd"] for x in e["adverts"])
+        e["duties"] = sorted({d for x in e["adverts"] for d in x.get("duties", [])})
         e["last_seen"] = max((x["date"] for x in e["adverts"] if x["date"]), default="")
     return out
 

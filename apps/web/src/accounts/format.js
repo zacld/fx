@@ -142,6 +142,7 @@ export function detailSections(r) {
       ["Main bank", join(r.main_bank, r.bank_type), bankUrl(r)], ["Incumbent bank", r.incumbent_bank, r.incumbent_bank_url],
       ["Facility ends", r.facility_ends_evidence || r.facility_ends, r.accounts_url], ["FX today", r.fx_today_evidence, r.fx_today_url],
       ["Lenders", r.lenders], ["Banking", r.banking_relationships], ["Existing client", r.own_bank_client],
+      ["Regional role / money run here", r.regional_role_evidence || r.regional_role, r.regional_role_url],
     ]],
     ["FX exposure", [
       ["FX proof in the filings", r.filed_fx_score ? `${r.filed_fx_score} — ${parts(r.filed_fx).join(" · ")}` : ""],
@@ -566,11 +567,56 @@ export function goodLeads(rows = [], checks = {}, verdicts = {}, lists = {}) {
     .sort((a, b) => rate(b.company_number) - rate(a.company_number) || at(b.company_number).localeCompare(at(a.company_number))).slice(0, LIKE.maxGood)
     .map((r) => ({ company_number: r.company_number, company_name: r.company_name, profile: leadProfile(r) }));
 }
-// {company number: {like, like_name, score, same}} — each unmarked lead's closest good lead, when it shares LIKE.min.
+// Lookalikes by business model, across industries (the strategic review of 29 Nov 2026: "two companies can have almost
+// identical treasury requirements without trading the same goods — match businesses by their financial operating model,
+// not simply their products"): a good lead's operating model — size band, kind of business (maker, distributor,
+// logistics, software, services), sales abroad, customs trade most months, subsidiaries abroad, a regional or treasury
+// role in the UK (lead-sourcer sourcer/hub.py), where finance is decided, how it handles FX, growth, PE — and a lead that
+// shares MODEL.min of it, two of the international traits among them, whatever its industry. Only for a lead the
+// industry profile above doesn't match (that one is closer); it gets LEAD_POINTS.likeModel (Fit) with the traits named.
+export const MODEL_WEIGHTS = { size: 3, kind: 2, sales: 3, trade: 2, subs: 2, role: 3, seat: 2, fx: 2, growth: 1, pe: 1 };
+export const MODEL = { min: 0.75, minTraits: 10, international: ["sales", "trade", "subs", "role"], minInternational: 2 };
+const KIND_BY_SIC = [[10, 33, "a manufacturer"], [45, 47, "a distributor / wholesaler"], [49, 53, "transport / logistics"],
+  [58, 63, "software / media"], [69, 82, "a services business"]];
+export function modelProfile(r) {
+  const t = Number(r.turnover_gbp) || Number(r.turnover_foreign_gbp) || 0;
+  const sic = Number(String(sicCodes(r)[0] || "").slice(0, 2));
+  const share = parseFloat(String(r.overseas_turnover_share || "")) || 0;
+  const months = Math.max(Number(r.hmrc_import_months) || 0, Number(r.hmrc_export_months) || 0);
+  const lean = financeSeat(r).lean;
+  const loss = (-Number(r.fx_gain_loss_gbp) || 0) >= 50000;
+  return {
+    size: !t ? "" : SIZE_BANDS[t < 20e6 ? 0 : t < 50e6 ? 1 : t < 100e6 ? 2 : t < 300e6 ? 3 : 4],
+    kind: KIND_BY_SIC.find(([lo, hi]) => sic >= lo && sic <= hi)?.[2] || "",
+    sales: share >= 30 ? "30%+ of sales abroad" : "",
+    trade: months >= 6 ? "trades through customs most months" : "",
+    subs: r.subsidiaries_abroad ? "subsidiaries abroad" : "",
+    role: /treasury/.test(r.regional_role_kind || "") ? "runs money in the UK" : /hub/.test(r.regional_role_kind || "") ? "a UK hub for other countries" : "",
+    seat: lean === "uk" ? "foreign-owned, decides in the UK" : lean === "uk-owned" ? "UK-owned" : "",
+    fx: r.fx_forwards ? "hedges with forwards" : loss && !hedgingNamed(r) ? "an FX loss, no hedging named" : "",
+    growth: growthPct(r) >= 20 ? "growing 20%+" : "",
+    pe: peBackedOf(r) ? "PE-backed" : "",
+  };
+}
+// {score 0–1, same: [traits]} — how much of the good lead's operating model the candidate shares (a neighbouring size half)
+export function modelMatch(good, cand) {
+  let max = 0, got = 0, intl = 0;
+  const same = [];
+  for (const [k, w] of Object.entries(MODEL_WEIGHTS)) {
+    if (!good[k]) continue;
+    max += w;
+    if (cand[k] === good[k]) { got += w; same.push(good[k]); if (MODEL.international.includes(k)) intl += 1; }
+    else if (k === "size" && cand[k] && Math.abs(SIZE_BANDS.indexOf(cand[k]) - SIZE_BANDS.indexOf(good[k])) === 1) got += w / 2;
+  }
+  return { score: max >= MODEL.minTraits && intl >= MODEL.minInternational ? got / max : 0, same };
+}
+// {company number: {like, like_name, score, same, by}} — each unmarked lead's closest good lead: by its industry profile
+// when it shares LIKE.min of it (by "profile"), else by its business model when it shares MODEL.min (by "model").
 export function likeGoodLeads(rows = [], checks = {}, verdicts = {}, lists = {}) {
   const good = goodLeads(rows, checks, verdicts, lists);
   const out = {};
   if (!good.length) return out;
+  const models = good.map((g) => modelProfile(rows.find((r) => r.company_number === g.company_number) || {}));
   for (const r of rows) {
     const n = r.company_number;
     if (!n || markClass(n, { checks, verdicts, lists })) continue;
@@ -578,7 +624,14 @@ export function likeGoodLeads(rows = [], checks = {}, verdicts = {}, lists = {})
     let best = null;
     for (const g of good) {
       const m = profileMatch(g.profile, p);
-      if (m.score >= LIKE.min && (!best || m.score > best.score)) best = { like: g.company_number, like_name: g.company_name, score: Math.round(m.score * 100) / 100, same: m.same };
+      if (m.score >= LIKE.min && (!best || m.score > best.score)) best = { like: g.company_number, like_name: g.company_name, score: Math.round(m.score * 100) / 100, same: m.same, by: "profile" };
+    }
+    if (!best) {
+      const mp = modelProfile(r);
+      good.forEach((g, i) => {
+        const m = modelMatch(models[i], mp);
+        if (m.score >= MODEL.min && (!best || m.score > best.score)) best = { like: g.company_number, like_name: g.company_name, score: Math.round(m.score * 100) / 100, same: m.same, by: "model" };
+      });
     }
     if (best) out[n] = best;
   }
@@ -851,6 +904,7 @@ function reasonSayer(parts) {
       return `${m[1]} FX loss${when ? ` (filed ${when})` : ""}${noHedge ? ", no hedging" : ""}`;
     }
     if ((m = /^Like your good lead (.+?)(?: \(|$)/.exec(w))) return `Like your good lead ${naturalCompany(m[1])}`;
+    if ((m = /^Same business model as your good lead (.+?)(?: \(|$)/.exec(w))) return `Same model as your good lead ${naturalCompany(m[1])}`;
     if ((m = /^Hidden from the usual filters: (.+)$/.exec(w))) return `Hidden from filters: ${m[1].split(", ")[0]}`;
     if ((m = /^A niche few bankers search: (?:Emerging: )?(.+?)(?: \(SIC \d+\))?$/.exec(w))) return `Quiet niche: ${m[1]}`;
     if ((m = /^Niche: (.+?) \(\d+% of its companies prove FX\)$/.exec(w))) return m[1];
@@ -1334,6 +1388,11 @@ export const LEAD_POINTS = {
   justFiled: 10, justFiledDays: 90, newOnList: 5,
   nicheByTier: [0, 3, 8, 15],
   newFd: 20, newFdDays: 120, trigger: 10, abroadNews: 8, hiring: 5, signalDays: 120,
+  // The strategic review of 29 Nov 2026 ("which UK entities really run the money"): its own accounts say it is a
+  // region's headquarters / hub (spare parts, distribution, shared services) — far more currency than its UK sales
+  // suggest — or that it runs treasury, cash pooling or intercompany settlements for the group (lead-sourcer
+  // sourcer/hub.py); and a job advert giving a UK role treasury duties (executing FX, hedging, currency accounts).
+  regionalHub: 10, runsTreasury: 12, treasuryHire: 12,
   subsidiaries: 10, open: 5, ownedAbroad: -10, runAbroad: -20, decidesHere: 5,
   // Zac, 13 Nov 2026: "if a company is NAME then UK, score it lower — it's obviously got an overseas owner"
   ukArmName: -10,
@@ -1351,6 +1410,8 @@ export const LEAD_POINTS = {
                        // 22 Nov 2026: 38% of the leads Zac took had a sector code that hides them, v 23% of the top 300)
   quietNiche: 6,       // an emerging niche or a customs-goods trader niche: few bankers search them (his picks 20% v 7%)
   likeGood: 8,         // shares most of a good lead's profile (likeGoodLeads): industry / niche, size, FX proof, structure
+  likeModel: 6,        // … or its business model in another industry (modelProfile: sales abroad, customs, subsidiaries,
+                       // a UK hub / treasury role, where finance sits, FX handling) — 29 Nov 2026
   reviewGood: 8, reviewPoor: -8, reviewMin: 5, reviewLift: 1.5, reviewSink: 0.5,
   // Deals (Zac, 12 Nov 2026: "filed recently with an FX loss and a new FD, or purchasing subsidiaries … just funded or
   // just bought by PE"): buying companies 15, bought by private equity 15, just funded 10, a new overseas owner or an
@@ -1488,7 +1549,8 @@ export function leadScore(r, { today = new Date(), niches = {}, signals = {}, mo
   const lean = reviews?.lean?.niche?.[r.fx_niche] || reviews?.lean?.source?.[leadSource(r)];
   if (lean) addQuiet(lean.points, `Your checks: ${lean.share}% of ${lean.key} leads were new prospects (${lean.reviewed} judged; your usual ${lean.usual ?? "–"}%)`);
   const like = likes?.[r.company_number];
-  if (like) addQuiet(rules.likeGood, `Like your good lead ${like.like_name} (${like.same.slice(0, 4).join(", ")})`);
+  if (like && like.by === "model") addQuiet(rules.likeModel, `Same business model as your good lead ${like.like_name} (${like.same.slice(0, 4).join(", ")})`);
+  else if (like) addQuiet(rules.likeGood, `Like your good lead ${like.like_name} (${like.same.slice(0, 4).join(", ")})`);
   const recent = (signals[r.company_number] || []).filter((s) => String(s.at || "").slice(0, 10) >= day(rules.signalDays));
   const fdSignal = recent.find((s) => /^(new|news)_fd$|^hiring_fd$/.test(s.kind));
   const triggers = parts(r.triggers);
@@ -1551,10 +1613,17 @@ export function leadScore(r, { today = new Date(), niches = {}, signals = {}, mo
   add(other && !owner ? (lender ? rules.newLender : rules.trigger) : 0, lender ? `New borrowing / lender: ${other}` : `Change: ${other}`);
   const abroad = recent.find((s) => s.kind === "news_abroad");
   add(abroad ? rules.abroadNews : 0, `In the news: ${abroad?.title || ""}`);
-  const hiring = recent.find((s) => s.kind === "hiring");
+  const treasuryHire = recent.find((s) => s.kind === "hiring_treasury");
+  const hiring = !treasuryHire && recent.find((s) => s.kind === "hiring");
+  add(treasuryHire ? rules.treasuryHire : 0, `${treasuryHire?.title || ""}`);
   add(hiring ? rules.hiring : 0, `${hiring?.title || ""}`);
   cat = "fit";
   add(r.subsidiaries_abroad ? rules.subsidiaries : 0, `Subsidiaries abroad: ${r.subsidiaries_abroad}`);
+  const roles = String(r.regional_role || "").split(" | ").filter(Boolean);
+  const moneyRoles = roles.filter((x) => /treasury|cash|intercompany/i.test(x));
+  const hubRoles = roles.filter((x) => !moneyRoles.includes(x));
+  if (hubRoles.length) add(rules.regionalHub, `UK hub for other countries: ${hubRoles.join(", ")}`);
+  if (moneyRoles.length) add(rules.runsTreasury, `Runs money here: ${moneyRoles.join(", ")}`);
   const ops = overseasOps(r);
   if (ops) add(rules.overseasOps, `Overseas operations: ${ops.text}`);
   if (/^(?:Emerging|Proven trader)\b/i.test(r.fx_niche || "")) addQuiet(rules.quietNiche, `A niche few bankers search: ${r.fx_niche}`);

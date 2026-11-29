@@ -9,6 +9,18 @@ what's built working, but build nothing more for reading companies' accounts, cu
 New work goes into **finding the right companies and the moment to call them**: new sources of FX-heavy companies
 (uncontacted niches), triggers (new FD, refinancing, expansion abroad, hiring), and getting those to Zac fast.
 
+**Regional role and money run here** (29 Nov 2026, from the strategic review: "which UK entities really run the money";
+`sourcer/hub.py`, `FACTS_VERSION` 2026-11-29a so cached filings are read again under the usual cap): the accounts'
+own words that a UK company is a region's headquarters, a spare-parts / service / distribution hub for other countries,
+a shared-services centre or responsible for sales across Europe / EMEA (`hub`), or that it runs treasury, cash pooling
+or intercompany settlements for the group (`treasury`). Sentences about someone else's role are left out — the
+parent's headquarters abroad, treasury run by the parent, accounting-policy wording. Columns `regional_role`,
+`regional_role_kind`, `regional_role_evidence` (the quoted sentence and its source), `regional_role_url`; read by the
+finder and the FX filings scan alike. Job adverts (`sourcer/jobs.py` `TREASURY_DUTIES`): a role given treasury duties —
+executing FX, currency hedging, foreign-currency bank accounts, group cash management, intercompany settlements —
+scores 10 a duty (up to 20) and becomes a `hiring_treasury` alert (`tools/ch_alerts.py`); overseas payroll isn't one
+(payroll-abroad wording alone is mostly bureaux). Scoring: `docs/scoring.md`.
+
 A separate, rule-based Python tool for the standing account list (not
 event-driven). It is still bound by Priorities 1 and 12: no AI calls, no
 LinkedIn/social scraping, no phone lookups, no outreach.

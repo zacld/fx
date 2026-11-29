@@ -189,6 +189,19 @@ How every lead is scored, grouped, owned and qualified (`apps/web/src/accounts/f
   `format.js` — every company any source says is owned from abroad lives only in that tab (like UK in name: out of the
   Accounts list, Best fit / Call now, FX filings, FX losses, Today; a serious reason not to progress, so Outreach and
   Call today drop it too), highest lead score first, industry filter, Excel export.
+- **Regional role, money run here, and lookalikes by business model** (29 Nov 2026, the strategic review). A UK hub for
+  other countries (its accounts: European headquarters, spare parts / service hub, shared services, sales across EMEA)
+  +10 Fit (`regionalHub`); money run here (treasury, cash pooling, intercompany settlements for the group) +12 Fit
+  (`runsTreasury`); a job advert giving a UK role treasury duties +12 Timing (`treasuryHire`, instead of the plain
+  hiring 5). Where finance sits (`control.js financeSeat`) counts them too: money run here +20, a regional role +10 —
+  enough to tip an owned-abroad company to "decides in the UK". **Lookalikes by business model** (`modelProfile` /
+  `modelMatch` / `MODEL_WEIGHTS`): "two companies can have almost identical treasury requirements without trading the
+  same goods". For a lead the industry profile doesn't match, each good lead's operating model — size band (3), kind of
+  business (maker, distributor, logistics, software, services: 2), 30%+ of sales abroad (3), customs most months (2),
+  subsidiaries abroad (2), a UK hub or treasury role (3), where finance is decided (2), how it handles FX (2), growth (1),
+  PE (1) — and a lead sharing 75%+ of it, with at least two of the international traits (sales abroad, customs,
+  subsidiaries, hub role), whatever its industry, gets +6 (`likeModel`, a quiet sign like Like your good lead's +8):
+  "Same business model as your good lead X (traits)". Weights are first guesses, to be recalibrated from Zac's marks.
 - **Lookalikes by profile, the Scoreboard, Fit first** (Zac, 22 Nov 2026): `leadProfile` / `profileMatch` /
   `likeGoodLeads` in `format.js` — each good lead's profile (industry with the group's for a holdco, niche, size band,
   FX proof, holding company, PE-backed, FX loss, growth 20%+, subsidiaries abroad, source; `PROFILE_WEIGHTS`) against every

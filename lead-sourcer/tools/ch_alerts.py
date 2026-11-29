@@ -21,6 +21,8 @@ Alerts:
                   discovery for a company not on the lists)
   hiring_fd       a finance director / CFO / head of finance advertised (--signals): a new FD arriving soon (hot; also a
                   discovery, by exact registered name, for a company not on the lists)
+  hiring_treasury an advert giving the role treasury duties (executing FX, currency hedging, foreign-currency bank
+                  accounts, group cash management, intercompany settlements): the money is run here
   director_abroad a new director whose country of residence is outside the UK (an overseas parent or expansion)
   shares_allotted new shares issued (a return of allotment, SH01): money coming in
   articles_changed new articles, share classes created / renamed / their rights varied: usually a funding round or deal
@@ -668,7 +670,7 @@ def job_signals(tracked: dict[str, str], api_key: str, adverts: list[dict], look
                 continue
         done = set()
         for a in e["adverts"]:
-            kind = "hiring_fd" if a["fd"] else "hiring"
+            kind = "hiring_fd" if a["fd"] else "hiring_treasury" if a.get("duties") else "hiring"
             if kind in done:            # the same company's role advertised on several boards / pages
                 continue
             done.add(kind)
@@ -677,7 +679,9 @@ def job_signals(tracked: dict[str, str], api_key: str, adverts: list[dict], look
                            "at": (a["date"] or today.isoformat()) + "T07:00:00", "kind": kind,
                            "company_number": company["company_number"], "company_name": e.get("company_name", ""),
                            "tracked": bool(number), "hot": a["fd"],
-                           "title": f"Hiring a finance director: {a['title'][:60]}" if a["fd"] else f"Hiring: {a['title'][:60]}",
+                           "title": f"Hiring a finance director: {a['title'][:60]}" if a["fd"]
+                           else f"Hiring with treasury duties ({', '.join(a['duties'][:2])}): {a['title'][:60]}" if a.get("duties")
+                           else f"Hiring: {a['title'][:60]}",
                            "detail": ", ".join(detail) + (f" — “{a['quote']}”" if a["quote"] else ""),
                            "url": a["link"] or company_url(company["company_number"])})
         if not number:

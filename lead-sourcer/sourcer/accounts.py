@@ -24,7 +24,7 @@ import urllib.request
 from html.parser import HTMLParser
 from typing import Optional
 
-from sourcer import turnover_text, banks, companies_house, control, deals, fx_notes, fx_text, hooks, incumbent, pdf, pe, people, profiles, website
+from sourcer import turnover_text, banks, companies_house, control, deals, fx_notes, fx_text, hooks, hub, incumbent, pdf, pe, people, profiles, website
 
 CH_FILING_HISTORY = f"{companies_house.CH_BASE}/company/{{number}}/filing-history"
 DOCUMENT_CONTENT = "https://document-api.company-information.service.gov.uk/document/{id}/content"
@@ -480,7 +480,7 @@ def _regions(scanner: "_IxbrlScanner", turnover: Optional[float], period_end: st
 
 
 # Bump when what extract_facts / extract_facts_from_text read changes, so cached facts are read again.
-FACTS_VERSION = "2026-11-16b"   # + the ultimate parent and its country (control.ultimate_parent); 2026-11-16a: where finance decisions sit (control clues); 2026-11-15a: + a PE sponsor named as controlling party, a finance director appointed; 2026-11-14a: + last year's overseas share (tagged filings); 2026-11-10a: accounts kept in another
+FACTS_VERSION = "2026-11-29a"   # + a regional role or treasury run here (sourcer/hub.py); 2026-11-16b: + the ultimate parent and its country (control.ultimate_parent); 2026-11-16a: where finance decisions sit (control clues); 2026-11-15a: + a PE sponsor named as controlling party, a finance director appointed; 2026-11-14a: + last year's overseas share (tagged filings); 2026-11-10a: accounts kept in another
                                 # currency, subsidiaries abroad, foreign-currency borrowings
 
 
@@ -721,6 +721,7 @@ def extract_facts(document: bytes) -> dict:
         **incumbent.text_evidence(plain),
         **pe.text_evidence(plain),
         **control.text_evidence(plain),
+        **hub.text_evidence(plain),
         **deals.fd_columns(plain),
         "fx_gain_loss_evidence": "tagged in the accounts" if fx else "",
         "fx_gain_loss_check": "",
@@ -912,8 +913,8 @@ def facts_from_latest_accounts(company_number: str, api_key: str) -> Optional[di
         fx_notes.merge(facts, fx_notes.read([ocr_pages[n] for n in numbers], numbers=numbers))
         # how they handle FX, FX providers and currencies named, on those pages too
         later = " ".join(" ".join(ocr_pages[n].split()) for n in numbers)
-        more = {**incumbent.text_evidence(later), **hooks.text_evidence(later)}
-        for key in ("fx_policy", "fx_providers", "facility_dates", "group_abroad"):
+        more = {**incumbent.text_evidence(later), **hooks.text_evidence(later), **hub.text_evidence(later)}
+        for key in ("fx_policy", "fx_providers", "facility_dates", "group_abroad", "regional_roles"):
             if not facts.get(key) and more.get(key):
                 facts[key] = more[key]
         facts["currency_mentions"] = (facts.get("currency_mentions") or []) + more["currency_mentions"]
@@ -1112,6 +1113,7 @@ def extract_facts_from_text(text: str, made_up_date: str = "", how: str = "pdf")
         **incumbent.text_evidence(plain),
         **pe.text_evidence(plain),
         **control.text_evidence(plain),
+        **hub.text_evidence(plain),
         **deals.fd_columns(text),
         **fx_notes.read(pages),
         "format": how,

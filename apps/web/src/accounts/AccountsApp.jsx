@@ -1448,7 +1448,7 @@ const ALERT_GROUPS = {
   trouble: /^(insolvency|petition)$/, directors: /director/, pe: /^(pe_buyout|news_pe|new_owner_pe|pe_debt)$/,
 };
 const alertMatches = (a, f) => !f || (f === "hot" ? a.hot : f === "new_fd" ? /^(new|news|hiring)_fd$/.test(a.kind)
-  : f === "abroad" ? a.kind === "news_abroad" : f === "hiring" ? a.kind === "hiring" : ALERT_GROUPS[f]?.test(a.kind));
+  : f === "abroad" ? a.kind === "news_abroad" : f === "hiring" ? /^hiring(_treasury)?$/.test(a.kind) : ALERT_GROUPS[f]?.test(a.kind));
 const alertSource = (a) => (/companieshouse|company-information/.test(a.url || "") ? "Companies House ↗"
   : /uktradeinfo/.test(a.url || "") ? "HMRC lists ↗" : /thegazette/.test(a.url || "") ? "The Gazette ↗"
   : /^hiring/.test(a.kind) ? "Job advert ↗" : /^news/.test(a.kind) ? "Article ↗" : "Source ↗");

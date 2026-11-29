@@ -27,6 +27,16 @@ class TestReadAdvert(unittest.TestCase):
 
     def test_kinds(self):
         self.assertEqual(jobs.read_advert({"title": "Finance Director", "text": ""})["kind"], "fd")
+
+    def test_treasury_duties(self):
+        """A role given treasury duties: the money is run here (strategic review, 29 Nov 2026)."""
+        r = jobs.read_advert({"title": "Financial Controller", "text": "You will execute FX trades with our banks, manage the "
+                              "foreign currency bank accounts and run intercompany settlements with our European subsidiaries."})
+        self.assertEqual(r["duties"], ["executes FX", "currency bank accounts", "intercompany settlements"])
+        self.assertIn("treasury duties: executes FX, currency bank accounts, intercompany settlements", r["why"])
+        plain = jobs.read_advert({"title": "Financial Controller", "text": "Month-end close and management accounts."})
+        self.assertEqual(plain["duties"], [])
+        self.assertGreater(r["score"], plain["score"])
         self.assertFalse(jobs.read_advert({"title": "Interim Finance Director", "text": ""})["fd"])
         self.assertEqual(jobs.read_advert({"title": "Treasury Analyst", "text": ""})["kind"], "treasury")
         self.assertEqual(jobs.read_advert({"title": "Export Coordinator", "text": "Book freight."})["kind"], "trade")

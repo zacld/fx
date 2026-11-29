@@ -17,6 +17,12 @@ describe("Where finance decisions sit (16 Nov 2026)", () => {
     expect(own.lean).toBe("uk");
     expect(own.signs.map((x) => x.text).join(" ")).toMatch(/Hsbc.*UK bank/);
   });
+  it("a UK hub or money run here tips an owned-abroad company to the UK (29 Nov 2026)", () => {
+    const hub = financeSeat({ ...owned, regional_role: "European headquarters | Runs group treasury", regional_role_kind: "treasury hub" });
+    expect(hub.signs.map((s) => [s.text, s.points])).toEqual(expect.arrayContaining([["Runs money here: Runs group treasury", 20],
+      ["A regional role in the UK: European headquarters", 10]]));
+    expect(hub.lean).toBe("uk");
+  });
   it("group treasury, cash pool or a US bank tip it abroad", () => {
     const run = financeSeat({ ...owned, control_clues: "abroad|group_treasury|Treasury is managed centrally by the parent. ‖ abroad|cash_pool|The company is in the group cash pool.",
       incumbent_bank: "JPMORGAN CHASE BANK N.A.", board_line: "1 of 4 directors live in the UK" });
