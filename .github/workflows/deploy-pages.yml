@@ -27,6 +27,7 @@ on:
     workflows: ["FX Discovery", "FX Evergreen Discovery"]
     types: [completed]
     branches: [main]
+  workflow_dispatch:   # by hand: e.g. to put the clock up after its token changes, without waiting for a push
   workflow_dispatch:
 
 concurrency:
