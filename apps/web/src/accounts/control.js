@@ -6,8 +6,10 @@
 // indicator says which way it points and why; the verdict is a lean, never a fact — the questions are for the call.
 
 const UK = /\b(?:united kingdom|england|scotland|wales|northern ireland|great britain|uk|jersey|guernsey|isle of man)\b/i;
-// UK clearing and mid-market banks: a facility with one of these is usually arranged and run from the UK.
-const UK_BANKS = /\b(?:HSBC|BARCLAYS|LLOYDS|NATWEST|NATIONAL WESTMINSTER|ROYAL BANK OF SCOTLAND|BANK OF SCOTLAND|SANTANDER UK|INVESTEC|CLYDESDALE|VIRGIN MONEY|YORKSHIRE BANK|CLOSE BROTHERS|SHAWBROOK|ALLICA|METRO BANK|AIB GROUP \(UK\)|BANK OF IRELAND \(UK\)|ULSTER BANK|COUTTS|ARBUTHNOT|OAKNORTH|HAMPSHIRE TRUST|SECURE TRUST|UNITY TRUST|TSB)\b/i;
+// UK clearing and mid-market banks: a facility with one of these is usually arranged and run from the UK. Matches the
+// finder's own bank names too (sourcer/banks.py: "Santander", "Aldermore", "Starling" … — until 29 Nov 2026 a main bank
+// stored as plain "Santander" was missed).
+const UK_BANKS = /\b(?:HSBC|BARCLAYS|LLOYDS|NATWEST|NATIONAL WESTMINSTER|ROYAL BANK OF SCOTLAND|BANK OF SCOTLAND|SANTANDER|INVESTEC|CLYDESDALE|VIRGIN MONEY|YORKSHIRE BANK|CLOSE BROTHERS|SHAWBROOK|ALLICA|METRO BANK|AIB GROUP \(UK\)|BANK OF IRELAND \(UK\)|ULSTER BANK|COUTTS|ARBUTHNOT|OAKNORTH|HAMPSHIRE TRUST|SECURE TRUST|UNITY TRUST|TSB|ALDERMORE|CYNERGY|STARLING|TRIODOS)\b/i;
 // banks a foreign group usually brings with it: their charge suggests the group banks (and decides) abroad
 const FOREIGN_BANKS = [
   [/\b(?:GOLDMAN SACHS|JP ?MORGAN|JPMORGAN|BANK OF AMERICA|CITIBANK|CITIGROUP|WELLS FARGO|MORGAN STANLEY|PNC|TRUIST|US BANK|BANK OF NEW YORK)\b/i, "US"],

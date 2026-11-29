@@ -13,8 +13,10 @@
   abroad, decides in the UK" block is now **Owned abroad, partly run from the UK** (`partly`: owned abroad, not run by
   the group, with one of the two signs or the wider lean). Each block says its rule under its heading. **A fix found
   on the way:** Today's list leaves out companies owned abroad or with "UK" in the name (they have their own tabs), so
-  the owned-abroad block had always been empty; these two blocks now read `todaysList(…, { abroad: true })`, which sets
-  only that reason aside (too small, no FX, hold-offs still apply). The ranking run prints the niche's counts ("This
+  the owned-abroad block had always been empty — twice over: the page hands its lists only the leads not shown on
+  those tabs (`elsewhere`), and Today's list's own check dropped them again. These two blocks now get every lead
+  (`todaysBlocks(…, { abroadRows: allRows })`) and read `todaysList(…, { abroad: true })`, which sets only that reason
+  aside (too small, no FX, hold-offs still apply); "How each block is doing" counts over every lead too. The ranking run prints the niche's counts ("This
   week's niche — owned abroad, run from the UK: …").
 - **Today's list in blocks of 20, to test which kind of lead works** (29 Nov 2026). Zac: "do blocks where the first 20
   will be the highest ranking of the niche, there's a new FD or the job board one — we'll do 20 of each category and then

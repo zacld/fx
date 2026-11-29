@@ -691,7 +691,7 @@ function Accounts({ data, password }) {
             <summary>Follow-ups due today <span className="tab-n">{todayDue}</span></summary>
             <Today rows={allRows} lists={lists} onOpen={openCompany} />
           </details>}
-          <TodaysList rows={rows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} onOpen={openCompany}
+          <TodaysList rows={rows} allRows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} onOpen={openCompany}
                       setVerdict={setVerdict} setReview={setReview} setList={setList} notes={notes} saveNote={saveNote}
                       onWrap={() => set({ section: "", view: "wrapped" })}
                       onFinish={() => { setFinishing(true); set({ section: "", view: "wrapped" }); }} />
@@ -2297,7 +2297,7 @@ function LeadFacts({ r }) {
 
 // Today's list: the best leads not marked yet, one line each — the company, its Companies House page, a Google search
 // for it and for its finance director — and four buttons (TODAYS_MARKS); a mark takes it off and the next moves up.
-function TodaysList({ rows, contacted, checks, verdicts, lists, onOpen, setVerdict, setReview, setList, notes = {}, saveNote, onWrap, onFinish }) {
+function TodaysList({ rows, allRows = rows, contacted, checks, verdicts, lists, onOpen, setVerdict, setReview, setList, notes = {}, saveNote, onWrap, onFinish }) {
   const [shown, setShown] = useState(TODAYS_LIST);
   const [last, setLast] = useState(null);   // the last mark, to undo: {number, name, key, rating?}
   const [rating, setRatingFor] = useState("");   // the company whose ✓ asked "how good?" (1–3)
@@ -2311,10 +2311,10 @@ function TodaysList({ rows, contacted, checks, verdicts, lists, onOpen, setVerdi
     try { const s = JSON.parse(localStorage.getItem("fx-today-mode-day") || "{}"); return s.day === today && s.mode ? s.mode : "blocks"; } catch { return "blocks"; }
   });
   const pickMode = (m) => { setMode(m); try { localStorage.setItem("fx-today-mode-day", JSON.stringify({ mode: m, day: today })); } catch { /* storage off */ } };
-  const blocks = useMemo(() => (mode === "blocks" ? todaysBlocks(rows, { contacted, checks, verdicts, lists }) : []), [mode, rows, contacted, checks, verdicts, lists]);
+  const blocks = useMemo(() => (mode === "blocks" ? todaysBlocks(rows, { contacted, checks, verdicts, lists }, undefined, { abroadRows: allRows }) : []), [mode, rows, allRows, contacted, checks, verdicts, lists]);
   const [since, setSince] = useState("today");
   const sinceDay = since === "today" ? new Date().toISOString().slice(0, 10) : since === "week" ? new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10) : "";
-  const results = useMemo(() => (mode === "blocks" ? blockResults(rows, { checks, verdicts, lists }, sinceDay) : []), [mode, rows, checks, verdicts, lists, sinceDay]);
+  const results = useMemo(() => (mode === "blocks" ? blockResults(allRows, { checks, verdicts, lists }, sinceDay) : []), [mode, allRows, checks, verdicts, lists, sinceDay]);   // every lead: the owned-abroad blocks' too
   const labelOf = (key, k = 0) => `${TODAYS_MARKS.find(([x]) => x === key)[2]}${k ? ` ${stars(k)}` : ""}`;
   const mark = (r, key, k = 0) => {
     const n = r.company_number;

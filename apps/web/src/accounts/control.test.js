@@ -116,6 +116,12 @@ describe("runFromUk — this week's niche: owned abroad, run from the UK (Zac, 2
     expect(runFromUk({ ...base, main_bank: "", incumbent_bank: "Barclays Bank UK PLC" }).bank).toBe("Barclays");
     expect(runFromUk({ ...base, main_bank: "", control_clues: "uk|uk_bankers|Bankers Lloyds Bank plc" }).bank).toBe("UK bankers named in its accounts");
     expect(runFromUk({ ...base, board_line: "1 of 2 directors live in the UK" }).strict).toBe(true);   // half counts
+    // the finder's own bank names (sourcer/banks.py), every UK one
+    for (const b of ["HSBC", "Barclays", "Lloyds", "NatWest", "Santander", "Virgin Money", "Metro Bank", "TSB", "Close Brothers",
+      "Shawbrook", "Allica", "Arbuthnot", "OakNorth", "Hampshire Trust", "Unity Trust", "Aldermore", "Cynergy", "Starling", "Triodos"]) {
+      expect([b, runFromUk({ ...base, main_bank: b }).strict]).toEqual([b, true]);
+    }
+    for (const b of ["Deutsche Bank", "JPMorgan", "MUFG", "BNP Paribas", "Investec"]) expect([b, runFromUk({ ...base, main_bank: b }).strict]).toEqual([b, false]);
   });
   it("not strict when one of the signs is missing — those are the 'partly' block", () => {
     const noBank = runFromUk({ ...base, main_bank: "" });

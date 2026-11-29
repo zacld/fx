@@ -994,9 +994,10 @@ export const TEST_BLOCKS = {
 };
 const ABROAD_BLOCKS = new Set(["focus", "ukdecides"]);
 const CLAIM_ORDER = ["focus", "fd", "jobs", "hub", "ukdecides", "deals", "loss", "like", "niche"];
-export function todaysBlocks(rows, marks = {}, per = TEST_BLOCKS.per) {
+// `abroadRows`: every lead, the owned-abroad and "UK"-named ones too (the page's other lists leave them to their own tabs).
+export function todaysBlocks(rows, marks = {}, per = TEST_BLOCKS.per, { abroadRows = rows } = {}) {
   const list = todaysList(rows, marks);
-  const abroadList = todaysList(rows, marks, { abroad: true });   // the two owned-abroad blocks read this one
+  const abroadList = todaysList(abroadRows, marks, { abroad: true });   // the two owned-abroad blocks read this one
   const used = new Set();
   const picked = {};
   for (const key of CLAIM_ORDER) {
