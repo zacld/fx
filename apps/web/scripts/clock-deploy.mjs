@@ -59,7 +59,11 @@ export async function deployClock({ token = process.env.CLOCK_GITHUB_TOKEN, log 
     method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify([{ cron: CRON }]),
   });
   if (!sched.ok) {
-    log(`The clock is on Cloudflare but its Cron Trigger couldn't be set — ${await why(sched)}.`);
+    const reason = await why(sched);
+    // 10063: a Cloudflare account that has never had a standalone Worker has no workers.dev subdomain yet (29 Nov 2026)
+    log(`The clock is on Cloudflare but its Cron Trigger couldn't be set — ${reason}.` +
+        (/10063|workers\.dev subdomain/i.test(reason)
+          ? " Open Workers & Pages once in the Cloudflare dashboard (it makes the subdomain), then run this deploy again." : ""));
     return false;
   }
   const workflows = [...new Set(CLOCK.map((e) => e.workflow.replace(/\.yml$/, "")))];
