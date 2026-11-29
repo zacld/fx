@@ -88,7 +88,10 @@ The store (Cloudflare KV), the database (D1), the workflows, the clock and the f
   searches, market moves and market events on time with `workflow_dispatch` (`CLOCK` — GitHub dropped most 3-hourly
   alerts and started the rest hours late). Needs the GitHub secret `CLOCK_GITHUB_TOKEN` (fine-grained, this repository,
   Actions: Read and write) and Workers Scripts: Edit on `CLOUDFLARE_API_TOKEN`; without them the deploy says which is
-  missing and the GitHub schedules run as before. Each workflow keeps its schedule as a fallback behind
+  missing and the GitHub schedules run as before. Set up 29 Nov 2026: `CLOCK_GITHUB_TOKEN` saved (token `fx-clock`, no
+  expiry, `zacld/fx` only, Actions: Read and write; if it's ever deleted the clock stops and the late schedules take
+  over), and the deploy's Cloudflare token already had Workers Scripts Write. The deploy can also be started by hand
+  (`workflow_dispatch`), to put the clock up without waiting for a push. Each workflow keeps its schedule as a fallback behind
   `.github/workflows/gate.yml` (a reusable job: a scheduled start is skipped when a run of the given kind — the clock's,
   `title`/`exclude` on the run's name: "Alerts · daily", "FX company finder (test, 50)" — went through in the last
   `hours`). The workflows' store and database calls are tried again on a
