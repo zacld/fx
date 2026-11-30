@@ -845,7 +845,8 @@ export function goodLeadsList(rows = [], marks = {}) {
 // against what he calls.
 export const TOP_GOOD = {
   n: 20, rating: { 3: 30, 2: 20, 1: 10 }, unrated: { good: 10, mine: 10, research: 5 }, scoreWeight: 0.4,
-  ukOwned: 15, groupRuns: -10, decidesHere: 5, ownedAbroad: -10, runAbroad: -25,
+  // decidesHere 5 until 1 Dec 2026: owned abroad but run from the UK is this week's niche (20 of his 31 good leads on 30 Nov)
+  ukOwned: 15, groupRuns: -10, decidesHere: 15, ownedAbroad: -10, runAbroad: -25,
   sized: 10, small: -10, loss: 10, newFd: 10, timely: 5, nowMax: 20, contact: 5,
 };
 export function topGoodScore(x, rules = TOP_GOOD) {
@@ -978,7 +979,8 @@ const partsOf = (r) => (r.lead_parts || []).map(([w]) => w);
 export const TEST_BLOCKS = {
   per: 20,
   blocks: [
-    ["focus", "This week: owned abroad, run from the UK", (r) => runFromUk(r).strict, 40,
+    // 60 from 1 Dec 2026 (Zac's day of 30 Nov: 20 of his 31 good leads were owned abroad but run from the UK)
+    ["focus", "This week: owned abroad, run from the UK", (r) => runFromUk(r).strict, 60,
       "Owned abroad · its own UK bank · most directors live in the UK · no group treasury in its accounts"],
     ["niche", "Top of their niche", (r) => partsOf(r).some((w) => /^(?:Niche: |A niche few bankers search)/.test(w))],
     ["fd", "New finance director", (r) => Boolean(r.lead_flags?.newFd)],
@@ -1266,7 +1268,10 @@ export function reasonsNotToProgress(r, { today = new Date(), signals = knownSig
   if (t > CORE_BAND[1]) add(`Turnover ${money(t)} — above £300m (check the desk's upper limit)`, true);
   else if (t && t < CORE_BAND[0]) {
     const fxs = fxSizeOf(r);
-    if (fxBigEnough(r)) add(`Turnover ${money(t)} — under £20m, but its FX could be ${fxSizeLine(fxs)} a year (estimate): check it's £5m+`);
+    // Zac's day of 30 Nov 2026: none of the 20 he judged under £20m was a new prospect, estimate or not — so under £20m
+    // stays on only when its own accounts show £5m+ abroad (the filed split by region); the wallet estimate alone holds it off
+    if (fxBigEnough(r) && !fxs.wallet) add(`Turnover ${money(t)} — under £20m, but its accounts show ${fxSizeLine(fxs)} of sales abroad a year: check it's £5m+ of FX`);
+    else if (fxBigEnough(r)) add(`Turnover ${money(t)} — under £20m; its FX could be ${fxSizeLine(fxs)} a year, but only as an estimate`, true);
     else add(`Turnover ${money(t)} — below £20m${fxs ? `, and its FX about ${fxSizeLine(fxs)} a year (estimate)` : ""}`, true);
   }
   else if (!t && r.turnover_foreign_gbp) add("Turnover filed in another currency — the £ size is an estimate at a rough rate");
@@ -1486,7 +1491,9 @@ export const SIMPLE_COLUMNS = [
 // with FX probably run by the parent: fewer. `niches`: {niche name: {tier}} (tools/niche_hits.py, nicheTiers);
 // `signals`: {company number: [{kind, at, title}]} (the Alerts job).
 export const LEAD_POINTS = {
-  strongFx: 20, someFx: 8, band: 10,
+  // strongFx 20 until 1 Dec 2026: on Zac's day of 30 Nov the leads with strong FX proof in their filings were new prospects
+  // less often (10% v 14%) — the obvious FX is what other bankers find first — so it no longer outweighs the rest
+  strongFx: 12, someFx: 8, band: 10,
   loss: 20, bigLoss: 30, lossMin: 50000, bigLossMin: 250000, recentLoss: 10, recentDays: 183,
   justFiled: 10, justFiledDays: 90, newOnList: 5,
   nicheByTier: [0, 3, 8, 15],
@@ -1544,8 +1551,19 @@ export const LEAD_POINTS = {
   // From Zac's first review (16 Nov 2026 — his best lead so far ranked 77th: growing 54%, a USD loss, no
   // hedging named, a new equipment-finance lender): growth 20%+ 10 (40%+ 15), an FX loss with no hedging named 10, and
   // a new charge — new borrowing or a new lender — 15 rather than a plain change's 10.
-  growth: 10, fastGrowth: 15, growthMin: 20, fastGrowthMin: 40, lossNoHedge: 10, newLender: 15,
+  // growth 10 / fastGrowth 15 until 1 Dec 2026: on Zac's day of 30 Nov growing 20%+ was the strongest sign of a new
+  // prospect (19% v 10%)
+  growth: 15, fastGrowth: 20, growthMin: 20, fastGrowthMin: 40, lossNoHedge: 10, newLender: 15,
+  // the same day: types of company the bank already works, or too small for their turnover — food makers 0 of 16, food
+  // wholesalers 0 of 11 (10 open), retail 1 of 20 (16 open); UK recruitment agencies (SIC 78) with nothing abroad were
+  // marked Not enough FX (turnover is mostly UK wages). Clothing importers (1 of 16) are lowered by the feedback loop.
+  crowded: -10, ukRecruitment: -15,
 };
+const CROWDED_INDUSTRIES = new Set(["Manufacturing: food, drink & tobacco", "Wholesale: food, drink & tobacco", "Retail"]);
+// a UK recruitment / staffing agency (SIC 78) with no sign of business abroad: no overseas sales, subsidiaries or regions
+export const ukRecruiter = (r = {}) => sicCodes(r).some((c) => c.padStart(5, "0").startsWith("78"))
+  && !/international recruitment/i.test(r.fx_niche || "") && !r.subsidiaries_abroad && !(parseFloat(String(r.overseas_turnover_share || "")) > 0)
+  && !String(r.turnover_regions || "").split(/[;|,]/).some((x) => x.trim() && !/\b(?:UK|United Kingdom|England|Scotland|Wales|Northern Ireland|Great Britain)\b/i.test(x));
 // Fit and Timing (Zac, 15 Nov 2026: "do the fit and timing split"): each lead's reasons count in Fit (the right
 // company — FX proof and pain, size, niche, ownership; 0–100) or Timing (why call now — moments, deals, a new FD, a
 // recent filing; 0–100). The ranking (lead_score): a lead with Fit FIT.min+ scores base + fitWeight × Fit + timingWeight
@@ -1750,6 +1768,9 @@ export function leadScore(r, { today = new Date(), niches = {}, signals = {}, mo
   add(loss >= rules.lossMin && unhedged ? rules.lossNoHedge : 0, partly ? "FX loss despite a natural hedge — the clearest need" : "FX loss with no hedging named — the clearest need");
   const growth = growthPct(r);
   add(growth >= rules.fastGrowthMin ? rules.fastGrowth : growth >= rules.growthMin ? rules.growth : 0, `Growing fast: turnover ${r.turnover_growth} on last year`);
+  const industry = industryOf(r);
+  add(CROWDED_INDUSTRIES.has(industry) ? rules.crowded : 0, `${industry}: mostly already with the bank (your marks, 30 Nov)`);
+  add(ukRecruiter(r) ? rules.ukRecruitment : 0, "UK recruitment agency, nothing abroad — turnover is mostly UK wages");
   // where finance decisions sit (control.js): owned abroad counts against it unless its own records show the UK decides
   const seat = financeSeat(r);
   const topSign = (side) => seat.signs.filter((x) => (side > 0 ? x.points > 0 : x.points < 0)).sort((a, b) => Math.abs(b.points) - Math.abs(a.points))[0]?.text.split(":")[0] || "";

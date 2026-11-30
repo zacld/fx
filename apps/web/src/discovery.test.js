@@ -92,7 +92,7 @@ describe("second recalibration (22 Nov 2026)", () => {
   it("counts the quiet signs over Fit's cap in the ranking", () => {
     // two leads at Fit 100: the one few bankers see (a quiet niche, sized by its group) ranks higher
     const strong = { company_number: "1", filed_fx_score: 80, turnover_gbp: 60e6, fx_gain_loss_gbp: -300000, turnover_growth: "45%",
-      subsidiaries_abroad: "ACME GMBH (Germany)", fx_currencies: "USD" };
+      subsidiaries_abroad: "ACME GMBH (Germany)", fx_currencies: "USD", regional_role: "European headquarters", regional_role_kind: "hub" };   // a UK hub too: at the cap since strong FX proof counts 12 (1 Dec 2026)
     const loud = leadScore(strong);
     const quiet = leadScore({ ...strong, fx_niche: "Emerging: Charter airlines", turnover_basis: "group" });
     expect(loud.fit).toBe(100);
