@@ -35,6 +35,9 @@ on:
       - lead-sourcer/sourcer/discover.py
       - lead-sourcer/tools/psc_deals.py
       - apps/web/scripts/rank-leads.mjs
+      - apps/web/scripts/seed-groups.mjs
+      - lead-sourcer/sourcer/gleif.py
+      - lead-sourcer/tools/gleif_owners.py
       - apps/web/src/accounts/ranking.js
       - apps/web/scripts/db-sync.mjs
       - apps/web/api/db.mjs
@@ -147,13 +150,19 @@ jobs:
       # Who owns each tracked company, from the Global LEI register's free daily files (direct and ultimate parent, or why
       # none): one read of three files, no searching. The same read finds UK companies not tracked yet that hold an LEI
       # and are owned from abroad (needed to trade FX forwards) — the finder's next night checks them. Never fails the run.
+      # The groups to find sister companies of (30 Nov 2026): his good leads and the run-from-UK matches, owned abroad
+      # (scripts/seed-groups.mjs, counts only in the log); their other UK companies come first in the LEI finds.
+      - name: Groups to find sister companies of
+        continue-on-error: true
+        run: cd apps/web && node scripts/seed-groups.mjs ../../lead-sourcer/seed_groups.json ../../lead-sourcer/checks.json ../../lead-sourcer/verdicts.json ../../lead-sourcer/lists.json
       - name: Owners from the LEI register
         working-directory: lead-sourcer
         continue-on-error: true
         env:
           PYTHONUNBUFFERED: "1"
         run: |
-          python3 tools/gleif_owners.py --tracked tracked.json --out gleif.json --finds lei_finds.json
+          seeds=""; [ -s seed_groups.json ] && seeds="--seeds seed_groups.json"
+          python3 tools/gleif_owners.py --tracked tracked.json --out gleif.json --finds lei_finds.json $seeds
           if [ -f lei_finds.json ]; then cd ../apps/web && node scripts/alerts-store.mjs put lei_finds ../../lead-sourcer/lei_finds.json; fi
       - name: Rank every lead
         run: cd apps/web && node scripts/rank-leads.mjs ../../lead-sourcer/enrich.json ../../lead-sourcer/lead_order.json ../../lead-sourcer/groups.json ../../lead-sourcer/gleif.json ../../lead-sourcer/good_leads.json
