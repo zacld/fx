@@ -111,7 +111,8 @@ class TestAlerts(unittest.TestCase):
         lookup = lambda name: {"company_number": "07654321", "company_name": "UNKNOWN EXPORTS LIMITED"} if "Unknown" in name else None
         alerts, found = ch_alerts.job_signals(tracked, "", adverts, lookup=lookup)
         kinds = sorted((a["company_number"], a["kind"], a["hot"]) for a in alerts)
-        self.assertEqual(kinds, [("01234567", "hiring", False), ("01234567", "hiring_fd", True), ("07654321", "hiring_fd", True)])
+        # the assistant FD role shows nothing abroad: no plain hiring alert (30 Nov 2026)
+        self.assertEqual(kinds, [("01234567", "hiring_fd", True), ("07654321", "hiring_fd", True)])
         self.assertEqual([r["company_number"] for r in found], ["07654321"])   # a new lead from the FD advert only
 
     def test_news_fd_discovers(self):

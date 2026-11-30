@@ -72,6 +72,15 @@ What tells us it's time to call, and where new companies come from (`tools/ch_al
   lists** (the Sunday Times International Track 200, King's Award winners): `tools/growth_lists_probe.py` (workflow
   "Growth lists probe", read-only) checks the publisher's terms, robots.txt and format first — no importer until they
   allow it.
+- **A job advert counts only when it shows dealing abroad** (30 Nov 2026). Zac: "hiring for a builder or something
+  random — fix that; it needs to be looked at as an indicator of dealings overseas, obviously finance director is
+  different". A company on the lists got a `hiring` alert (+5, and the Job adverts block) for any advert of its, a
+  builder or a driver included. Now (`jobs.overseas_signs`, `ch_alerts.job_signals`) a plain advert alerts only when it
+  names currency work, currencies, countries beside trade words, trade terms or treasury duties, or the role itself is
+  international (import / export, customs, overseas, freight forwarding, a language) — "Hiring for work abroad (an
+  export role): Export Coordinator"; a buyer or logistics title alone doesn't count. A finance director advert
+  (`hiring_fd`) and treasury duties (`hiring_treasury`) are unchanged. On the page, older stored alerts count only when
+  their wording shows it (`format.js overseasHire`).
 - **New owner abroad: 24 months, and the LEI register as a source** (29 Nov 2026): the finder's new-owner trigger
   (`triggers.OWNER_WINDOW_DAYS`) looks back 24 months, was 18 — a foreign buyer's review of banking and treasury runs
   past a year (a good lead was bought from Japan 20 months before it was read). On the page: "New owner abroad: X
