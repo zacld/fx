@@ -1044,6 +1044,20 @@ export function cardTrigger(r = {}) {
   const why = whyHere(r, 1)[0] || "";
   return why ? { key: "", label: why, detail: "", focus: false } : null;
 }
+// Companies on a list (the Call list) also marked Good lead (Zac, 30 Nov 2026: "double check that the ones on the call
+// list aren't on good leads, excluding the ones … where I said worth a call"): {number: {rating, note, worthCall}} —
+// `worthCall` when his own note says it's worth a call / a ring / a shot / a touch (those are meant to be on both).
+const WORTH_CALL = /\bworth\s+(?:a\s+|giving\s+(?:it\s+|them\s+|her\s+|him\s+)?a\s+)?(?:call|ring|shot|touch|try|go)\b|\bgive\s+(?:it|them|her|him)\s+a\s+(?:ring|call)\b/i;
+export const worthCallNote = (text = "") => WORTH_CALL.test(String(text));
+export function alsoGoodLeads(lists = {}, verdicts = {}, notes = {}, which = "call") {
+  const out = {};
+  for (const [n, v] of Object.entries(lists)) {
+    if (v?.list !== which || verdicts[n]?.verdict !== "good") continue;
+    const note = String(notes[n]?.text || "");
+    out[n] = { rating: Number(verdicts[n]?.rating) || 0, note, worthCall: worthCallNote(note) };
+  }
+  return out;
+}
 // How his marks went on each block's kind of lead, marked on or after `since` (YYYY-MM-DD; "" for all time): {key,
 // label, marked, good, taken, bad, neutral, rate} — rate the share of the judged (skips aside) that were new prospects.
 export function blockResults(rows, { checks = {}, verdicts = {}, lists = {} } = {}, since = "") {
