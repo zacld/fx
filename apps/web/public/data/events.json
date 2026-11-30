@@ -80634,6 +80634,195 @@
     "web_discovery_done": true,
     "web_discovery_at": "2026-07-31T06:43:43.946Z"
   },
+  "7dfe991cd449731c": {
+    "id": "7dfe991cd449731c",
+    "source": "OilPrice.com",
+    "source_url": "https://oilprice.com/Energy/Energy-General/Qatars-LNG-Recovery-Falls-Short-as-Winter-Gas-Demand-Rises.html",
+    "headline": "Qatar’s LNG Recovery Falls Short as Winter Gas Demand Rises",
+    "raw_summary": "Flows of liquefied natural gas out of the Persian Gulf remain severely crimped, and this is hitting gas importers in Asia and Europe hard. There will, however, be no fast-acting relief for that crunch—and this will drive demand destruction and a return to coal where possible. At the end of October, European benchmark gas prices hit almost 104 euro per MWh. As of Thursday, this had gone down to some 88 euros per MWh. While a notable decline, the second number compares with 32 euro per MWh on February 27, a day before the United States and…",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b; +3 \\benergy price|\\bgas price|\\bf",
+    "detected_at": "2026-11-30T05:00:55.807Z",
+    "event_type": "Commodity shock",
+    "event_breadth": "commodity",
+    "summary": "Qatar's LNG shortfall has pushed European gas prices higher, increasing the cost of USD‑priced LNG for UK energy‑intensive firms. The rise in commodity cost combined with GBP/USD exposure means higher immediate expenses for power generators, heavy industry and gas retailers. With winter contracts looming, the timing is urgent for a FX discussion.",
+    "currency_pairs": [
+      "USD/GBP",
+      "EUR/GBP"
+    ],
+    "urgency_score": 7,
+    "commercial_relevance": 8,
+    "commercial_relevance_reason": "Sharp LNG supply shortfall drives higher USD‑priced gas costs for UK energy‑intensive firms.",
+    "trigger_strength": "strong",
+    "trigger_score": 80,
+    "discovery_mode": "full",
+    "recommended_query_budget": 30,
+    "likely_affected_businesses": [
+      "UK gas‑fired power generators",
+      "UK steel manufacturers",
+      "UK chemical producers",
+      "UK gas retailers"
+    ],
+    "why_now": "Winter contracts are being negotiated and existing LNG invoices are due, so the current high gas prices and USD cost impact cash flow immediately.",
+    "discovery_recommendation": "Full run — clear payment flow, multiple identifiable energy‑intensive UK sectors, public websites should show import language.",
+    "confidence_level": "high",
+    "confidence_reason": "Event reports concrete supply shortfall and price moves, giving clear FX exposure via USD‑priced contracts.",
+    "what_happened": "Qatar's LNG recovery fell short of expectations as winter gas demand rose, keeping European LNG flows constrained.",
+    "what_changed_financially": "European benchmark gas prices jumped to about €104/MWh before easing to €88/MWh, reflecting tighter supply and higher USD‑priced LNG costs.",
+    "who_pays_more": "UK gas‑fired power generators, industrial gas‑intensive manufacturers and gas retailers that pay USD‑denominated LNG contracts.",
+    "who_receives_less": "UK end‑consumers and businesses facing higher retail gas and electricity prices.",
+    "margin_risk": "High",
+    "payment_timing_risk": "High",
+    "affected_payment_flow": "GBP → USD/EUR payments for LNG purchases from overseas suppliers.",
+    "fx_payment_logic": "UK companies that buy LNG sign contracts priced in USD (or EUR). They must convert GBP to the contract currency to settle invoices. A weaker GBP or higher USD price means more GBP is needed per unit of gas, squeezing margins on power generation, industrial processing and gas retailing.",
+    "sales_angle": "If you have upcoming LNG purchases, the current USD‑GBP rate and gas price spike mean you'll pay significantly more in GBP than a month ago.",
+    "business_impact_summary": "UK power plants, steel mills, chemical factories and gas retailers are all facing higher input costs as LNG prices surge and the GBP weakens against the USD. The cost pressure is immediate, affecting cash flow and profit margins during the peak winter demand period.",
+    "exposure_types": [
+      "LNG import cost exposure",
+      "USD/GBP currency exposure",
+      "energy margin pressure"
+    ],
+    "overall_sales_angle": "Winter LNG prices are high and USD‑denominated, so your upcoming gas purchases are costing more in GBP now — let's discuss hedging.",
+    "target_segments": [
+      {
+        "segment_name": "UK gas‑fired power generators",
+        "category_priority_score": 90,
+        "business_model": "UK power plant operator buying LNG in USD, selling electricity in GBP to the NETA market.",
+        "exposure_level": "Very High",
+        "exposure_type": "Import cost exposure — USD‑priced LNG versus GBP revenue",
+        "likely_currency_pairs": [
+          "USD/GBP"
+        ],
+        "fx_payment_logic": "LNG supplier invoices in USD → UK generator converts GBP to USD → weaker GBP or higher USD price raises GBP cost per MWh.",
+        "margin_risk": "High — a 5% rise in USD/GBP on £50m annual LNG spend ≈ £2.5m margin erosion if unhedged.",
+        "payment_timing_risk": "High — contracts settled quarterly with 30‑60 day payment windows.",
+        "affected_payment_flow": "USD payments to LNG suppliers, typically £10‑£100m per contract, quarterly.",
+        "website_validation_signals": [
+          "LNG supply",
+          "gas‑fired",
+          "power generation",
+          "combined cycle",
+          "energy procurement"
+        ],
+        "micro_categories": [
+          {
+            "name": "Independent gas‑fired power plants UK",
+            "why": "These operators purchase LNG in USD and are exposed directly to GBP/USD moves.",
+            "search_queries": [
+              "\"gas fired power plant\" UK",
+              "\"LNG procurement\" \"UK\" ",
+              "\"combined cycle\" \"UK\""
+            ],
+            "companies_house_terms": [
+              "power",
+              "energy",
+              "generation"
+            ]
+          },
+          {
+            "name": "UK CCGT operators",
+            "why": "Combined cycle gas turbine (CCGT) plants rely on LNG imports priced in USD.",
+            "search_queries": [
+              "\"CCGT\" \"UK\" \"LNG\"",
+              "\"combined cycle\" \"UK\" \"energy\""
+            ],
+            "companies_house_terms": [
+              "ccgt",
+              "combined cycle",
+              "power"
+            ]
+          }
+        ],
+        "segment_signals": [
+          "LNG supply",
+          "gas‑fired",
+          "power generation",
+          "combined cycle",
+          "energy procurement"
+        ]
+      },
+      {
+        "segment_name": "UK steel manufacturers",
+        "category_priority_score": 84,
+        "business_model": "UK steel producer buying LNG in USD for furnace fuel, selling steel products in GBP.",
+        "exposure_level": "High",
+        "exposure_type": "Import cost exposure — USD‑priced LNG versus GBP revenue",
+        "likely_currency_pairs": [
+          "USD/GBP"
+        ],
+        "fx_payment_logic": "LNG invoices in USD → steelmaker converts GBP → higher USD price or weaker GBP raises fuel cost per tonne of steel.",
+        "margin_risk": "High — £30m annual LNG spend, 4% USD/GBP move ≈ £1.2m extra cost.",
+        "payment_timing_risk": "High — monthly fuel contracts with 30‑day settlement.",
+        "affected_payment_flow": "USD payments to LNG suppliers, typically £5‑£30m per month.",
+        "website_validation_signals": [
+          "steel production",
+          "LNG fuel",
+          "energy procurement",
+          "industrial furnace"
+        ],
+        "micro_categories": [
+          {
+            "name": "UK specialty steel producers",
+            "why": "Specialty steel firms use LNG for high‑temperature processes, exposing them to USD‑GBP moves.",
+            "search_queries": [
+              "\"steel manufacturer\" \"LNG\" UK",
+              "\"specialty steel\" \"UK\" \"gas\""
+            ],
+            "companies_house_terms": [
+              "steel",
+              "manufacturing",
+              "foundry"
+            ]
+          },
+          {
+            "name": "UK flat‑rolled steel mills",
+            "why": "Large flat‑rolled mills purchase LNG in USD for continuous casting furnaces.",
+            "search_queries": [
+              "\"flat rolled steel\" \"UK\" \"LNG\"",
+              "\"steel mill\" \"LNG\" UK"
+            ],
+            "companies_house_terms": [
+              "steel",
+              "rolling",
+              "mill"
+            ]
+          }
+        ],
+        "segment_signals": [
+          "steel production",
+          "LNG fuel",
+          "energy procurement",
+          "industrial furnace"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "power",
+      "energy",
+      "generation",
+      "ccgt",
+      "combined cycle",
+      "steel",
+      "manufacturing",
+      "foundry",
+      "rolling",
+      "mill"
+    ],
+    "all_search_queries": [
+      "\"gas fired power plant\" UK",
+      "\"LNG procurement\" \"UK\" ",
+      "\"combined cycle\" \"UK\"",
+      "\"CCGT\" \"UK\" \"LNG\"",
+      "\"combined cycle\" \"UK\" \"energy\"",
+      "\"steel manufacturer\" \"LNG\" UK",
+      "\"specialty steel\" \"UK\" \"gas\"",
+      "\"flat rolled steel\" \"UK\" \"LNG\"",
+      "\"steel mill\" \"LNG\" UK"
+    ],
+    "status": "ready",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
+  },
   "7e208a3e2a1933da": {
     "id": "7e208a3e2a1933da",
     "headline": "Two lawsuits challenge Trump’s latest seafood import-threatening Section 301 tariffs",
