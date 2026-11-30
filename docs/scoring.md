@@ -189,6 +189,17 @@ How every lead is scored, grouped, owned and qualified (`apps/web/src/accounts/f
   `format.js` — every company any source says is owned from abroad lives only in that tab (like UK in name: out of the
   Accounts list, Best fit / Call now, FX filings, FX losses, Today; a serious reason not to progress, so Outreach and
   Call today drop it too), highest lead score first, industry filter, Excel export.
+- **Recalibrated from Zac's day of 30 Nov 2026** (285 leads: 31 new prospects, 192 already open). Zac agreed the four
+  changes ("yes make the 4 changes"); one day's numbers, so to re-check after a few more:
+  - Today's list's first block, owned abroad but run from the UK, holds 60 (was 40): 20 of his 31 good leads were that.
+    The Good leads top 20's "owned abroad, but decides in the UK" counts +15, as much as UK-owned (was +5).
+  - Under £20m turnover is held off unless its own accounts show £5m+ abroad (the filed split by region); the wallet
+    estimate alone no longer keeps it on — none of the 20 he judged under £20m was new.
+  - Strong FX proof in the filings 12 (was 20): new 10% with it v 14% without — the obvious FX is found first by others.
+    Food makers, food wholesalers and retail −10 (`crowded`: 0 of 16, 0 of 11, 1 of 20, mostly open); a UK recruitment
+    agency (SIC 78) with nothing abroad −15 (`ukRecruiter`: marked Not enough FX — its turnover is UK wages). Clothing
+    importers (1 of 16) are already lowered by the feedback loop's −8.
+  - Growing 20%+ 15, 40%+ 20 (were 10 / 15): the day's strongest sign, new 19% with it v 10% without.
 - **Owned abroad, decided in the UK — and a natural hedge only counts when it's real** (29 Nov 2026, from reading a
   good lead's accounts: owned from Japan since March 2025, 94% of sales abroad, a £901k FX loss after a £1.09m gain, its
   strategic report describing *its own* currency handling, its own UK bankers named, a UK senior management board — yet

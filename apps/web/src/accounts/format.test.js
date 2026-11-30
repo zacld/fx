@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIT, ukNamed, industryOf, peBackedOf, outreachPlan, letterAddressee, timelyReason, accountsMoments, fade, movesByCurrency, ownCurrency, setKnownSignals, appointedIso, leadLine, leadScore, nicheTiers, withLeadScores, parseMoney, regionBars, sizePosition, turnoverYears, cognismCsv, cognismRow, ukArmName, cognismCompanyRows, setKnownSites, setKnownGroups, collapseGroups, domainOf, splitName, checklistLine, leadChecklist, reasonsNotToProgress, callToday, companyAndFd, searchBlocked, inCoreBand, searchAllowance, statusLines, filterLosses, hedgingNamed, lossGrew, lossRows, sortLosses, askFor, monthLabel, chCompanyUrl, isGroupFiling, turnoverSearch, filedWhen, filingRow, filterFilings, sortFilings, bankUrl, companyPath, fxFacts, fxGroup, contactClues, contactGroup, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, factUrl, filterRows, fxLine, fxShare, googleFd, hasConfirmedFd, isFinanceDirector, isNew, money, sortRows, toCsv, wallet , lookalike, addedOn, newLead, SIMPLE_COLUMNS, leadSource, reviewLearnings, leadScore, overseasOps, markClass, goodLeadsList, ratingOf, stars, leadBrief, todaysList, whyHere, score100, setScoreScale, recentFxLoss, byRecentLoss, whyGood, leadBrief, fxSizeOf, fxSizeLine, deskSized, fxBigEnough, fxLikelyBig, TODAYS_MARKS, topGoodLeads, topGoodScore, topGoodLine, TOP_GOOD, filedLabel, filedOnIn, leadFacts, likeGoodLeads, modelProfile, modelMatch, todaysBlocks, blockResults, setKnownLei, elsewhere, cardTrigger } from "./format.js";
+import { FIT, ukNamed, industryOf, peBackedOf, outreachPlan, letterAddressee, timelyReason, accountsMoments, fade, movesByCurrency, ownCurrency, setKnownSignals, appointedIso, leadLine, leadScore, nicheTiers, withLeadScores, parseMoney, regionBars, sizePosition, turnoverYears, cognismCsv, cognismRow, ukArmName, cognismCompanyRows, setKnownSites, setKnownGroups, collapseGroups, domainOf, splitName, checklistLine, leadChecklist, reasonsNotToProgress, callToday, companyAndFd, searchBlocked, inCoreBand, searchAllowance, statusLines, filterLosses, hedgingNamed, lossGrew, lossRows, sortLosses, askFor, monthLabel, chCompanyUrl, isGroupFiling, turnoverSearch, filedWhen, filingRow, filterFilings, sortFilings, bankUrl, companyPath, fxFacts, fxGroup, contactClues, contactGroup, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, factUrl, filterRows, fxLine, fxShare, googleFd, hasConfirmedFd, isFinanceDirector, isNew, money, sortRows, toCsv, wallet , lookalike, addedOn, newLead, SIMPLE_COLUMNS, leadSource, reviewLearnings, leadScore, overseasOps, markClass, goodLeadsList, ratingOf, stars, leadBrief, todaysList, whyHere, score100, setScoreScale, recentFxLoss, byRecentLoss, whyGood, leadBrief, fxSizeOf, fxSizeLine, deskSized, fxBigEnough, fxLikelyBig, TODAYS_MARKS, topGoodLeads, topGoodScore, topGoodLine, TOP_GOOD, filedLabel, filedOnIn, leadFacts, likeGoodLeads, modelProfile, modelMatch, todaysBlocks, blockResults, setKnownLei, elsewhere, cardTrigger, ukRecruiter } from "./format.js";
 
 const rows = [
   { rank: 1, section: "Core", company_name: "L.J. FAIRBURN AND SON LIMITED", finance_contact: "Sam Whitfield",
@@ -413,13 +413,13 @@ describe("Lead score", () => {
     const signals = { N1: [{ kind: "news_fd", at: "2026-11-01T07:00:00", title: "In the news: new finance director" }] };
     const s = leadScore(r, { today, niches, signals });
     expect(Object.fromEntries(s.parts.map(([why, p]) => [why.split(" (")[0].split(":")[0], p]))).toEqual({
-      "Strong FX proof in its filings": 20, "FX loss of £320k": 30, "… in accounts filed 1 Oct 2026": 10, "Niche": 15,
+      "Strong FX proof in its filings": 12, "FX loss of £320k": 30, "… in accounts filed 1 Oct 2026": 10, "Niche": 15,
       "FX loss with no hedging named — the clearest need": 10,
       "New finance director": 20, "Subsidiaries abroad": 10, "Turnover £20m–£300m": 10, "No hedging named — probably on the bank's rate": 5,
       "Hit list": 15 });
-    expect([s.fit, s.timing, s.score]).toEqual([100, 45, 64]);   // fit 20+30+15+10+10+5+10 (capped 100), now 10+20+15; 20 + 0.3×100 + 0.3×45 (0.5 until 22 Nov 2026)
+    expect([s.fit, s.timing, s.score]).toEqual([92, 45, 61]);   // fit 12+30+15+10+10+5+10, now 10+20+15; 20 + 0.3×92 + 0.3×45 (strong FX proof 20 until 1 Dec 2026)
     expect(s.flags).toMatchObject({ recentLoss: true, newFd: true, hit: true });
-    expect(leadLine(s)).toMatch(/^Score 64 \(Fit 100 · Now 45\): Strong FX proof in its filings \(60\) \+20 · FX loss of £320k \+30/);
+    expect(leadLine(s)).toMatch(/^Score 61 \(Fit 92 · Now 45\): Strong FX proof in its filings \(60\) \+12 · FX loss of £320k \+30/);
   });
   it("counts a new FD from the triggers, other changes once, and owned abroad lower", () => {
     const r = { company_number: "N2", filed_fx_score: 20, triggers: "New finance director appointed 2026-10-12 | new charge to HSBC (2026-09)",
@@ -437,7 +437,7 @@ describe("Lead score", () => {
     expect(leadScore({ company_number: "N3" }, { today, signals: old }).score).toBe(0);
     const rows = withLeadScores([{ company_number: "A", rank: 1 }, { company_number: "B", rank: 2, filed_fx_score: 55 }], { today });
     expect(sortRows(rows, "lead").map((r) => r.company_number)).toEqual(["B", "A"]);
-    expect(rows[1].lead_reasons).toBe("Strong FX proof in its filings (55) +20; No hedging named — probably on the bank's rate +5");
+    expect(rows[1].lead_reasons).toBe("Strong FX proof in its filings (55) +12; No hedging named — probably on the bank's rate +5");
   });
 });
 
@@ -464,10 +464,10 @@ describe("Fit and Timing (15 Nov 2026)", () => {
   it("splits the reasons: who fits ranks on timing, one that doesn't fit ranks below them all", () => {
     const fits = { company_number: "A", filed_fx_score: 60, turnover_gbp: "50000000", fx_gain_loss_gbp: "-80000" };
     const s = leadScore(fits, { today });
-    expect([s.fit, s.timing]).toEqual([65, 0]);   // strong proof 20, loss 20, band 10, no hedging named 5, loss + no hedging 10
+    expect([s.fit, s.timing]).toEqual([57, 0]);   // strong proof 12, loss 20, band 10, no hedging named 5, loss + no hedging 10
     expect(s.parts.every(([, , c]) => c === "fit")).toBe(true);
     const now = leadScore({ ...fits, accounts_filed_on: "2026-10-20" }, { today });
-    expect(now.fit).toBe(65);
+    expect(now.fit).toBe(57);
     expect(now.timing).toBe(10);   // the FX loss filed lately
     expect(now.score).toBeGreaterThan(s.score);
     const news = leadScore({ company_number: "B" }, { today, signals: { B: [{ kind: "news_fd", at: "2026-11-10T07:00:00", title: "new FD" }] } });
@@ -687,23 +687,42 @@ describe("Moments in the lead score", () => {
       lead("F3", 30, { ...abroad, main_bank: "NatWest", board_line: "1 of 1 directors live in the UK" }),
       lead("P1", 90, { ...abroad, main_bank: "HSBC UK Bank plc", board_line: "0 of 2 directors live in the UK" }),
       lead("U1", 95, { main_bank: "HSBC UK Bank plc", board_line: "2 of 2 directors live in the UK" })];
-    const blocks = todaysBlocks(rows, {}, 1);   // per 1: the focus block takes 2
+    const blocks = todaysBlocks(rows, {}, 1);   // per 1: the focus block takes 3 (60 at the usual 20)
     expect(blocks[0]).toMatchObject({ key: "focus", label: "This week: owned abroad, run from the UK" });
     expect(blocks[0].note).toMatch(/its own UK bank/);
-    expect(blocks.map((b) => [b.key, b.rows.map((r) => r.company_number)])).toEqual([["focus", ["F1", "F2"]], ["ukdecides", ["P1"]]]);
-    expect(todaysBlocks(rows, {}).find((b) => b.key === "focus").rows.length).toBe(3);   // up to 40 at the usual 20
+    expect(blocks.map((b) => [b.key, b.rows.map((r) => r.company_number)])).toEqual([["focus", ["F1", "F2", "F3"]], ["ukdecides", ["P1"]]]);
+    expect(todaysBlocks(rows, {}).find((b) => b.key === "focus").rows.length).toBe(3);   // up to 60 at the usual 20
     // as on the page: its lists leave the owned-abroad and "UK"-named companies to their own tabs, so the blocks get every
     // lead as `abroadRows` — the owned-abroad blocks fill, the others still never show one
     const named = lead("N1", 99, { company_name: "ACME UK LIMITED", ...abroad, main_bank: "Lloyds Bank plc", board_line: "2 of 2 directors live in the UK", lead_flags: { newFd: true } });
     const all = [...rows, named];
     const page = todaysBlocks(all.filter((r) => !elsewhere(r)), {}, 1, { abroadRows: all });
-    expect(page.map((b) => [b.key, b.rows.map((r) => r.company_number)])).toEqual([["focus", ["N1", "F1"]], ["ukdecides", ["P1"]]]);
+    expect(page.map((b) => [b.key, b.rows.map((r) => r.company_number)])).toEqual([["focus", ["N1", "F1", "F2"]], ["ukdecides", ["P1"]]]);
     expect(todaysBlocks(all.filter((r) => !elsewhere(r)), {}, 1).map((b) => b.key)).not.toContain("focus");   // without them: empty
     // marked ones leave it; too small still keeps one off
     const marked = todaysBlocks([], { checks: { N1: { review: "open" } } }, 1, { abroadRows: all });
-    expect(marked[0].rows.map((r) => r.company_number)).toEqual(["F1", "F2"]);
+    expect(marked[0].rows.map((r) => r.company_number)).toEqual(["F1", "F2", "F3"]);
     const small = todaysBlocks([], {}, 1, { abroadRows: [{ ...named, turnover_gbp: 2e6 }] });
     expect(small.find((b) => b.key === "focus")).toBeUndefined();
+  });
+  it("learns from Zac's day of 30 Nov 2026: growth up, strong FX proof down, food, retail and UK recruitment pushed down", () => {
+    const base = { company_number: "L1", filed_fx_score: 60, turnover_gbp: "40000000" };
+    const pts = (r) => Object.fromEntries(leadScore(r).parts.map(([w, p]) => [w.split(":")[0].split(" (")[0], p]));
+    expect(pts(base)["Strong FX proof in its filings"]).toBe(12);
+    expect(pts({ ...base, turnover_growth: "+25%" })["Growing fast"]).toBe(15);
+    expect(pts({ ...base, turnover_growth: "+60%" })["Growing fast"]).toBe(20);
+    expect(pts({ ...base, sic: "10890" })["Manufacturing"]).toBe(-10);            // food maker
+    expect(pts({ ...base, sic: "46390" })["Wholesale"]).toBe(-10);                // food wholesaler
+    expect(pts({ ...base, sic: "47190" })["Retail"]).toBe(-10);
+    expect(Object.values(pts({ ...base, sic: "28290" })).some((p) => p === -10)).toBe(false);   // a machinery maker: untouched
+    const agency = { ...base, sic: "78109" };
+    expect(ukRecruiter(agency)).toBe(true);
+    expect(pts(agency)["UK recruitment agency, nothing abroad — turnover is mostly UK wages"]).toBe(-15);
+    expect(ukRecruiter({ ...agency, fx_niche: "International Recruitment Agencies" })).toBe(false);
+    expect(ukRecruiter({ ...agency, subsidiaries_abroad: "ACME BV (Netherlands)" })).toBe(false);
+    expect(ukRecruiter({ ...agency, overseas_turnover_share: "30%" })).toBe(false);
+    expect(ukRecruiter({ ...agency, turnover_regions: "UK £20m; Europe £5m" })).toBe(false);
+    expect(ukRecruiter({ ...agency, turnover_regions: "United Kingdom £40m" })).toBe(true);
   });
   it("says on each card of Today's list what kind of lead it is and the record that makes it one (Zac, 30 Nov 2026)", () => {
     const abroad = { ultimate_parent: "Acme Holdings Inc", ultimate_parent_country: "United States" };
@@ -791,7 +810,7 @@ describe("From Zac's first review (16 Nov 2026)", () => {
       triggers: "new charge to Bpce Equipment Solutions UK Limited (2026-03) — new borrowing or a new bank" };
     const s = leadScore(gc, { today: new Date("2026-11-16T12:00:00Z") });
     const why = Object.fromEntries(s.parts.map(([w, p]) => [w.split(":")[0], p]));
-    expect(why).toMatchObject({ "Growing fast": 15, "FX loss with no hedging named — the clearest need": 10, "New borrowing / lender": 15 });
+    expect(why).toMatchObject({ "Growing fast": 20, "FX loss with no hedging named — the clearest need": 10, "New borrowing / lender": 15 });
     expect(lookalike(gc)).toBe(true);
     expect(lookalike({ ...gc, fx_today: "Uses forward contracts" })).toBe(false);
     expect(lookalike({ ...gc, turnover_gbp: "150000000" })).toBe(false);
@@ -1065,10 +1084,13 @@ describe("Sized by £5m+ FX a year, not turnover (Zac, 25 Nov 2026: \"it doesn't
     expect(deskSized({ turnover_gbp: "40000000" })).toBe(true);   // in the £20m–£300m band as before
     expect(deskSized({ turnover_gbp: "400000000", fx_wallet_low_gbp: "90000000", fx_wallet_high_gbp: "150000000" })).toBe(false);
   });
-  it("doesn't hold it off for its turnover, and gives it the band's points when its FX is likely £5m+", () => {
+  it("holds it off when its £5m+ FX is only an estimate, not when its own accounts show it (Zac's day of 30 Nov 2026: none under £20m was new)", () => {
     const why = reasonsNotToProgress(importer, { today, signals: {} });
     expect(why.find((x) => x.text.startsWith("Turnover £12.0m"))).toEqual(
-      { text: "Turnover £12.0m — under £20m, but its FX could be £3.6m–£7.2m a year (estimate): check it's £5m+", serious: false });
+      { text: "Turnover £12.0m — under £20m; its FX could be £3.6m–£7.2m a year, but only as an estimate", serious: true });
+    const shown = { company_number: "F2", turnover_gbp: "15000000", overseas_turnover_share: "60%", filed_fx_score: 55 };   // £9m sold abroad, its filed split
+    expect(reasonsNotToProgress(shown, { today, signals: {} }).find((x) => x.text.startsWith("Turnover £15.0m"))).toEqual(
+      { text: "Turnover £15.0m — under £20m, but its accounts show £9.0m of sales abroad a year: check it's £5m+ of FX", serious: false });
     const small = reasonsNotToProgress({ ...importer, fx_wallet_low_gbp: "500000", fx_wallet_high_gbp: "1400000" }, { today, signals: {} });
     expect(small.find((x) => x.text.startsWith("Turnover £12.0m"))).toEqual(
       { text: "Turnover £12.0m — below £20m, and its FX about £500k–£1.4m a year (estimate)", serious: true });
@@ -1126,7 +1148,7 @@ describe("the top 20 good leads (Zac, 25 Nov 2026: \"rank top 20 best leads\")",
   it("a foreign owner whose records show the UK deciding counts a little; one run from abroad counts against", () => {
     const decides = { r: { company_number: "7", company_name: "SEVEN LTD", ultimate_parent: "Seven AB", ultimate_parent_country: "Sweden",
       fx_forwards: "to purchase US$5m", incumbent_bank: "Barclays Bank PLC" }, mark: { kind: "good" }, rating: 1 };
-    expect(topGoodLine(topGoodScore(decides))).toContain("Owned abroad (Sweden), but decides in the UK +5");
+    expect(topGoodLine(topGoodScore(decides))).toContain("Owned abroad (Sweden), but decides in the UK +15");
     const abroad = { r: { company_number: "8", company_name: "EIGHT LTD", ultimate_parent: "Eight Inc", ultimate_parent_country: "United States",
       control_clues: "accounts|fx_by_group|Foreign exchange risk is managed by the parent" }, mark: { kind: "good" }, rating: 1 };
     expect(topGoodLine(topGoodScore(abroad))).toContain("Likely run from abroad (United States) −25");
