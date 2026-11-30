@@ -6,9 +6,10 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { ALERTS_KEY, CHECKS_KEY, DEALS_KEY, FEED_KEY, FILINGS_KEY, KEY, LISTS_KEY, MOMENTS_KEY, NICHES_KEY, RANKED_KEY, STORE, VERDICTS_KEY, dealSignals, filingsMonthKey, signalsByCompany, readList } from "../api/accounts.mjs";
 import { KEY as MARKET_KEY, STORE as MARKET_STORE } from "../api/market.mjs";
-import { likeGoodLeads, markClass, movesByCurrency, reviewLearnings, score100, setKnownGroups, setKnownLei, setScoreScale } from "../src/accounts/format.js";
+import { likeGoodLeads, markClass, movesByCurrency, reasonsNotToProgress, reviewLearnings, score100, setKnownGroups, setKnownLei, setScoreScale } from "../src/accounts/format.js";
 import { feedRows, filedMonth, leadRows, learningRows, nicheLearnings, rankLeads, verdictLearnings } from "../src/accounts/ranking.js";
 import { SENDOUT } from "../src/accounts/sendout.js";
+import { runFromUk } from "../src/accounts/control.js";
 import { openStore } from "./store.mjs";
 
 // orderPath: company numbers, best lead first (find_domains.py); groupsPath: each company's top UK parent (psc_deals.py);
@@ -127,6 +128,18 @@ console.log(`\nYour checks (feedback loop): ${reviews.reviewed} leads judged, ${
 console.log(`\nYour verdicts: ${reviewed.reviewed} leads reviewed` + (reviewed.reviewed ? ` — not a fit because: ${Object.entries(reviewed.reasons).map(([k, n]) => `${k} ${n}`).join(", ") || "none"}` : ""));
 for (const kind of ["source", "band", "niche", "sector"]) {
   for (const g of reviewed[kind].slice(0, kind === "niche" ? 15 : 10)) console.log(`  ${kind.padEnd(6)} ${String(g.good_share).padStart(3)}% good (${g.good}/${g.reviewed})  ${g.key}`);
+}
+// This week's niche (Zac, 29 Nov 2026): owned abroad, run from the UK — how many leads have each sign, and how many
+// could fill Today's list's first block (not ruled out, not marked, nothing serious but being owned abroad). Counts only.
+{
+  const seen = marked.filter((r) => !ruled_out[r.company_number]).map((r) => ({ r, u: runFromUk(r) })).filter(({ u }) => u.owner);
+  const open = ({ r }) => !markClass(r.company_number, { checks, verdicts, lists })
+    && !reasonsNotToProgress(r).some((x) => x.serious && x.kind !== "abroad");
+  const n = (f) => seen.filter(f).length;
+  console.log(`\nThis week's niche — owned abroad, run from the UK: ${seen.length.toLocaleString()} leads owned abroad; `
+    + `${n(({ u }) => u.bank)} with their own UK bank, ${n(({ u }) => u.board)} with a mostly UK board, ${n(({ u }) => u.groupRun)} with group treasury in their accounts; `
+    + `strict ${n(({ u }) => u.strict)} (${seen.filter((x) => x.u.strict && open(x)).length} unmarked and big enough for Today's list), `
+    + `partly ${n(({ u }) => u.partly)} (${seen.filter((x) => x.u.partly && open(x)).length} unmarked)`);
 }
 const reasons = {};
 for (const [number, why] of Object.entries(ruled_out)) {

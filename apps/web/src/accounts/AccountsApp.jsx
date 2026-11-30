@@ -1,6 +1,6 @@
 import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { FILINGS_SECTION, learningRows } from "./ranking.js";
-import { leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, whyHere, RATINGS, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
+import { cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, whyHere, RATINGS, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
 import { pitchFor, pitchLine } from "./pitch.js";
 import { crmDetail, crmNote } from "./crm.js";
 import { TEMPLATES, fillTemplate, stepTemplate } from "./templates.js";
@@ -691,7 +691,7 @@ function Accounts({ data, password }) {
             <summary>Follow-ups due today <span className="tab-n">{todayDue}</span></summary>
             <Today rows={allRows} lists={lists} onOpen={openCompany} />
           </details>}
-          <TodaysList rows={rows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} onOpen={openCompany}
+          <TodaysList rows={rows} allRows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} onOpen={openCompany}
                       setVerdict={setVerdict} setReview={setReview} setList={setList} notes={notes} saveNote={saveNote}
                       onWrap={() => set({ section: "", view: "wrapped" })}
                       onFinish={() => { setFinishing(true); set({ section: "", view: "wrapped" }); }} />
@@ -2282,6 +2282,17 @@ function FitTiming({ mode, rows, onOpen, onContact, onEmail, links }) {
 
 // Every factor in a lead's score as a chip (format.js leadFacts): blue for a reason to call now, grey for the right
 // company, red for one counting against it — each with its points, the full reason on hover.
+// The card's trigger line (format.js cardTrigger): what kind of lead it is and the record that makes it one.
+function CardTrigger({ r }) {
+  const t = cardTrigger(r);
+  if (!t) return null;
+  return (
+    <span className={`daily-trigger${t.focus ? " trigger-focus" : ""}`}>
+      <b>{t.label}</b>{t.detail ? <> — {t.detail}</> : null}
+    </span>
+  );
+}
+
 function LeadFacts({ r }) {
   const facts = leadFacts(r);
   if (!facts.length) return null;
@@ -2297,7 +2308,7 @@ function LeadFacts({ r }) {
 
 // Today's list: the best leads not marked yet, one line each — the company, its Companies House page, a Google search
 // for it and for its finance director — and four buttons (TODAYS_MARKS); a mark takes it off and the next moves up.
-function TodaysList({ rows, contacted, checks, verdicts, lists, onOpen, setVerdict, setReview, setList, notes = {}, saveNote, onWrap, onFinish }) {
+function TodaysList({ rows, allRows = rows, contacted, checks, verdicts, lists, onOpen, setVerdict, setReview, setList, notes = {}, saveNote, onWrap, onFinish }) {
   const [shown, setShown] = useState(TODAYS_LIST);
   const [last, setLast] = useState(null);   // the last mark, to undo: {number, name, key, rating?}
   const [rating, setRatingFor] = useState("");   // the company whose ✓ asked "how good?" (1–3)
@@ -2311,10 +2322,10 @@ function TodaysList({ rows, contacted, checks, verdicts, lists, onOpen, setVerdi
     try { const s = JSON.parse(localStorage.getItem("fx-today-mode-day") || "{}"); return s.day === today && s.mode ? s.mode : "blocks"; } catch { return "blocks"; }
   });
   const pickMode = (m) => { setMode(m); try { localStorage.setItem("fx-today-mode-day", JSON.stringify({ mode: m, day: today })); } catch { /* storage off */ } };
-  const blocks = useMemo(() => (mode === "blocks" ? todaysBlocks(rows, { contacted, checks, verdicts, lists }) : []), [mode, rows, contacted, checks, verdicts, lists]);
+  const blocks = useMemo(() => (mode === "blocks" ? todaysBlocks(rows, { contacted, checks, verdicts, lists }, undefined, { abroadRows: allRows }) : []), [mode, rows, allRows, contacted, checks, verdicts, lists]);
   const [since, setSince] = useState("today");
   const sinceDay = since === "today" ? new Date().toISOString().slice(0, 10) : since === "week" ? new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10) : "";
-  const results = useMemo(() => (mode === "blocks" ? blockResults(rows, { checks, verdicts, lists }, sinceDay) : []), [mode, rows, checks, verdicts, lists, sinceDay]);
+  const results = useMemo(() => (mode === "blocks" ? blockResults(allRows, { checks, verdicts, lists }, sinceDay) : []), [mode, allRows, checks, verdicts, lists, sinceDay]);   // every lead: the owned-abroad blocks' too
   const labelOf = (key, k = 0) => `${TODAYS_MARKS.find(([x]) => x === key)[2]}${k ? ` ${stars(k)}` : ""}`;
   const mark = (r, key, k = 0) => {
     const n = r.company_number;
@@ -2342,6 +2353,7 @@ function TodaysList({ rows, contacted, checks, verdicts, lists, onOpen, setVerdi
                 <a className="co" href={companyPath(r.company_number)} onClick={(e) => open(e, r.company_number)}>{r.company_name}</a>
                 {r.lead_score !== undefined && <span className="daily-score" title={`Score ${score100(r.lead_score)} out of 100: better than ${score100(r.lead_score)}% of all the leads ranked`}>{score100(r.lead_score)}</span>}
               </span>
+              <CardTrigger r={r} />
               <span className="daily-sub">{[industryOf(r), r.turnover_gbp ? `${money(r.turnover_gbp)}${r.turnover_basis === "group" ? " (group)" : ""}` : "no turnover filed", fxSizeLabel(r)].filter(Boolean).join(" · ")}</span>
               <LeadFacts r={r} />
               <span className="daily-links">
@@ -2393,9 +2405,11 @@ function TodaysList({ rows, contacted, checks, verdicts, lists, onOpen, setVerdi
           </table>
           <p className="muted panel-p">A company counts in every block whose sign it has, read from the lead again — nothing extra is saved. Mark the blocks evenly for a fair test.</p>
         </details>
+        {blocks.length > 0 && blocks[0].key !== "focus" && <div className="empty">This week's niche (owned abroad, run from the UK): none left unmarked today — the next finder run adds more.</div>}
         {blocks.map((b) => (
           <section key={b.key} className="daily-block">
             <h3 className="block-h">{b.label} <span className="tab-n">{b.rows.length}</span></h3>
+            {b.note && <p className="muted block-note">{b.note}</p>}
             <ol className="daily-rows">{b.rows.map((r, i) => row(r, i))}</ol>
           </section>))}
         {!blocks.length && <div className="empty">Nothing left to mark in any block.</div>}
@@ -4334,7 +4348,7 @@ body .daily-row:hover{background:#fafaf8}
 .fact-chip b{font-weight:700;font-size:11px;color:#6f6e69}
 .daily-mode{margin:6px 0 10px;align-self:flex-start}.block-results .seg{display:inline-flex}.block-results{margin:0 0 14px}.block-results>summary{cursor:pointer;font-weight:700;margin-bottom:8px}
 .block-table{margin:8px 0}.block-table td,.block-table th{padding:6px 10px;text-align:right}.block-table td:first-child,.block-table th:first-child{text-align:left}
-.daily-block{margin:16px 0 6px}.block-h{font:700 15px 'Inter',sans-serif;margin:0 0 6px;color:var(--text)}
+.daily-block{margin:16px 0 6px}.block-h{font:700 15px 'Inter',sans-serif;margin:0 0 6px;color:var(--text)}.block-note{margin:-2px 0 8px;font-size:12.5px}.daily-trigger{display:block;margin:3px 0 2px;font-size:13px;color:var(--text-2);line-height:1.4}.daily-trigger b{color:var(--text)}.trigger-focus{background:#e8f0fe;border-left:3px solid #1a5fb4;padding:4px 8px;border-radius:4px}.trigger-focus b{color:#174ea6}
 .fact-now{background:#e8f0fe;border-color:#aecbfa;color:#174ea6}.fact-now b{color:#174ea6}
 .fact-minus{background:#fce8e6;border-color:#f6aea9;color:#a50e0e}.fact-minus b{color:#a50e0e}
 body .co{color:var(--text)}body a.co:hover{color:var(--accent)}

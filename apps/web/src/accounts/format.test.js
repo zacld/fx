@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIT, ukNamed, industryOf, peBackedOf, outreachPlan, letterAddressee, timelyReason, accountsMoments, fade, movesByCurrency, ownCurrency, setKnownSignals, appointedIso, leadLine, leadScore, nicheTiers, withLeadScores, parseMoney, regionBars, sizePosition, turnoverYears, cognismCsv, cognismRow, ukArmName, cognismCompanyRows, setKnownSites, setKnownGroups, collapseGroups, domainOf, splitName, checklistLine, leadChecklist, reasonsNotToProgress, callToday, companyAndFd, searchBlocked, inCoreBand, searchAllowance, statusLines, filterLosses, hedgingNamed, lossGrew, lossRows, sortLosses, askFor, monthLabel, chCompanyUrl, isGroupFiling, turnoverSearch, filedWhen, filingRow, filterFilings, sortFilings, bankUrl, companyPath, fxFacts, fxGroup, contactClues, contactGroup, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, factUrl, filterRows, fxLine, fxShare, googleFd, hasConfirmedFd, isFinanceDirector, isNew, money, sortRows, toCsv, wallet , lookalike, addedOn, newLead, SIMPLE_COLUMNS, leadSource, reviewLearnings, leadScore, overseasOps, markClass, goodLeadsList, ratingOf, stars, leadBrief, todaysList, whyHere, score100, setScoreScale, recentFxLoss, byRecentLoss, whyGood, leadBrief, fxSizeOf, fxSizeLine, deskSized, fxBigEnough, fxLikelyBig, TODAYS_MARKS, topGoodLeads, topGoodScore, topGoodLine, TOP_GOOD, filedLabel, filedOnIn, leadFacts, likeGoodLeads, modelProfile, modelMatch, todaysBlocks, blockResults, setKnownLei } from "./format.js";
+import { FIT, ukNamed, industryOf, peBackedOf, outreachPlan, letterAddressee, timelyReason, accountsMoments, fade, movesByCurrency, ownCurrency, setKnownSignals, appointedIso, leadLine, leadScore, nicheTiers, withLeadScores, parseMoney, regionBars, sizePosition, turnoverYears, cognismCsv, cognismRow, ukArmName, cognismCompanyRows, setKnownSites, setKnownGroups, collapseGroups, domainOf, splitName, checklistLine, leadChecklist, reasonsNotToProgress, callToday, companyAndFd, searchBlocked, inCoreBand, searchAllowance, statusLines, filterLosses, hedgingNamed, lossGrew, lossRows, sortLosses, askFor, monthLabel, chCompanyUrl, isGroupFiling, turnoverSearch, filedWhen, filingRow, filterFilings, sortFilings, bankUrl, companyPath, fxFacts, fxGroup, contactClues, contactGroup, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, factUrl, filterRows, fxLine, fxShare, googleFd, hasConfirmedFd, isFinanceDirector, isNew, money, sortRows, toCsv, wallet , lookalike, addedOn, newLead, SIMPLE_COLUMNS, leadSource, reviewLearnings, leadScore, overseasOps, markClass, goodLeadsList, ratingOf, stars, leadBrief, todaysList, whyHere, score100, setScoreScale, recentFxLoss, byRecentLoss, whyGood, leadBrief, fxSizeOf, fxSizeLine, deskSized, fxBigEnough, fxLikelyBig, TODAYS_MARKS, topGoodLeads, topGoodScore, topGoodLine, TOP_GOOD, filedLabel, filedOnIn, leadFacts, likeGoodLeads, modelProfile, modelMatch, todaysBlocks, blockResults, setKnownLei, elsewhere, cardTrigger } from "./format.js";
 
 const rows = [
   { rank: 1, section: "Core", company_name: "L.J. FAIRBURN AND SON LIMITED", finance_contact: "Sam Whitfield",
@@ -677,6 +677,48 @@ describe("Moments in the lead score", () => {
     expect(res.fd).toMatchObject({ marked: 1, good: 1, rate: 100 });
     expect(res.niche).toMatchObject({ marked: 3, good: 1, bad: 1, neutral: 1, rate: 50 });   // A, B, C all top of a niche
     expect(res.loss).toMatchObject({ marked: 0, rate: null });   // D was marked before the date
+  });
+  it("puts this week's niche first — owned abroad, run from the UK — with twice the leads, the looser ones under it", () => {
+    const lead = (n, score, extra = {}) => ({ company_number: n, company_name: `CO ${n} LIMITED`, lead_score: score, lead_fit: 60,
+      filed_fx_score: 60, turnover_gbp: 40e6, ...extra });
+    const abroad = { ultimate_parent: "Acme Holdings Inc", ultimate_parent_country: "United States" };
+    const rows = [lead("F1", 50, { ...abroad, main_bank: "Barclays Bank UK PLC", board_line: "3 of 3 directors live in the UK", lead_flags: { newFd: true } }),
+      lead("F2", 40, { ...abroad, main_bank: "Lloyds Bank plc", board_line: "2 of 3 directors live in the UK" }),
+      lead("F3", 30, { ...abroad, main_bank: "NatWest", board_line: "1 of 1 directors live in the UK" }),
+      lead("P1", 90, { ...abroad, main_bank: "HSBC UK Bank plc", board_line: "0 of 2 directors live in the UK" }),
+      lead("U1", 95, { main_bank: "HSBC UK Bank plc", board_line: "2 of 2 directors live in the UK" })];
+    const blocks = todaysBlocks(rows, {}, 1);   // per 1: the focus block takes 2
+    expect(blocks[0]).toMatchObject({ key: "focus", label: "This week: owned abroad, run from the UK" });
+    expect(blocks[0].note).toMatch(/its own UK bank/);
+    expect(blocks.map((b) => [b.key, b.rows.map((r) => r.company_number)])).toEqual([["focus", ["F1", "F2"]], ["ukdecides", ["P1"]]]);
+    expect(todaysBlocks(rows, {}).find((b) => b.key === "focus").rows.length).toBe(3);   // up to 40 at the usual 20
+    // as on the page: its lists leave the owned-abroad and "UK"-named companies to their own tabs, so the blocks get every
+    // lead as `abroadRows` — the owned-abroad blocks fill, the others still never show one
+    const named = lead("N1", 99, { company_name: "ACME UK LIMITED", ...abroad, main_bank: "Lloyds Bank plc", board_line: "2 of 2 directors live in the UK", lead_flags: { newFd: true } });
+    const all = [...rows, named];
+    const page = todaysBlocks(all.filter((r) => !elsewhere(r)), {}, 1, { abroadRows: all });
+    expect(page.map((b) => [b.key, b.rows.map((r) => r.company_number)])).toEqual([["focus", ["N1", "F1"]], ["ukdecides", ["P1"]]]);
+    expect(todaysBlocks(all.filter((r) => !elsewhere(r)), {}, 1).map((b) => b.key)).not.toContain("focus");   // without them: empty
+    // marked ones leave it; too small still keeps one off
+    const marked = todaysBlocks([], { checks: { N1: { review: "open" } } }, 1, { abroadRows: all });
+    expect(marked[0].rows.map((r) => r.company_number)).toEqual(["F1", "F2"]);
+    const small = todaysBlocks([], {}, 1, { abroadRows: [{ ...named, turnover_gbp: 2e6 }] });
+    expect(small.find((b) => b.key === "focus")).toBeUndefined();
+  });
+  it("says on each card of Today's list what kind of lead it is and the record that makes it one (Zac, 30 Nov 2026)", () => {
+    const abroad = { ultimate_parent: "Acme Holdings Inc", ultimate_parent_country: "United States" };
+    expect(cardTrigger({ ...abroad, main_bank: "Barclays", board_line: "3 of 3 directors live in the UK" })).toEqual({ key: "focus", focus: true,
+      label: "This week's niche: owned abroad, run from the UK",
+      detail: "owned by Acme Holdings Inc (United States) · banks with Barclays · 3 of 3 directors live in the UK" });
+    expect(cardTrigger({ ...abroad, main_bank: "HSBC", board_line: "1 of 3 directors live in the UK" })).toMatchObject({ key: "ukdecides",
+      detail: "owned by Acme Holdings Inc (United States) · banks with Hsbc · 1 of 3 directors in the UK" });
+    expect(cardTrigger({ ...abroad, board_line: "2 of 2 directors live in the UK" }).detail).toMatch(/no UK bank in its own name found · 2 of 2 directors live in the UK$/);
+    const fd = { lead_flags: { newFd: true }, lead_parts: [["New finance director: Sam Whitfield (2026-10)", 20, "timing"], ["Niche: Timber (40% of its companies prove FX)", 15, "fit"]] };
+    expect(cardTrigger(fd)).toEqual({ key: "fd", label: "New finance director", detail: "New FD: Sam Whitfield (2026-10)", focus: false });
+    const loss = { lead_flags: { recentLoss: true }, lead_parts: [["FX loss of £420k", 15, "fit"], ["… in accounts filed 12 Nov 2026", 10, "timing"]] };
+    expect(cardTrigger(loss)).toMatchObject({ key: "loss", label: "Recent FX loss", detail: expect.stringMatching(/^£420k FX loss \(filed 12 Nov/) });
+    expect(cardTrigger({ lead_parts: [["Niche: Timber (40% of its companies prove FX)", 15, "fit"]] })).toMatchObject({ key: "niche", detail: "Timber" });
+    expect(cardTrigger({})).toBeNull();
   });
   it("never buries a lead whose accounts show its natural hedge isn't complete (Zac, 29 Nov 2026)", () => {
     // shaped like a good lead: says natural hedge, yet a £901k FX loss — exposure clearly remains

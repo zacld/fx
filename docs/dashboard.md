@@ -2,6 +2,29 @@
 
 `apps/web/src/accounts/AccountsApp.jsx` and its helpers, behind the Accounts password; the API is `apps/web/api/accounts.mjs`. Plus the /moves page.
 
+- **The trigger on every card of Today's list** (30 Nov 2026). Zac: "I want my daily list to say on each card the
+  trigger — say if it's one of these companies". `cardTrigger` in `format.js`, shown under the name (`CardTrigger`): the
+  kind of lead (the block it sits in) and the record behind it. This week's niche, highlighted: "This week's niche:
+  owned abroad, run from the UK — owned by X (country) · banks with Y · 3 of 3 directors live in the UK"; the looser
+  owned-abroad leads also say what's missing ("no UK bank in its own name found"); the rest the lead score's own reason
+  ("New finance director — New FD: …", "Recent FX loss — £420k FX loss (filed …)", the niche …). Fixed on the way: a new
+  FD named in accounts lost its closing bracket in the chips ("… (accounts").
+- **This week's niche first: owned abroad, run from the UK** (29 Nov 2026, evening). Zac: "the niche we want to focus on
+  this week is companies like [a good lead] who are owned abroad but treasury's active in the UK — by what bank account
+  they use, if they use Barclays, HSBC etc., and if directors live in the UK" — "make them high level, make no mistake".
+  Today's list's first block, **This week: owned abroad, run from the UK** (40 leads at the usual 20 a block), is
+  `control.js runFromUk().strict`: a parent registered abroad, a UK bank in its own name (its main bank — the accounts'
+  bankers line, else its newest bank charge — or UK bankers named in its accounts; no foreign group bank holding a
+  charge; Investec itself doesn't count, it already banks with us), half or more of its directors living in the UK
+  (Companies House country of residence), and no group treasury / FX / cash pool in its accounts. The old "Owned
+  abroad, decides in the UK" block is now **Owned abroad, partly run from the UK** (`partly`: owned abroad, not run by
+  the group, with one of the two signs or the wider lean). Each block says its rule under its heading. **A fix found
+  on the way:** Today's list leaves out companies owned abroad or with "UK" in the name (they have their own tabs), so
+  the owned-abroad block had always been empty — twice over: the page hands its lists only the leads not shown on
+  those tabs (`elsewhere`), and Today's list's own check dropped them again. These two blocks now get every lead
+  (`todaysBlocks(…, { abroadRows: allRows })`) and read `todaysList(…, { abroad: true })`, which sets only that reason
+  aside (too small, no FX, hold-offs still apply); "How each block is doing" counts over every lead too. The ranking run prints the niche's counts ("This
+  week's niche — owned abroad, run from the UK: …").
 - **Today's list in blocks of 20, to test which kind of lead works** (29 Nov 2026). Zac: "do blocks where the first 20
   will be the highest ranking of the niche, there's a new FD or the job board one — we'll do 20 of each category and then
   we can test which categories perform the best". A Ranked / Blocks of 20 switch on Today's list. Blocks every morning (later the same day — Zac: "get the list ready

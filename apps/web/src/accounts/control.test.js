@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { financeSeat, foreignOwner } from "./control.js";
+import { financeSeat, foreignOwner, runFromUk } from "./control.js";
 import { leadScore } from "./format.js";
 
 describe("Where finance decisions sit (16 Nov 2026)", () => {
@@ -104,5 +104,41 @@ describe("Who owns it, up the chain (16 Nov 2026)", () => {
     const o = ownershipOf({ company_name: "MOTOROLA SOLUTIONS UK LIMITED" }, { top: "1", top_name: "MOTOROLA SOLUTIONS UK HOLDING ONE LIMITED", hops: 1, abroad: "Motorola Solutions, Inc (Delaware)" }, null,
       { owner: "Motorola Solutions Israel Limited", kind: "company", country: "Israel" });
     expect([o.status, o.owner, o.country]).toEqual(["foreign", "Motorola Solutions, Inc", "Delaware"]);
+  });
+});
+
+describe("runFromUk — this week's niche: owned abroad, run from the UK (Zac, 29 Nov 2026)", () => {
+  const base = { company_name: "ACME MACHINERY EUROPE LIMITED", ultimate_parent: "Acme Holdings Inc", ultimate_parent_country: "United States",
+    main_bank: "HSBC UK Bank plc", board_line: "2 of 3 directors live in the UK" };
+  it("strict: a parent abroad, its own UK bank and a mostly UK board", () => {
+    const x = runFromUk(base);
+    expect([x.strict, x.partly, x.bank, x.board, x.owner.country]).toEqual([true, false, "Hsbc", "2 of 3 directors live in the UK", "United States"]);
+    expect(runFromUk({ ...base, main_bank: "", incumbent_bank: "Barclays Bank UK PLC" }).bank).toBe("Barclays");
+    expect(runFromUk({ ...base, main_bank: "", control_clues: "uk|uk_bankers|Bankers Lloyds Bank plc" }).bank).toBe("UK bankers named in its accounts");
+    expect(runFromUk({ ...base, board_line: "1 of 2 directors live in the UK" }).strict).toBe(true);   // half counts
+    // the finder's own bank names (sourcer/banks.py), every UK one
+    for (const b of ["HSBC", "Barclays", "Lloyds", "NatWest", "Santander", "Virgin Money", "Metro Bank", "TSB", "Close Brothers",
+      "Shawbrook", "Allica", "Arbuthnot", "OakNorth", "Hampshire Trust", "Unity Trust", "Aldermore", "Cynergy", "Starling", "Triodos"]) {
+      expect([b, runFromUk({ ...base, main_bank: b }).strict]).toEqual([b, true]);
+    }
+    for (const b of ["Deutsche Bank", "JPMorgan", "MUFG", "BNP Paribas", "Investec"]) expect([b, runFromUk({ ...base, main_bank: b }).strict]).toEqual([b, false]);
+  });
+  it("not strict when one of the signs is missing — those are the 'partly' block", () => {
+    const noBank = runFromUk({ ...base, main_bank: "" });
+    expect([noBank.strict, noBank.partly]).toEqual([false, true]);
+    const boardAbroad = runFromUk({ ...base, board_line: "1 of 3 directors live in the UK" });
+    expect([boardAbroad.strict, boardAbroad.partly, boardAbroad.board]).toEqual([false, true, ""]);
+    expect(runFromUk({ ...base, board_line: "" }).strict).toBe(false);   // residence unknown is not a UK board
+  });
+  it("the group's own bank, Investec itself, or a group treasury in its accounts never count", () => {
+    expect(runFromUk({ ...base, main_bank: "Investec Bank plc" }).strict).toBe(false);            // already banks with us
+    expect(runFromUk({ ...base, own_bank_client: "yes" }).strict).toBe(false);
+    expect(runFromUk({ ...base, incumbent_bank: "JPMorgan Chase Bank" }).bank).toBe("");           // a US group bank holds a charge
+    const group = runFromUk({ ...base, control_clues: "abroad|group_treasury|Treasury is managed centrally by the parent." });
+    expect([group.strict, group.partly, group.groupRun]).toEqual([false, false, true]);
+  });
+  it("a UK-owned company is in neither block", () => {
+    const uk = runFromUk({ ...base, ultimate_parent: "Acme Group Ltd", ultimate_parent_country: "England" });
+    expect([uk.strict, uk.partly, uk.owner]).toEqual([false, false, null]);
   });
 });
