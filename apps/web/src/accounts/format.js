@@ -912,7 +912,7 @@ function reasonSayer(parts) {
     if ((m = /^Growing fast: turnover \+?(\S+?) on last year$/.exec(w))) return `Growing ${m[1]}`;
     if ((m = /^Subsidiaries abroad: (.+)$/.exec(w))) return `Subsidiaries in ${m[1].replace(/\s*\([^)]*\)/g, "")}`;
     if ((m = /^PE-backed: (.+?) —/.exec(w))) return `PE-backed: ${m[1]}`;
-    if ((m = /^New finance director:? *(.*)$/.exec(w))) return m[1] ? `New FD: ${m[1].replace(/^\(|\)$/g, "")}` : "New FD";
+    if ((m = /^New finance director:? *(.*)$/.exec(w))) return m[1] ? `New FD: ${m[1].replace(/^\((.*)\)$/, "$1")}` : "New FD";   // "(title)" unwrapped; "X (accounts)" kept whole
     if (/^Hiring a finance director/.test(w)) return w.replace(/^Hiring a finance director/, "Hiring an FD");
     if ((m = /^Overseas operations: (.+)$/.exec(w))) return m[1].charAt(0).toUpperCase() + m[1].slice(1);
     return w.replace(/ — .*$/, "");
@@ -1008,6 +1008,39 @@ export function todaysBlocks(rows, marks = {}, per = TEST_BLOCKS.per, { abroadRo
     for (const r of picked[key]) used.add(r.company_number);
   }
   return TEST_BLOCKS.blocks.map(([key, label, , , note = ""]) => ({ key, label, note, rows: picked[key] })).filter((b) => b.rows.length);
+}
+// The trigger on each card of Today's list (Zac, 30 Nov 2026: "I want my daily list to say on each card the trigger —
+// say if it's one of these companies"): {key, label, detail, focus} — the kind of lead it is (the block it sits in,
+// CLAIM_ORDER) and the record that makes it one. This week's niche names its owner, its UK bank and its board; the
+// looser owned-abroad one also says what is missing; the rest the lead score's own reason (the FD, the advert …).
+const TRIGGER_PART = {
+  fd: /^(?:New finance director|Hiring a finance director)/, jobs: /^(?:Hiring|Job advert)/, hub: /^(?:UK hub for other countries|Runs money here)/,
+  deals: /^(?:Buying companies|Private-equity deal|PE-backed|Just raised funding)/, loss: /^FX loss of/,
+  like: /^(?:Like your good lead|Same business model)/, niche: /^(?:Niche: |A niche few bankers search)/,
+};
+export function cardTrigger(r = {}) {
+  const u = runFromUk(r);
+  const owned = u.owner ? `owned by ${u.owner.name} (${u.owner.country})` : "";
+  if (u.strict) {
+    return { key: "focus", label: "This week's niche: owned abroad, run from the UK", focus: true,
+      detail: [owned, `banks with ${u.bank}`, u.board].filter(Boolean).join(" · ") };
+  }
+  if (u.partly) {
+    return { key: "ukdecides", label: "Owned abroad, partly run from the UK", focus: false,
+      detail: [owned, u.bank ? `banks with ${u.bank}` : "no UK bank in its own name found",
+        u.board || (r.board_line ? r.board_line.replace(/ live in the UK$/, " in the UK") : "directors' residence not known")].join(" · ") };
+  }
+  const parts = r.lead_parts || [];
+  const { say } = reasonSayer(parts);
+  for (const key of CLAIM_ORDER.filter((k) => !ABROAD_BLOCKS.has(k))) {
+    const [, label, test] = TEST_BLOCKS.blocks.find(([k]) => k === key);
+    if (!test(r)) continue;
+    const part = parts.find(([w, p]) => p > 0 && TRIGGER_PART[key].test(w));
+    const detail = part ? say(part[0]) : key === "fd" && r.new_fd_in_accounts ? `New FD: ${r.new_fd_in_accounts}` : key === "jobs" && r.found_via ? r.found_via : "";
+    return { key, label, detail: detail && detail !== label ? detail : "", focus: false };
+  }
+  const why = whyHere(r, 1)[0] || "";
+  return why ? { key: "", label: why, detail: "", focus: false } : null;
 }
 // How his marks went on each block's kind of lead, marked on or after `since` (YYYY-MM-DD; "" for all time): {key,
 // label, marked, good, taken, bad, neutral, rate} — rate the share of the judged (skips aside) that were new prospects.

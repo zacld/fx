@@ -2,6 +2,13 @@
 
 `apps/web/src/accounts/AccountsApp.jsx` and its helpers, behind the Accounts password; the API is `apps/web/api/accounts.mjs`. Plus the /moves page.
 
+- **The trigger on every card of Today's list** (30 Nov 2026). Zac: "I want my daily list to say on each card the
+  trigger — say if it's one of these companies". `cardTrigger` in `format.js`, shown under the name (`CardTrigger`): the
+  kind of lead (the block it sits in) and the record behind it. This week's niche, highlighted: "This week's niche:
+  owned abroad, run from the UK — owned by X (country) · banks with Y · 3 of 3 directors live in the UK"; the looser
+  owned-abroad leads also say what's missing ("no UK bank in its own name found"); the rest the lead score's own reason
+  ("New finance director — New FD: …", "Recent FX loss — £420k FX loss (filed …)", the niche …). Fixed on the way: a new
+  FD named in accounts lost its closing bracket in the chips ("… (accounts").
 - **This week's niche first: owned abroad, run from the UK** (29 Nov 2026, evening). Zac: "the niche we want to focus on
   this week is companies like [a good lead] who are owned abroad but treasury's active in the UK — by what bank account
   they use, if they use Barclays, HSBC etc., and if directors live in the UK" — "make them high level, make no mistake".

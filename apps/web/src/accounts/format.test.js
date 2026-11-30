@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIT, ukNamed, industryOf, peBackedOf, outreachPlan, letterAddressee, timelyReason, accountsMoments, fade, movesByCurrency, ownCurrency, setKnownSignals, appointedIso, leadLine, leadScore, nicheTiers, withLeadScores, parseMoney, regionBars, sizePosition, turnoverYears, cognismCsv, cognismRow, ukArmName, cognismCompanyRows, setKnownSites, setKnownGroups, collapseGroups, domainOf, splitName, checklistLine, leadChecklist, reasonsNotToProgress, callToday, companyAndFd, searchBlocked, inCoreBand, searchAllowance, statusLines, filterLosses, hedgingNamed, lossGrew, lossRows, sortLosses, askFor, monthLabel, chCompanyUrl, isGroupFiling, turnoverSearch, filedWhen, filingRow, filterFilings, sortFilings, bankUrl, companyPath, fxFacts, fxGroup, contactClues, contactGroup, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, factUrl, filterRows, fxLine, fxShare, googleFd, hasConfirmedFd, isFinanceDirector, isNew, money, sortRows, toCsv, wallet , lookalike, addedOn, newLead, SIMPLE_COLUMNS, leadSource, reviewLearnings, leadScore, overseasOps, markClass, goodLeadsList, ratingOf, stars, leadBrief, todaysList, whyHere, score100, setScoreScale, recentFxLoss, byRecentLoss, whyGood, leadBrief, fxSizeOf, fxSizeLine, deskSized, fxBigEnough, fxLikelyBig, TODAYS_MARKS, topGoodLeads, topGoodScore, topGoodLine, TOP_GOOD, filedLabel, filedOnIn, leadFacts, likeGoodLeads, modelProfile, modelMatch, todaysBlocks, blockResults, setKnownLei, elsewhere } from "./format.js";
+import { FIT, ukNamed, industryOf, peBackedOf, outreachPlan, letterAddressee, timelyReason, accountsMoments, fade, movesByCurrency, ownCurrency, setKnownSignals, appointedIso, leadLine, leadScore, nicheTiers, withLeadScores, parseMoney, regionBars, sizePosition, turnoverYears, cognismCsv, cognismRow, ukArmName, cognismCompanyRows, setKnownSites, setKnownGroups, collapseGroups, domainOf, splitName, checklistLine, leadChecklist, reasonsNotToProgress, callToday, companyAndFd, searchBlocked, inCoreBand, searchAllowance, statusLines, filterLosses, hedgingNamed, lossGrew, lossRows, sortLosses, askFor, monthLabel, chCompanyUrl, isGroupFiling, turnoverSearch, filedWhen, filingRow, filterFilings, sortFilings, bankUrl, companyPath, fxFacts, fxGroup, contactClues, contactGroup, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, factUrl, filterRows, fxLine, fxShare, googleFd, hasConfirmedFd, isFinanceDirector, isNew, money, sortRows, toCsv, wallet , lookalike, addedOn, newLead, SIMPLE_COLUMNS, leadSource, reviewLearnings, leadScore, overseasOps, markClass, goodLeadsList, ratingOf, stars, leadBrief, todaysList, whyHere, score100, setScoreScale, recentFxLoss, byRecentLoss, whyGood, leadBrief, fxSizeOf, fxSizeLine, deskSized, fxBigEnough, fxLikelyBig, TODAYS_MARKS, topGoodLeads, topGoodScore, topGoodLine, TOP_GOOD, filedLabel, filedOnIn, leadFacts, likeGoodLeads, modelProfile, modelMatch, todaysBlocks, blockResults, setKnownLei, elsewhere, cardTrigger } from "./format.js";
 
 const rows = [
   { rank: 1, section: "Core", company_name: "L.J. FAIRBURN AND SON LIMITED", finance_contact: "Sam Whitfield",
@@ -704,6 +704,21 @@ describe("Moments in the lead score", () => {
     expect(marked[0].rows.map((r) => r.company_number)).toEqual(["F1", "F2"]);
     const small = todaysBlocks([], {}, 1, { abroadRows: [{ ...named, turnover_gbp: 2e6 }] });
     expect(small.find((b) => b.key === "focus")).toBeUndefined();
+  });
+  it("says on each card of Today's list what kind of lead it is and the record that makes it one (Zac, 30 Nov 2026)", () => {
+    const abroad = { ultimate_parent: "Acme Holdings Inc", ultimate_parent_country: "United States" };
+    expect(cardTrigger({ ...abroad, main_bank: "Barclays", board_line: "3 of 3 directors live in the UK" })).toEqual({ key: "focus", focus: true,
+      label: "This week's niche: owned abroad, run from the UK",
+      detail: "owned by Acme Holdings Inc (United States) · banks with Barclays · 3 of 3 directors live in the UK" });
+    expect(cardTrigger({ ...abroad, main_bank: "HSBC", board_line: "1 of 3 directors live in the UK" })).toMatchObject({ key: "ukdecides",
+      detail: "owned by Acme Holdings Inc (United States) · banks with Hsbc · 1 of 3 directors in the UK" });
+    expect(cardTrigger({ ...abroad, board_line: "2 of 2 directors live in the UK" }).detail).toMatch(/no UK bank in its own name found · 2 of 2 directors live in the UK$/);
+    const fd = { lead_flags: { newFd: true }, lead_parts: [["New finance director: Sam Whitfield (2026-10)", 20, "timing"], ["Niche: Timber (40% of its companies prove FX)", 15, "fit"]] };
+    expect(cardTrigger(fd)).toEqual({ key: "fd", label: "New finance director", detail: "New FD: Sam Whitfield (2026-10)", focus: false });
+    const loss = { lead_flags: { recentLoss: true }, lead_parts: [["FX loss of £420k", 15, "fit"], ["… in accounts filed 12 Nov 2026", 10, "timing"]] };
+    expect(cardTrigger(loss)).toMatchObject({ key: "loss", label: "Recent FX loss", detail: expect.stringMatching(/^£420k FX loss \(filed 12 Nov/) });
+    expect(cardTrigger({ lead_parts: [["Niche: Timber (40% of its companies prove FX)", 15, "fit"]] })).toMatchObject({ key: "niche", detail: "Timber" });
+    expect(cardTrigger({})).toBeNull();
   });
   it("never buries a lead whose accounts show its natural hedge isn't complete (Zac, 29 Nov 2026)", () => {
     // shaped like a good lead: says natural hedge, yet a £901k FX loss — exposure clearly remains
