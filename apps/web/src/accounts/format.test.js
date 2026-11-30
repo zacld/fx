@@ -783,7 +783,7 @@ describe("Moments in the lead score", () => {
       label: "This week's niche: owned abroad, run from the UK",
       detail: "owned by Acme Holdings Inc (United States) · banks with Barclays · 3 of 3 directors live in the UK" });
     expect(cardTrigger({ ...abroad, main_bank: "HSBC", board_line: "1 of 3 directors live in the UK" })).toMatchObject({ key: "ukdecides",
-      detail: "owned by Acme Holdings Inc (United States) · banks with Hsbc · 1 of 3 directors in the UK" });
+      detail: "owned by Acme Holdings Inc (United States) · banks with HSBC · 1 of 3 directors in the UK" });
     expect(cardTrigger({ ...abroad, board_line: "2 of 2 directors live in the UK" }).detail).toMatch(/no UK bank in its own name found · 2 of 2 directors live in the UK$/);
     const fd = { lead_flags: { newFd: true }, lead_parts: [["New finance director: Sam Whitfield (2026-10)", 20, "timing"], ["Niche: Timber (40% of its companies prove FX)", 15, "fit"]] };
     expect(cardTrigger(fd)).toEqual({ key: "fd", label: "New finance director", detail: "New FD: Sam Whitfield (2026-10)", focus: false });

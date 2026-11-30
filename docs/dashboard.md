@@ -2,6 +2,16 @@
 
 `apps/web/src/accounts/AccountsApp.jsx` and its helpers, behind the Accounts password; the API is `apps/web/api/accounts.mjs`. Plus the /moves page.
 
+- **A call sheet on every Call list card** (1 Dec 2026). Zac: "on the call list I want some bullet points I can read
+  while / before I call — what type of company, FX exposure, key why we are calling, etc.". `callsheet.js callSheet`,
+  in place of the one-line Pitch: **The company** (what it does, turnover and growth, who owns it, its niche), **Why
+  we're calling** (the card's trigger, else the timely reason), **FX exposure** (the FX loss or gain and when filed,
+  the year before, main currency, sales abroad, an FX size only when it adds to that — "(estimate)" when it is one —
+  and hedging), **Who decides FX** (owned abroad: the lean and its strongest signs; UK-owned: decided here),
+  **Banks with**, **Ask for**, **Ask** (one or two questions that fit the records: the FX loss, a second quote on
+  forwards, fixing rates ahead, where FX is decided), **Offer** (pitch.js, each matched to a filed fact), **Watch**
+  (the record's own warnings) and **Your note**. A line with nothing behind it is left out. Banks keep their own
+  spelling everywhere now ("HSBC", "NatWest", not "Hsbc").
 - **This week's niche topped up when it runs dry** (30 Nov 2026, night). After one day of marking, 7 of the 139 full
   matches were left unmarked (the block refills as he marks). Zac: "sounds good". `todaysBlocks`: when the first block
   has fewer full matches than its 60 places, the rest go to the best partly-matched leads (owned abroad, not run by the
