@@ -186,3 +186,29 @@ class TestJobSignals(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OverseasAdvertsTest(unittest.TestCase):
+    """Zac, 30 Nov 2026: a builder advert isn't a sign — only a role showing the company dealing abroad (an FD is its own)."""
+
+    def test_overseas_signs(self):
+        from sourcer import jobs
+        read = lambda title, text="": {**jobs.read_advert({"title": title, "text": text}), "title": title}
+        self.assertEqual(jobs.overseas_signs(read("Site Builder", "Join our busy team in Leeds.")), [])
+        self.assertEqual(jobs.overseas_signs(read("HGV Driver")), [])
+        self.assertEqual(jobs.overseas_signs(read("Buyer", "Buying for our UK stores.")), [])          # a buyer alone: domestic
+        self.assertEqual(jobs.overseas_signs(read("Export Sales Manager")), ["an export role"])
+        self.assertEqual(jobs.overseas_signs(read("Customs Coordinator")), ["a customs role"])
+        self.assertEqual(jobs.overseas_signs(read("German-speaking Account Manager")), ["a german-speaking role"])
+        signs = jobs.overseas_signs(read("Purchase Ledger Clerk", "You will pay our suppliers in China in USD and EUR."))
+        self.assertTrue(any("USD" in x and "EUR" in x for x in signs), signs)
+        self.assertTrue(any("China" in x for x in signs), signs)
+
+    def test_only_adverts_dealing_abroad_alert(self):
+        tracked = {"01234567": "ACME WIDGETS LIMITED"}
+        ads = [{"employer": "Acme Widgets Ltd", "title": "Site Builder", "date": "2026-11-28", "link": "b"},
+               {"employer": "Acme Widgets Ltd", "title": "Export Coordinator", "date": "2026-11-28", "link": "e"}]
+        alerts, _ = ch_alerts.job_signals(tracked, "", ads, lookup=lambda n: None)
+        self.assertEqual([a["title"] for a in alerts], ["Hiring for work abroad (an export role): Export Coordinator"])
+        alerts, _ = ch_alerts.job_signals(tracked, "", ads[:1], lookup=lambda n: None)
+        self.assertEqual(alerts, [])

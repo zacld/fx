@@ -1584,6 +1584,9 @@ export const LEAD_POINTS = {
   // marked Not enough FX (turnover is mostly UK wages). Clothing importers (1 of 16) are lowered by the feedback loop.
   crowded: -10, ukRecruitment: -15,
 };
+export const overseasHire = (s = {}) => /^Hiring for work abroad/.test(s.title || "")
+  || /\bnames [A-Z]{3}\b|“/.test(s.detail || "")
+  || /\b(?:import\w*|export\w*|customs|international|overseas|offshore|foreign|freight forward\w*|multilingual|bilingual|treasury|FX|currency)\b|[- ]speaking\b/i.test(String(s.title || "").replace(/^Hiring:\s*/, ""));
 const CROWDED_INDUSTRIES = new Set(["Manufacturing: food, drink & tobacco", "Wholesale: food, drink & tobacco", "Retail"]);
 // a UK recruitment / staffing agency (SIC 78) with no sign of business abroad: no overseas sales, subsidiaries or regions
 export const ukRecruiter = (r = {}) => sicCodes(r).some((c) => c.padStart(5, "0").startsWith("78"))
@@ -1767,7 +1770,9 @@ export function leadScore(r, { today = new Date(), niches = {}, signals = {}, mo
   const abroad = recent.find((s) => s.kind === "news_abroad");
   add(abroad ? rules.abroadNews : 0, `In the news: ${abroad?.title || ""}`);
   const treasuryHire = recent.find((s) => s.kind === "hiring_treasury");
-  const hiring = !treasuryHire && recent.find((s) => s.kind === "hiring");
+  // a plain hiring alert counts only when the advert shows dealing abroad (30 Nov 2026; new alerts say "Hiring for work
+  // abroad (…)"; older ones, made before, are kept only when their wording shows it — "Hiring: Builder" doesn't)
+  const hiring = !treasuryHire && recent.find((s) => s.kind === "hiring" && overseasHire(s));
   add(treasuryHire ? rules.treasuryHire : 0, `${treasuryHire?.title || ""}`);
   add(hiring ? rules.hiring : 0, `${hiring?.title || ""}`);
   cat = "fit";

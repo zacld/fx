@@ -671,6 +671,12 @@ def job_signals(tracked: dict[str, str], api_key: str, adverts: list[dict], look
         done = set()
         for a in e["adverts"]:
             kind = "hiring_fd" if a["fd"] else "hiring_treasury" if a.get("duties") else "hiring"
+            # any other role counts only when it shows the company dealing abroad (30 Nov 2026: a builder or a driver
+            # advert said nothing about FX) — jobs.overseas_signs
+            signs = jobs.overseas_signs(a) if kind == "hiring" else []
+            if kind == "hiring" and not signs:
+                STATS["adverts with nothing abroad, no alert"] = STATS.get("adverts with nothing abroad, no alert", 0) + 1
+                continue
             if kind in done:            # the same company's role advertised on several boards / pages
                 continue
             done.add(kind)
@@ -681,7 +687,7 @@ def job_signals(tracked: dict[str, str], api_key: str, adverts: list[dict], look
                            "tracked": bool(number), "hot": a["fd"],
                            "title": f"Hiring a finance director: {a['title'][:60]}" if a["fd"]
                            else f"Hiring with treasury duties ({', '.join(a['duties'][:2])}): {a['title'][:60]}" if a.get("duties")
-                           else f"Hiring: {a['title'][:60]}",
+                           else f"Hiring for work abroad ({'; '.join(signs[:2])}): {a['title'][:60]}",
                            "detail": ", ".join(detail) + (f" — “{a['quote']}”" if a["quote"] else ""),
                            "url": a["link"] or company_url(company["company_number"])})
         if not number:

@@ -231,6 +231,36 @@ def read_advert(advert: dict) -> dict:
             "countries": countries, "terms": terms, "duties": duties, "score": min(100, score), "why": why, "fd": fd}
 
 
+# What makes an advert a sign of dealing abroad (Zac, 30 Nov 2026: "hiring for a builder or something random … it needs
+# to be looked at as an indicator of dealings overseas; obviously finance director is different"): its own words name
+# currency work, currencies, countries beside trade words, trade terms or treasury duties — or the role itself is
+# international (import / export, customs, overseas, freight forwarding, languages). A buyer or a logistics role alone is
+# usually domestic, so the title has to say abroad. A finance director advert is its own signal (hiring_fd).
+OVERSEAS_TITLE = re.compile(
+    r"\b(?:import\w*|export\w*|customs|international|overseas|offshore|foreign|global sourcing|freight forward\w*|"
+    r"multilingual|bilingual|treasury|treasurer|FX|currency)\b|"
+    r"\b(?:French|German|Spanish|Italian|Mandarin|Cantonese|Dutch|Portuguese|Polish|Arabic|Japanese|Turkish)[- ]speak\w*", re.I)
+
+
+def overseas_signs(a: dict) -> list[str]:
+    """Why an advert (a read one: `read_advert`'s fields and its title) shows the company dealing abroad, else []."""
+    signs: list[str] = []
+    if a.get("quote"):
+        signs.append("names currency work")
+    if a.get("currencies"):
+        signs.append(", ".join(a["currencies"][:3]))
+    if a.get("countries"):
+        signs.append("with " + ", ".join(a["countries"][:3]))
+    if a.get("terms"):
+        signs.append(", ".join(a["terms"][:2]))
+    if a.get("duties"):
+        signs.append("treasury duties")
+    m = OVERSEAS_TITLE.search(a.get("title", ""))
+    if m and not signs:
+        signs.append(f"an {m.group(0).lower()} role" if m.group(0)[0].lower() in "aeiou" else f"a {m.group(0).lower()} role")
+    return signs
+
+
 # --- fetching -------------------------------------------------------------------------------------------------------
 
 def _reed_date(d: str) -> str:
