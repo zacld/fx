@@ -1,5 +1,6 @@
 import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { FILINGS_SECTION, learningRows } from "./ranking.js";
+import { callSheet } from "./callsheet.js";
 import { alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, whyHere, RATINGS, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
 import { pitchFor, pitchLine } from "./pitch.js";
 import { crmDetail, crmNote } from "./crm.js";
@@ -3318,7 +3319,11 @@ function MyLists({ which, rows, lists, notes = {}, onOpen, onContact, onEmail })
               <span className="muted">added {filedWhen(String(r.added_at || "").slice(0, 10))}</span></div>
           </div>
           {which === "post" && <p className="panel-p"><b>{letterAddressee(r)}</b>{r.registered_address ? ` · ${r.registered_address}${r.postcode ? `, ${r.postcode}` : ""}` : " · address: see Companies House"}</p>}
-          {pitchLine(r) && <p className="panel-p"><b>Pitch:</b> {pitchLine(r)}</p>}
+          {which === "call"
+            ? <ul className="call-sheet" aria-label={`Call notes: ${r.company_name}`}>
+                {callSheet(r, { note: notes[r.company_number]?.text || "" }).map((l) => <li key={l.label}><b>{l.label}:</b> {l.text}</li>)}
+              </ul>
+            : pitchLine(r) && <p className="panel-p"><b>Pitch:</b> {pitchLine(r)}</p>}
           <LeadScore r={r} />
           {!r.missing && <SequencePanel r={r} which={which} />}
           <p className="panel-p">
@@ -4358,7 +4363,7 @@ body .daily-row:hover{background:#fafaf8}
 .fact-chip b{font-weight:700;font-size:11px;color:#6f6e69}
 .daily-mode{margin:6px 0 10px;align-self:flex-start}.block-results .seg{display:inline-flex}.block-results{margin:0 0 14px}.block-results>summary{cursor:pointer;font-weight:700;margin-bottom:8px}
 .block-table{margin:8px 0}.block-table td,.block-table th{padding:6px 10px;text-align:right}.block-table td:first-child,.block-table th:first-child{text-align:left}
-.daily-block{margin:16px 0 6px}.block-h{font:700 15px 'Inter',sans-serif;margin:0 0 6px;color:var(--text)}.block-note{margin:-2px 0 8px;font-size:12.5px}.chip-keep{background:#e6f4ea;color:#137333}.chip-double{background:#fef3c7;color:#a87b00;font-weight:600}.daily-trigger{display:block;margin:3px 0 2px;font-size:13px;color:var(--text-2);line-height:1.4}.daily-trigger b{color:var(--text)}.trigger-focus{background:#e8f0fe;border-left:3px solid #1a5fb4;padding:4px 8px;border-radius:4px}.trigger-focus b{color:#174ea6}
+.daily-block{margin:16px 0 6px}.block-h{font:700 15px 'Inter',sans-serif;margin:0 0 6px;color:var(--text)}.block-note{margin:-2px 0 8px;font-size:12.5px}.call-sheet{margin:8px 0 6px;padding:10px 12px 10px 28px;background:#f6f6f4;border-radius:6px;font-size:13.5px;line-height:1.5}.call-sheet li{margin:2px 0}.call-sheet b{color:var(--text)}.chip-keep{background:#e6f4ea;color:#137333}.chip-double{background:#fef3c7;color:#a87b00;font-weight:600}.daily-trigger{display:block;margin:3px 0 2px;font-size:13px;color:var(--text-2);line-height:1.4}.daily-trigger b{color:var(--text)}.trigger-focus{background:#e8f0fe;border-left:3px solid #1a5fb4;padding:4px 8px;border-radius:4px}.trigger-focus b{color:#174ea6}
 .fact-now{background:#e8f0fe;border-color:#aecbfa;color:#174ea6}.fact-now b{color:#174ea6}
 .fact-minus{background:#fce8e6;border-color:#f6aea9;color:#a50e0e}.fact-minus b{color:#a50e0e}
 body .co{color:var(--text)}body a.co:hover{color:var(--accent)}

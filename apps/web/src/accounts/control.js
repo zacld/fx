@@ -56,8 +56,8 @@ export function financeSeat(r = {}) {
   if (/\(U\.?K\.?\)|\bU\.?K\.?\s+(?:LIMITED|LTD|PLC)\b/i.test(r.company_name || "")) add("“UK” in the name — usually a foreign group's UK arm (scored in its own rule)", 0);
   const lent = lenders(r);
   const foreign = FOREIGN_BANKS.find(([rx]) => rx.test(lent));
-  if (foreign) add(`Banks with ${foreign[0].exec(lent)[0].replace(/\b\w+/g, (w) => w[0] + w.slice(1).toLowerCase())} — a ${foreign[1]} bank, so the group likely banks abroad`, -15);
-  else if (UK_BANKS.test(lent) && r.incumbent_bank) add(`Its own facility with ${UK_BANKS.exec(lent)[0].replace(/\b\w+/g, (w) => w[0] + w.slice(1).toLowerCase())} — a UK bank`, 20);
+  if (foreign) add(`Banks with ${titleCase(foreign[0].exec(lent)[0])} — a ${foreign[1]} bank, so the group likely banks abroad`, -15);
+  else if (UK_BANKS.test(lent) && r.incumbent_bank) add(`Its own facility with ${titleCase(UK_BANKS.exec(lent)[0])} — a UK bank`, 20);
   if (r.fx_forwards) add("Its own forward contracts in the accounts", 25);
   else if (/^Uses/i.test(r.fx_today || "")) add(`Handles FX itself: ${r.fx_today}`, 20);
   if (r.fx_borrowings) add(`Borrows in its own name in another currency (${r.fx_borrowings})`, 10);
@@ -102,7 +102,9 @@ export function financeSeat(r = {}) {
 // the group, with one of the two (or the wider lean, financeSeat, says the UK) — the block under the strict one.
 const GROUP_RUN = new Set(["group_treasury", "fx_by_group", "cash_pool"]);
 const clueKinds = (r) => String(r.control_clues || "").split(" ‖ ").filter(Boolean).map((c) => c.split("|")[1]);
-const titleCase = (s) => s.replace(/\b\w+/g, (w) => w[0] + w.slice(1).toLowerCase());
+// a bank's name as it writes it: "HSBC", "NatWest", "Barclays" (the register and the finder store them in capitals)
+const BANK_NAMES = { HSBC: "HSBC", TSB: "TSB", NATWEST: "NatWest", OAKNORTH: "OakNorth", AIB: "AIB" };
+const titleCase = (s) => s.replace(/\b\w+/g, (w) => BANK_NAMES[w.toUpperCase()] || w[0].toUpperCase() + w.slice(1).toLowerCase());
 export function runFromUk(r = {}) {
   const owner = foreignOwner(r);
   const kinds = clueKinds(r);

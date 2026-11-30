@@ -15,7 +15,7 @@ describe("Where finance decisions sit (16 Nov 2026)", () => {
     const own = financeSeat({ ...owned, incumbent_bank: "HSBC UK BANK PLC: all-assets debenture", fx_forwards: "to buy €2m",
       board_line: "3 of 4 directors live in the UK" });
     expect(own.lean).toBe("uk");
-    expect(own.signs.map((x) => x.text).join(" ")).toMatch(/Hsbc.*UK bank/);
+    expect(own.signs.map((x) => x.text).join(" ")).toMatch(/HSBC.*UK bank/);
   });
   it("a UK hub or money run here tips an owned-abroad company to the UK (29 Nov 2026)", () => {
     const hub = financeSeat({ ...owned, regional_role: "European headquarters | Runs group treasury", regional_role_kind: "treasury hub" });
@@ -112,7 +112,7 @@ describe("runFromUk — this week's niche: owned abroad, run from the UK (Zac, 2
     main_bank: "HSBC UK Bank plc", board_line: "2 of 3 directors live in the UK" };
   it("strict: a parent abroad, its own UK bank and a mostly UK board", () => {
     const x = runFromUk(base);
-    expect([x.strict, x.partly, x.bank, x.board, x.owner.country]).toEqual([true, false, "Hsbc", "2 of 3 directors live in the UK", "United States"]);
+    expect([x.strict, x.partly, x.bank, x.board, x.owner.country]).toEqual([true, false, "HSBC", "2 of 3 directors live in the UK", "United States"]);
     expect(runFromUk({ ...base, main_bank: "", incumbent_bank: "Barclays Bank UK PLC" }).bank).toBe("Barclays");
     expect(runFromUk({ ...base, main_bank: "", control_clues: "uk|uk_bankers|Bankers Lloyds Bank plc" }).bank).toBe("UK bankers named in its accounts");
     expect(runFromUk({ ...base, board_line: "1 of 2 directors live in the UK" }).strict).toBe(true);   // half counts

@@ -1968,7 +1968,7 @@ export const stars = (rating) => (rating ? "★".repeat(rating) + "☆".repeat(3
 // key findings that we found in the company, ie the facts say new finance director"): the key findings from its own
 // records, each with where it came from, and a few plain sentences built only from them. Rule-based, no AI; what the
 // records don't say is left out, never guessed. → {text, facts: [{label, text, url}]}
-const priorFx = (r) => (r.fx_gain_loss_prior_gbp === undefined || r.fx_gain_loss_prior_gbp === null || r.fx_gain_loss_prior_gbp === ""
+export const priorFx = (r) => (r.fx_gain_loss_prior_gbp === undefined || r.fx_gain_loss_prior_gbp === null || r.fx_gain_loss_prior_gbp === ""
   || !Number.isFinite(Number(r.fx_gain_loss_prior_gbp)) ? null : Number(r.fx_gain_loss_prior_gbp));
 export function leadBrief(r = {}) {
   const facts = [];
