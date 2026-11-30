@@ -691,7 +691,7 @@ describe("Moments in the lead score", () => {
     expect(blocks[0]).toMatchObject({ key: "focus", label: "This week: owned abroad, run from the UK" });
     expect(blocks[0].note).toMatch(/its own UK bank/);
     expect(blocks.map((b) => [b.key, b.rows.map((r) => r.company_number)])).toEqual([["focus", ["F1", "F2", "F3"]], ["ukdecides", ["P1"]]]);
-    expect(todaysBlocks(rows, {}).find((b) => b.key === "focus").rows.length).toBe(3);   // up to 60 at the usual 20
+    expect(todaysBlocks(rows, {}).find((b) => b.key === "focus").rows.map((r) => r.company_number)).toEqual(["F1", "F2", "F3", "P1"]);   // up to 60: the 3 full matches, topped up with the partly matched
     // as on the page: its lists leave the owned-abroad and "UK"-named companies to their own tabs, so the blocks get every
     // lead as `abroadRows` — the owned-abroad blocks fill, the others still never show one
     const named = lead("N1", 99, { company_name: "ACME UK LIMITED", ...abroad, main_bank: "Lloyds Bank plc", board_line: "2 of 2 directors live in the UK", lead_flags: { newFd: true } });
@@ -733,6 +733,22 @@ describe("Moments in the lead score", () => {
     expect(ukRecruiter({ ...agency, overseas_turnover_share: "30%" })).toBe(false);
     expect(ukRecruiter({ ...agency, turnover_regions: "UK £20m; Europe £5m" })).toBe(false);
     expect(ukRecruiter({ ...agency, turnover_regions: "United Kingdom £40m" })).toBe(true);
+  });
+  it("tops this week's niche up with the best partly-matched leads when the full matches run out (30 Nov 2026)", () => {
+    const lead = (n, score, extra = {}) => ({ company_number: n, company_name: `CO ${n} LIMITED`, lead_score: score, lead_fit: 60,
+      filed_fx_score: 60, turnover_gbp: 40e6, ultimate_parent: "Acme Holdings Inc", ultimate_parent_country: "United States", ...extra });
+    const rows = [lead("S1", 40, { main_bank: "Barclays", board_line: "2 of 2 directors live in the UK" }),
+      lead("P1", 90, { main_bank: "HSBC", board_line: "0 of 2 directors live in the UK" }),
+      lead("P2", 80, { board_line: "3 of 3 directors live in the UK" }),
+      lead("P3", 70, { main_bank: "Lloyds" })];
+    const blocks = todaysBlocks(rows, {}, 1);   // the focus block takes 3: one full match, then the best two partly matched
+    expect(blocks.map((b) => [b.key, b.rows.map((r) => r.company_number)])).toEqual([["focus", ["S1", "P1", "P2"]], ["ukdecides", ["P3"]]]);
+    expect(blocks[0].note).toMatch(/— 1 full matches left, then the best 2 partly matched/);
+    expect(blocks[0].rows.map((r) => cardTrigger(r).key)).toEqual(["focus", "ukdecides", "ukdecides"]);   // each card says which
+    const full = todaysBlocks([...rows, lead("S2", 30, { main_bank: "NatWest", board_line: "1 of 1 directors live in the UK" }),
+      lead("S3", 20, { main_bank: "TSB", board_line: "1 of 1 directors live in the UK" })], {}, 1);
+    expect(full[0].rows.map((r) => r.company_number)).toEqual(["S1", "S2", "S3"]);   // full: no top-up, no extra note
+    expect(full[0].note).not.toMatch(/partly matched/);
   });
   it("says on each card of Today's list what kind of lead it is and the record that makes it one (Zac, 30 Nov 2026)", () => {
     const abroad = { ultimate_parent: "Acme Holdings Inc", ultimate_parent_country: "United States" };

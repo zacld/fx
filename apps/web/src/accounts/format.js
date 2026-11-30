@@ -1001,6 +1001,7 @@ export function todaysBlocks(rows, marks = {}, per = TEST_BLOCKS.per, { abroadRo
   const list = todaysList(rows, marks);
   const abroadList = todaysList(abroadRows, marks, { abroad: true });   // the two owned-abroad blocks read this one
   const used = new Set();
+  let toppedUp = 0;
   const picked = {};
   for (const key of CLAIM_ORDER) {
     const [, , test, size] = TEST_BLOCKS.blocks.find(([k]) => k === key);
@@ -1008,8 +1009,18 @@ export function todaysBlocks(rows, marks = {}, per = TEST_BLOCKS.per, { abroadRo
     const limit = size ? Math.round((size * per) / TEST_BLOCKS.per) : per;
     picked[key] = (ABROAD_BLOCKS.has(key) ? abroadList : list).filter((r) => !used.has(r.company_number) && test(r)).slice(0, limit);
     for (const r of picked[key]) used.add(r.company_number);
+    // this week's niche runs dry as he marks it (30 Nov 2026: 7 full matches left after one day): its empty places go to
+    // the best partly-matched — each card says which it is (cardTrigger) and what's missing
+    if (key === "focus" && picked.focus.length < limit) {
+      const fill = abroadList.filter((r) => !used.has(r.company_number) && runFromUk(r).partly).slice(0, limit - picked.focus.length);
+      toppedUp = fill.length;
+      picked.focus = picked.focus.concat(fill);
+      for (const r of fill) used.add(r.company_number);
+    }
   }
-  return TEST_BLOCKS.blocks.map(([key, label, , , note = ""]) => ({ key, label, note, rows: picked[key] })).filter((b) => b.rows.length);
+  return TEST_BLOCKS.blocks.map(([key, label, , , note = ""]) => ({ key, label, rows: picked[key],
+    note: key === "focus" && toppedUp ? `${note} — ${picked.focus.length - toppedUp} full matches left, then the best ${toppedUp} partly matched (each card says what's missing)` : note }))
+    .filter((b) => b.rows.length);
 }
 // The trigger on each card of Today's list (Zac, 30 Nov 2026: "I want my daily list to say on each card the trigger —
 // say if it's one of these companies"): {key, label, detail, focus} — the kind of lead it is (the block it sits in,
