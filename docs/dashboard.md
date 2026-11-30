@@ -2,6 +2,11 @@
 
 `apps/web/src/accounts/AccountsApp.jsx` and its helpers, behind the Accounts password; the API is `apps/web/api/accounts.mjs`. Plus the /moves page.
 
+- **This week's niche topped up when it runs dry** (30 Nov 2026, night). After one day of marking, 7 of the 139 full
+  matches were left unmarked (the block refills as he marks). Zac: "sounds good". `todaysBlocks`: when the first block
+  has fewer full matches than its 60 places, the rest go to the best partly-matched leads (owned abroad, not run by the
+  group, one of the two signs); the block's note says how many of each, and each card's trigger says which it is and
+  what's missing. The "partly" block below takes the ones after.
 - **Call list: the ones also on Good leads** (30 Nov 2026, evening). Zac: "double check that the ones on the call list
   aren't on good leads, excluding the ones … where I said worth a call". `alsoGoodLeads` in `format.js`: a company on
   the Call list also marked Good lead gets a chip — green "Also a good lead — your note: worth a call" when his note
