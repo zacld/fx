@@ -2,6 +2,11 @@
 
 `apps/web/src/accounts/AccountsApp.jsx` and its helpers, behind the Accounts password; the API is `apps/web/api/accounts.mjs`. Plus the /moves page.
 
+- **Call list: the ones also on Good leads** (30 Nov 2026, evening). Zac: "double check that the ones on the call list
+  aren't on good leads, excluding the ones … where I said worth a call". `alsoGoodLeads` in `format.js`: a company on
+  the Call list also marked Good lead gets a chip — green "Also a good lead — your note: worth a call" when his note
+  says worth a call / a ring / a shot / a touch (`worthCallNote`; "worth a send out" doesn't count), amber "Also on Good
+  leads — a double?" otherwise — a line above the list counts both, and **Also good leads (N)** shows only them.
 - **The trigger on every card of Today's list** (30 Nov 2026). Zac: "I want my daily list to say on each card the
   trigger — say if it's one of these companies". `cardTrigger` in `format.js`, shown under the name (`CardTrigger`): the
   kind of lead (the block it sits in) and the record behind it. This week's niche, highlighted: "This week's niche:
