@@ -544,7 +544,26 @@ FX_LOSS_PRIORITY = 100_000   # an FX loss this big in the filings list: checked 
 # currency work, his Niche search, a lookalike of a lead he marked good, a company new to customs — are checked before
 # the FX filings scan's strong finds: FRESH_LIFT on top of their score puts them first in the priority queue.
 FRESH_LIFT = 100
-FRESH_SOURCES = ("job_advert",)   # discoveries (DISCOVERIES_FILE) by source; the Niche search, lookalikes and customs moments below count too
+FRESH_SOURCES = ("job_advert",)
+# Companies from the LEI register (UK arms of foreign groups, sister companies of the groups Zac rates first) never read
+# before go to the front of the priority queue, up to NEW_FIRST_MAX a night (30 Nov 2026: of 5,656 checked a night 4,900
+# came from the cache and only 100 were new — the LEI finds sat behind companies already read; ~400 reads is under an
+# hour of the run's time budget). The rest of them, and every company read before, keep their usual place.
+NEW_FIRST_SOURCES = ("lei_register",)
+NEW_FIRST_MAX = int(os.environ.get("FINDER_NEW_FIRST", "400"))   # discoveries (DISCOVERIES_FILE) by source; the Niche search, lookalikes and customs moments below count too
+
+
+def new_first(ranked: list, found_via: dict, known, cap: Optional[int] = None) -> tuple[list, int, list]:
+    """(the queue with up to `cap` never-read finds from NEW_FIRST_SOURCES moved to the front in their order, how many
+    such finds weren't read yet, the ones moved) — `known(number)`: read on an earlier run (register_cache.known)."""
+    cap = NEW_FIRST_MAX if cap is None else cap
+    unread = [q for q in ranked if found_via.get(q[1]["company_number"], {}).get("source") in NEW_FIRST_SOURCES
+              and not known(q[1]["company_number"])]
+    front = unread[:cap]
+    if not front:
+        return ranked, len(unread), []
+    moved = {id(q) for q in front}
+    return front + [q for q in ranked if id(q) not in moved], len(unread), front
 
 
 def priority_from_filings(path: str, min_score: int = FILINGS_PRIORITY_MIN_SCORE) -> dict[str, float]:
@@ -1152,6 +1171,10 @@ def run_pipeline(
         # share of the slots; the rest of them wait behind the customs and niche candidates.
         ranked = sorted((q for q in queue if q[1]["company_number"] in priority),
                         key=lambda q: -priority[q[1]["company_number"]])
+        ranked, unread, front = new_first(ranked, FOUND_VIA, register_cache.known)
+        if front:
+            print(f"  LEI register: {unread:,} of its finds not read yet, {len(front):,} first tonight "
+                  f"({sum(1 for q in front if 'sister company' in FOUND_VIA[q[1]['company_number']]['by']):,} sister companies)")
         quota = int(budget * FILINGS_PRIORITY_SHARE) if budget else len(ranked)
         first = {id(q) for q in ranked[:quota]}
         queue = ranked[:quota] + [q for q in queue if id(q) not in first]

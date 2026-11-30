@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIT, ukNamed, industryOf, peBackedOf, outreachPlan, letterAddressee, timelyReason, accountsMoments, fade, movesByCurrency, ownCurrency, setKnownSignals, appointedIso, leadLine, leadScore, nicheTiers, withLeadScores, parseMoney, regionBars, sizePosition, turnoverYears, cognismCsv, cognismRow, ukArmName, cognismCompanyRows, setKnownSites, setKnownGroups, collapseGroups, domainOf, splitName, checklistLine, leadChecklist, reasonsNotToProgress, callToday, companyAndFd, searchBlocked, inCoreBand, searchAllowance, statusLines, filterLosses, hedgingNamed, lossGrew, lossRows, sortLosses, askFor, monthLabel, chCompanyUrl, isGroupFiling, turnoverSearch, filedWhen, filingRow, filterFilings, sortFilings, bankUrl, companyPath, fxFacts, fxGroup, contactClues, contactGroup, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, factUrl, filterRows, fxLine, fxShare, googleFd, hasConfirmedFd, isFinanceDirector, isNew, money, sortRows, toCsv, wallet , lookalike, addedOn, newLead, SIMPLE_COLUMNS, leadSource, reviewLearnings, leadScore, overseasOps, markClass, goodLeadsList, ratingOf, stars, leadBrief, todaysList, whyHere, score100, setScoreScale, recentFxLoss, byRecentLoss, whyGood, leadBrief, fxSizeOf, fxSizeLine, deskSized, fxBigEnough, fxLikelyBig, TODAYS_MARKS, topGoodLeads, topGoodScore, topGoodLine, TOP_GOOD, filedLabel, filedOnIn, leadFacts, likeGoodLeads, modelProfile, modelMatch, todaysBlocks, blockResults, setKnownLei, elsewhere, cardTrigger, ukRecruiter, alsoGoodLeads, worthCallNote, overseasHire } from "./format.js";
+import { FIT, ukNamed, industryOf, peBackedOf, outreachPlan, letterAddressee, timelyReason, accountsMoments, fade, movesByCurrency, ownCurrency, setKnownSignals, appointedIso, leadLine, leadScore, nicheTiers, withLeadScores, parseMoney, regionBars, sizePosition, turnoverYears, cognismCsv, cognismRow, ukArmName, cognismCompanyRows, setKnownSites, setKnownGroups, collapseGroups, domainOf, splitName, checklistLine, leadChecklist, reasonsNotToProgress, callToday, companyAndFd, searchBlocked, inCoreBand, searchAllowance, statusLines, filterLosses, hedgingNamed, lossGrew, lossRows, sortLosses, askFor, monthLabel, chCompanyUrl, isGroupFiling, turnoverSearch, filedWhen, filingRow, filterFilings, sortFilings, bankUrl, companyPath, fxFacts, fxGroup, contactClues, contactGroup, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, factUrl, filterRows, fxLine, fxShare, googleFd, hasConfirmedFd, isFinanceDirector, isNew, money, sortRows, toCsv, wallet , lookalike, addedOn, newLead, SIMPLE_COLUMNS, leadSource, reviewLearnings, leadScore, overseasOps, markClass, goodLeadsList, ratingOf, stars, leadBrief, todaysList, whyHere, score100, setScoreScale, recentFxLoss, byRecentLoss, whyGood, leadBrief, fxSizeOf, fxSizeLine, deskSized, fxBigEnough, fxLikelyBig, TODAYS_MARKS, topGoodLeads, topGoodScore, topGoodLine, TOP_GOOD, filedLabel, filedOnIn, leadFacts, likeGoodLeads, modelProfile, modelMatch, todaysBlocks, blockResults, setKnownLei, elsewhere, cardTrigger, ukRecruiter, alsoGoodLeads, worthCallNote, overseasHire, seedGroups } from "./format.js";
 
 const rows = [
   { rank: 1, section: "Core", company_name: "L.J. FAIRBURN AND SON LIMITED", finance_contact: "Sam Whitfield",
@@ -704,6 +704,19 @@ describe("Moments in the lead score", () => {
     expect(marked[0].rows.map((r) => r.company_number)).toEqual(["F1", "F2", "F3"]);
     const small = todaysBlocks([], {}, 1, { abroadRows: [{ ...named, turnover_gbp: 2e6 }] });
     expect(small.find((b) => b.key === "focus")).toBeUndefined();
+  });
+  it("picks the groups to find sister companies of: his good leads and the run-from-UK matches, owned abroad", () => {
+    const abroad = { ultimate_parent: "Acme Holdings KK", ultimate_parent_country: "Japan" };
+    const rows = [
+      { company_number: "G1", ...abroad },                                                       // marked good
+      { company_number: "S1", ultimate_parent: "Zebra AG", ultimate_parent_country: "Germany", main_bank: "HSBC", board_line: "2 of 2 directors live in the UK" },   // strict, unmarked
+      { company_number: "S2", ultimate_parent: "Yak SA", ultimate_parent_country: "France", main_bank: "Lloyds", board_line: "1 of 1 directors live in the UK" },  // strict, Not a fit
+      { company_number: "O1", ultimate_parent: "Ox Inc", ultimate_parent_country: "United States", main_bank: "Barclays", board_line: "3 of 3 directors live in the UK" }, // strict, open: still counts
+      { company_number: "U1" },                                                                   // UK-owned good lead: its number only
+      { company_number: "N1", ...abroad },                                                       // neither
+    ];
+    const marks = { verdicts: { G1: { verdict: "good" }, U1: { verdict: "good" }, S2: { verdict: "not_fit" } }, checks: { O1: { review: "open" } } };
+    expect(seedGroups(rows, marks)).toEqual({ numbers: ["G1", "O1", "S1", "U1"], names: ["Acme Holdings KK", "Ox Inc", "Zebra AG"], good: 2, strict: 2 });
   });
   it("counts a hiring advert only when it shows the company dealing abroad (Zac, 30 Nov 2026: not a builder)", () => {
     expect(overseasHire({ kind: "hiring", title: "Hiring: Site Builder", detail: "advertised 2026-11-20" })).toBe(false);

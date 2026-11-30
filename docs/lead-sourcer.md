@@ -9,6 +9,20 @@ what's built working, but build nothing more for reading companies' accounts, cu
 New work goes into **finding the right companies and the moment to call them**: new sources of FX-heavy companies
 (uncontacted niches), triggers (new FD, refinancing, expansion abroad, hiring), and getting those to Zac fast.
 
+**More of the best niche: the LEI finds actually read, sister companies first** (30 Nov 2026, night). Zac chose more
+leads like his best ones — owned abroad, run from the UK — after that niche ran dry in a day (7 of 139 full matches left
+unmarked). Two findings and two fixes:
+- *The finder read only 100 new companies a night.* Of the 5,656 it checked on 30 Nov, 4,900 came from the cache, and the
+  run finished in 15 of its 180 minutes — the LEI finds sat behind companies already read. Now (`main.py new_first`,
+  `register_cache.known`) up to `FINDER_NEW_FIRST` (400) LEI finds never read before go to the front of the priority
+  queue each night (about 45 minutes of reading), in the finds' own order; the rest keep their place.
+- *Sister companies.* `apps/web/scripts/seed-groups.mjs` (`format.js seedGroups`) lists the companies he marked good
+  and the ones passing the strict run-from-UK test unless he marked them not for us (an open lead counts — the group is
+  still the right kind), with their owners abroad; `tools/gleif_owners.py --seeds` puts the untracked UK companies of
+  the same groups first in the LEI finds — matched by the parent's LEI, or by the owner's name (`gleif.group_key`: the
+  name without "Holdings", "Group", "K.K." …; under 4 letters matches nothing) — at score 60, found via "LEI register:
+  sister company of a lead you rate — UK arm of X (country)". The logs print counts only.
+
 **UK arms of foreign groups from the LEI register** (29 Nov 2026, a new source: Zac — "the key is that they are owned
 by a company abroad but the decisions are made in the UK"). A company needs an LEI to trade FX forwards or other
 derivatives, so `tools/gleif_owners.py --finds` (in the ranking run, one read of GLEIF's free daily files) also lists

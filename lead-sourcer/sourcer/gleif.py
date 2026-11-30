@@ -14,6 +14,7 @@ Column names are matched by their ending (the files use dotted names, e.g. "Enti
 from __future__ import annotations
 
 import csv
+import functools
 import io
 import json
 import os
@@ -22,6 +23,8 @@ import time
 import urllib.request
 import zipfile
 from typing import Iterator, Optional
+
+from sourcer import matching
 
 HEADERS = {"User-Agent": "fx-lead-sourcer (open-data reader)"}
 
@@ -139,10 +142,27 @@ def owners(paths: dict, tracked: set[str]) -> dict:
 FINDS_MAX = 3000
 
 
-def owners_and_finds(paths: dict, tracked: set[str], finds_max: int = 0) -> tuple[dict, list[dict]]:
+# A foreign group's name as a key to match on (30 Nov 2026, sister companies): its normalised name without the words
+# every group name carries — "Acme Holdings K.K." and "ACME HOLDINGS KK" both "ACME"; under 4 letters matches nothing.
+_GROUP_WORDS = {"HOLDING", "HOLDINGS", "GROUP", "CORPORATION", "CORP", "INC", "INCORPORATED", "AG", "GMBH", "SA", "SPA",
+                "SRL", "SAS", "BV", "NV", "KK", "AB", "AS", "ASA", "OY", "OYJ", "CO", "COMPANY", "LTD", "LIMITED", "PLC",
+                "LLC", "LP", "SE", "KG", "PTY", "PTE", "BHD", "SDN", "INTERNATIONAL", "GLOBAL", "THE", "AND"}
+
+
+@functools.lru_cache(maxsize=200_000)
+def group_key(name: str) -> str:
+    words = [w for w in matching.normalise_name(name or "").split() if w not in _GROUP_WORDS and len(w) > 1]
+    key = " ".join(words)
+    return key if len(key.replace(" ", "")) >= 4 else ""
+
+
+def owners_and_finds(paths: dict, tracked: set[str], finds_max: int = 0, seeds: Optional[dict] = None) -> tuple[dict, list[dict]]:
     """(owners of the tracked companies — see owners(); up to finds_max untracked Companies House companies with an
     active LEI whose ultimate, else direct, parent is registered outside the UK: [{company_number, company_name, lei,
-    lei_status, parent, parent_country}], current LEIs first) — one read of the three files."""
+    lei_status, parent, parent_country, sibling}], sister companies first, then current LEIs) — one read of the three
+    files. `seeds` ({numbers, names}): the groups to find sister companies of (Zac, 30 Nov 2026: more companies like his
+    good leads owned abroad and run from the UK) — the parents of the tracked companies `numbers` (their LEIs), and the
+    foreign owners `names` (by group_key)."""
     # pass 1 — relationships (small): child LEI → {direct, ultimate} parent LEI
     rel: dict[str, dict] = {}
     for row in _table(paths["rr"], {"child": ("StartNode.NodeID",), "parent": ("EndNode.NodeID",),
@@ -191,13 +211,22 @@ def owners_and_finds(paths: dict, tracked: set[str], finds_max: int = 0) -> tupl
         out[number] = {"lei": lei, "direct": d[0], "direct_country": country_name(d[1]), "ultimate": u[0],
                        "ultimate_country": country_name(u[1]), "uk": (u[1] or d[1] or "GB").upper() in UK_CODES if (u[0] or d[0]) else None,
                        "exception": why.get(lei, "")}
+    seeds = seeds or {}
+    seed_leis: set[str] = set()
+    for number in seeds.get("numbers") or []:
+        r = rel.get(lei_of.get(number, ""), {})
+        seed_leis |= {x for x in (r.get("ultimate"), r.get("direct")) if x}
+    seed_keys = {k for k in (group_key(n) for n in seeds.get("names") or []) if k}
     finds = []
     for c in children:
         r = rel[c["lei"]]
         name, country = entity.get(r.get("ultimate") or r.get("direct", ""), ("", ""))
         if name and country and country.upper() not in UK_CODES:
-            finds.append({**c, "parent": name, "parent_country": country_name(country)})
-    finds.sort(key=lambda f: (f["lei_status"] != "ISSUED", f["company_name"]))
+            parents_here = [x for x in (r.get("ultimate"), r.get("direct")) if x]
+            sibling = bool(set(parents_here) & seed_leis) or any(
+                group_key(entity.get(x, ("", ""))[0]) in seed_keys for x in parents_here if group_key(entity.get(x, ("", ""))[0]))
+            finds.append({**c, "parent": name, "parent_country": country_name(country), "sibling": sibling})
+    finds.sort(key=lambda f: (not f["sibling"], f["lei_status"] != "ISSUED", f["company_name"]))
     return out, finds[:finds_max]
 
 
@@ -205,10 +234,12 @@ def discoveries(finds: list[dict], today: str) -> dict:
     """The finder's discoveries file (main.py LEI_FINDS_FILE): each find as a row it checks, with how it was found."""
     return {"made_at": today, "rows": [{
         "company_number": f["company_number"], "company_name": f["company_name"], "discovered": today,
-        "discovered_by": f"LEI register: UK arm of {f['parent']} ({f['parent_country']})"
+        "discovered_by": ("LEI register: sister company of a lead you rate — " if f.get("sibling") else "LEI register: ")
+                         + f"UK arm of {f['parent']} ({f['parent_country']})"
                          + ("" if f["lei_status"] == "ISSUED" else f" — LEI {f['lei_status'].lower() or 'not current'}"),
         "source": "lei_register", "source_url": f"https://search.gleif.org/#/record/{f['lei']}",
-        "filed_fx_score": 50 if f["lei_status"] == "ISSUED" else 45} for f in finds]}
+        # a sister company of a group he rates first (the finder reads unread LEI finds in this order, main.py)
+        "filed_fx_score": 60 if f.get("sibling") else 50 if f["lei_status"] == "ISSUED" else 45} for f in finds]}
 
 
 def save(out: dict, path: str) -> None:

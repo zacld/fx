@@ -42,6 +42,11 @@ def load(number: str, made_up_to: str = "", days: Optional[float] = None) -> Opt
     return entry if entry.get("made_up_to", "") == (made_up_to or "") else None
 
 
+def known(number: str) -> bool:
+    """Read on any earlier run (an entry of any age or accounts date) — the finder's "never read yet" test."""
+    return CACHE_DAYS > 0 and bool(number) and os.path.exists(_path(number))
+
+
 def store(number: str, made_up_to: str, entry: dict) -> None:
     if CACHE_DAYS <= 0 or not number:
         return

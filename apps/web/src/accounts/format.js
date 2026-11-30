@@ -1069,6 +1069,26 @@ export function alsoGoodLeads(lists = {}, verdicts = {}, notes = {}, which = "ca
   }
   return out;
 }
+// The foreign groups to find sister companies of (30 Nov 2026, scripts/seed-groups.mjs → tools/gleif_owners.py --seeds):
+// the companies he marked good, and the ones passing this week's strict test unless he marked them not for us (an open
+// lead counts — the group is still the right kind). {numbers, names (their owners abroad), good, strict (beyond good)}.
+export function seedGroups(rows = [], marks = {}) {
+  const numbers = new Set(), names = new Set();
+  let good = 0, strict = 0;
+  for (const r of rows) {
+    const n = r.company_number;
+    if (!n) continue;
+    const mark = markClass(n, marks);
+    const isGood = mark === "good";
+    const isStrict = mark !== "bad" && runFromUk(r).strict;
+    if (!isGood && !isStrict) continue;
+    if (isGood) good += 1; else strict += 1;
+    numbers.add(n);
+    const owner = foreignOwner(r);
+    if (owner?.name) names.add(owner.name);
+  }
+  return { numbers: [...numbers].sort(), names: [...names].sort(), good, strict };
+}
 // How his marks went on each block's kind of lead, marked on or after `since` (YYYY-MM-DD; "" for all time): {key,
 // label, marked, good, taken, bad, neutral, rate} — rate the share of the judged (skips aside) that were new prospects.
 export function blockResults(rows, { checks = {}, verdicts = {}, lists = {} } = {}, since = "") {
