@@ -103,7 +103,17 @@ jobs:
           # the same clean-up as scripts/store.mjs: a pasted secret's stray spaces / line breaks don't count
           export CLOUDFLARE_API_TOKEN="$(printf '%s' "$CLOUDFLARE_API_TOKEN" | tr -d '[:space:]')"
           export CLOUDFLARE_ACCOUNT_ID="$(printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | tr -d '[:space:]' | tr 'A-F' 'a-f')"
-          npx --yes wrangler@4 pages deploy dist --project-name "${{ steps.cf.outputs.project }}" --branch main --commit-dirty=true
+          # Cloudflare sometimes refuses a publish with a passing "Unknown internal error" (1 Dec 2026: the search box's
+          # deploy failed on it, the code fine): up to three tries, 20 seconds apart, before the step fails
+          ok=0
+          for attempt in 1 2 3; do
+            if npx --yes wrangler@4 pages deploy dist --project-name "${{ steps.cf.outputs.project }}" --branch main --commit-dirty=true; then
+              ok=1; break
+            fi
+            echo "Deploy attempt $attempt didn't go through on Cloudflare's side — trying again in 20 seconds"
+            sleep 20
+          done
+          [ "$ok" = 1 ] || { echo "Deploy failed three times"; exit 1; }
           echo "Dashboard: ${{ steps.cf.outputs.url }} (Accounts: ${{ steps.cf.outputs.url }}/accounts)" | tee -a "$GITHUB_STEP_SUMMARY"
 
       # The clock (apps/web/clock/worker.mjs): a Cloudflare Cron Trigger that starts the data jobs on time — GitHub's own
