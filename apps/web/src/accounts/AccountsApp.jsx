@@ -1,7 +1,7 @@
 import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { FILINGS_SECTION, learningRows } from "./ranking.js";
 import { callSheet } from "./callsheet.js";
-import { alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, whyHere, RATINGS, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
+import { searchLeads, markLabel, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, whyHere, RATINGS, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
 import { pitchFor, pitchLine } from "./pitch.js";
 import { crmDetail, crmNote } from "./crm.js";
 import { TEMPLATES, fillTemplate, stepTemplate } from "./templates.js";
@@ -544,6 +544,7 @@ function Accounts({ data, password }) {
       </>}
 
       <div className="controls">
+        <LeadSearch rows={allRows} notes={notes} marks={{ contacted, checks, verdicts, lists }} onOpen={openCompany} />
         <nav className="sections" aria-label="Sections">
           {TAB_SECTIONS.map(([k, label]) => (
             <button key={k} aria-pressed={tabSection === k} className={`section-btn${tabSection === k ? " on" : ""}`} onClick={() => pickSection(k)}>{label}</button>
@@ -2283,6 +2284,35 @@ function FitTiming({ mode, rows, onOpen, onContact, onEmail, links }) {
 
 // Every factor in a lead's score as a chip (format.js leadFacts): blue for a reason to call now, grey for the right
 // company, red for one counting against it — each with its points, the full reason on hover.
+// Search every lead from any tab (Zac, 1 Dec 2026: "a search function on the dash where I can search for specific
+// leads"): name, number, contact, niche, bank, owner, postcode or his note (format.js searchLeads); each result with its
+// score and how he has marked it; Enter or a click opens the company, Escape clears.
+function LeadSearch({ rows, notes, marks, onOpen }) {
+  const [q, setQ] = useState("");
+  const found = useMemo(() => searchLeads(rows, q, { notes }), [rows, q, notes]);
+  const open = (n) => { setQ(""); onOpen(n); };
+  return (
+    <div className="lead-search">
+      <input type="search" className="input lead-search-input" value={q} onChange={(e) => setQ(e.target.value)}
+             placeholder="Find a lead — company name, number, FD, niche, bank, postcode…" aria-label="Find a lead"
+             onKeyDown={(e) => { if (e.key === "Enter" && found[0]) open(found[0].company_number); if (e.key === "Escape") setQ(""); }} />
+      {q.trim().length >= 2 && (
+        <ul className="lead-search-results" role="listbox" aria-label="Leads found">
+          {found.map((r) => (
+            <li key={r.company_number} role="option" aria-selected="false">
+              <button className="lead-search-hit" onClick={() => open(r.company_number)}>
+                <span className="lsh-name">{r.company_name}</span>
+                <span className="lsh-meta">{[r.company_number, industryOf(r), r.turnover_gbp ? money(r.turnover_gbp) : "",
+                  r.lead_score !== undefined ? `score ${score100(r.lead_score)}` : ""].filter(Boolean).join(" · ")}</span>
+                <span className={`lsh-mark${markLabel(r.company_number, marks) === "Not marked" ? "" : " marked"}`}>{markLabel(r.company_number, marks)}</span>
+              </button>
+            </li>))}
+          {!found.length && <li className="lsh-none">No lead matches “{q.trim()}” — it may not be on any list yet.</li>}
+        </ul>)}
+    </div>
+  );
+}
+
 // The card's trigger line (format.js cardTrigger): what kind of lead it is and the record that makes it one.
 function CardTrigger({ r }) {
   const t = cardTrigger(r);
@@ -4363,7 +4393,7 @@ body .daily-row:hover{background:#fafaf8}
 .fact-chip b{font-weight:700;font-size:11px;color:#6f6e69}
 .daily-mode{margin:6px 0 10px;align-self:flex-start}.block-results .seg{display:inline-flex}.block-results{margin:0 0 14px}.block-results>summary{cursor:pointer;font-weight:700;margin-bottom:8px}
 .block-table{margin:8px 0}.block-table td,.block-table th{padding:6px 10px;text-align:right}.block-table td:first-child,.block-table th:first-child{text-align:left}
-.daily-block{margin:16px 0 6px}.block-h{font:700 15px 'Inter',sans-serif;margin:0 0 6px;color:var(--text)}.block-note{margin:-2px 0 8px;font-size:12.5px}.call-sheet{margin:8px 0 6px;padding:10px 12px 10px 28px;background:#f6f6f4;border-radius:6px;font-size:13.5px;line-height:1.5}.call-sheet li{margin:2px 0}.call-sheet b{color:var(--text)}.chip-keep{background:#e6f4ea;color:#137333}.chip-double{background:#fef3c7;color:#a87b00;font-weight:600}.daily-trigger{display:block;margin:3px 0 2px;font-size:13px;color:var(--text-2);line-height:1.4}.daily-trigger b{color:var(--text)}.trigger-focus{background:#e8f0fe;border-left:3px solid #1a5fb4;padding:4px 8px;border-radius:4px}.trigger-focus b{color:#174ea6}
+.daily-block{margin:16px 0 6px}.block-h{font:700 15px 'Inter',sans-serif;margin:0 0 6px;color:var(--text)}.block-note{margin:-2px 0 8px;font-size:12.5px}.lead-search{position:relative;margin:0 0 10px}.lead-search-input{width:100%;box-sizing:border-box;font-size:15px;padding:9px 12px}.lead-search-results{position:absolute;z-index:30;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);max-height:60vh;overflow:auto}.lead-search-hit{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:left;background:none;border:0;padding:8px 10px;border-radius:6px;cursor:pointer;color:var(--text)}.lead-search-hit:hover,.lead-search-hit:focus{background:#f3f3f1;outline:none}.lsh-name{font-weight:600}.lsh-meta{grid-column:1;color:var(--muted);font-size:12.5px}.lsh-mark{grid-column:2;grid-row:1 / span 2;align-self:center;font-size:12px;color:var(--muted);white-space:nowrap}.lsh-mark.marked{color:#137333;font-weight:600}.lsh-none{padding:10px;color:var(--muted);font-size:13px}@media(max-width:560px){.lead-search-hit{grid-template-columns:1fr}.lsh-mark{grid-column:1;grid-row:auto}}.call-sheet{margin:8px 0 6px;padding:10px 12px 10px 28px;background:#f6f6f4;border-radius:6px;font-size:13.5px;line-height:1.5}.call-sheet li{margin:2px 0}.call-sheet b{color:var(--text)}.chip-keep{background:#e6f4ea;color:#137333}.chip-double{background:#fef3c7;color:#a87b00;font-weight:600}.daily-trigger{display:block;margin:3px 0 2px;font-size:13px;color:var(--text-2);line-height:1.4}.daily-trigger b{color:var(--text)}.trigger-focus{background:#e8f0fe;border-left:3px solid #1a5fb4;padding:4px 8px;border-radius:4px}.trigger-focus b{color:#174ea6}
 .fact-now{background:#e8f0fe;border-color:#aecbfa;color:#174ea6}.fact-now b{color:#174ea6}
 .fact-minus{background:#fce8e6;border-color:#f6aea9;color:#a50e0e}.fact-minus b{color:#a50e0e}
 body .co{color:var(--text)}body a.co:hover{color:var(--accent)}

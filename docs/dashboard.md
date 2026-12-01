@@ -2,6 +2,13 @@
 
 `apps/web/src/accounts/AccountsApp.jsx` and its helpers, behind the Accounts password; the API is `apps/web/api/accounts.mjs`. Plus the /moves page.
 
+- **Find a lead from any tab** (1 Dec 2026). Zac: "add a search function on the dash where I can search for specific
+  leads". A box above the six tabs (`LeadSearch`; `format.js searchLeads`) searches every lead — the Accounts list, FX
+  filings, owned abroad, "UK" in the name — by company number (with or without the leading zero), name (starting with
+  it first, then containing it, then every word in any order), then the finance contact, niche, bank, owner, postcode or
+  his own note; up to 12, best match then lead score. Each result shows its number, type of company, turnover, score
+  and how he has marked it (`markLabel`: "Good lead ★★☆ · Call list", "Open lead", "Not marked" …); a click or Enter
+  opens the company page, Escape clears.
 - **A call sheet on every Call list card** (1 Dec 2026). Zac: "on the call list I want some bullet points I can read
   while / before I call — what type of company, FX exposure, key why we are calling, etc.". `callsheet.js callSheet`,
   in place of the one-line Pitch: **The company** (what it does, turnover and growth, who owns it, its niche), **Why

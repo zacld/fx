@@ -1069,6 +1069,49 @@ export function alsoGoodLeads(lists = {}, verdicts = {}, notes = {}, which = "ca
   }
   return out;
 }
+// Find a lead from anywhere on the page (Zac, 1 Dec 2026: "a search function on the dash where I can search for
+// specific leads"): every lead — the Accounts list, FX filings, owned abroad, "UK" in the name — by its number (with or
+// without the leading zero), its name (starting with the words first), then its finance contact, niche, bank, owner,
+// postcode or his own note. Best match first, then the lead score; up to `max`.
+export function searchLeads(rows = [], query = "", { notes = {}, max = 12 } = {}) {
+  const q = String(query || "").trim().toUpperCase().replace(/\s+/g, " ");
+  if (q.length < 2) return [];
+  const compact = q.replace(/\s/g, "");
+  const number = /^[A-Z]{0,2}\d{3,8}$/.test(compact) ? compact : "";
+  const words = q.replace(/[^A-Z0-9& ]/g, " ").split(" ").filter(Boolean);
+  const hits = [];
+  for (const r of rows) {
+    if (!r?.company_number || r.dropped) continue;
+    const n = String(r.company_number).toUpperCase();
+    const name = String(r.company_name || "").toUpperCase();
+    let score = 0;
+    if (number && (n === number || n === number.padStart(8, "0") || n.replace(/^0+/, "") === number.replace(/^0+/, ""))) score = 100;
+    else if (number && n.includes(number)) score = 50;
+    else if (name.startsWith(q)) score = 90;
+    else if (name.includes(q)) score = 70;
+    else if (words.length && words.every((w) => name.includes(w))) score = 60;
+    else {
+      const other = [r.finance_contact, r.fx_niche, r.main_bank, r.incumbent_bank, r.ultimate_parent, r.owners, r.postcode,
+        notes[r.company_number]?.text].filter(Boolean).join(" | ").toUpperCase();
+      if (other.includes(q)) score = 40;
+    }
+    if (score) hits.push({ r, score });
+  }
+  const seen = new Set();
+  return hits.sort((a, b) => b.score - a.score || (b.r.lead_score || 0) - (a.r.lead_score || 0))
+    .filter(({ r }) => (seen.has(r.company_number) ? false : seen.add(r.company_number)))
+    .slice(0, max).map(({ r }) => r);
+}
+// How he has marked a lead, in his words: "Good lead ★★ · Call list", "Open lead", "Not marked" …
+const REVIEW_LABEL = { open: "Open lead", mine: "Added to mine", abroad: "Owned abroad", skip: "Skipped (no FD)", research: "Research harder" };
+const LIST_LABEL = { call: "Call list", email: "Email list", post: "Mail list" };
+export function markLabel(n, { contacted = {}, checks = {}, verdicts = {}, lists = {} } = {}) {
+  const v = verdicts[n];
+  const bits = [contacted[n] ? "Contacted" : "",
+    v?.verdict === "good" ? `Good lead${ratingOf(verdicts, n) ? ` ${stars(ratingOf(verdicts, n))}` : ""}` : v?.verdict === "not_fit" ? `Not a fit${v.reason ? ` (${v.reason})` : ""}` : "",
+    REVIEW_LABEL[checks[n]?.review] || "", LIST_LABEL[lists[n]?.list] || ""].filter(Boolean);
+  return bits.length ? bits.join(" · ") : "Not marked";
+}
 // The foreign groups to find sister companies of (30 Nov 2026, scripts/seed-groups.mjs → tools/gleif_owners.py --seeds):
 // the companies he marked good, and the ones passing this week's strict test unless he marked them not for us (an open
 // lead counts — the group is still the right kind). {numbers, names (their owners abroad), good, strict (beyond good)}.
