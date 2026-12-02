@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CEDAR_COLUMNS, DEFAULT_MESSAGE, SENDOUT, addWeeks, addressFlags, handWeek, matchSent, cedarRow, companyLabel, fillMessage, inBatches, sendoutLive, sendoutPick, sendoutWeek, splitAddress, teamName } from "./sendout.js";
+import { CEDAR_COLUMNS, DEFAULT_MESSAGE, SENDOUT, addWeeks, addressFlags, handWeek, matchSent, sendoutBatch, cedarRow, companyLabel, fillMessage, inBatches, sendoutLive, sendoutPick, sendoutWeek, splitAddress, teamName } from "./sendout.js";
 import { setKnownGroups } from "./format.js";
 
 describe("The send-out week: from Wednesday 18:00 UK time", () => {
@@ -131,6 +131,15 @@ describe("A send-out done by hand (2 Dec 2026)", () => {
     const got = matchSent("Harbour Textiles Ltd\n07654321\nNobody Here Ltd", rows);
     expect(got.rows.map((r) => r.company_number)).toEqual(["03333333", "07654321"]);
     expect(got.unmatched).toEqual(["Nobody Here Ltd"]);
+  });
+  it("reads an ampersand and 'and' as the same in run-together text", () => {
+    const got = matchSent("SamWhitfieldSMITH AND JONES TRADING LIMITED1 High St", [{ company_number: "05555555", company_name: "SMITH & JONES TRADING LIMITED" }]);
+    expect(got.rows.map((r) => r.company_number)).toEqual(["05555555"]);
+  });
+  it("keeps hand-sent gifts apart from the picked batch, never picked again; an older by-hand batch reads the same", () => {
+    expect(sendoutBatch({ week: "2026-11-25", companies: ["01"], sent_at: "x", by_hand: true })).toEqual({ week: "2026-11-25", companies: [], hand: ["01"] });
+    expect(inBatches([{ week: "2026-11-25", companies: [], hand: ["01"] }]).has("01")).toBe(true);
+    expect(handWeek([{ week: "2026-12-09", companies: [], hand: ["01"] }], "2026-12-09")).toBe("2026-12-02");
   });
   it("files it under this week until this week's batch is picked, else last week", () => {
     expect(addWeeks("2026-12-02", -1)).toBe("2026-11-25");

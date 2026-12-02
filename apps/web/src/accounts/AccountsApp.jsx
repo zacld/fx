@@ -10,7 +10,7 @@ import { TEMPLATES, fillTemplate, stepTemplate } from "./templates.js";
 import { GRID_COLUMNS, ROLES, SEQUENCE, callScript, gridCells, nextStep, plan, sequenceRank, todayQueue } from "./sequence.js";
 import { firstName } from "./email.js";
 import { columnsFor, downloadSheet } from "./xlsx.js";
-import { CEDAR_COLUMNS, DEFAULT_MESSAGE, SENDOUT, addWeeks, addressFlags, cedarRow, companyLabel, handWeek, matchSent, sendoutLive, sendoutPick, sendoutWeek, splitAddress } from "./sendout.js";
+import { CEDAR_COLUMNS, DEFAULT_MESSAGE, SENDOUT, addWeeks, addressFlags, cedarRow, companyLabel, handWeek, matchSent, sendoutBatch, sendoutLive, sendoutPick, sendoutWeek, splitAddress } from "./sendout.js";
 import { emailDraft } from "./email.js";
 import { VERDICT_REASONS, applyEmail } from "../../api/accounts.mjs";
 import { CHANNELS, RESPONSES, STATES, applyContact, followUp, sortFollowUps, touchesOf } from "./followups.js";
@@ -3035,7 +3035,7 @@ function SendOut({ rows, contacted, checks, verdicts, lists, password, sharedOf 
   useEffect(() => {
     let live = true;
     fetch(`${API}?view=sendout`, { headers: auth, cache: "no-store" }).then((res) => (res.ok ? res.json() : null))
-      .then((body) => { if (live) setBatches(body?.batches || []); }).catch(() => { if (live) setError("Couldn't load the send-out — try again."); });
+      .then((body) => { if (live) setBatches((body?.batches || []).map(sendoutBatch)); }).catch(() => { if (live) setError("Couldn't load the send-out — try again."); });
     return () => { live = false; };
   }, [password]);   // eslint-disable-line react-hooks/exhaustive-deps
   const post = async (body) => {
@@ -3043,8 +3043,9 @@ function SendOut({ rows, contacted, checks, verdicts, lists, password, sharedOf 
     const res = await fetch(API, { method: "POST", headers: { ...auth, "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
     const got = res && (await res.json().catch(() => null));
     if (!res?.ok) { setError(got?.error || "Couldn't save — try again."); return null; }
-    setBatches(got.batches);
-    return got.batches;
+    const next = (got.batches || []).map(sendoutBatch);
+    setBatches(next);
+    return next;
   };
   const marks = useMemo(() => ({ checks, verdicts, lists }), [checks, verdicts, lists]);
   const byNumber = useMemo(() => new Map(rows.map((r) => [r.company_number, r])), [rows]);
@@ -3053,7 +3054,7 @@ function SendOut({ rows, contacted, checks, verdicts, lists, password, sharedOf 
   // freeze this week's batch the first time the tab opens after Wednesday 18:00 (once every lead has loaded)
   const freezing = useRef(false);
   useEffect(() => {
-    if (!live || !batches || !ready || freezing.current || batches.some((b) => b.week === week)) return;
+    if (!live || !batches || !ready || freezing.current || batches.some((b) => b.week === week && b.companies.length)) return;
     const companies = sendoutPick(rows, marks, { contacted, batches });
     if (!companies.length) return;
     freezing.current = true;
@@ -3080,14 +3081,16 @@ function SendOut({ rows, contacted, checks, verdicts, lists, password, sharedOf 
   const saveHand = async () => {
     const add = handFound.rows.map((r) => r.company_number);
     let all = await post({ sendout_add: { week: handTo, companies: add } });
-    let out = 0;
+    if (!all) return;   // the error shows; the pasted text stays for another try
+    let out = 0, stuck = 0;
     for (const n of add) {
-      const b = all && handTo !== week && all.find((x) => x.week === week && !x.sent_at && x.companies.includes(n));
+      const b = all.find((x) => x.week === week && !x.sent_at && x.companies.includes(n));
       if (!b) continue;
-      all = (await swapIn(all, b, n)) || all;
-      out += 1;
+      const next = await swapIn(all, b, n);
+      if (next) { all = next; out += 1; } else stuck += 1;
     }
-    setHand({ text: "", week: "", note: `${add.length} saved to the week of ${weekLabel(handTo)}${out ? ` · ${out} taken out of this week's and replaced` : ""}.` });
+    setHand({ text: "", week: "", note: `${add.length} saved as sent by hand in the week of ${weekLabel(handTo)}`
+      + `${out ? ` · ${out} taken out of this week's and replaced` : ""}${stuck ? ` · ${stuck} still in this week's — use Swap` : ""}.` });
   };
   const exportSheet = () => downloadSheet(batch.companies.map((n) => cedarRow(byNumber.get(n) || { company_name: `Company ${n}` }, opts(n))),
     columnsFor(CEDAR_COLUMNS.map(([k]) => k), Object.fromEntries(CEDAR_COLUMNS)), `cedar-send-out-${batch.week}.xlsx`, "Send out");
@@ -3097,11 +3100,11 @@ function SendOut({ rows, contacted, checks, verdicts, lists, password, sharedOf 
       <div className="daily-head">
         <span className="muted">Every Wednesday from 6pm: {SENDOUT.n} of your good leads for the gift send-out, best first, with their registered office in the Cedar sheet's
           columns. Add each contact's name once you've found them in Cognism — the names stay in this browser tab only, never saved to the site.</span>
-        {batch && <button className="btn-sm export" onClick={exportSheet}>Cedar sheet (Excel){named ? ` · ${named} named` : ""}</button>}
+        {batch?.companies.length > 0 && <button className="btn-sm export" onClick={exportSheet}>Cedar sheet (Excel){named ? ` · ${named} named` : ""}</button>}
       </div>
       {(batches || []).length > 1 && (
         <label className="sendout-week">Week of <select className="input" value={current} onChange={(e) => setShown(e.target.value === week ? "" : e.target.value)}>
-          {batches.map((b) => <option key={b.week} value={b.week}>{weekLabel(b.week)}{b.week === week ? " (this week)" : b.week === addWeeks(week, -1) ? " (last week)" : ""}{b.by_hand ? " · sent by hand" : b.sent_at ? " · sent" : ""}</option>)}
+          {batches.map((b) => <option key={b.week} value={b.week}>{weekLabel(b.week)}{b.week === week ? " (this week)" : b.week === addWeeks(week, -1) ? " (last week)" : ""}{!b.companies.length && b.hand?.length ? " · sent by hand" : b.sent_at ? " · sent" : ""}</option>)}
         </select></label>)}
       <details className="sendout-settings">
         <summary>Your details on the sheet{settings.owner ? `: ${settings.owner}` : " — add them once"}</summary>
@@ -3128,7 +3131,7 @@ function SendOut({ rows, contacted, checks, verdicts, lists, password, sharedOf 
       </details>
       {error && <div className="save-error" role="alert">{error}</div>}
       {!batches ? <p className="empty">Loading…</p>
-        : !batch && !live ? <>
+        : !batch?.companies.length && !live ? <>
           <p className="sendout-status"><b>First pick: Wednesday {weekLabel(SENDOUT.firstWeek)}, from 6pm.</b>
             {ready ? ` A preview of the ${preview.length} it would pick now — nothing is saved until then.` : " Loading your good leads…"}</p>
           <ol className="daily-rows">
@@ -3139,7 +3142,7 @@ function SendOut({ rows, contacted, checks, verdicts, lists, password, sharedOf 
               </li>))}
           </ol>
         </>
-        : !batch ? <p className="empty">{ready ? "No good leads left to send — mark more leads good on Today's list." : `Picking this week's ${SENDOUT.n}…`}</p> : <>
+        : !batch?.companies.length ? <p className="empty">{ready ? "No good leads left to send — mark more leads good on Today's list." : `Picking this week's ${SENDOUT.n}…`}</p> : <>
           <p className="sendout-status">
             <b>{batch.companies.length} companies</b> · picked {weekLabel(String(batch.picked_at).slice(0, 10))}
             {batch.sent_at ? <> · gifts sent {weekLabel(String(batch.sent_at).slice(0, 10))}</> : null}
@@ -3169,6 +3172,10 @@ function SendOut({ rows, contacted, checks, verdicts, lists, password, sharedOf 
             })}
           </ol>
         </>}
+      {batch?.hand?.length > 0 && <div className="sendout-hand-list">
+        <p className="sendout-status"><b>Sent by hand: {batch.hand.length}</b> · never picked again</p>
+        <ul className="muted">{batch.hand.map((n) => <li key={n}>{byNumber.get(n)?.company_name || `Company ${n}`}</li>)}</ul>
+      </div>}
     </div>
   );
 }

@@ -36,14 +36,14 @@ export function sendoutWeek(now = new Date(), { day = SENDOUT.day, hour = SENDOU
 // live week, or before Wednesday 6pm), else the week before.
 export const addWeeks = (week, n) => new Date(Date.parse(`${week}T12:00:00Z`) + n * 7 * 864e5).toISOString().slice(0, 10);
 export function handWeek(batches = [], week = sendoutWeek(), rules = SENDOUT) {
-  return !sendoutLive(week, rules) && !batches.some((b) => b.week === week) ? week : addWeeks(week, -1);
+  return !sendoutLive(week, rules) && !batches.some((b) => b.week === week && b.companies?.length) ? week : addWeeks(week, -1);
 }
 
 // The companies in a pasted send-out — names or numbers a line, cells from the Cedar sheet, or the sheet copied as
 // one run of text with nothing between the cells ("…0118 000 0000SamWhitfieldACME TRADING LIMITED4 Mill Lane…"):
 // what the usual matcher misses is searched for every listed company's full name (two words or more, the longest
 // first, so "ACME TRADING LTD" isn't read as "TRADING LTD").
-const fullName = (s) => String(s || "").toUpperCase().replace(/PUBLIC LIMITED COMPANY/g, "PLC").replace(/LIMITED/g, "LTD")
+const fullName = (s) => String(s || "").toUpperCase().replace(/&/g, " AND ").replace(/PUBLIC LIMITED COMPANY/g, "PLC").replace(/LIMITED/g, "LTD")
   .replace(/[^A-Z0-9&]+/g, " ").trim();
 export function matchSent(text = "", rows = []) {
   const { matched, unmatched } = matchCompanies(text, rows);
@@ -67,10 +67,16 @@ export function matchSent(text = "", rows = []) {
   return { rows: [...found.values()], unmatched: left };
 }
 
+// A stored batch in today's shape: gifts sent by hand in `hand`, apart from the picked `companies` (one saved by hand
+// before that — {by_hand: true, companies} — reads as all hand-sent). Same as api/accounts.mjs's sendoutBatch.
+export const sendoutBatch = (b = {}) => (b.by_hand
+  ? (({ by_hand, sent_at, companies, ...rest }) => ({ ...rest, companies: [], hand: [...new Set([...(rest.hand || []), ...(companies || [])])] }))(b)
+  : { ...b, companies: b.companies || [] });
+
 // Every company that's been in a batch (picked, or swapped out by Zac): never picked again.
 export function inBatches(batches = []) {
   const seen = new Set();
-  for (const b of batches) for (const n of [...(b.companies || []), ...(b.skipped || [])]) seen.add(n);
+  for (const b of batches) for (const n of [...(b.companies || []), ...(b.skipped || []), ...(b.hand || [])]) seen.add(n);
   return seen;
 }
 
