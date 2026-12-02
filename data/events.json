@@ -10067,16 +10067,13 @@
   },
   "10bab6db71230bcd": {
     "id": "10bab6db71230bcd",
+    "headline": "China takes another small step towards monetary easing as yuan holds firm",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/china-takes-another-small-step-towards-monetary-easing-as-yuan-holds-firm/",
-    "headline": "China takes another small step towards monetary easing as yuan holds firm",
-    "raw_summary": "As it would seem, China is still&nbsp;finding little pockets of the financial system where it can make money cheaper. The latest report from Reuters notes that&nbsp;some major Chinese banks are set to lower the benchmark rate on interbank demand deposits to 1.25% from 1.40%, effective Tuesday.&nbsp;This will mark the first such reduction since the PBOC lowered its seven-day reverse repo rate in May last year. Essentially, this will reduce&nbsp;the interest that banks have to pay on deposits from other financial institutions. In turn, that will help alleviate&nbsp;some of the pressure on banks'",
-    "pre_relevance_score": 4,
-    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b; +3 \\binterest rate|\\brate decisio",
     "detected_at": "2026-12-01T05:08:55.965Z",
+    "status": "context_only",
     "event_type": "Monetary policy",
     "event_breadth": "sector_specific",
-    "summary": "China cut its interbank demand‑deposit rate, easing funding costs for banks. While the move does not directly change FX rates, it could pressure the CNY, meaning UK firms with CNY‑denominated invoices or receipts should watch the currency. No urgent call is needed today.",
     "currency_pairs": [
       "GBP/CNY",
       "USD/CNY"
@@ -10094,29 +10091,33 @@
       "UK manufacturers exporting to Chinese customers"
     ],
     "why_now": "The rate cut may influence CNY exchange rates in the near term, so any EUR‑or‑GBP‑denominated invoices due in the next weeks could be impacted.",
-    "discovery_recommendation": "Context only – monitor CNY moves but no immediate outreach required.",
     "confidence_level": "medium",
     "confidence_reason": "Policy change is clear, but the FX impact is indirect and depends on subsequent currency moves",
+    "discovery_recommendation": "Context only – monitor CNY moves but no immediate outreach required.",
     "what_happened": "China's central bank announced a reduction of the benchmark interbank demand‑deposit rate to 1.25% from 1.40% effective Tuesday.",
     "what_changed_financially": "Lower benchmark rate reduces funding costs for Chinese banks, potentially easing liquidity pressures in the Chinese financial system.",
     "who_pays_more": "UK businesses that settle Chinese supplier invoices in CNY could face higher GBP costs if the CNY strengthens.",
     "who_receives_less": "UK exporters receiving payments in CNY could see fewer GBP if the CNY weakens.",
-    "margin_risk": "Low to medium",
-    "payment_timing_risk": "Low",
     "affected_payment_flow": "GBP → CNY supplier payments and CNY → GBP revenue conversions",
     "fx_payment_logic": "UK importers order goods from Chinese suppliers and receive invoices in CNY; they must convert GBP to CNY to pay. If the rate cut strengthens the CNY, more GBP is needed per CNY, compressing margins. Conversely, UK exporters invoicing Chinese buyers in CNY will convert received CNY back to GBP; a weaker CNY reduces the GBP they receive.",
-    "sales_angle": "If you have upcoming payments to Chinese suppliers in CNY, the recent rate cut could shift the exchange rate and affect your costs.",
+    "margin_risk": "Low to medium",
+    "payment_timing_risk": "Low",
     "business_impact_summary": "UK companies importing electronics, textiles or other goods from China may see higher GBP costs on pending CNY invoices if the yuan strengthens, while exporters to China could see lower GBP receipts if the yuan weakens. The effect is indirect and will unfold over the next few weeks.",
+    "sales_angle": "If you have upcoming payments to Chinese suppliers in CNY, the recent rate cut could shift the exchange rate and affect your costs.",
+    "overall_sales_angle": "China's rate cut may move the yuan, so review any CNY‑linked invoices or receipts you have coming up.",
+    "summary": "China cut its interbank demand‑deposit rate, easing funding costs for banks. While the move does not directly change FX rates, it could pressure the CNY, meaning UK firms with CNY‑denominated invoices or receipts should watch the currency. No urgent call is needed today.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "raw_summary": "As it would seem, China is still&nbsp;finding little pockets of the financial system where it can make money cheaper. The latest report from Reuters notes that&nbsp;some major Chinese banks are set to lower the benchmark rate on interbank demand deposits to 1.25% from 1.40%, effective Tuesday.&nbsp;This will mark the first such reduction since the PBOC lowered its seven-day reverse repo rate in May last year. Essentially, this will reduce&nbsp;the interest that banks have to pay on deposits from other financial institutions. In turn, that will help alleviate&nbsp;some of the pressure on banks'",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b; +3 \\binterest rate|\\brate decisio",
     "exposure_types": [
       "CNY supplier payment exposure",
       "CNY revenue conversion"
     ],
-    "overall_sales_angle": "China's rate cut may move the yuan, so review any CNY‑linked invoices or receipts you have coming up.",
-    "target_segments": [],
-    "companies_house_terms": [],
-    "all_search_queries": [],
-    "status": "context_only",
-    "ai_provider": "groq",
     "ai_model": "openai/gpt-oss-120b"
   },
   "10d157dd157566e2": {
@@ -16651,16 +16652,13 @@
   },
   "1b24ed189cf1a718": {
     "id": "1b24ed189cf1a718",
+    "headline": "Canada Q3 annualized GDP 2.2% vs 1.5% expected",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/canada-q3-gdp-2-2-vs-1-5-expected/",
-    "headline": "Canada Q3 annualized GDP 2.2% vs 1.5% expected",
-    "raw_summary": "Prior was +3.3% (revised to 4.1%) GDP q/q +0.5% vs +0.8% prior (revised to +1.0%) Sept GDP m/m -0.3% vs -0.1% expected Prior m/m 0.0% Oct flash estimate +0.2% Household saving rate 3.0% vs 3.5% prior GDP deflator -0.1% q/q The headline beats estimates, but the monthly numbers are weaker. September fell 0.3%, the biggest monthly contraction since December 2022. Goods-producing industries were down 1.0%. Services were flat for a third straight month. Much of the September weakness can be explained. Oil sands extraction fell 5.7% because of maintenance at upgraders in northern Alberta. A major re",
-    "pre_relevance_score": 7,
-    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\bimport|\\bexport\\b; +3 \\boil price|\\bcrude oil|\\bwti|",
     "detected_at": "2026-12-01T05:02:32.337Z",
+    "status": "context_only",
     "event_type": "Economic data",
     "event_breadth": "broad_macro",
-    "summary": "Canada’s Q3 GDP beat forecasts but September showed a sharp month‑on‑month contraction, especially in oil‑sands output. The data could pressure the Canadian dollar, meaning UK firms that pay or receive CAD may see cost or revenue impacts. The timing aligns with upcoming CAD invoices, making it worth a quick FX check today.",
     "currency_pairs": [
       "CAD/GBP",
       "CAD/USD"
@@ -16678,29 +16676,33 @@
       "UK oil‑field services with Canadian contracts"
     ],
     "why_now": "Upcoming CAD‑denominated invoices are likely to be settled at a weaker CAD rate following the GDP miss",
-    "discovery_recommendation": "Context only – monitor CAD movement but no immediate discovery run needed",
     "confidence_level": "medium",
     "confidence_reason": "Macro data points to possible CAD depreciation but no explicit rate move is reported yet",
+    "discovery_recommendation": "Context only – monitor CAD movement but no immediate discovery run needed",
     "what_happened": "Canada posted Q3 annualised GDP growth of 2.2% versus the 1.5% consensus, while September GDP fell 0.3% month‑on‑month, the biggest drop since Dec 2022",
     "what_changed_financially": "The stronger‑than‑expected annual growth combined with a sharp monthly contraction suggests a weakening Canadian economy, which could lead to CAD depreciation against GBP and USD",
     "who_pays_more": "UK importers of Canadian‑priced goods such as timber, minerals and oil‑field equipment that settle invoices in CAD",
     "who_receives_less": "UK exporters that invoice Canadian customers in CAD may receive fewer GBP when converting receipts if the CAD weakens further",
-    "margin_risk": "Medium",
-    "payment_timing_risk": "Medium",
     "affected_payment_flow": "GBP→CAD payments for imports and CAD→GBP receipts for exports",
     "fx_payment_logic": "UK companies that import Canadian goods receive invoices in CAD, so they must convert GBP to CAD; a weaker CAD after the GDP surprise means they need more GBP per CAD, compressing margins. Conversely, UK exporters receiving CAD must convert back to GBP, and a weaker CAD reduces the GBP they collect.",
-    "sales_angle": "If you have any CAD‑priced invoices coming due, the recent Canadian GDP miss could mean a less favourable exchange rate today.",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
     "business_impact_summary": "UK importers of Canadian timber, minerals or oil‑field equipment could see higher GBP costs on upcoming CAD invoices, while exporters invoicing Canadian customers may get fewer pounds when they convert CAD receipts. The GDP data signals a potential CAD weakness now, creating an immediate timing risk.",
+    "sales_angle": "If you have any CAD‑priced invoices coming due, the recent Canadian GDP miss could mean a less favourable exchange rate today.",
+    "overall_sales_angle": "The Canadian GDP miss may weaken the CAD, so any CAD‑denominated payments due now could cost more in GBP – worth a quick rate review today.",
+    "summary": "Canada’s Q3 GDP beat forecasts but September showed a sharp month‑on‑month contraction, especially in oil‑sands output. The data could pressure the Canadian dollar, meaning UK firms that pay or receive CAD may see cost or revenue impacts. The timing aligns with upcoming CAD invoices, making it worth a quick FX check today.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "raw_summary": "Prior was +3.3% (revised to 4.1%) GDP q/q +0.5% vs +0.8% prior (revised to +1.0%) Sept GDP m/m -0.3% vs -0.1% expected Prior m/m 0.0% Oct flash estimate +0.2% Household saving rate 3.0% vs 3.5% prior GDP deflator -0.1% q/q The headline beats estimates, but the monthly numbers are weaker. September fell 0.3%, the biggest monthly contraction since December 2022. Goods-producing industries were down 1.0%. Services were flat for a third straight month. Much of the September weakness can be explained. Oil sands extraction fell 5.7% because of maintenance at upgraders in northern Alberta. A major re",
+    "pre_relevance_score": 7,
+    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\bimport|\\bexport\\b; +3 \\boil price|\\bcrude oil|\\bwti|",
     "exposure_types": [
       "CAD import payment exposure",
       "CAD export revenue conversion"
     ],
-    "overall_sales_angle": "The Canadian GDP miss may weaken the CAD, so any CAD‑denominated payments due now could cost more in GBP – worth a quick rate review today.",
-    "target_segments": [],
-    "companies_house_terms": [],
-    "all_search_queries": [],
-    "status": "context_only",
-    "ai_provider": "groq",
     "ai_model": "openai/gpt-oss-120b"
   },
   "1b2d0918e17668b0": {
@@ -27345,24 +27347,46 @@
   },
   "2e2d197d997a6086": {
     "id": "2e2d197d997a6086",
+    "headline": "Chancellor to write to households advising them to fix energy bill tariffs",
     "source": "The Guardian Biz",
     "source_url": "https://www.theguardian.com/money/2026/nov/30/chancellor-fix-energy-bills-price-cap-great-britain",
-    "headline": "Chancellor to write to households advising them to fix energy bill tariffs",
-    "raw_summary": "Millions of people face jump in costs when price cap in Great Britain rises by 26% in January Energy bills jump: how to switch providers and is it worth it? Stick or switch? Billpayers weigh up how to beat January jump The chancellor is to write to millions of households for the first time to advise them to consider fixing their energy bill tariffs before a 26% jump in the price cap in January. A typical annual dual-fuel bill for gas and electricity will rise to £2,166 from January for about 22 million households covered by the quarterly price cap set by the energy regulator for Great Britain,",
-    "pre_relevance_score": 4,
-    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\benergy price|\\bgas price|\\bf",
     "detected_at": "2026-12-01T05:09:40.632Z",
     "status": "low_relevance",
+    "event_type": "",
+    "event_breadth": "sector_specific",
+    "currency_pairs": [],
+    "urgency_score": 1,
+    "commercial_relevance": 1,
+    "commercial_relevance_reason": "Event concerns household energy tariffs, no foreign‑currency payment flow for UK businesses",
     "trigger_strength": "reject",
     "trigger_score": 8,
     "discovery_mode": "reject",
     "recommended_query_budget": 0,
-    "urgency_score": 1,
-    "commercial_relevance": 1,
-    "commercial_relevance_reason": "Event concerns household energy tariffs, no foreign‑currency payment flow for UK businesses",
+    "likely_affected_businesses": [],
+    "why_now": "",
     "confidence_level": "high",
     "confidence_reason": "The article is about domestic price‑cap increase with no mention of FX or cross‑border transactions",
+    "discovery_recommendation": "",
+    "what_happened": "",
+    "what_changed_financially": "",
+    "who_pays_more": "",
+    "who_receives_less": "",
+    "affected_payment_flow": "",
+    "fx_payment_logic": "",
+    "margin_risk": "",
+    "payment_timing_risk": "",
+    "business_impact_summary": "",
+    "sales_angle": "",
+    "overall_sales_angle": "",
+    "summary": "",
     "ai_provider": "groq",
+    "fallback_mode": false,
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "raw_summary": "Millions of people face jump in costs when price cap in Great Britain rises by 26% in January Energy bills jump: how to switch providers and is it worth it? Stick or switch? Billpayers weigh up how to beat January jump The chancellor is to write to millions of households for the first time to advise them to consider fixing their energy bill tariffs before a 26% jump in the price cap in January. A typical annual dual-fuel bill for gas and electricity will rise to £2,166 from January for about 22 million households covered by the quarterly price cap set by the energy regulator for Great Britain,",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\benergy price|\\bgas price|\\bf",
     "ai_model": "openai/gpt-oss-120b"
   },
   "2e3a51cf26b45e08": {
@@ -30533,16 +30557,13 @@
   },
   "31e65a418d0599c8": {
     "id": "31e65a418d0599c8",
+    "headline": "Dallas Fed November manufacturing index 6.8 vs 13.4 prior",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/dallas-fed-november-manufacturing-index-6-8-vs-13-4-prior/",
-    "headline": "Dallas Fed November manufacturing index 6.8 vs 13.4 prior",
-    "raw_summary": "Production index 4.4 vs 15.4 prior New orders -1.0 vs 9.3 prior Shipments 11.7 vs 8.7 prior Capacity utilization 7.7 vs 13.7 prior Company outlook 3.3 vs 16.1 prior Outlook uncertainty 17.4 vs 7.4 prior Employment 11.6 vs 11.6 prior Hours worked 15.2 vs 10.1 prior Prices paid (raw materials) 41.7 vs 55.7 prior Prices received (finished goods) 29.4, little changed Wages and benefits 24.3 vs 20.8 prior Future production 38.5, little changed Future general business activity 30.3 vs 38.3 prior This survey lost momentum across the board. New orders turned negative for the first time in this run, an",
-    "pre_relevance_score": 10,
-    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\bimport|\\bexport\\b; +3 \\binterest rate|\\brate decisio",
     "detected_at": "2026-12-01T05:01:05.445Z",
+    "status": "context_only",
     "event_type": "Economic indicator",
     "event_breadth": "sector_specific",
-    "summary": "Dallas Fed reported a sharp drop in its manufacturing index, signalling weaker US activity and potential USD pressure. UK businesses that pay US suppliers in dollars may see slightly higher GBP costs on near‑term invoices, but the effect is modest. No immediate urgent call is required.",
     "currency_pairs": [
       "GBP/USD"
     ],
@@ -30559,28 +30580,32 @@
       "UK oil and gas service firms buying US equipment"
     ],
     "why_now": "Upcoming USD invoices could now cost more in GBP after the recent USD weakness",
-    "discovery_recommendation": "Context only – monitor USD moves but not a priority for new outreach",
     "confidence_level": "medium",
     "confidence_reason": "Data release shows clear US manufacturing slowdown that may pressure the USD, but the FX impact on GBP is indirect",
+    "discovery_recommendation": "Context only – monitor USD moves but not a priority for new outreach",
     "what_happened": "Dallas Fed's November manufacturing index fell to 6.8 from 13.4 in October",
     "what_changed_financially": "US manufacturing activity weakened sharply, creating downward pressure on the US dollar",
     "who_pays_more": "UK importers of US‑priced raw materials, components or equipment",
     "who_receives_less": "UK exporters receiving USD revenue see only a marginal benefit, overall impact limited",
-    "margin_risk": "Low",
-    "payment_timing_risk": "Low",
     "affected_payment_flow": "GBP payments to USD‑denominated suppliers",
     "fx_payment_logic": "UK firms that import goods or services priced in US dollars receive an invoice in USD, convert GBP to USD to pay, and a weaker dollar means they need more GBP per dollar, raising their cost. The recent slowdown in US manufacturing could push the dollar lower, marginally increasing these costs.",
-    "sales_angle": "If you have USD‑denominated supplier invoices due soon, the recent dip in US manufacturing could mean a higher GBP cost than you expected.",
+    "margin_risk": "Low",
+    "payment_timing_risk": "Low",
     "business_impact_summary": "UK importers of US‑sourced components and equipment may face a small increase in GBP outlays on upcoming payments, while exporters receiving USD see only a slight upside. The impact is limited and not time‑critical.",
-    "exposure_types": [
-      "USD supplier payment exposure"
-    ],
+    "sales_angle": "If you have USD‑denominated supplier invoices due soon, the recent dip in US manufacturing could mean a higher GBP cost than you expected.",
     "overall_sales_angle": "A recent US manufacturing slowdown may have nudged the dollar lower, modestly raising the GBP cost of any USD invoices you’re about to settle.",
+    "summary": "Dallas Fed reported a sharp drop in its manufacturing index, signalling weaker US activity and potential USD pressure. UK businesses that pay US suppliers in dollars may see slightly higher GBP costs on near‑term invoices, but the effect is modest. No immediate urgent call is required.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
     "target_segments": [],
     "companies_house_terms": [],
     "all_search_queries": [],
-    "status": "context_only",
-    "ai_provider": "groq",
+    "raw_summary": "Production index 4.4 vs 15.4 prior New orders -1.0 vs 9.3 prior Shipments 11.7 vs 8.7 prior Capacity utilization 7.7 vs 13.7 prior Company outlook 3.3 vs 16.1 prior Outlook uncertainty 17.4 vs 7.4 prior Employment 11.6 vs 11.6 prior Hours worked 15.2 vs 10.1 prior Prices paid (raw materials) 41.7 vs 55.7 prior Prices received (finished goods) 29.4, little changed Wages and benefits 24.3 vs 20.8 prior Future production 38.5, little changed Future general business activity 30.3 vs 38.3 prior This survey lost momentum across the board. New orders turned negative for the first time in this run, an",
+    "pre_relevance_score": 10,
+    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\bimport|\\bexport\\b; +3 \\binterest rate|\\brate decisio",
+    "exposure_types": [
+      "USD supplier payment exposure"
+    ],
     "ai_model": "openai/gpt-oss-120b"
   },
   "32250cafb638f6c6": {
@@ -43966,16 +43991,13 @@
   },
   "46681d679809c543": {
     "id": "46681d679809c543",
+    "headline": "Global Central Banks Hike Interest Rates Amid High Energy Prices",
     "source": "OilPrice.com",
     "source_url": "https://oilprice.com/Energy/Oil-Prices/Global-Central-Banks-Hike-Interest-Rates-Amid-High-Energy-Prices.html",
-    "headline": "Global Central Banks Hike Interest Rates Amid High Energy Prices",
-    "raw_summary": "Back in September, the U.S. Federal Reserve announced a 0.25% rate hike to a target range of 3.75-4.00%, marking its first rate hike in three years thanks to surging inflation amid high energy prices. Overall U.S. energy prices were up more than 20% year-over-year in September, with the Iran and Ukraine wars leading to massive supply disruptions and Oil & Gas price spikes. Meanwhile, the latest inflation report revealed that consumer prices are still increasing at a rapid clip, with U.S. inflation rising to an annualized 3.8% in October according…",
-    "pre_relevance_score": 5,
-    "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio; +3 \\benergy price|\\bgas price|\\bf",
     "detected_at": "2026-12-01T05:04:22.035Z",
+    "status": "ready",
     "event_type": "Interest rate hike",
     "event_breadth": "sector_specific",
-    "summary": "The Fed’s 25‑bp rate hike has lifted the USD against the GBP, raising the GBP cost of any USD‑denominated spend. UK importers and fuel‑heavy businesses face immediate margin pressure on upcoming invoices, while exporters see a modest gain. This creates a timely reason to review hedging or spot‑rate options.",
     "currency_pairs": [
       "USD/GBP"
     ],
@@ -43994,50 +44016,40 @@
       "UK SaaS/technology firms with US customers"
     ],
     "why_now": "Many UK firms have USD invoices due within the next 30‑60 days; the stronger USD means those payments will now cost more in GBP.",
-    "discovery_recommendation": "Full run — clear USD‑GBP exposure, multiple distinct SME niches, and public website evidence of US supplier relationships.",
     "confidence_level": "high",
     "confidence_reason": "The event is a concrete central‑bank decision that directly moves the USD/GBP rate; payment‑flow impact is clear and verifiable on company websites.",
+    "discovery_recommendation": "Full run — clear USD‑GBP exposure, multiple distinct SME niches, and public website evidence of US supplier relationships.",
     "what_happened": "The US Federal Reserve raised its policy rate by 25 basis points to a target range of 3.75‑4.00% in September, its first hike in three years.",
     "what_changed_financially": "The rate hike pushed the USD higher versus the GBP, increasing the GBP cost of any USD‑denominated payment or expense for UK businesses.",
     "who_pays_more": "UK importers that settle invoices in USD (electronics, aerospace parts, fuel, freight) and UK firms with USD‑priced operating costs such as airlines and logistics providers.",
     "who_receives_less": "None – UK exporters receiving USD revenue actually benefit from a stronger USD, but the focus is on the cost side for importers.",
-    "margin_risk": "High",
-    "payment_timing_risk": "High",
     "affected_payment_flow": "GBP → USD supplier payments and USD → GBP revenue conversions",
     "fx_payment_logic": "UK companies that buy goods or services priced in USD must convert GBP into USD to settle invoices. With the Fed’s rate hike, the USD has appreciated, so each USD now requires more GBP, inflating costs and compressing margins on orders placed before the move.",
-    "sales_angle": "If you have USD invoices due this month, the recent Fed hike means you’ll pay more GBP than you expected.",
+    "margin_risk": "High",
+    "payment_timing_risk": "High",
     "business_impact_summary": "UK importers of US‑priced electronics, aerospace parts, fuel and freight now see higher landed costs, threatening margins. SaaS firms earning in USD benefit but may need to adjust pricing. The rate move is immediate, making today the right time to discuss hedging or rate‑locking solutions.",
-    "exposure_types": [
-      "USD supplier payment exposure",
-      "USD‑priced input cost pressure"
-    ],
+    "sales_angle": "If you have USD invoices due this month, the recent Fed hike means you’ll pay more GBP than you expected.",
     "overall_sales_angle": "The Fed’s rate hike has made the USD stronger, so any GBP‑denominated company with upcoming USD invoices should act now to protect margins.",
+    "summary": "The Fed’s 25‑bp rate hike has lifted the USD against the GBP, raising the GBP cost of any USD‑denominated spend. UK importers and fuel‑heavy businesses face immediate margin pressure on upcoming invoices, while exporters see a modest gain. This creates a timely reason to review hedging or spot‑rate options.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
     "target_segments": [
       {
         "segment_name": "UK electronics and semiconductor component importers",
-        "category_priority_score": 88,
         "business_model": "UK wholesaler buys chips, PCBs and other components from US manufacturers, pays invoices in USD, sells finished goods in GBP to UK OEMs.",
         "exposure_level": "Very High",
         "exposure_type": "Import cost exposure – USD supplier payments vs GBP revenue",
         "likely_currency_pairs": [
           "USD/GBP"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "Importer receives a USD invoice → converts GBP to USD at the spot rate → stronger USD means more GBP per USD → margin compressed.",
         "margin_risk": "High — a 2% USD/GBP move on £1 m annual spend ≈ £20 k extra cost if unhedged.",
         "payment_timing_risk": "High — typical 30‑45 day payment terms create a wide FX window.",
         "affected_payment_flow": "USD payments to US component manufacturers, usually £50 k‑£500 k per shipment, quarterly.",
-        "website_validation_signals": [
-          "US‑based supplier",
-          "imported from United States",
-          "electronics components",
-          "US manufacturer"
-        ],
-        "avoid_segments": [
-          "domestic UK component makers",
-          "retail electronics stores"
-        ],
-        "sales_angle": "Your next batch of US‑sourced chips will cost more GBP after the Fed hike.",
-        "exposure_thesis_template": "This company imports electronic components from the US. A stronger USD raises the GBP cost of upcoming USD invoices.",
+        "ideal_company_profile": "",
+        "category_priority_score": 88,
         "micro_categories": [
           {
             "name": "UK semiconductor wafer importers",
@@ -44068,38 +44080,43 @@
             ]
           }
         ],
+        "high_intent_search_queries": [],
+        "companies_house_terms": [],
+        "website_validation_signals": [
+          "US‑based supplier",
+          "imported from United States",
+          "electronics components",
+          "US manufacturer"
+        ],
         "segment_signals": [
           "US‑based supplier",
           "imported from United States",
           "electronics components",
           "US manufacturer"
-        ]
+        ],
+        "avoid_segments": [
+          "domestic UK component makers",
+          "retail electronics stores"
+        ],
+        "sales_angle": "Your next batch of US‑sourced chips will cost more GBP after the Fed hike.",
+        "exposure_thesis_template": "This company imports electronic components from the US. A stronger USD raises the GBP cost of upcoming USD invoices."
       },
       {
         "segment_name": "UK aerospace and defence parts importers",
-        "category_priority_score": 84,
         "business_model": "UK aerospace MRO firms purchase engines, avionics and specialised metal parts from US OEMs, paying in USD and billing UK airlines in GBP.",
         "exposure_level": "High",
         "exposure_type": "Import cost exposure – USD parts payments vs GBP service revenue",
         "likely_currency_pairs": [
           "USD/GBP"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "US supplier sends USD invoice → UK firm converts GBP → stronger USD means higher GBP outlay for each part.",
         "margin_risk": "High — 1.8% USD/GBP shift on £2 m annual spend ≈ £36 k margin hit.",
         "payment_timing_risk": "High — long lead‑times (60‑90 days) keep FX risk open.",
         "affected_payment_flow": "USD payments to US aerospace parts manufacturers, typically £200 k‑£2 m per contract.",
-        "website_validation_signals": [
-          "US‑based aerospace supplier",
-          "imported from United States",
-          "aviation parts",
-          "defence components"
-        ],
-        "avoid_segments": [
-          "UK‑only parts manufacturers",
-          "military contracts with UK funding only"
-        ],
-        "sales_angle": "Your upcoming US‑sourced engine components will now cost more GBP after the Fed’s rate hike.",
-        "exposure_thesis_template": "This aerospace MRO imports USD‑priced parts from the US; a stronger USD raises the GBP cost of those invoices.",
+        "ideal_company_profile": "",
+        "category_priority_score": 84,
         "micro_categories": [
           {
             "name": "UK jet engine component importers",
@@ -44130,12 +44147,26 @@
             ]
           }
         ],
+        "high_intent_search_queries": [],
+        "companies_house_terms": [],
+        "website_validation_signals": [
+          "US‑based aerospace supplier",
+          "imported from United States",
+          "aviation parts",
+          "defence components"
+        ],
         "segment_signals": [
           "US‑based aerospace supplier",
           "imported from United States",
           "aviation parts",
           "defence components"
-        ]
+        ],
+        "avoid_segments": [
+          "UK‑only parts manufacturers",
+          "military contracts with UK funding only"
+        ],
+        "sales_angle": "Your upcoming US‑sourced engine components will now cost more GBP after the Fed’s rate hike.",
+        "exposure_thesis_template": "This aerospace MRO imports USD‑priced parts from the US; a stronger USD raises the GBP cost of those invoices."
       }
     ],
     "companies_house_terms": [
@@ -44166,8 +44197,13 @@
       "\"US avionics\" supplier UK",
       "\"aircraft electronics\" import United Kingdom"
     ],
-    "status": "ready",
-    "ai_provider": "groq",
+    "raw_summary": "Back in September, the U.S. Federal Reserve announced a 0.25% rate hike to a target range of 3.75-4.00%, marking its first rate hike in three years thanks to surging inflation amid high energy prices. Overall U.S. energy prices were up more than 20% year-over-year in September, with the Iran and Ukraine wars leading to massive supply disruptions and Oil & Gas price spikes. Meanwhile, the latest inflation report revealed that consumer prices are still increasing at a rapid clip, with U.S. inflation rising to an annualized 3.8% in October according…",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio; +3 \\benergy price|\\bgas price|\\bf",
+    "exposure_types": [
+      "USD supplier payment exposure",
+      "USD‑priced input cost pressure"
+    ],
     "ai_model": "openai/gpt-oss-120b"
   },
   "468b1f3cc17ac7d5": {
@@ -54280,16 +54316,13 @@
   },
   "543cec834a8d1c94": {
     "id": "543cec834a8d1c94",
+    "headline": "Germany November preliminary CPI +2.6% vs +2.7% y/y expected",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/germany-november-preliminary-cpi-2-6-vs-2-7-y-y-expected/",
-    "headline": "Germany November preliminary CPI +2.6% vs +2.7% y/y expected",
-    "raw_summary": "Prior +2.8% HICP +2.7% vs +2.7% y/y expected Prior +2.8% Core CPI Y/Y +2.2% vs +2.1% prior This just confirms what we've already seen with the state readings earlier in the session and that is&nbsp;headline inflation moderating further. Base effects are part of the reason here but there's also the re-implementation of specific energy tax reductions and fuel discounts enacted in October, which will run through to December.&nbsp; The annual inflation rate is expected to ease to 2.6% in November and&nbsp;by 0.5% on a monthly basis.&nbsp;Core inflation, which excludes food and energy prices, is ex",
-    "pre_relevance_score": 5,
-    "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio; +3 \\benergy price|\\bgas price|\\bf",
     "detected_at": "2026-12-01T05:03:24.762Z",
+    "status": "ready",
     "event_type": "Currency move",
     "event_breadth": "broad_currency",
-    "summary": "Germany's CPI eased slightly, nudging the euro lower. UK businesses that pay German suppliers in euros now face higher GBP costs on upcoming invoices, while exporters receiving euros see a modest upside. The timing aligns with typical 30‑60 day payment terms, making today a good moment to discuss hedging options.",
     "currency_pairs": [
       "GBP/EUR"
     ],
@@ -54306,50 +54339,40 @@
       "UK service exporters with German EUR customers"
     ],
     "why_now": "Upcoming EUR‑denominated invoices from German suppliers will be settled at the now‑weaker EUR, raising GBP costs for importers today",
-    "discovery_recommendation": "Limited run — two distinct payment‑flow niches (German‑sourced imports and EUR‑receiving exporters) merit targeting",
     "confidence_level": "medium",
     "confidence_reason": "Data release is real but impact on EUR is modest and not a surprise, so relevance is plausible but not urgent",
+    "discovery_recommendation": "Limited run — two distinct payment‑flow niches (German‑sourced imports and EUR‑receiving exporters) merit targeting",
     "what_happened": "Germany's November preliminary CPI came in at 2.6% year‑on‑year, slightly below the 2.7% consensus",
     "what_changed_financially": "A modest slowdown in German inflation eases pressure on the euro, potentially nudging GBP/EUR lower",
     "who_pays_more": "UK companies that import German‑priced automotive parts or chemical raw materials and settle invoices in EUR",
     "who_receives_less": "UK exporters that invoice German customers in EUR see a marginal benefit, not a loss",
-    "margin_risk": "Medium",
-    "payment_timing_risk": "Medium",
     "affected_payment_flow": "GBP revenue versus EUR supplier payments (imports) and EUR customer receipts (exports)",
     "fx_payment_logic": "A UK importer orders parts from a German supplier, receives an invoice in euros, and converts pounds to euros to pay. With the euro weakening after the CPI release, more pounds are needed per euro, squeezing margins unless hedged. Conversely, a UK exporter invoicing a German client receives euros that convert to slightly more pounds, but the benefit is limited and future pricing may need adjustment.",
-    "sales_angle": "If you have EUR invoices from German suppliers due this month, the recent CPI dip means the euro is weaker and your costs are higher than expected.",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
     "business_impact_summary": "UK automotive and chemical importers buying from Germany will see higher GBP outlays on recent orders, tightening margins. Exporters billing German customers in euros get a small upside but may need to re‑price for future contracts.",
-    "exposure_types": [
-      "EUR supplier payment exposure",
-      "EUR revenue conversion"
-    ],
+    "sales_angle": "If you have EUR invoices from German suppliers due this month, the recent CPI dip means the euro is weaker and your costs are higher than expected.",
     "overall_sales_angle": "The euro’s recent dip after Germany’s CPI dip means your upcoming German‑supplier invoices will cost more in pounds – let’s lock in a better rate now.",
+    "summary": "Germany's CPI eased slightly, nudging the euro lower. UK businesses that pay German suppliers in euros now face higher GBP costs on upcoming invoices, while exporters receiving euros see a modest upside. The timing aligns with typical 30‑60 day payment terms, making today a good moment to discuss hedging options.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
     "target_segments": [
       {
         "segment_name": "UK automotive parts importers from Germany",
-        "category_priority_score": 85,
         "business_model": "UK distributor buying automotive components (e.g., engine parts, braking systems) from German manufacturers, selling to UK garages in GBP. Supplier invoices are in EUR.",
         "exposure_level": "Very High",
         "exposure_type": "Import cost exposure – EUR supplier payments vs GBP revenue",
         "likely_currency_pairs": [
           "GBP/EUR"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "Importer receives EUR invoice from German OEM, converts GBP to EUR to pay, weaker EUR means more GBP required, compressing margin.",
         "margin_risk": "High — a 2% EUR weakening on £1m annual purchases ≈ £20k extra cost if unhedged",
         "payment_timing_risk": "High — typical 30‑90 day payment terms create a sizable FX window",
         "affected_payment_flow": "EUR payments to German automotive manufacturers, £50k‑£500k per shipment, quarterly",
-        "website_validation_signals": [
-          "imported from Germany",
-          "German automotive parts",
-          "exclusive distributor",
-          "sourced from German OEM"
-        ],
-        "avoid_segments": [
-          "retail auto parts shops without import operations",
-          "large OEMs with own UK facilities"
-        ],
-        "sales_angle": "Your next batch of German‑sourced auto parts will cost more in pounds after the euro slipped on the CPI data.",
-        "exposure_thesis_template": "This company imports automotive components from Germany. The recent EUR weakening raises the GBP cost of upcoming EUR invoices.",
+        "ideal_company_profile": "",
+        "category_priority_score": 85,
         "micro_categories": [
           {
             "name": "German engine component importers UK",
@@ -54380,37 +54403,43 @@
             ]
           }
         ],
+        "high_intent_search_queries": [],
+        "companies_house_terms": [],
+        "website_validation_signals": [
+          "imported from Germany",
+          "German automotive parts",
+          "exclusive distributor",
+          "sourced from German OEM"
+        ],
         "segment_signals": [
           "imported from Germany",
           "German automotive parts",
           "exclusive distributor",
           "sourced from German OEM"
-        ]
+        ],
+        "avoid_segments": [
+          "retail auto parts shops without import operations",
+          "large OEMs with own UK facilities"
+        ],
+        "sales_angle": "Your next batch of German‑sourced auto parts will cost more in pounds after the euro slipped on the CPI data.",
+        "exposure_thesis_template": "This company imports automotive components from Germany. The recent EUR weakening raises the GBP cost of upcoming EUR invoices."
       },
       {
         "segment_name": "UK chemical raw‑material importers from Germany",
-        "category_priority_score": 78,
         "business_model": "UK specialty chemicals distributor buying reagents and intermediates from German producers, invoiced in EUR, selling to UK manufacturers in GBP",
         "exposure_level": "High",
         "exposure_type": "Import cost exposure – EUR supplier payments vs GBP revenue",
         "likely_currency_pairs": [
           "GBP/EUR"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "Distributor receives EUR invoice for chemicals, converts GBP to EUR; a weaker euro means more GBP per EUR, eroding margin unless hedged.",
         "margin_risk": "Medium‑High — 1.5% EUR weakening on £800k annual spend ≈ £12k extra cost",
         "payment_timing_risk": "Medium — 45‑day payment terms typical for bulk chemicals",
         "affected_payment_flow": "EUR payments to German chemical producers, £100k‑£1m per order, semi‑annual",
-        "website_validation_signals": [
-          "imported from Germany",
-          "specialty chemicals",
-          "German supplier",
-          "raw material import"
-        ],
-        "avoid_segments": [
-          "pure UK‑based chemical manufacturers with no import"
-        ],
-        "sales_angle": "Your upcoming EUR‑priced chemical orders from Germany will now require more pounds to settle, tightening your cost base.",
-        "exposure_thesis_template": "This firm imports specialty chemicals from Germany. The euro’s recent slide raises the GBP cost of those EUR invoices.",
+        "ideal_company_profile": "",
+        "category_priority_score": 78,
         "micro_categories": [
           {
             "name": "German specialty chemicals importers UK",
@@ -54441,12 +54470,25 @@
             ]
           }
         ],
+        "high_intent_search_queries": [],
+        "companies_house_terms": [],
+        "website_validation_signals": [
+          "imported from Germany",
+          "specialty chemicals",
+          "German supplier",
+          "raw material import"
+        ],
         "segment_signals": [
           "imported from Germany",
           "specialty chemicals",
           "German supplier",
           "raw material import"
-        ]
+        ],
+        "avoid_segments": [
+          "pure UK‑based chemical manufacturers with no import"
+        ],
+        "sales_angle": "Your upcoming EUR‑priced chemical orders from Germany will now require more pounds to settle, tightening your cost base.",
+        "exposure_thesis_template": "This firm imports specialty chemicals from Germany. The euro’s recent slide raises the GBP cost of those EUR invoices."
       }
     ],
     "companies_house_terms": [
@@ -54477,8 +54519,13 @@
       "\"German gas supplier\" UK",
       "\"industrial gas imports\" UK"
     ],
-    "status": "ready",
-    "ai_provider": "groq",
+    "raw_summary": "Prior +2.8% HICP +2.7% vs +2.7% y/y expected Prior +2.8% Core CPI Y/Y +2.2% vs +2.1% prior This just confirms what we've already seen with the state readings earlier in the session and that is&nbsp;headline inflation moderating further. Base effects are part of the reason here but there's also the re-implementation of specific energy tax reductions and fuel discounts enacted in October, which will run through to December.&nbsp; The annual inflation rate is expected to ease to 2.6% in November and&nbsp;by 0.5% on a monthly basis.&nbsp;Core inflation, which excludes food and energy prices, is ex",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio; +3 \\benergy price|\\bgas price|\\bf",
+    "exposure_types": [
+      "EUR supplier payment exposure",
+      "EUR revenue conversion"
+    ],
     "ai_model": "openai/gpt-oss-120b"
   },
   "546df6bb0af5e426": {
@@ -78091,16 +78138,13 @@
   },
   "7b7114a134a8cbf4": {
     "id": "7b7114a134a8cbf4",
+    "headline": "Germany's inflation woes deepen as import prices jump 12.2% in October",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/germany-s-inflation-woes-deepen-as-import-prices-jump-12-2-in-october/",
-    "headline": "Germany's inflation woes deepen as import prices jump 12.2% in October",
-    "raw_summary": "Germany October import prices +1.8% vs +1.1% m/m expected Prior +2.1% Germany October import prices +12.2% vs +11.7% y/y expected Prior +10.4% German import prices continue to push up in October, with the annual estimate now topping 12% compared to the same month last year. This marks the&nbsp;strongest year-on-year increase since November 2022 (+12.3% compared to November 2021). As has been the case in the months before, the greatest impact on the overall development of import prices&nbsp;was again the increase in energy prices. In October, energy prices were up 8.3% on the month and 77.9% hi",
-    "pre_relevance_score": 8,
-    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b; +3 \\binterest rate|\\brate decisio; +3 \\boil price|\\bcrude oil|\\bwti|",
     "detected_at": "2026-12-01T05:01:38.446Z",
+    "status": "ready",
     "event_type": "Commodity price shock",
     "event_breadth": "commodity",
-    "summary": "German import prices surged 12.2% YoY in October, mainly due to higher energy costs. UK firms that buy German‑origin goods in EUR will see higher invoice amounts, compressing margins on upcoming payments. A call today can highlight the imminent cost impact and discuss hedging or pricing strategies.",
     "currency_pairs": [],
     "urgency_score": 5,
     "commercial_relevance": 6,
@@ -78115,50 +78159,40 @@
       "UK high‑tech equipment distributors sourcing from Germany"
     ],
     "why_now": "German suppliers are already adjusting prices upward; any EUR invoices due in the next 30‑90 days will cost more GBP than when the orders were placed.",
-    "discovery_recommendation": "Limited run – two distinct import‑cost niches with clear EUR payment flows and publicly visible import language.",
     "confidence_level": "high",
     "confidence_reason": "The data point is concrete and the payment‑flow impact (EUR invoices from German suppliers) is clear.",
+    "discovery_recommendation": "Limited run – two distinct import‑cost niches with clear EUR payment flows and publicly visible import language.",
     "what_happened": "Germany's import price index jumped 12.2% YoY in October, the strongest rise since November 2022, driven largely by an 8.3% month‑on‑month increase in energy prices.",
     "what_changed_financially": "German import prices rose sharply, meaning German‑origin goods are now more expensive in EUR terms.",
     "who_pays_more": "UK businesses that import German‑origin goods and pay suppliers in EUR – e.g., automotive parts importers, chemical manufacturers, high‑tech equipment distributors.",
     "who_receives_less": "none",
-    "margin_risk": "Medium",
-    "payment_timing_risk": "Medium",
     "affected_payment_flow": "GBP revenue → EUR supplier invoices from German firms",
     "fx_payment_logic": "UK importers receive invoices from German suppliers in euros. Because German import prices have risen, the euro‑denominated invoice amounts are larger. When the UK firm converts GBP to EUR to settle, they need more GBP per invoice, squeezing margins unless they hedge or renegotiate pricing.",
-    "sales_angle": "If you have upcoming EUR invoices from German suppliers, the recent jump in German import prices means those bills will cost you more in GBP than when you placed the orders.",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
     "business_impact_summary": "UK automotive, chemical and high‑tech firms importing from Germany face higher landed costs as German suppliers pass on rising energy‑driven import prices. The impact is immediate for invoices due in the next month‑quarter, making it timely to discuss FX risk mitigation.",
-    "exposure_types": [
-      "EUR supplier cost inflation",
-      "Import margin pressure"
-    ],
+    "sales_angle": "If you have upcoming EUR invoices from German suppliers, the recent jump in German import prices means those bills will cost you more in GBP than when you placed the orders.",
     "overall_sales_angle": "German import price surge is pushing up EUR‑priced supplier invoices – a concrete cost increase you can address today.",
+    "summary": "German import prices surged 12.2% YoY in October, mainly due to higher energy costs. UK firms that buy German‑origin goods in EUR will see higher invoice amounts, compressing margins on upcoming payments. A call today can highlight the imminent cost impact and discuss hedging or pricing strategies.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
     "target_segments": [
       {
         "segment_name": "UK automotive components importers from Germany",
-        "category_priority_score": 78,
         "business_model": "UK distributor buys automotive parts from German manufacturers, pays EUR invoices, sells finished kits to UK OEMs in GBP.",
         "exposure_level": "High",
         "exposure_type": "Import cost exposure – higher EUR invoice amounts from German parts suppliers",
         "likely_currency_pairs": [
           "GBP/EUR"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "Invoice arrives in EUR → UK firm converts GBP to EUR → higher EUR price means more GBP needed → margin compressed.",
         "margin_risk": "Medium‑High — a 3% rise in German import prices on a £1 m annual spend ≈ £30k extra cost if unhedged.",
         "payment_timing_risk": "High — typical 30‑60 day payment terms create a sizable FX window.",
         "affected_payment_flow": "EUR payments to German automotive parts manufacturers, £50k‑£500k per shipment, quarterly.",
-        "website_validation_signals": [
-          "imported from Germany",
-          "German automotive parts",
-          "supplier in Germany",
-          "EUR invoicing"
-        ],
-        "avoid_segments": [
-          "retail car parts shops without own import operations",
-          "UK OEMs that source domestically"
-        ],
-        "sales_angle": "Your next batch of German‑sourced auto parts will cost more GBP due to the recent surge in German import prices.",
-        "exposure_thesis_template": "This company imports automotive components from Germany. Rising German import prices increase the GBP cost of upcoming EUR invoices.",
+        "ideal_company_profile": "",
+        "category_priority_score": 78,
         "micro_categories": [
           {
             "name": "German engine component importers UK",
@@ -78189,38 +78223,43 @@
             ]
           }
         ],
+        "high_intent_search_queries": [],
+        "companies_house_terms": [],
+        "website_validation_signals": [
+          "imported from Germany",
+          "German automotive parts",
+          "supplier in Germany",
+          "EUR invoicing"
+        ],
         "segment_signals": [
           "imported from Germany",
           "German automotive parts",
           "supplier in Germany",
           "EUR invoicing"
-        ]
+        ],
+        "avoid_segments": [
+          "retail car parts shops without own import operations",
+          "UK OEMs that source domestically"
+        ],
+        "sales_angle": "Your next batch of German‑sourced auto parts will cost more GBP due to the recent surge in German import prices.",
+        "exposure_thesis_template": "This company imports automotive components from Germany. Rising German import prices increase the GBP cost of upcoming EUR invoices."
       },
       {
         "segment_name": "UK chemical manufacturers importing German specialty chemicals",
-        "category_priority_score": 71,
         "business_model": "UK specialty chemical producer purchases key reagents from German chemical firms, pays in EUR, incorporates into UK‑made products sold in GBP.",
         "exposure_level": "High",
         "exposure_type": "Import cost exposure – EUR‑priced chemical inputs become more expensive in GBP.",
         "likely_currency_pairs": [
           "GBP/EUR"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "German supplier issues EUR invoice → UK firm converts GBP → higher EUR price means larger GBP outlay → margin squeezed.",
         "margin_risk": "Medium — a 2.5% increase on a £800k annual spend ≈ £20k extra cost if unhedged.",
         "payment_timing_risk": "Medium — 45‑day payment terms common in chemicals.",
         "affected_payment_flow": "EUR payments to German chemical producers, £100k‑£1 m per quarter.",
-        "website_validation_signals": [
-          "imported from Germany",
-          "specialty chemicals",
-          "EUR invoicing",
-          "German supplier"
-        ],
-        "avoid_segments": [
-          "purely UK‑sourced chemical makers",
-          "retail chemical distributors"
-        ],
-        "sales_angle": "Your upcoming German chemical purchases will require more GBP per EUR after the recent German import‑price surge.",
-        "exposure_thesis_template": "This company imports specialty chemicals from Germany. Rising German import prices raise the GBP cost of EUR‑denominated supplier invoices.",
+        "ideal_company_profile": "",
+        "category_priority_score": 71,
         "micro_categories": [
           {
             "name": "German pharmaceutical intermediates importers UK",
@@ -78251,12 +78290,26 @@
             ]
           }
         ],
+        "high_intent_search_queries": [],
+        "companies_house_terms": [],
+        "website_validation_signals": [
+          "imported from Germany",
+          "specialty chemicals",
+          "EUR invoicing",
+          "German supplier"
+        ],
         "segment_signals": [
           "imported from Germany",
           "specialty chemicals",
           "EUR invoicing",
           "German supplier"
-        ]
+        ],
+        "avoid_segments": [
+          "purely UK‑sourced chemical makers",
+          "retail chemical distributors"
+        ],
+        "sales_angle": "Your upcoming German chemical purchases will require more GBP per EUR after the recent German import‑price surge.",
+        "exposure_thesis_template": "This company imports specialty chemicals from Germany. Rising German import prices raise the GBP cost of EUR‑denominated supplier invoices."
       }
     ],
     "companies_house_terms": [
@@ -78287,8 +78340,13 @@
       "\"German resin supplier\" UK",
       "\"importer of German polymers\" UK"
     ],
-    "status": "ready",
-    "ai_provider": "groq",
+    "raw_summary": "Germany October import prices +1.8% vs +1.1% m/m expected Prior +2.1% Germany October import prices +12.2% vs +11.7% y/y expected Prior +10.4% German import prices continue to push up in October, with the annual estimate now topping 12% compared to the same month last year. This marks the&nbsp;strongest year-on-year increase since November 2022 (+12.3% compared to November 2021). As has been the case in the months before, the greatest impact on the overall development of import prices&nbsp;was again the increase in energy prices. In October, energy prices were up 8.3% on the month and 77.9% hi",
+    "pre_relevance_score": 8,
+    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b; +3 \\binterest rate|\\brate decisio; +3 \\boil price|\\bcrude oil|\\bwti|",
+    "exposure_types": [
+      "EUR supplier cost inflation",
+      "Import margin pressure"
+    ],
     "ai_model": "openai/gpt-oss-120b"
   },
   "7b885e20eed34e2e": {
@@ -83412,6 +83470,59 @@
     ],
     "web_discovery_done": true,
     "web_discovery_at": "2026-10-26T08:59:25.345Z"
+  },
+  "805c04b0d493afad": {
+    "id": "805c04b0d493afad",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/us-ism-manufacturing-pmi-for-november-55-4-versus-55-0-expected/",
+    "headline": "US ISM manufacturing PMI for November 55.4 versus 55.0 expected",
+    "raw_summary": "Prior month 54.5 Details of the report. Prices paid: 70.2 vs 72.0 expected. Prior 75.2 Employment: 54.2 vs 52.5 expected. Prior 52.4 November components compared with October Production 54.8 vs 59.0 prior New orders: 56.9 vs 55.5 last month. -- cycle high Supplier deliveries 60.2 vs 59.1 prior Inventories 51.0 vs 51.4 prior Customers' inventories 42.6 vs 41.6 prior Backlog of orders 53.6 vs 54.6 prior New export orders 52.5 vs 51.2 prior Imports 55.4 vs 52.9 prior Separately, US construction spending was released at the same time and rose 1.7% m/m vs +0.7% previously. The prior reading was als",
+    "pre_relevance_score": 9,
+    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\bimport|\\bexport\\b; +3 \\benergy price|\\bgas price|\\bf",
+    "detected_at": "2026-12-01T23:26:23.191Z",
+    "event_type": "Economic data release",
+    "event_breadth": "broad_macro",
+    "summary": "US manufacturing PMI edged above expectations and construction spending accelerated, giving modest upside to the US dollar. The move is small, so UK businesses with USD‑denominated transactions see limited impact today. Use the data as background rather than a fresh sales trigger.",
+    "currency_pairs": [
+      "USD/GBP"
+    ],
+    "urgency_score": 3,
+    "commercial_relevance": 3,
+    "commercial_relevance_reason": "Modest US PMI and construction data may nudge USD but no clear, immediate UK payment‑flow hook",
+    "trigger_strength": "weak",
+    "trigger_score": 32,
+    "discovery_mode": "context_only",
+    "recommended_query_budget": 0,
+    "likely_affected_businesses": [
+      "UK importers of US raw materials",
+      "UK manufacturers sourcing US components",
+      "UK exporters selling to US customers"
+    ],
+    "why_now": "Companies with pending USD invoices could be affected by any near‑term USD movement triggered by the data",
+    "discovery_recommendation": "Context only — the event provides macro background but no concrete payment‑flow hook for new outreach",
+    "confidence_level": "medium",
+    "confidence_reason": "Event is factual; FX impact is indirect and limited",
+    "what_happened": "US ISM manufacturing PMI for November was 55.4, slightly above the 55.0 forecast, and US construction spending rose 1.7% month‑on‑month",
+    "what_changed_financially": "The better‑than‑expected US manufacturing activity and construction growth could provide modest support to the US dollar, though the move is small",
+    "who_pays_more": "UK importers with upcoming USD‑denominated supplier invoices may face slightly higher GBP costs if the dollar strengthens",
+    "who_receives_less": "UK exporters receiving USD revenue may see a modest gain, but the overall effect is limited",
+    "margin_risk": "Low",
+    "payment_timing_risk": "Low",
+    "affected_payment_flow": "GBP→USD payments for US suppliers and USD→GBP receipts from US customers",
+    "fx_payment_logic": "UK firms that buy goods or services priced in USD must convert GBP to USD to settle invoices; a stronger dollar means they need more GBP per USD, raising costs. Conversely, UK firms receiving USD payments convert them back to GBP, gaining a small benefit if the dollar is stronger. The recent US data may nudge the dollar slightly, but the effect is modest and not urgent.",
+    "sales_angle": "If you have upcoming USD supplier invoices, the latest US data could make the dollar a bit stronger, increasing your GBP cost.",
+    "business_impact_summary": "UK importers of US‑sourced inputs may see a slight rise in landed costs, while exporters to the US might enjoy a marginal boost on conversion. The impact is limited and not time‑critical, making this more of a background note than a direct sales driver.",
+    "exposure_types": [
+      "USD supplier payment exposure",
+      "USD revenue conversion"
+    ],
+    "overall_sales_angle": "The recent US PMI and construction numbers could edge the dollar higher, so any pending USD invoices may cost a touch more in GBP today.",
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "status": "context_only",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
   },
   "8067a9e70199990f": {
     "id": "8067a9e70199990f",
@@ -89062,6 +89173,58 @@
     "web_discovery_done": true,
     "web_discovery_at": "2026-07-15T22:51:55.073Z"
   },
+  "8850cadc1b14c07c": {
+    "id": "8850cadc1b14c07c",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/investinglive-americas-market-news-wrap-usd-jpy-jumps-as-the-ai-rebound-continues/",
+    "headline": "investingLive Americas market news wrap: USD/JPY jumps as the AI rebound continues",
+    "raw_summary": "US ISM manufacturing PMI for November 55.4 versus 55.0 expected JOLTS job openings 7.739M vs 7.450M estimate. Higher than expectations. November USA final S&amp;P Global PMI 53.8 vs 54.5 prelim November Canada S&amp;P Global PMI 50.1 vs 49.6 prior BoE's Breeden: We've seen a lot of downside news on inflation since the November forecast Democrats elect Chuck Schumer as Senate majority leader Markets: S&amp;P 500 up 0.8% Nasdaq up 1.3% WTI crude oil up $3.96 to $86.36 US 10-year yields up 14 bps to 5.07% Gold flat at $3604 AUD leads, JPY lags The calendar turned to December but it felt more like",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+4 \\bbank of england|\\bboe\\b|\\bba; +3 \\boil price|\\bcrude oil|\\bwti|; -3 \\bgold\\b|\\bsilver\\b|\\bprecious",
+    "detected_at": "2026-12-01T23:28:37.004Z",
+    "event_type": "Currency move",
+    "event_breadth": "broad_currency",
+    "summary": "USD/JPY surged after upbeat US manufacturing data. The move makes JPY‑priced imports more expensive for UK firms that buy from Japan, but the exposure is indirect and low‑priority.",
+    "currency_pairs": [
+      "USD/JPY"
+    ],
+    "urgency_score": 3,
+    "commercial_relevance": 2,
+    "commercial_relevance_reason": "USD/JPY jump may affect UK firms that pay Japanese suppliers in JPY, but exposure is indirect and limited",
+    "trigger_strength": "weak",
+    "trigger_score": 32,
+    "discovery_mode": "context_only",
+    "recommended_query_budget": 0,
+    "likely_affected_businesses": [
+      "UK electronics component importers",
+      "UK automotive parts importers from Japan",
+      "UK fashion brands sourcing fabrics from Japan"
+    ],
+    "why_now": "Upcoming JPY‑denominated invoices will now require more GBP to settle",
+    "discovery_recommendation": "Context only — limited direct UK exposure, keep as background for broader FX messaging",
+    "confidence_level": "medium",
+    "confidence_reason": "Currency move is real, but the payment‑flow link to UK businesses is weak and requires a conversion step",
+    "what_happened": "USD/JPY jumped as the AI rebound continued, driven by strong US data and market sentiment",
+    "what_changed_financially": "The US dollar strengthened sharply against the Japanese yen",
+    "who_pays_more": "UK importers that settle invoices with Japanese suppliers in JPY",
+    "who_receives_less": "none",
+    "margin_risk": "Low",
+    "payment_timing_risk": "Low",
+    "affected_payment_flow": "GBP → JPY payments to Japanese suppliers (often via a GBP→USD→JPY conversion chain)",
+    "fx_payment_logic": "A UK importer receives a JPY invoice from a Japanese supplier, converts GBP into JPY (often via USD), and a stronger USD/JPY means more GBP is needed to buy the same amount of yen, squeezing margins.",
+    "sales_angle": "If you have JPY‑denominated supplier invoices due soon, the recent USD/JPY jump means they’ll cost more in GBP.",
+    "business_impact_summary": "UK companies importing electronics, automotive parts or other goods from Japan face a modest increase in their cost base because the yen has appreciated against the dollar, which indirectly raises the GBP cost of converting to JPY.",
+    "exposure_types": [
+      "JPY supplier payment exposure"
+    ],
+    "overall_sales_angle": "The USD/JPY surge could raise the GBP cost of your upcoming Japanese supplier payments.",
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "status": "context_only",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
+  },
   "8877dbc735bdfbbb": {
     "id": "8877dbc735bdfbbb",
     "headline": "Canada announces 'dollar-for-dollar' retaliatory tariffs up to 50% against US",
@@ -89416,6 +89579,59 @@
     ],
     "web_discovery_done": true,
     "web_discovery_at": "2026-11-02T13:03:19.592Z"
+  },
+  "88d7796930d2bef9": {
+    "id": "88d7796930d2bef9",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/november-canada-s-p-global-pmi-50-1-vs-49-6-prior/",
+    "headline": "November Canada S&P Global PMI 50.1 vs 49.6 prior",
+    "raw_summary": "Output fell for a second month, at the fastest pace in more than a year New orders fell for a third straight month New export orders fell for a sixth month, at a marked pace Supplier delivery times lengthened considerably Stocks of purchases and buying activity fell the most this year Input cost inflation was the lowest since March but still sharp Output price inflation eased but was the third-highest since October 2022 Employment rose slightly Business sentiment was the highest in nearly two years The headline is back above 50, but don't take it at face value. Longer delivery times count as a",
+    "pre_relevance_score": 8,
+    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\bimport|\\bexport\\b; +3 \\benergy price|\\bgas price|\\bf",
+    "detected_at": "2026-12-01T23:26:53.879Z",
+    "event_type": "Economic indicator",
+    "event_breadth": "broad_macro",
+    "summary": "Canada's PMI edged above 50, signalling modest expansion. This may slightly bolster the CAD, affecting UK firms with CAD‑denominated trade, but the impact is limited.",
+    "currency_pairs": [
+      "GBP/CAD"
+    ],
+    "urgency_score": 3,
+    "commercial_relevance": 3,
+    "commercial_relevance_reason": "Minor CAD movement could affect UK firms with CAD‑priced imports or exports",
+    "trigger_strength": "weak",
+    "trigger_score": 28,
+    "discovery_mode": "context_only",
+    "recommended_query_budget": 0,
+    "likely_affected_businesses": [
+      "UK manufacturers importing Canadian raw materials",
+      "UK construction firms buying Canadian steel",
+      "UK food processors importing Canadian grain"
+    ],
+    "why_now": "Upcoming CAD‑denominated invoices could be settled at a less favorable rate if the CAD moves on the PMI data",
+    "discovery_recommendation": "Context only — macro indicator, no immediate payment‑flow urgency",
+    "confidence_level": "medium",
+    "confidence_reason": "Event is a modest PMI change, not a direct FX shock, but provides some context for CAD trends",
+    "what_happened": "Canada's S&P Global Manufacturing PMI rose to 50.1 in November from 49.6 in October, indicating a slight expansion in activity",
+    "what_changed_financially": "A modest improvement in Canadian manufacturing may support the CAD modestly",
+    "who_pays_more": "UK importers of Canadian goods invoiced in CAD may face slightly higher GBP costs if the CAD strengthens",
+    "who_receives_less": "UK exporters receiving CAD payments may see a small reduction in GBP value if the CAD weakens, but impact is limited",
+    "margin_risk": "Low",
+    "payment_timing_risk": "Low",
+    "affected_payment_flow": "GBP↔CAD transactions for Canadian trade (supplier invoices and customer receipts)",
+    "fx_payment_logic": "UK firms that pay Canadian suppliers in CAD must convert GBP to CAD; if the CAD strengthens on the PMI, more GBP is needed per CAD, raising costs",
+    "sales_angle": "If you have upcoming CAD‑priced supplier invoices, the latest PMI suggests the CAD could stay firm, so you might want to lock in rates now",
+    "business_impact_summary": "UK importers of Canadian goods could see a small increase in costs, while exporters receiving CAD may see a modest benefit, but the effect is modest and not urgent",
+    "exposure_types": [
+      "CAD supplier payment exposure",
+      "CAD revenue conversion"
+    ],
+    "overall_sales_angle": "The PMI hints at a firmer CAD, so UK businesses with CAD‑denominated trade should consider hedging now",
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "status": "context_only",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
   },
   "88f27740026c01b7": {
     "id": "88f27740026c01b7",
@@ -105204,16 +105420,13 @@
   },
   "9f75223d2a59880d": {
     "id": "9f75223d2a59880d",
+    "headline": "Japan manufacturing activity picks up in November as export orders surge",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/japan-manufacturing-activity-picks-up-in-november-as-export-orders-surge/",
-    "headline": "Japan manufacturing activity picks up in November as export orders surge",
-    "raw_summary": "Japan November manufacturing PMI 53.6 Prior 53.3 The figure marks a slight bounce from October's seven-month low reading, continuing to signal&nbsp;a solid improvement in the health of the manufacturing sector and one that was much firmer than the historical trend. Of note, Japanese firms registered stronger increases&nbsp;in both sales and production on the month. However, capacity pressures are still persisting and&nbsp;backlogs of work were seen rising at the second-fastest rate since early 2014. Besides that, price data&nbsp;showed a slight easing of inflationary pressures, though input co",
-    "pre_relevance_score": 4,
-    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b; +3 \\binterest rate|\\brate decisio",
     "detected_at": "2026-12-01T05:05:27.579Z",
+    "status": "context_only",
     "event_type": "Manufacturing PMI",
     "event_breadth": "broad_macro",
-    "summary": "Japan's November manufacturing PMI rose to 53.6, signalling a rebound in export orders. A stronger yen could increase the GBP cost of any pending JPY‑denominated invoices for UK importers of Japanese goods. The effect is indirect and low‑urgency, useful mainly for background messaging.",
     "currency_pairs": [
       "GBP/JPY"
     ],
@@ -105230,28 +105443,32 @@
       "UK precision‑engineering firms sourcing from Japan"
     ],
     "why_now": "Upcoming JPY‑denominated invoices could become more expensive if the yen appreciates following the PMI boost",
-    "discovery_recommendation": "Context only – macro data provides background but no immediate, concrete payment‑flow hook",
     "confidence_level": "medium",
     "confidence_reason": "Event is macro manufacturing data, not a direct FX move, but it hints at currency pressure",
+    "discovery_recommendation": "Context only – macro data provides background but no immediate, concrete payment‑flow hook",
     "what_happened": "Japan's manufacturing PMI rose to 53.6 in November, its strongest reading since early 2014, driven by a surge in export orders",
     "what_changed_financially": "Stronger export orders may put upward pressure on the Japanese yen against other currencies",
     "who_pays_more": "UK companies that import Japanese components or finished goods and settle invoices in JPY",
     "who_receives_less": "None",
-    "margin_risk": "Low",
-    "payment_timing_risk": "Low",
     "affected_payment_flow": "GBP payments converted to JPY for Japanese supplier invoices",
     "fx_payment_logic": "UK importers of Japanese goods receive invoices in yen; they must convert pounds to yen to pay suppliers. If the PMI‑driven optimism lifts the yen, more pounds will be needed per yen, raising the cost of those payments.",
-    "sales_angle": "If you have upcoming payments to Japanese suppliers, the yen may be stronger now than when you placed the orders.",
+    "margin_risk": "Low",
+    "payment_timing_risk": "Low",
     "business_impact_summary": "UK firms buying automotive parts, electronics or precision components from Japan could see a modest increase in their cost base if the yen strengthens after the PMI surprise. The impact is limited and not time‑critical, but it’s worth monitoring for upcoming invoices.",
-    "exposure_types": [
-      "JPY supplier payment exposure"
-    ],
+    "sales_angle": "If you have upcoming payments to Japanese suppliers, the yen may be stronger now than when you placed the orders.",
     "overall_sales_angle": "A stronger yen after Japan's PMI rise could make your next Japanese supplier invoice cost more in pounds – worth a quick check.",
+    "summary": "Japan's November manufacturing PMI rose to 53.6, signalling a rebound in export orders. A stronger yen could increase the GBP cost of any pending JPY‑denominated invoices for UK importers of Japanese goods. The effect is indirect and low‑urgency, useful mainly for background messaging.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
     "target_segments": [],
     "companies_house_terms": [],
     "all_search_queries": [],
-    "status": "context_only",
-    "ai_provider": "groq",
+    "raw_summary": "Japan November manufacturing PMI 53.6 Prior 53.3 The figure marks a slight bounce from October's seven-month low reading, continuing to signal&nbsp;a solid improvement in the health of the manufacturing sector and one that was much firmer than the historical trend. Of note, Japanese firms registered stronger increases&nbsp;in both sales and production on the month. However, capacity pressures are still persisting and&nbsp;backlogs of work were seen rising at the second-fastest rate since early 2014. Besides that, price data&nbsp;showed a slight easing of inflationary pressures, though input co",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b; +3 \\binterest rate|\\brate decisio",
+    "exposure_types": [
+      "JPY supplier payment exposure"
+    ],
     "ai_model": "openai/gpt-oss-120b"
   },
   "9f82525bfc19e765": {
@@ -112141,16 +112358,13 @@
   },
   "a96ae9cbe070c9be": {
     "id": "a96ae9cbe070c9be",
+    "headline": "Swiss economy comes back down to earth in Q3 as GDP misses estimates",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/swiss-economy-comes-back-down-to-earth-in-q3-as-gdp-misses-estimates/",
-    "headline": "Swiss economy comes back down to earth in Q3 as GDP misses estimates",
-    "raw_summary": "Switzerland Q3 GDP -0.1% vs +0.2% q/q expected Prior +1.9%; revised to +1.7% Switzerland Q3 GDP +2.7% vs +3.2% y/y expected Prior +2.8%; revised to +2.5% The headline estimate seems poor but after adjusting for seasonality and sporting events, the Swiss economy did grow by 0.,2% in the third quarter of the year at least. That being said, it is still below the recent average quarterly growth rate of 0.5% and represents a hangover from the second quarter. However, do be mindful that the Q2 boost largely came about from booming pharmaceutical exports - as noted here at the time. I wouldn't necess",
-    "pre_relevance_score": 4,
-    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b",
     "detected_at": "2026-12-01T05:07:08.100Z",
+    "status": "ready",
     "event_type": "Economic data",
     "event_breadth": "broad_currency",
-    "summary": "Switzerland's Q3 GDP missed forecasts, hinting at a softer CHF. UK companies that pay Swiss suppliers in CHF could see higher GBP costs on upcoming invoices, making today a good time to review hedging options.",
     "currency_pairs": [
       "GBP/CHF"
     ],
@@ -112167,51 +112381,40 @@
       "UK precision‑engineering firms importing Swiss machine tools"
     ],
     "why_now": "If you have CHF‑denominated supplier invoices due in the next 30‑90 days, a weaker CHF will increase your GBP outlay.",
-    "discovery_recommendation": "Limited run – two distinct importer niches with clear CHF exposure.",
     "confidence_level": "medium",
     "confidence_reason": "Economic data release is concrete; FX impact is plausible but not yet reflected in a sharp rate move.",
+    "discovery_recommendation": "Limited run – two distinct importer niches with clear CHF exposure.",
     "what_happened": "Switzerland reported Q3 GDP of -0.1% q/q, missing the +0.2% consensus.",
     "what_changed_financially": "The weaker-than‑expected Swiss growth could pressure the CHF lower against the GBP.",
     "who_pays_more": "UK importers of Swiss pharmaceuticals, luxury watches and precision engineering equipment.",
     "who_receives_less": "None directly; UK exporters receiving CHF revenue may see a modest gain.",
-    "margin_risk": "Medium",
-    "payment_timing_risk": "Medium",
     "affected_payment_flow": "GBP revenue → CHF supplier invoices",
     "fx_payment_logic": "A UK importer receives an invoice from a Swiss supplier in CHF, converts GBP to CHF to settle the bill, and if the CHF has weakened against the GBP since the order was placed, the importer must spend more GBP, compressing margins.",
-    "sales_angle": "If you have CHF‑priced Swiss supplier invoices coming due, the recent Swiss GDP miss could mean a weaker CHF and higher GBP costs today.",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
     "business_impact_summary": "UK pharmaceutical, watch and precision‑engineering importers face higher landed costs on CHF invoices, while exporters receiving CHF see a slight upside. The timing aligns with typical 30‑90‑day payment terms, creating immediate exposure.",
-    "exposure_types": [
-      "CHF supplier payment exposure",
-      "Import cost pressure"
-    ],
+    "sales_angle": "If you have CHF‑priced Swiss supplier invoices coming due, the recent Swiss GDP miss could mean a weaker CHF and higher GBP costs today.",
     "overall_sales_angle": "Swiss GDP miss may weaken the CHF, so upcoming CHF invoices could cost more in GBP – worth a quick FX check.",
+    "summary": "Switzerland's Q3 GDP missed forecasts, hinting at a softer CHF. UK companies that pay Swiss suppliers in CHF could see higher GBP costs on upcoming invoices, making today a good time to review hedging options.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
     "target_segments": [
       {
         "segment_name": "UK pharmaceutical importers of Swiss drugs",
-        "category_priority_score": 78,
         "business_model": "UK distributor buys patented medicines from Swiss manufacturers, sells to NHS and private pharmacies in GBP. Supplier invoices are in CHF.",
         "exposure_level": "High",
         "exposure_type": "Import cost exposure – CHF supplier payments vs GBP revenue",
         "likely_currency_pairs": [
           "GBP/CHF"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "Invoice in CHF → convert GBP to CHF → weaker CHF means more GBP needed → margin compression.",
         "margin_risk": "High — a 3% CHF move on £10 m annual purchases ≈ £300k extra cost if unhedged.",
         "payment_timing_risk": "High — typical 60‑day payment terms create a sizable FX window.",
         "affected_payment_flow": "CHF payments to Swiss pharma manufacturers, £100k‑£5 m per shipment, quarterly.",
-        "website_validation_signals": [
-          "Swiss manufacturer",
-          "imported from Switzerland",
-          "pharmaceutical",
-          "licensed distributor",
-          "CHF invoicing"
-        ],
-        "avoid_segments": [
-          "domestic UK pharma producers",
-          "retail pharmacies without import operations"
-        ],
-        "sales_angle": "Your upcoming CHF drug invoices could cost more now that the CHF may be weaker.",
-        "exposure_thesis_template": "This company imports Swiss pharmaceuticals; a weaker CHF raises the GBP cost of upcoming supplier invoices.",
+        "ideal_company_profile": "",
+        "category_priority_score": 78,
         "micro_categories": [
           {
             "name": "UK distributors of Swiss oncology drugs",
@@ -112242,40 +112445,45 @@
             ]
           }
         ],
+        "high_intent_search_queries": [],
+        "companies_house_terms": [],
+        "website_validation_signals": [
+          "Swiss manufacturer",
+          "imported from Switzerland",
+          "pharmaceutical",
+          "licensed distributor",
+          "CHF invoicing"
+        ],
         "segment_signals": [
           "Swiss manufacturer",
           "imported from Switzerland",
           "pharmaceutical",
           "licensed distributor",
           "CHF invoicing"
-        ]
+        ],
+        "avoid_segments": [
+          "domestic UK pharma producers",
+          "retail pharmacies without import operations"
+        ],
+        "sales_angle": "Your upcoming CHF drug invoices could cost more now that the CHF may be weaker.",
+        "exposure_thesis_template": "This company imports Swiss pharmaceuticals; a weaker CHF raises the GBP cost of upcoming supplier invoices."
       },
       {
         "segment_name": "UK luxury watch importers from Switzerland",
-        "category_priority_score": 72,
         "business_model": "UK retailer purchases Swiss-made watches in CHF, sells to UK consumers in GBP. Supplier invoices are CHF‑denominated.",
         "exposure_level": "Medium",
         "exposure_type": "Import cost exposure — CHF supplier payments vs GBP retail revenue",
         "likely_currency_pairs": [
           "GBP/CHF"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "Invoice in CHF → convert GBP → weaker CHF raises GBP outlay per watch, squeezing margins.",
         "margin_risk": "Medium — 2% CHF move on £2 m annual purchases ≈ £40k margin impact.",
         "payment_timing_risk": "Medium — 30‑45 day terms between order and payment.",
         "affected_payment_flow": "CHF payments to Swiss watch manufacturers, £50k‑£1 m per batch, monthly.",
-        "website_validation_signals": [
-          "Swiss watch",
-          "imported from Switzerland",
-          "luxury timepiece",
-          "CHF pricing",
-          "exclusive distributor"
-        ],
-        "avoid_segments": [
-          "UK watch retailers sourcing only from non‑Swiss brands",
-          "online marketplaces without import function"
-        ],
-        "sales_angle": "If you have CHF‑priced Swiss watch stock arriving soon, a weaker CHF could increase your GBP cost.",
-        "exposure_thesis_template": "This retailer imports Swiss watches; a weaker CHF raises the GBP cost of upcoming supplier invoices.",
+        "ideal_company_profile": "",
+        "category_priority_score": 72,
         "micro_categories": [
           {
             "name": "UK importers of Swiss luxury mechanical watches",
@@ -112306,13 +112514,28 @@
             ]
           }
         ],
+        "high_intent_search_queries": [],
+        "companies_house_terms": [],
+        "website_validation_signals": [
+          "Swiss watch",
+          "imported from Switzerland",
+          "luxury timepiece",
+          "CHF pricing",
+          "exclusive distributor"
+        ],
         "segment_signals": [
           "Swiss watch",
           "imported from Switzerland",
           "luxury timepiece",
           "CHF pricing",
           "exclusive distributor"
-        ]
+        ],
+        "avoid_segments": [
+          "UK watch retailers sourcing only from non‑Swiss brands",
+          "online marketplaces without import function"
+        ],
+        "sales_angle": "If you have CHF‑priced Swiss watch stock arriving soon, a weaker CHF could increase your GBP cost.",
+        "exposure_thesis_template": "This retailer imports Swiss watches; a weaker CHF raises the GBP cost of upcoming supplier invoices."
       }
     ],
     "companies_house_terms": [
@@ -112342,8 +112565,13 @@
       "\"Swiss watch\" distributor UK",
       "\"CHF\" watch wholesale UK"
     ],
-    "status": "ready",
-    "ai_provider": "groq",
+    "raw_summary": "Switzerland Q3 GDP -0.1% vs +0.2% q/q expected Prior +1.9%; revised to +1.7% Switzerland Q3 GDP +2.7% vs +3.2% y/y expected Prior +2.8%; revised to +2.5% The headline estimate seems poor but after adjusting for seasonality and sporting events, the Swiss economy did grow by 0.,2% in the third quarter of the year at least. That being said, it is still below the recent average quarterly growth rate of 0.5% and represents a hangover from the second quarter. However, do be mindful that the Q2 boost largely came about from booming pharmaceutical exports - as noted here at the time. I wouldn't necess",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b",
+    "exposure_types": [
+      "CHF supplier payment exposure",
+      "Import cost pressure"
+    ],
     "ai_model": "openai/gpt-oss-120b"
   },
   "a9917e8efe1070bd": {
@@ -120679,16 +120907,13 @@
   },
   "b63fe37cb3cbd237": {
     "id": "b63fe37cb3cbd237",
+    "headline": "Japan unemployment holds at 2.4%, giving the BOJ little reason to back down",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/japan-unemployment-holds-at-2-4-giving-the-boj-little-reason-to-back-down/",
-    "headline": "Japan unemployment holds at 2.4%, giving the BOJ little reason to back down",
-    "raw_summary": "Japan October unemployment rate 2.4% vs 2.4% expected Prior 2.4% There's no surprise with the data but sometimes,&nbsp;no news is good news. And that will especially be the case for the BOJ&nbsp;as policymakers look to build a case for another rate hike later this month. The tight labour market should help to give workers&nbsp;some bargaining power when it comes to wage negotiations, which is what the central bank is placing much emphasis on. I mean if&nbsp;businesses are struggling to find workers, they're more likely to offer higher salaries to attract and retain staff. As such, the BOJ is b",
-    "pre_relevance_score": 4,
-    "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio",
     "detected_at": "2026-12-01T05:06:20.341Z",
+    "status": "context_only",
     "event_type": "Economic data",
     "event_breadth": "sector_specific",
-    "summary": "Japan's unemployment held steady, giving the BOJ room to consider another rate hike. While the data itself didn't move the yen, a future hike could strengthen JPY, affecting UK firms with Japan‑related payments. The hook is forward‑looking rather than immediate.",
     "currency_pairs": [
       "JPY/GBP",
       "JPY/USD"
@@ -120706,28 +120931,32 @@
       "UK exporters selling to Japanese customers"
     ],
     "why_now": "If the BOJ hikes rates later this month, JPY could appreciate, raising costs for UK firms paying in JPY",
-    "discovery_recommendation": "Context only — no current FX move to justify a sales outreach",
     "confidence_level": "medium",
     "confidence_reason": "The data release is factual and not surprising, but it signals future policy that could affect JPY rates",
+    "discovery_recommendation": "Context only — no current FX move to justify a sales outreach",
     "what_happened": "Japan's October unemployment rate held at 2.4% against expectations of 2.4%",
     "what_changed_financially": "No change in labour market statistics; no immediate impact on JPY exchange rates",
     "who_pays_more": "None directly; any impact would be future‑looking",
     "who_receives_less": "None directly; any impact would be future‑looking",
-    "margin_risk": "Low",
-    "payment_timing_risk": "Low",
     "affected_payment_flow": "None immediate – any JPY exposure would be from existing contracts",
     "fx_payment_logic": "UK companies that buy Japanese goods or components pay suppliers in JPY; if the BOJ raises rates, the yen may strengthen, meaning more GBP are needed to settle those invoices. Conversely, UK exporters receiving yen payments would benefit from a stronger yen when converting back to GBP.",
-    "sales_angle": "If you have any JPY‑denominated invoices or receivables, the BOJ’s likely rate hike this month could change your conversion cost.",
+    "margin_risk": "Low",
+    "payment_timing_risk": "Low",
     "business_impact_summary": "UK importers of Japanese products may face higher GBP costs on upcoming JPY payments if the yen appreciates, while exporters to Japan could see a modest gain on yen receipts. The effect is contingent on a BOJ decision later this month.",
-    "exposure_types": [
-      "JPY rate risk"
-    ],
+    "sales_angle": "If you have any JPY‑denominated invoices or receivables, the BOJ’s likely rate hike this month could change your conversion cost.",
     "overall_sales_angle": "Watch the BOJ’s upcoming decision – a rate hike could move JPY and affect any UK business with Japan‑linked payments.",
+    "summary": "Japan's unemployment held steady, giving the BOJ room to consider another rate hike. While the data itself didn't move the yen, a future hike could strengthen JPY, affecting UK firms with Japan‑related payments. The hook is forward‑looking rather than immediate.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
     "target_segments": [],
     "companies_house_terms": [],
     "all_search_queries": [],
-    "status": "context_only",
-    "ai_provider": "groq",
+    "raw_summary": "Japan October unemployment rate 2.4% vs 2.4% expected Prior 2.4% There's no surprise with the data but sometimes,&nbsp;no news is good news. And that will especially be the case for the BOJ&nbsp;as policymakers look to build a case for another rate hike later this month. The tight labour market should help to give workers&nbsp;some bargaining power when it comes to wage negotiations, which is what the central bank is placing much emphasis on. I mean if&nbsp;businesses are struggling to find workers, they're more likely to offer higher salaries to attract and retain staff. As such, the BOJ is b",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio",
+    "exposure_types": [
+      "JPY rate risk"
+    ],
     "ai_model": "openai/gpt-oss-120b"
   },
   "b64e68ab693e6aef": {
@@ -123918,24 +124147,46 @@
   },
   "baa89dab3d8ba8f8": {
     "id": "baa89dab3d8ba8f8",
+    "headline": "German retail sales rebound in October but fall short of expectations",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/german-retail-sales-rebound-in-october-but-fall-short-of-expectations/",
-    "headline": "German retail sales rebound in October but fall short of expectations",
-    "raw_summary": "Germany October retail sales +0.5% vs +1.5% m/m expected Prior -2.0%; revised to -1.8% Germany October retail sales -2.1% vs -1.5% y/y expected Prior -2.3%; revised to -2.0% German retail sales may have bounced back in October but still missed on estimates, falling short of the expected 1.5% monthly rebound anticipated by analysts. The fuel discount enacted from 1 October to 31 December is one factor driving the bounce, as energy&nbsp;tax rates on fuels were reduced by 14.04 cents per liter for the period. That saw petrol stations sales climb by 1.3% compared to the previous month in real term",
-    "pre_relevance_score": 4,
-    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b",
     "detected_at": "2026-12-01T05:08:06.940Z",
     "status": "low_relevance",
+    "event_type": "",
+    "event_breadth": "sector_specific",
+    "currency_pairs": [],
+    "urgency_score": 1,
+    "commercial_relevance": 1,
+    "commercial_relevance_reason": "German retail sales and fuel discount are domestic economic data with no direct UK B2B FX payment‑flow impact.",
     "trigger_strength": "reject",
     "trigger_score": 8,
     "discovery_mode": "reject",
     "recommended_query_budget": 0,
-    "urgency_score": 1,
-    "commercial_relevance": 1,
-    "commercial_relevance_reason": "German retail sales and fuel discount are domestic economic data with no direct UK B2B FX payment‑flow impact.",
+    "likely_affected_businesses": [],
+    "why_now": "",
     "confidence_level": "high",
     "confidence_reason": "The event does not mention any currency movement, tariff change, or commodity price that creates a concrete GBP/EUR or other FX exposure for UK businesses.",
+    "discovery_recommendation": "",
+    "what_happened": "",
+    "what_changed_financially": "",
+    "who_pays_more": "",
+    "who_receives_less": "",
+    "affected_payment_flow": "",
+    "fx_payment_logic": "",
+    "margin_risk": "",
+    "payment_timing_risk": "",
+    "business_impact_summary": "",
+    "sales_angle": "",
+    "overall_sales_angle": "",
+    "summary": "",
     "ai_provider": "groq",
+    "fallback_mode": false,
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "raw_summary": "Germany October retail sales +0.5% vs +1.5% m/m expected Prior -2.0%; revised to -1.8% Germany October retail sales -2.1% vs -1.5% y/y expected Prior -2.3%; revised to -2.0% German retail sales may have bounced back in October but still missed on estimates, falling short of the expected 1.5% monthly rebound anticipated by analysts. The fuel discount enacted from 1 October to 31 December is one factor driving the bounce, as energy&nbsp;tax rates on fuels were reduced by 14.04 cents per liter for the period. That saw petrol stations sales climb by 1.3% compared to the previous month in real term",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b",
     "ai_model": "openai/gpt-oss-120b"
   },
   "bacf44b51302e217": {
@@ -135727,6 +135978,60 @@
     "web_discovery_done": true,
     "web_discovery_at": "2026-09-19T02:20:10.146Z"
   },
+  "ce369f3d1c85b441": {
+    "id": "ce369f3d1c85b441",
+    "source": "CityAM",
+    "source_url": "https://www.cityam.com/bank-of-englands-breeden-warns-second-rate-hike-is-in-play/",
+    "headline": "Bank of England’s Breeden warns second rate hike is ‘in play’",
+    "raw_summary": "The Bank of England&#8217;s deputy governor has warned that the central bank may have to raise interest rates for a second time later this month, despite the inflationary impact of the Iran war being &#8220;weaker than expected&#8221;. Sarah Breeden told a conference in London that a further move to tighten monetary policy &#8220;was in play [...]",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+4 \\bbank of england|\\bboe\\b|\\bba; +3 \\binterest rate|\\brate decisio",
+    "detected_at": "2026-12-01T23:30:33.587Z",
+    "event_type": "Central bank commentary",
+    "event_breadth": "broad_macro",
+    "summary": "The BoE signalled a possible second rate rise this month. If rates rise, the pound is likely to strengthen, meaning UK exporters converting USD/EUR revenue will get fewer pounds, while importers may benefit. The uncertainty makes today a good time to discuss hedging ahead of any move.",
+    "currency_pairs": [
+      "GBP/USD",
+      "GBP/EUR"
+    ],
+    "urgency_score": 4,
+    "commercial_relevance": 4,
+    "commercial_relevance_reason": "Potential rate hike may shift GBP/USD and GBP/EUR, affecting UK exporters and importers but no concrete move yet",
+    "trigger_strength": "weak",
+    "trigger_score": 32,
+    "discovery_mode": "context_only",
+    "recommended_query_budget": 0,
+    "likely_affected_businesses": [
+      "UK aerospace component exporters to the US",
+      "UK semiconductor and electronics importers from the US",
+      "UK software SaaS firms billing US customers"
+    ],
+    "why_now": "A rate hike could be announced within weeks, altering conversion rates on upcoming invoices and receipts",
+    "discovery_recommendation": "Context only — monitor for an actual BoE decision before launching discovery",
+    "confidence_level": "medium",
+    "confidence_reason": "Statement is clear but not a decision; impact is speculative",
+    "what_happened": "BoE deputy governor Sarah Breeden said a second rate hike is ‘in play’ later this month",
+    "what_changed_financially": "Possible future increase in UK interest rates that could strengthen the pound against other currencies",
+    "who_pays_more": "UK exporters receiving USD or EUR revenue may see reduced GBP proceeds",
+    "who_receives_less": "UK importers paying in USD or EUR could benefit from a stronger pound, but the effect is not yet realised",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Low to medium",
+    "affected_payment_flow": "GBP vs USD/EUR payments on export receipts and import invoices",
+    "fx_payment_logic": "UK exporters invoice US customers in USD and later convert those receipts to GBP; a stronger pound after a rate hike would reduce the GBP value of those receipts. Conversely, UK importers paying US suppliers in USD would need fewer pounds to settle invoices if the pound strengthens, but the effect is only potential until the rate change occurs.",
+    "sales_angle": "If you have USD or EUR invoices coming due soon, a BoE rate hike could shift the conversion rate and impact your margins.",
+    "business_impact_summary": "Export‑oriented firms billing US or EU customers could see lower GBP proceeds if the pound strengthens after a rate hike, while importers of US‑priced goods may see cheaper purchases. The potential move is imminent, so reviewing hedging now could protect margins.",
+    "exposure_types": [
+      "Export revenue conversion risk",
+      "Import cost exposure"
+    ],
+    "overall_sales_angle": "A possible BoE rate hike this month could change GBP/USD and GBP/EUR rates, so companies with upcoming USD/EUR invoices should consider hedging now.",
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "status": "context_only",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
+  },
   "ce3c18810f18f0c0": {
     "id": "ce3c18810f18f0c0",
     "headline": "British Pound: Range-bound versus US Dollar ahead of BoE – Scotiabank",
@@ -142957,6 +143262,210 @@
     ],
     "ai_model": "llama-3.3-70b-versatile"
   },
+  "dc004fe8f7f2d8bc": {
+    "id": "dc004fe8f7f2d8bc",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/eurozone-november-preliminary-cpi-3-7-vs-3-9-y-y-expected/",
+    "headline": "Eurozone November preliminary CPI +3.7% vs +3.9% y/y expected",
+    "raw_summary": "Prior +4.0% Core CPI +2.4% vs +2.6 y/y expected Prior +2.6% Eurozone annual inflation is expected to have eased to 3.7% in November, down from 4.0% in October amid lower energy prices.&nbsp;Looking at the main components, energy inflation is expected to have slowed to 18.1% from 21.0% in October. Services inflation also moderated, easing to 3.1% from 3.3%, while non-energy industrial goods inflation edged lower to 1.1% from 1.2%. Food, alcohol and tobacco inflation moved in the opposite direction, increasing to 1.7% from 1.5% in October, partially offsetting the moderation in the other compone",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio; +3 \\benergy price|\\bgas price|\\bf",
+    "detected_at": "2026-12-01T23:29:28.749Z",
+    "event_type": "Macro data",
+    "event_breadth": "broad_currency",
+    "summary": "Eurozone inflation eased to 3.7% in November, below expectations, which may weaken the euro against the pound. UK businesses that pay suppliers in euros or receive euro revenue could see cost or margin shifts in the coming days. A quick review of hedging or conversion timing is advisable now.",
+    "currency_pairs": [
+      "GBP/EUR"
+    ],
+    "urgency_score": 5,
+    "commercial_relevance": 6,
+    "commercial_relevance_reason": "Eurozone CPI miss may weaken EUR, affecting UK importers paying EUR invoices and exporters receiving EUR revenue",
+    "trigger_strength": "medium",
+    "trigger_score": 62,
+    "discovery_mode": "limited",
+    "recommended_query_budget": 12,
+    "likely_affected_businesses": [
+      "UK food and beverage importers from the EU",
+      "UK machinery and component importers",
+      "UK manufacturers exporting to EU customers"
+    ],
+    "why_now": "The CPI surprise could shift EUR/GBP in the next few days, impacting upcoming EUR‑denominated invoices and revenue conversions",
+    "discovery_recommendation": "Limited run — two distinct payment‑flow niches worth targeting",
+    "confidence_level": "medium",
+    "confidence_reason": "Data release is concrete and can move the euro, but the magnitude is modest",
+    "what_happened": "Eurozone November preliminary CPI came in at 3.7% y/y, below the 3.9% forecast",
+    "what_changed_financially": "Lower inflation eases pressure on the euro, creating upside risk for a GBP‑strengthening move",
+    "who_pays_more": "UK importers of EUR‑priced goods (food, wine, machinery) and UK exporters converting EUR receipts to GBP may face adverse cost/revenue changes",
+    "who_receives_less": "UK exporters receiving EUR revenue could see fewer pounds if the euro weakens",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
+    "affected_payment_flow": "GBP revenue vs EUR supplier costs and EUR revenue conversion to GBP",
+    "fx_payment_logic": "UK importers receive invoices in euros from EU suppliers and must convert pounds to euros to settle; a weaker euro means they need fewer pounds, but any reversal could erode margins. Conversely, UK exporters invoice EU customers in euros and convert receipts back to pounds, so a weaker euro reduces the pound value of those receipts.",
+    "sales_angle": "If you have upcoming euro‑denominated invoices or revenue, the recent CPI dip could move the exchange rate and affect your bottom line today.",
+    "business_impact_summary": "Importers of European food, wine and machinery may see their GBP cost per euro change as the market reacts to the CPI data, while exporters earning euros could see a shift in the pound value of their sales. Both groups benefit from a quick FX review to lock in favorable rates or adjust hedges before the market settles.",
+    "exposure_types": [
+      "EUR supplier payment exposure",
+      "EUR revenue conversion exposure"
+    ],
+    "overall_sales_angle": "The euro could move on the CPI surprise, so any EUR‑linked invoices or receipts in the next week deserve a rate check now.",
+    "target_segments": [
+      {
+        "segment_name": "UK importers of European food and beverage products",
+        "category_priority_score": 82,
+        "business_model": "UK wholesaler buying cheese, wine, olive oil, etc. from EU producers, selling to UK retailers in GBP; invoices received in EUR",
+        "exposure_level": "High",
+        "exposure_type": "Import cost exposure – EUR supplier payments vs GBP revenue",
+        "likely_currency_pairs": [
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Supplier issues EUR invoice → importer converts GBP to EUR → a weaker euro reduces GBP needed, but any euro rebound would raise costs",
+        "margin_risk": "Medium – a 2% EUR/GBP move on £300k annual spend ≈ £6k margin impact",
+        "payment_timing_risk": "Medium – typical 30‑60 day payment terms create an FX window",
+        "affected_payment_flow": "EUR payments to EU food/beverage producers, £20k‑£200k per shipment, monthly to quarterly",
+        "website_validation_signals": [
+          "imported from",
+          "European supplier",
+          "sourced from",
+          "wholesale",
+          "distribution"
+        ],
+        "avoid_segments": [
+          "retail chains that do not import directly",
+          "pure UK producers"
+        ],
+        "sales_angle": "Your upcoming euro‑priced food imports could cost more if the euro rebounds after today's CPI news.",
+        "exposure_thesis_template": "This company imports food/beverage from the EU. A EUR move after the CPI release changes the GBP cost of upcoming EUR invoices.",
+        "micro_categories": [
+          {
+            "name": "French cheese importers UK",
+            "why": "Pay EUR to French dairies; margin directly hit by EUR/GBP moves",
+            "search_queries": [
+              "\"french cheese importer\" UK",
+              "\"imported cheese\" \"France\" UK",
+              "\"cheese distributor\" \"France\" UK"
+            ],
+            "companies_house_terms": [
+              "french cheese",
+              "cheese import",
+              "from france"
+            ]
+          },
+          {
+            "name": "Italian olive oil importers UK",
+            "why": "EUR‑priced olive oil invoices create direct currency exposure",
+            "search_queries": [
+              "\"olive oil importer\" UK Italy",
+              "\"italian olive oil\" distributor UK",
+              "\"olive oil import\" UK"
+            ],
+            "companies_house_terms": [
+              "olive oil",
+              "italian",
+              "import"
+            ]
+          }
+        ],
+        "segment_signals": [
+          "imported from",
+          "European supplier",
+          "sourced from",
+          "wholesale",
+          "distribution"
+        ]
+      },
+      {
+        "segment_name": "UK manufacturers/exporters receiving EUR revenue from EU customers",
+        "category_priority_score": 74,
+        "business_model": "UK producer of engineering components selling to EU OEMs, invoicing in EUR and converting receipts to GBP",
+        "exposure_level": "Medium",
+        "exposure_type": "Revenue conversion exposure – EUR receipts vs GBP reporting",
+        "likely_currency_pairs": [
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "EU customer pays EUR invoice → UK exporter receives EUR → converts to GBP; a weaker euro reduces GBP received per EUR",
+        "margin_risk": "Low‑Medium – a 2% EUR/GBP move on £500k annual EUR sales ≈ £10k GBP impact",
+        "payment_timing_risk": "Medium – receipts may sit unconverted for 15‑45 days",
+        "affected_payment_flow": "EUR receipts from EU buyers, £50k‑£500k per quarter",
+        "website_validation_signals": [
+          "export",
+          "European customers",
+          "sold to Europe",
+          "EUR invoicing"
+        ],
+        "avoid_segments": [
+          "companies with no EU customer base",
+          "pure domestic manufacturers"
+        ],
+        "sales_angle": "If you invoice EU buyers in euros, the recent CPI data could affect the pound value of your next conversion.",
+        "exposure_thesis_template": "This company sells to EU customers in EUR. EUR/GBP movement after the CPI release changes the GBP value of incoming EUR payments.",
+        "micro_categories": [
+          {
+            "name": "UK automotive parts exporters to EU",
+            "why": "Invoices EU car makers in EUR; GBP conversion risk tied to EUR/GBP moves",
+            "search_queries": [
+              "\"automotive parts exporter\" UK Europe",
+              "\"car component\" \"export\" UK",
+              "\"automotive supplier\" \"EU\" UK"
+            ],
+            "companies_house_terms": [
+              "automotive",
+              "export",
+              "europe"
+            ]
+          },
+          {
+            "name": "UK industrial machinery manufacturers selling to EU",
+            "why": "EUR‑priced contracts with EU factories create direct conversion exposure",
+            "search_queries": [
+              "\"industrial machinery\" \"export\" UK Europe",
+              "\"machine manufacturer\" \"EU\" UK",
+              "\"industrial equipment\" \"export\" UK"
+            ],
+            "companies_house_terms": [
+              "industrial machinery",
+              "export",
+              "europe"
+            ]
+          }
+        ],
+        "segment_signals": [
+          "export",
+          "European customers",
+          "sold to Europe",
+          "EUR invoicing"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "french cheese",
+      "cheese import",
+      "from france",
+      "olive oil",
+      "italian",
+      "import",
+      "automotive",
+      "export",
+      "europe",
+      "industrial machinery"
+    ],
+    "all_search_queries": [
+      "\"french cheese importer\" UK",
+      "\"imported cheese\" \"France\" UK",
+      "\"cheese distributor\" \"France\" UK",
+      "\"olive oil importer\" UK Italy",
+      "\"italian olive oil\" distributor UK",
+      "\"olive oil import\" UK",
+      "\"automotive parts exporter\" UK Europe",
+      "\"car component\" \"export\" UK",
+      "\"automotive supplier\" \"EU\" UK",
+      "\"industrial machinery\" \"export\" UK Europe",
+      "\"machine manufacturer\" \"EU\" UK",
+      "\"industrial equipment\" \"export\" UK"
+    ],
+    "status": "ready",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
+  },
   "dc00e53d40729ea1": {
     "id": "dc00e53d40729ea1",
     "headline": "investingLive European news wrap: Risk-off returns as oil and yields extend gains",
@@ -146811,24 +147320,46 @@
   },
   "e2ef16ae48f78170": {
     "id": "e2ef16ae48f78170",
+    "headline": "Mortgage blow deepens for UK homeowners as new deal rates tick higher",
     "source": "CityAM",
     "source_url": "https://www.cityam.com/mortgage-blow-deepens-for-uk-homeowners-as-new-deal-rates-tick-higher/",
-    "headline": "Mortgage blow deepens for UK homeowners as new deal rates tick higher",
-    "raw_summary": "UK homeowners are scrambling to shield themselves from rising mortgage costs as higher interest rates continue to weigh on the housing market. The Bank of England’s monthly Money and Credit report showed the average interest rate paid on newly agreed mortgages hit 4.7 per cent in October, up from 4.63 per cent the month prior. [...]",
-    "pre_relevance_score": 4,
-    "pre_relevance_reason": "+4 \\bbank of england|\\bboe\\b|\\bba; +3 \\binterest rate|\\brate decisio",
     "detected_at": "2026-12-01T05:10:20.844Z",
     "status": "low_relevance",
+    "event_type": "",
+    "event_breadth": "sector_specific",
+    "currency_pairs": [],
+    "urgency_score": 1,
+    "commercial_relevance": 1,
+    "commercial_relevance_reason": "Mortgage rate rise is a domestic interest rate issue with no foreign‑currency payment flow for UK B2B exporters or importers",
     "trigger_strength": "reject",
     "trigger_score": 8,
     "discovery_mode": "reject",
     "recommended_query_budget": 0,
-    "urgency_score": 1,
-    "commercial_relevance": 1,
-    "commercial_relevance_reason": "Mortgage rate rise is a domestic interest rate issue with no foreign‑currency payment flow for UK B2B exporters or importers",
+    "likely_affected_businesses": [],
+    "why_now": "",
     "confidence_level": "high",
     "confidence_reason": "The event concerns UK homeowner mortgage rates only, lacking any FX or cross‑border payment exposure",
+    "discovery_recommendation": "",
+    "what_happened": "",
+    "what_changed_financially": "",
+    "who_pays_more": "",
+    "who_receives_less": "",
+    "affected_payment_flow": "",
+    "fx_payment_logic": "",
+    "margin_risk": "",
+    "payment_timing_risk": "",
+    "business_impact_summary": "",
+    "sales_angle": "",
+    "overall_sales_angle": "",
+    "summary": "",
     "ai_provider": "groq",
+    "fallback_mode": false,
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "raw_summary": "UK homeowners are scrambling to shield themselves from rising mortgage costs as higher interest rates continue to weigh on the housing market. The Bank of England’s monthly Money and Credit report showed the average interest rate paid on newly agreed mortgages hit 4.7 per cent in October, up from 4.63 per cent the month prior. [...]",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+4 \\bbank of england|\\bboe\\b|\\bba; +3 \\binterest rate|\\brate decisio",
     "ai_model": "openai/gpt-oss-120b"
   },
   "e2f76b19f7365cda": {
@@ -147707,6 +148238,56 @@
     "ai_model": "llama-3.3-70b-versatile",
     "web_discovery_done": true,
     "web_discovery_at": "2026-06-12T08:26:18.804Z"
+  },
+  "e4fe964362033b9e": {
+    "id": "e4fe964362033b9e",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/november-usa-final-s-p-global-pmi-53-8-vs-54-5-prelim/",
+    "headline": "November USA final S&P Global PMI 53.8 vs 54.5 prelim",
+    "raw_summary": "Weakest reading since March, but the 16th straight month above 50 Output growth was the joint-slowest since February New orders rose at the slowest pace in eight months New export orders fell again Supplier delivery times lengthened the most since August 2022 Stocks of purchases fell for the first time in nine months Input cost inflation eased but remains among the steepest in four years Output prices rose at one of the fastest rates since late 2022 Employment rose for a fifth month, at the slowest pace since August Business confidence was the lowest since October 2025 US supply chain delays a",
+    "pre_relevance_score": 7,
+    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b; +4 \\bshipping cost|\\bfreight|\\bsu; +3 \\boil price|\\bcrude oil|\\bwti|",
+    "detected_at": "2026-12-01T23:27:47.479Z",
+    "event_type": "Economic indicator",
+    "event_breadth": "broad_macro",
+    "summary": "US manufacturing activity slipped to a 53.8 PMI in November, the weakest since March. The slowdown could weigh on the US dollar, but the effect on UK businesses is indirect and low‑urgency. Use it only as macro context when discussing broader market trends.",
+    "currency_pairs": [],
+    "urgency_score": 2,
+    "commercial_relevance": 3,
+    "commercial_relevance_reason": "US manufacturing slowdown may affect USD sentiment, but no direct UK payment‑flow impact today",
+    "trigger_strength": "weak",
+    "trigger_score": 27,
+    "discovery_mode": "context_only",
+    "recommended_query_budget": 0,
+    "likely_affected_businesses": [
+      "UK importers of US‑made machinery",
+      "UK software firms billing US clients",
+      "UK agricultural exporters to the US"
+    ],
+    "why_now": "The PMI data may shift market expectations for the USD in the next few days, but any FX effect is indirect and not time‑critical.",
+    "discovery_recommendation": "Context only — the event is useful for background messaging but does not provide a concrete, immediate payment‑flow hook for outreach.",
+    "confidence_level": "medium",
+    "confidence_reason": "The event is a clear data release; however its FX implications are indirect and speculative",
+    "what_happened": "The US S&P Global Manufacturing PMI final reading for November was 53.8, down from the preliminary 54.5 and the weakest level since March.",
+    "what_changed_financially": "US manufacturing activity slowed, signalling weaker demand and potential downward pressure on the US dollar.",
+    "who_pays_more": "None directly; any UK firm with USD‑denominated costs would only see a modest impact if the dollar weakens.",
+    "who_receives_less": "UK exporters to the US could see slightly lower USD‑to‑GBP conversion rates if the dollar falls.",
+    "margin_risk": "Low",
+    "payment_timing_risk": "Low",
+    "affected_payment_flow": "GBP↔USD trade flows (imports of US goods, exports of services/goods to the US)",
+    "fx_payment_logic": "UK companies that buy US‑priced goods or bill US customers must convert between GBP and USD; a weaker dollar would reduce the GBP cost of imports and increase the GBP value of US receipts, but the PMI move alone does not guarantee an immediate rate shift.",
+    "sales_angle": "While the PMI shows US manufacturing cooling, any impact on the dollar is still unfolding, so now is not a pressing moment to adjust your FX strategy.",
+    "business_impact_summary": "UK firms with USD exposure may see modest changes in conversion rates over the coming week, but there is no imminent invoice or margin pressure directly tied to this data release.",
+    "exposure_types": [
+      "USD demand exposure"
+    ],
+    "overall_sales_angle": "The PMI signals a potential softening of the US dollar, but the effect is gradual and not a trigger for immediate FX action.",
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "status": "context_only",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
   },
   "e504354b9dea9552": {
     "id": "e504354b9dea9552",
