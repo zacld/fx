@@ -349,7 +349,7 @@ function Accounts({ data, password }) {
     setSaveError("");
     const before = checks;
     const value = checks[number]?.review === review ? null : review;
-    setChecks((c) => { const e = { ...(c[number] || {}) }; if (value) { e.review = value; e.review_at = new Date().toISOString(); } else { delete e.review; delete e.review_at; } return { ...c, [number]: e }; });
+    setChecks((c) => { const e = { ...(c[number] || {}) }; delete e.bulk; if (value) { e.review = value; e.review_at = new Date().toISOString(); } else { delete e.review; delete e.review_at; } return { ...c, [number]: e }; });
     try { await save(number, { review: value }); } catch (e) {
       setChecks(before);
       setSaveError(`Couldn't save that (${e.message}).`);
@@ -358,13 +358,13 @@ function Accounts({ data, password }) {
 
   // Many at once (the Scoreboard's paste box): one bulk save (POST {marks}) — saving them one by one lost marks, each
   // save reading the store before the last one's write had reached it. Sets marks, never toggles one off.
-  const markMany = useCallback(async (items) => {
+  const markMany = useCallback(async (items, { bulk = false } = {}) => {
     setSaveError("");
     const todo = items.filter(({ number, mark }) => (mark.review ? checks[number]?.review !== mark.review
       : !(verdicts[number]?.verdict === mark.verdict && (verdicts[number]?.reason || "") === (mark.reason || ""))));
     if (!todo.length) return { saved: 0, already: items.length, failed: 0 };
     const res = await fetch(API, { method: "POST", headers: { authorization: `Bearer ${password}`, "content-type": "application/json" },
-      body: JSON.stringify({ marks: todo.map(({ number, mark }) => ({ company_number: number, ...mark })) }) }).catch(() => null);
+      body: JSON.stringify({ marks: todo.map(({ number, mark }) => ({ company_number: number, ...mark })), ...(bulk ? { bulk: true } : {}) }) }).catch(() => null);
     const got = res && (await res.json().catch(() => null));
     if (!res?.ok || !got) {
       setSaveError(`The marks didn't save (${got?.error || (res ? res.status : "no connection")}) — try again.`);
@@ -1718,10 +1718,15 @@ function Scoreboard({ rows, checks, verdicts, lists = {}, likes, onOpen, onPick,
   const [open, setOpen] = useState("");
   const [paste, setPaste] = useState("");
   const [done, setDone] = useState("");
+  // a whole list from elsewhere (Zac, 2 Dec 2026: his open leads of the last four months): kept off Your day and the
+  // block results — on by itself for a long paste, his to change
+  const [bulkPick, setBulkPick] = useState(null);
   const live = useMemo(() => rows.filter((r) => !r.dropped), [rows]);
   const sections = useMemo(() => (paste.trim() ? markSections(paste).map((s) => ({ ...s, ...matchCompanies(s.text, live) })) : []), [paste, live]);
   const total = sections.reduce((n, s) => n + s.matched.length, 0);
   const found = paste.trim() ? { matched: sections.flatMap((s) => s.matched), unmatched: sections.flatMap((s) => s.unmatched) } : null;
+  const pasted = found ? found.matched.length + found.unmatched.length : 0;
+  const bulk = bulkPick ?? pasted >= 25;
   const markAll = async () => {
     // a pasted reason in any case ("no real fx") becomes the page's own wording; one it doesn't know is Other; a company
     // under two headings takes the last
@@ -1731,10 +1736,16 @@ function Scoreboard({ rows, checks, verdicts, lists = {}, likes, onOpen, onPick,
         ? { ...s.mark, reason: VERDICT_REASONS.find((r) => r.toLowerCase() === s.mark.reason.toLowerCase()) || "Other" } : s.mark;
       for (const m of s.matched) items.set(m.row.company_number, { number: m.row.company_number, mark });
     }
-    const res = await onMarkMany([...items.values()]);
-    if (res.failed) { setDone(""); return; }
-    setDone(`Saved ${res.saved} mark${res.saved === 1 ? "" : "s"}${res.already ? ` (${res.already} already marked)` : ""}: ${sections.filter((s) => s.matched.length).map((s) => `${s.label} ${s.matched.length}`).join(" · ")}.`);
-    setPaste("");
+    // in batches the API takes (MARKS_MAX, 500 a save)
+    const all = [...items.values()];
+    let saved = 0, already = 0;
+    for (let i = 0; i < all.length; i += 500) {
+      const res = await onMarkMany(all.slice(i, i + 500), { bulk });
+      if (res.failed) { setDone(saved ? `Saved ${saved} before a save failed — paste the list again to finish (marked ones are skipped).` : ""); return; }
+      saved += res.saved; already += res.already;
+    }
+    setDone(`Saved ${saved} mark${saved === 1 ? "" : "s"}${already ? ` (${already} already marked)` : ""}: ${sections.filter((s) => s.matched.length).map((s) => `${s.label} ${s.matched.length}`).join(" · ")}${bulk ? " — kept off Your day" : ""}.`);
+    setPaste(""); setBulkPick(null);
   };
   const board = useMemo(() => scoreboard(rows, checks, verdicts, lists), [rows, checks, verdicts, lists]);
   const good = useMemo(() => goodLeads(rows, checks, verdicts, lists), [rows, checks, verdicts, lists]);
@@ -1755,14 +1766,15 @@ function Scoreboard({ rows, checks, verdicts, lists = {}, likes, onOpen, onPick,
       <details className="bulk-mark" open={!good.length}>
         <summary>Mark leads in bulk — paste names or numbers (Added to mine, Open lead, Owned abroad, Not a fit)</summary>
         <textarea className="input" rows={6} value={paste} onChange={(e) => { setPaste(e.target.value); setDone(""); }}
-                  placeholder={"One per line (or comma-separated): registered names or company numbers. A heading line sets the mark for the names under it:\nAdded to mine:\nVOLANTEUS LIMITED\nOpen lead:\n13582451\nNot a fit (No real FX):\nACME LIMITED"} aria-label="Companies to mark" />
+                  placeholder={"One per line (or comma-separated, or rows copied from Excel): registered names or company numbers. A heading line sets the mark for the names under it:\nAdded to mine:\nACME TRADING LIMITED\nOpen lead:\n13582451\nNot a fit (No real FX):\nACME LIMITED"} aria-label="Companies to mark" />
         {found && <div className="muted">
           {sections.map((s) => `${s.label}: ${s.matched.length}`).join(" · ")}{found.unmatched.length ? ` · not on our lists: ${found.unmatched.slice(0, 8).join("; ")}${found.unmatched.length > 8 ? " …" : ""}` : ""}
           {sections.filter((s) => s.matched.length).map((s) => <div key={s.label} className="chips"><b>{s.label}</b>{s.matched.slice(0, 40).map((m) => <span key={m.row.company_number} className="chip">{m.row.company_name}</span>)}</div>)}
         </div>}
+        {found && <label className="muted"><input type="checkbox" checked={bulk} onChange={(e) => setBulkPick(e.target.checked)} /> A list from elsewhere — keep these off Your day and the block results</label>}
         <button className="btn-sm" disabled={!total} onClick={markAll}>Mark {total}</button>
         {done && <span className="muted"> {done}</span>}
-        <div className="muted">Only your own mark is kept (with the date) — nothing else from where you copied them.</div>
+        <div className="muted">Only your own mark is kept (with the date) — nothing else from where you copied them. The matching happens here in your browser: lines not on our lists aren't saved anywhere. Rows copied straight from Excel work (the company number column is used first, then the name).</div>
       </details>
       {good.length > 0 && <>
         <h2 className="group-h">Your good leads <span>{good.length} · lookalikes by profile: {Object.keys(likes || {}).length}</span></h2>

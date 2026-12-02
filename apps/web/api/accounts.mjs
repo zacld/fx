@@ -433,17 +433,21 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
         return reply({ error: `send {marks: [{company_number, review: ${REVIEWS.join(" | ")}} | {company_number, verdict: "good" | "not_fit", reason?}]} (at most ${MARKS_MAX})` }, 400);
       }
       const at = new Date().toISOString();
+      // {bulk: true}: a whole list pasted at once (Zac, 2 Dec 2026: his open leads of the last four months), kept off
+      // Your day's count of the day's marks; a click on the company later is his own again and drops it
+      const tag = body.bulk === true ? { bulk: true } : {};
       const io = await openMarks(blobs, db);
       const checks = await io.change("check", (checks) => {
         for (const m of marks.filter((x) => "review" in x)) {
           const n = m.company_number.toUpperCase();
-          checks[n] = { ...(checks[n] || {}), review: m.review, review_at: at };
+          const { bulk, ...was } = checks[n] || {};
+          checks[n] = { ...was, review: m.review, review_at: at, ...tag };
         }
         return checks;
       });
       const verdicts = await io.change("verdict", (verdicts) => {
         for (const m of marks.filter((x) => !("review" in x))) {
-          verdicts[m.company_number.toUpperCase()] = { verdict: m.verdict, ...(m.reason ? { reason: m.reason } : {}), ...(m.rating ? { rating: m.rating } : {}), at };
+          verdicts[m.company_number.toUpperCase()] = { verdict: m.verdict, ...(m.reason ? { reason: m.reason } : {}), ...(m.rating ? { rating: m.rating } : {}), at, ...tag };
         }
         return verdicts;
       });
@@ -566,6 +570,7 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
       }
       const checks = await (await openMarks(blobs, db)).change("check", (checks) => {
         const entry = { ...(checks[number] || {}) };
+        delete entry.bulk;
         if (body.review) Object.assign(entry, { review: body.review, review_at: new Date().toISOString() });
         else { delete entry.review; delete entry.review_at; }
         if (Object.keys(entry).length) checks[number] = entry; else delete checks[number];

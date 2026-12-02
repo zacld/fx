@@ -40,9 +40,10 @@ const hasTime = (at) => /T\d{2}:\d{2}/.test(String(at || ""));
 // Every mark as an action: [{n, kind, at, day}].
 export function markActions({ checks = {}, verdicts = {}, lists = {} } = {}) {
   const out = [];
-  for (const [n, v] of Object.entries(checks)) if (GROUP[v?.review] && v.review_at) out.push({ n, kind: v.review, at: v.review_at });
+  // a whole list pasted at once (bulk) isn't a day's work: it stays off Your day
+  for (const [n, v] of Object.entries(checks)) if (GROUP[v?.review] && v.review_at && !v.bulk) out.push({ n, kind: v.review, at: v.review_at });
   for (const [n, v] of Object.entries(verdicts)) {
-    if (v?.verdict && v.at) {
+    if (v?.verdict && v.at && !v.bulk) {
       out.push({ n, kind: v.verdict === "good" ? "good" : v.reason === "Not enough FX" ? "smallfx" : v.reason === "Too small" ? "small" : "notfit", at: v.at });
     }
   }
