@@ -433,6 +433,14 @@
   finance contact +5. A contacted one drops off and the next moves up; Excel with rank, points and why. Rule-based; the
   weights are logged here to be recalibrated against what he calls. The white Daily pages' gain / loss colours are darker
   steps of the same blue / red (6.3:1 / 5.8:1 on white).
+- **Send-out: a foreign group's UK arm needs a UK bank of its own** (2 Dec 2026, late). Zac: "fix this issue
+  immediately, make no mistakes". A US-listed group's UK arm got into the batch: its accounts are a scan (nothing read)
+  and it has no bank charges, so the finance-seat lean stayed "unclear", not "abroad". `sendoutCheck` now also turns
+  away a company owned abroad unless a UK bank deals with it in its own name (`ukBankOwn` in `control.js`: its main
+  bank, the accounts' bankers line or a bank holding a charge; Investec doesn't count) or the lean says the UK; and
+  always when its accounts say the group runs its treasury, FX or cash pool (`runFromUk(...).groupRun`). Checked
+  against that week's batch on Companies House: every foreign-owned company kept had its own UK bank charge; the one
+  turned away had none. The tab's re-check swaps it out on the next open.
 - **Send-out: the pick checks each address and gets new ones** (2 Dec 2026, evening). Zac: "the whole point of this
   exercise is to build a system that can pick 30 of them, confirm they've got the right addresses; if they haven't, it
   will get new ones". The first batch of 30 had six companies registered at an accountant's, a solicitor's or a
