@@ -10,7 +10,7 @@ import { TEMPLATES, fillTemplate, stepTemplate } from "./templates.js";
 import { GRID_COLUMNS, ROLES, SEQUENCE, callScript, gridCells, nextStep, plan, sequenceRank, todayQueue } from "./sequence.js";
 import { firstName } from "./email.js";
 import { columnsFor, downloadSheet } from "./xlsx.js";
-import { CEDAR_COLUMNS, DEFAULT_MESSAGE, SENDOUT, addWeeks, addressFlags, cedarRow, companyLabel, handWeek, matchSent, sendoutBatch, sendoutCheck, sendoutLive, sendoutPick, sendoutWeek, splitAddress } from "./sendout.js";
+import { CEDAR_COLUMNS, DEFAULT_MESSAGE, SENDOUT, addWeeks, addressFlags, cedarRow, companyLabel, contactFor, handWeek, matchSent, sendoutBatch, sendoutCheck, sendoutLive, sentOut, sendoutPick, sendoutWeek, splitAddress } from "./sendout.js";
 import { emailDraft } from "./email.js";
 import { VERDICT_REASONS, applyEmail } from "../../api/accounts.mjs";
 import { CHANNELS, RESPONSES, STATES, applyContact, followUp, sortFollowUps, touchesOf } from "./followups.js";
@@ -122,6 +122,19 @@ function Accounts({ data, password }) {
   // Every other lead we've scanned, ranked (leads/ranked: the Recent FX filings list's companies not on this list, and
   // the absurd ones — banks, funds, FX providers, dissolved — qualified Out on both).
   const [ranked, setRanked] = useState({ rows: [], ruled_out: {}, niches: [] });
+  // The gift send-out's weeks (src/accounts/sendout.js), shared by Good leads (which leaves out every company already sent a
+  // gift), Send-out and Sent out.
+  const [sendoutBatches, setSendoutBatches] = useState(null);
+  const [sendoutError, setSendoutError] = useState("");
+  useEffect(() => {
+    let live = true;
+    fetch(`${API}?view=sendout`, { headers: { authorization: `Bearer ${password}` }, cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+      .then((body) => { if (live) setSendoutBatches((body?.batches || []).map(sendoutBatch)); })
+      .catch(() => { if (live) { setSendoutBatches([]); setSendoutError("Couldn't load the send-out — reload the page."); } });
+    return () => { live = false; };
+  }, [password]);
+  const sent = useMemo(() => sentOut(sendoutBatches || []), [sendoutBatches]);
   useEffect(() => {
     let live = true;
     fetch(`${API}?view=ranked`, { headers: { authorization: `Bearer ${password}` }, cache: "no-store" })
@@ -215,7 +228,8 @@ function Accounts({ data, password }) {
   useEffect(() => {
     if (sectionOf(filters.view) !== tabSection) setTabSection(sectionOf(filters.view));
   }, [filters.view]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const goodCount = useMemo(() => goodLeadsList(allRows, { checks, verdicts, lists }).length, [allRows, checks, verdicts, lists]);
+  const goodCount = useMemo(() => goodLeadsList(allRows, { checks, verdicts, lists }).filter((x) => !sent.has(x.r.company_number)).length,
+    [allRows, checks, verdicts, lists, sent]);
   const inTabs = (view) => !["today", "leads"].includes(tabSection) && TAB_SECTIONS.find(([k]) => k === tabSection)[2].includes(view);
   // When the Alerts tab was last opened (this browser): the banner counts hot alerts newer than that.
   const [alertsSeen, setAlertsSeen] = useState(() => { try { return localStorage.getItem("fx-alerts-seen") || ""; } catch { return ""; } });
@@ -602,6 +616,11 @@ function Accounts({ data, password }) {
                   onClick={() => set({ section: "", view: "sendout" })}>
             Send-out
           </button>
+          <button role="tab" hidden={!inTabs("sent")} style={{ order: tabOrder(tabSection, "sent") }} aria-selected={filters.view === "sent"} className={`tab${filters.view === "sent" ? " on" : ""}`}
+                  title="Every company already sent a gift: off Good leads, never picked again"
+                  onClick={() => set({ section: "", view: "sent" })}>
+            Sent out <span className="tab-n">{sent.size}</span>
+          </button>
           {Object.entries(LIST_NAMES).map(([key, name]) => (
             <button key={key} role="tab" hidden={!inTabs(`list-${key}`)} style={{ order: tabOrder(tabSection, `list-${key}`) }} aria-selected={filters.view === `list-${key}`} className={`tab${filters.view === `list-${key}` ? " on" : ""}`}
                     title={`Your ${name.toLowerCase()} — sent here from any card's “+ ${name}” button`}
@@ -730,10 +749,12 @@ function Accounts({ data, password }) {
        : filters.view === "wrapped" ? <YourDay rows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} notes={notes}
                                               onOpen={openCompany} onBack={() => set({ section: "", view: "daily" })}
                                               startReport={finishing} onReportClosed={() => setFinishing(false)} />
-       : filters.view === "goodleads" ? <GoodLeads rows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} notes={notes}
+       : filters.view === "goodleads" ? <GoodLeads rows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} notes={notes} sent={sent}
                                               saveNote={saveNote} setRating={setRating} onOpen={openCompany} />
-       : filters.view === "sendout" ? <SendOut rows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} password={password}
+       : filters.view === "sendout" ? <SendOut rows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} notes={notes} password={password}
+                                              batches={sendoutBatches} setBatches={setSendoutBatches} loadError={sendoutError} sent={sent}
                                               sharedOf={ranked.shared_of || {}} ready={Boolean(ranked.made_at) && Boolean(signals.alerts_summary)} onOpen={openCompany} />
+       : filters.view === "sent" ? <SentOut rows={allRows} batches={sendoutBatches} setBatches={setSendoutBatches} sent={sent} password={password} onOpen={openCompany} />
        : filters.view === "research" ? <ResearchHarder rows={allRows} contacted={contacted} checks={checks} lists={lists} onOpen={openCompany}
                                               setVerdict={setVerdict} setReview={setReview} setList={setList} notes={notes} saveNote={saveNote} />
        : filters.view === "hits" ? <HitList rows={open} onOpen={openCompany} onContact={contact} onEmail={toEmail} />
@@ -2921,10 +2942,11 @@ function RatingStars({ value = 0, onChange, name = "" }) {
 // Zac, 24 Nov 2026) and written up from its own records (leadBrief: who it is, then the key findings with
 // where each came from), who owns it (the accounts, the LEI register, Companies House and the daily owner search, which
 // checks every good lead first), its rating, his note and the links. Copy brief puts it on the clipboard; Excel exports all.
-function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, saveNote, setRating, onOpen }) {
+function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent = new Map(), saveNote, setRating, onOpen }) {
   const [only, setOnly] = useState("top");   // "top" (the best 20, ranked), "" (all), a mark kind, or "rated3" / "unrated"
   const [copied, setCopied] = useState("");
-  const all = useMemo(() => goodLeadsList(rows, { checks, verdicts, lists }), [rows, checks, verdicts, lists]);
+  // a company already sent a gift is on Sent out, not here
+  const all = useMemo(() => goodLeadsList(rows, { checks, verdicts, lists }).filter((x) => !sent.has(x.r.company_number)), [rows, checks, verdicts, lists, sent]);
   const top = useMemo(() => topGoodLeads(all, { contacted }), [all, contacted]);
   const counts = useMemo(() => all.reduce((c, x) => ({ ...c, [x.mark.kind]: (c[x.mark.kind] || 0) + 1 }), {}), [all]);
   const list = only === "top" ? top
@@ -3023,21 +3045,15 @@ const SENDOUT_SETTINGS = "sendout-settings";
 const readStored = (kind, key, fallback) => { try { return JSON.parse(window[kind].getItem(key)) ?? fallback; } catch { return fallback; } };
 const writeStored = (kind, key, value) => { try { window[kind].setItem(key, JSON.stringify(value)); } catch { /* not kept */ } };
 const weekLabel = (week) => new Date(`${week}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-function SendOut({ rows, contacted, checks, verdicts, lists, password, sharedOf = {}, ready, onOpen }) {
-  const [batches, setBatches] = useState(null);   // null while loading
-  const [error, setError] = useState("");
+function SendOut({ rows, contacted, checks, verdicts, lists, notes = {}, password, batches, setBatches, loadError = "", sent = new Map(), sharedOf = {}, ready, onOpen }) {
+  const [error, setError] = useState(loadError);
   const [shown, setShown] = useState("");
   const [settings, setSettingsState] = useState(() => readStored("localStorage", SENDOUT_SETTINGS, {}));
   const week = sendoutWeek();
   const live = sendoutLive(week);   // before the first week: a preview, nothing saved
   const [names, setNamesState] = useState(() => readStored("sessionStorage", `sendout-names-${week}`, {}));
   const auth = { authorization: `Bearer ${password}` };
-  useEffect(() => {
-    let live = true;
-    fetch(`${API}?view=sendout`, { headers: auth, cache: "no-store" }).then((res) => (res.ok ? res.json() : null))
-      .then((body) => { if (live) setBatches((body?.batches || []).map(sendoutBatch)); }).catch(() => { if (live) setError("Couldn't load the send-out — try again."); });
-    return () => { live = false; };
-  }, [password]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (loadError) setError(loadError); }, [loadError]);
   const post = async (body) => {
     setError("");
     const res = await fetch(API, { method: "POST", headers: { ...auth, "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
@@ -3064,8 +3080,11 @@ function SendOut({ rows, contacted, checks, verdicts, lists, password, sharedOf 
   const batch = (batches || []).find((b) => b.week === current);
   const setSetting = (k, v) => setSettingsState((s) => { const next = { ...s, [k]: v }; writeStored("localStorage", SENDOUT_SETTINGS, next); return next; });
   const setName = (n, k, v) => setNamesState((s) => { const next = { ...s, [n]: { ...(s[n] || {}), [k]: v } }; writeStored("sessionStorage", `sendout-names-${week}`, next); return next; });
+  // the contact: what he typed here, else a name from his note on the company, else the finance contact on the record
+  const auto = (n) => contactFor(byNumber.get(n) || {}, notes[n]?.text || "");
+  const nameOf = (n, k) => (names[n]?.[k] !== undefined ? names[n][k] : auto(n)[k]);
   const opts = (n) => ({ owner: settings.owner || "", email: settings.email || "", phone: settings.phone || "", gift: settings.gift || "",
-    template: settings.message || DEFAULT_MESSAGE, first: names[n]?.first || "", last: names[n]?.last || "", message: names[n]?.message || "" });
+    template: settings.message || DEFAULT_MESSAGE, first: nameOf(n, "first"), last: nameOf(n, "last"), message: names[n]?.message || "" });
   const swapIn = (all, b, out) => {
     const keep = b.companies.filter((n) => n !== out);
     const withOut = all.map((x) => (x.week === b.week ? { ...x, skipped: [...(x.skipped || []), out] } : x));
@@ -3080,7 +3099,7 @@ function SendOut({ rows, contacted, checks, verdicts, lists, password, sharedOf 
   useEffect(() => {
     const b = (batches || []).find((x) => x.week === week);
     if (!ready || !b?.companies.length || b.sent_at || rechecking.current) return;
-    const failing = b.companies.filter((n) => byNumber.has(n) && sendoutCheck(byNumber.get(n), { shared: Number(sharedOf[n]) || 0 }).length);
+    const failing = b.companies.filter((n) => sent.has(n) || (byNumber.has(n) && sendoutCheck(byNumber.get(n), { shared: Number(sharedOf[n]) || 0 }).length));
     if (!failing.length) return;
     rechecking.current = true;
     (async () => {
@@ -3092,9 +3111,9 @@ function SendOut({ rows, contacted, checks, verdicts, lists, password, sharedOf 
         if (!next) break;
         all = next; done += 1;
       }
-      setRechecked(done ? `${done} swapped out by the address and accounts check and replaced with the next best.` : "");
+      setRechecked(done ? `${done} swapped out (already sent, or failing the address, accounts or FX check) and replaced with the next best.` : "");
     })().finally(() => { rechecking.current = false; });
-  }, [ready, batches, week, byNumber, sharedOf]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ready, batches, week, byNumber, sharedOf, sent]);   // eslint-disable-line react-hooks/exhaustive-deps
   // a send-out done by hand (last week's went out before the tab picked any): pasted in, saved as that week's, sent —
   // never picked again, and swapped out of this week's batch if it's already there and not yet sent
   const [hand, setHand] = useState({ text: "", week: "", note: "" });
@@ -3114,16 +3133,19 @@ function SendOut({ rows, contacted, checks, verdicts, lists, password, sharedOf 
     setHand({ text: "", week: "", note: `${add.length} saved as sent by hand in the week of ${weekLabel(handTo)}`
       + `${out ? ` · ${out} taken out of this week's and replaced` : ""}${stuck ? ` · ${stuck} still in this week's — use Swap` : ""}.` });
   };
-  const exportSheet = () => downloadSheet(batch.companies.map((n) => cedarRow(byNumber.get(n) || { company_name: `Company ${n}` }, opts(n))),
+  // the batch as shown and exported: never a company already sent, whatever a swap did (this week's own, once marked sent, stay)
+  const listed = batch ? (batch.sent_at ? batch.companies : batch.companies.filter((n) => !sent.has(n))) : [];
+  const exportSheet = () => downloadSheet(listed.map((n) => cedarRow(byNumber.get(n) || { company_name: `Company ${n}` }, opts(n))),
     columnsFor(CEDAR_COLUMNS.map(([k]) => k), Object.fromEntries(CEDAR_COLUMNS)), `cedar-send-out-${batch.week}.xlsx`, "Send out");
-  const named = batch ? batch.companies.filter((n) => names[n]?.first).length : 0;
+  const named = listed.filter((n) => nameOf(n, "first")).length;
   return (
     <div className="list daily sendout">
       <div className="daily-head">
         <span className="muted">Every Wednesday from 6pm: {SENDOUT.n} of your good leads for the gift send-out, best first, with their registered office in the Cedar sheet's
-          columns — any whose address looks like an accountant's or a registered-office service, with no accounts for two years,
-          or whose FX looks run from abroad is skipped for the next best. Add each contact's name once you've found them in Cognism — the names stay in this browser tab only, never saved to the site.</span>
-        {batch?.companies.length > 0 && <button className="btn-sm export" onClick={exportSheet}>Cedar sheet (Excel){named ? ` · ${named} named` : ""}</button>}
+          columns. Never a company already sent a gift (those are on Sent out); any whose address looks like an accountant's or a registered-office service, with no
+          accounts for two years, or whose FX looks run from abroad is skipped for the next best. Names come from your notes on each company, else the finance contact on the
+          record; change any here — what you type stays in this browser tab only.</span>
+        {listed.length > 0 && <button className="btn-sm export" onClick={exportSheet}>Cedar sheet (Excel){named ? ` · ${named} named` : ""}</button>}
       </div>
       {(batches || []).length > 1 && (
         <label className="sendout-week">Week of <select className="input" value={current} onChange={(e) => setShown(e.target.value === week ? "" : e.target.value)}>
@@ -3168,12 +3190,17 @@ function SendOut({ rows, contacted, checks, verdicts, lists, password, sharedOf 
         </>
         : !batch?.companies.length ? <p className="empty">{ready ? "No good leads left to send — mark more leads good on Today's list." : `Picking this week's ${SENDOUT.n}…`}</p> : <>
           <p className="sendout-status">
-            <b>{batch.companies.length} companies</b> · picked {weekLabel(String(batch.picked_at).slice(0, 10))}
+            <b>{listed.length} companies</b> · picked {weekLabel(String(batch.picked_at).slice(0, 10))}
             {batch.sent_at ? <> · gifts sent {weekLabel(String(batch.sent_at).slice(0, 10))}</> : null}
-            <button className="btn-sm" onClick={() => post({ sendout_sent: { week: batch.week, sent: !batch.sent_at } })}>{batch.sent_at ? "Not sent yet" : "Mark gifts sent"}</button>
+            <button className="btn-sm" onClick={() => {
+              if (!batch.sent_at && !window.confirm(`Mark these ${listed.length} as sent? They move to Sent out and the list can't change after.`)) return;
+              post({ sendout_sent: { week: batch.week, sent: !batch.sent_at } });
+            }}>{batch.sent_at ? "Not sent yet" : "Mark gifts sent"}</button>
           </p>
+          {batch.sent_at && current === week && <p className="save-error" role="status">This week is marked as sent, so nothing in it can be swapped. If you haven't posted these yet,
+            press <b>Not sent yet</b> and the list is re-checked straight away.</p>}
           <ol className="daily-rows">
-            {batch.companies.map((n, i) => {
+            {listed.map((n, i) => {
               const r = byNumber.get(n) || { company_number: n, company_name: `Company ${n}` };
               const message = cedarRow(r, opts(n)).message;
               return (
@@ -3182,8 +3209,9 @@ function SendOut({ rows, contacted, checks, verdicts, lists, password, sharedOf 
                   <div className="daily-main">
                     <SendOutPlace r={r} n={n} shared={Number(sharedOf[n]) || 0} onOpen={onOpen} />
                     <div className="sendout-names">
-                      <input className="input" placeholder="First name" aria-label={`Contact's first name at ${r.company_name}`} value={names[n]?.first || ""} onChange={(e) => setName(n, "first", e.target.value)} />
-                      <input className="input" placeholder="Last name" aria-label={`Contact's last name at ${r.company_name}`} value={names[n]?.last || ""} onChange={(e) => setName(n, "last", e.target.value)} />
+                      <input className="input" placeholder="First name" aria-label={`Contact's first name at ${r.company_name}`} value={nameOf(n, "first")} onChange={(e) => setName(n, "first", e.target.value)} />
+                      <input className="input" placeholder="Last name" aria-label={`Contact's last name at ${r.company_name}`} value={nameOf(n, "last")} onChange={(e) => setName(n, "last", e.target.value)} />
+                      {names[n]?.first === undefined && auto(n).source && <span className="muted">from {auto(n).source}</span>}
                     </div>
                     <details className="sendout-message"><summary>Message{names[n]?.message ? " (edited)" : ""}</summary>
                       <textarea className="input" rows={7} value={message} aria-label={`Message for ${r.company_name}`} onChange={(e) => setName(n, "message", e.target.value)} />
@@ -3200,6 +3228,56 @@ function SendOut({ rows, contacted, checks, verdicts, lists, password, sharedOf 
         <p className="sendout-status"><b>Sent by hand: {batch.hand.length}</b> · never picked again</p>
         <ul className="muted">{batch.hand.map((n) => <li key={n}>{byNumber.get(n)?.company_name || `Company ${n}`}</li>)}</ul>
       </div>}
+    </div>
+  );
+}
+// Sent out (Zac, 2 Dec 2026: "I don't want any of the leads I have already sent out to on this new list … remove them
+// off good leads, give them their own page"): every company already sent a gift, by week, newest first — logged by hand
+// on Send-out, or in a week marked sent. Off Good leads and never picked again; one logged by mistake goes back with
+// "Not sent".
+function SentOut({ rows, batches, setBatches, sent, password, onOpen }) {
+  const [error, setError] = useState("");
+  const byNumber = useMemo(() => new Map(rows.map((r) => [r.company_number, r])), [rows]);
+  const weeks = useMemo(() => {
+    const by = {};
+    for (const [n, x] of sent) (by[x.week] = by[x.week] || []).push({ n, how: x.how });
+    return Object.entries(by).sort((a, b) => b[0].localeCompare(a[0]));
+  }, [sent]);
+  const putBack = async (week, company) => {
+    setError("");
+    const res = await fetch(API, { method: "POST", headers: { authorization: `Bearer ${password}`, "content-type": "application/json" },
+      body: JSON.stringify({ sendout_unhand: { week, company } }) }).catch(() => null);
+    const got = res && (await res.json().catch(() => null));
+    if (!res?.ok) { setError(got?.error || "Couldn't save — try again."); return; }
+    setBatches((got.batches || []).map(sendoutBatch));
+  };
+  const open = (e, n) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey) { e.preventDefault(); onOpen(n); } };
+  return (
+    <div className="list daily sendout">
+      <div className="daily-head">
+        <span className="muted">{sent.size} companies already sent a gift. They're off Good leads and never picked for a send-out again. Add more with
+          "Add a send-out you did by hand" on Send-out; one logged by mistake goes back with Not sent.</span>
+      </div>
+      {error && <div className="save-error" role="alert">{error}</div>}
+      {!batches ? <p className="empty">Loading…</p> : !weeks.length ? <p className="empty">Nothing sent yet.</p> : weeks.map(([week, items]) => (
+        <section key={week}>
+          <p className="sendout-status"><b>Week of {weekLabel(week)}</b> · {items.length}</p>
+          <ol className="daily-rows">
+            {items.map(({ n, how }) => {
+              const r = byNumber.get(n);
+              return (
+                <li className="daily-row sendout-row" key={n}>
+                  <div className="daily-main">
+                    <a className="co" href={companyPath(n)} onClick={(e) => open(e, n)}>{companyLabel(r?.company_name || `Company ${n}`)}</a>
+                    <span className="muted"> · {n} · {how === "hand" ? "sent by hand" : "from the Send-out tab"}</span>
+                  </div>
+                  {how === "hand" && <button className="btn-sm" title="Logged by mistake: back on Good leads and the send-out picks"
+                    onClick={() => putBack(week, n)}>Not sent</button>}
+                </li>
+              );
+            })}
+          </ol>
+        </section>))}
     </div>
   );
 }
@@ -3662,7 +3740,7 @@ function MyLists({ which, rows, lists, notes = {}, onOpen, onContact, onEmail })
 // instead of a row of tabs; "" is the Accounts list itself. Call today and Outreach went — Today and Pipeline cover them.
 const TAB_SECTIONS = [
   ["today", "Today", ["daily", "today"]],
-  ["good", "Good leads", ["goodleads", "research", "sendout"]],
+  ["good", "Good leads", ["goodleads", "research", "sendout", "sent"]],
   ["pipeline", "Pipeline", ["list-call", "list-email", "list-post", "contacted", "email"]],
   ["leads", "Leads", ["", "fit", "now", "hits", "losses", "new", "fresh", "hidden", "emerging", "filings", "shy", "foreign", "uk", "simple"]],
   ["sources", "Sources", ["money", "alerts", "jobs", "search"]],

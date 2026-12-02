@@ -187,6 +187,14 @@ describe("/api/accounts", () => {
     s.blobs.sendout = { batches: [{ week: "2026-10-28", picked_at: "x", companies: ["07777777"], sent_at: "x", by_hand: true }] };
     await post({ sendout_add: { week: "2026-10-28", companies: ["08888888"] } });
     expect((await view())[0]).toMatchObject({ companies: [], hand: ["07777777", "08888888"] });
+    // logged by mistake: back off the hand list (and pickable again if a swap took it out); a week left empty goes
+    s.blobs.sendout.batches.push({ week: "2026-10-21", companies: ["09999999"], skipped: ["08888888"] });
+    await post({ sendout_unhand: { week: "2026-10-28", company: "08888888" } });
+    expect((await view()).find((b) => b.week === "2026-10-21").skipped).toEqual([]);
+    expect((await view()).find((b) => b.week === "2026-10-28").hand).toEqual(["07777777"]);
+    await post({ sendout_unhand: { week: "2026-10-28", company: "07777777" } });
+    expect((await view()).some((b) => b.week === "2026-10-28")).toBe(false);
+    expect((await post({ sendout_unhand: { week: "2026-01-07", company: "07777777" } })).status).toBe(400);
     expect((await post({ sendout_add: { week: "2026-11-25", companies: [] } })).status).toBe(400);
   });
 

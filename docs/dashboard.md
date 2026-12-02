@@ -433,6 +433,19 @@
   finance contact +5. A contacted one drops off and the next moves up; Excel with rank, points and why. Rule-based; the
   weights are logged here to be recalibrated against what he calls. The white Daily pages' gain / loss colours are darker
   steps of the same blue / red (6.3:1 / 5.8:1 on white).
+- **Sent out page; good leads already gifted leave Good leads; names from his notes** (2 Dec 2026, night). Zac: "I want
+  30 leads of my good leads sheet … I DON'T want any of the leads I have already sent out to on this new list … remove
+  them off good leads, give them their own page" and "why hasn't it got names — all my good leads in the notes have
+  names". `sentOut(batches)` (sendout.js): every company sent a gift (a week's hand list, or a week marked sent).
+  **Sent out** (Good leads section, `SentOut`): those companies by week, with **Not sent** to put one logged by mistake
+  back (POST `{sendout_unhand: {week, company}}`, which also clears it from any week's swapped-out list so it can be
+  picked again). Good leads, its count and the Top 20 leave them out. The send-out batches are now loaded once for the
+  page (`Accounts`) and shared by the three views. Send-out never lists or exports a company already sent, and its
+  re-check swaps any out. "Mark gifts sent" now asks first, and a week marked sent says so in red with "Not sent yet",
+  since a marked week can't be swapped (a second export that night came back unchanged). The contact's name on the
+  sheet: what he types on the tab, else a name next to a role in his own note on the company (`contactFromNote`:
+  "Sam Whitfield FD", "head of finance Jo Bloggs", any case), else the finance contact on the record
+  (`presentedContact`, never a guess), with "from your notes" / "from public record" beside it. Nothing new is saved.
 - **Send-out: a foreign group's UK arm needs a UK bank of its own** (2 Dec 2026, late). Zac: "fix this issue
   immediately, make no mistakes". A US-listed group's UK arm got into the batch: its accounts are a scan (nothing read)
   and it has no bank charges, so the finance-seat lean stayed "unclear", not "abroad". `sendoutCheck` now also turns

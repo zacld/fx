@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CEDAR_COLUMNS, DEFAULT_MESSAGE, SENDOUT, addWeeks, addressFlags, handWeek, matchSent, sendoutBatch, sendoutCheck, cedarRow, companyLabel, fillMessage, inBatches, sendoutLive, sendoutPick, sendoutWeek, splitAddress, teamName } from "./sendout.js";
+import { CEDAR_COLUMNS, DEFAULT_MESSAGE, SENDOUT, addWeeks, addressFlags, contactFor, contactFromNote, handWeek, matchSent, sendoutBatch, sendoutCheck, sentOut, cedarRow, companyLabel, fillMessage, inBatches, sendoutLive, sendoutPick, sendoutWeek, splitAddress, teamName } from "./sendout.js";
 import { setKnownGroups } from "./format.js";
 
 describe("The send-out week: from Wednesday 18:00 UK time", () => {
@@ -184,5 +184,33 @@ describe("A send-out done by hand (2 Dec 2026)", () => {
     expect(handWeek([], "2026-11-25")).toBe("2026-11-25");                     // Wed 2 Dec before 6pm: still the week of 25 Nov
     expect(handWeek([], "2026-12-02")).toBe("2026-11-25");                     // from 6pm, the first live week
     expect(handWeek([{ week: "2026-12-09", companies: [] }], "2026-12-09")).toBe("2026-12-02");
+  });
+});
+
+describe("Sent out and the contact's name (2 Dec 2026)", () => {
+  it("knows every company already sent a gift: by hand, or in a week marked sent — not one only picked", () => {
+    const sent = sentOut([
+      { week: "2026-12-02", companies: ["05", "06"] },                                  // picked, not sent
+      { week: "2026-11-25", companies: [], hand: ["01", "02"] },
+      { week: "2026-11-18", companies: ["03", "01"], sent_at: "2026-11-19T10:00:00Z" },
+      { week: "2026-11-11", picked_at: "x", companies: ["04"], sent_at: "x", by_hand: true },   // the older by-hand shape
+    ]);
+    expect([...sent.keys()].sort()).toEqual(["01", "02", "03", "04"]);
+    expect(sent.get("01")).toEqual({ week: "2026-11-18", how: "batch" });   // its first send
+    expect(sent.get("04")).toEqual({ week: "2026-11-11", how: "hand" });
+  });
+  it("reads a name next to a role in his note, any case, and leaves notes without one alone", () => {
+    expect(contactFromNote("good lead defo worth a send out Sam Whitfield vice president could be in charge")).toEqual({ first: "Sam", last: "Whitfield" });
+    expect(contactFromNote("jo bloggs head of finance +44 7000 000000")).toEqual({ first: "Jo", last: "Bloggs" });
+    expect(contactFromNote("spoke to the FD, Priya Shah - keen")).toEqual({ first: "Priya", last: "Shah" });
+    expect(contactFromNote("Hanna Lowe (CFO) wants a call back")).toEqual({ first: "Hanna", last: "Lowe" });
+    for (const t of ["give gail the fc a call", "call to clarify if fx is done in the uk", "Owned by ACME Group Limited, director lives in Spain",
+      "spoke to md about fx, Keen To Talk", ""]) expect(contactFromNote(t)).toEqual({ first: "", last: "" });
+  });
+  it("takes the note's name first, else a finance contact on the record (not a guess)", () => {
+    const r = { finance_contact: "Alex Rivers", finance_contact_confidence: "Likely" };
+    expect(contactFor(r, "FD: Sam Whitfield")).toEqual({ first: "Sam", last: "Whitfield", source: "your notes" });
+    expect(contactFor(r, "")).toEqual({ first: "Alex", last: "Rivers", source: "public record" });
+    expect(contactFor({ ...r, finance_contact_confidence: "Guess" }, "")).toEqual({ first: "", last: "", source: "" });
   });
 });
