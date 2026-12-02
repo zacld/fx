@@ -61,6 +61,11 @@ CASES = [
     ("01207120", "pdftotext -layout columns, £'000", "Operating profit is stated after charging:\n"
      "                                         2025          2024\n                                        £'000         £'000\n"
      "Net foreign exchange losses                 56            58", (-56_000, -58_000), ""),
+    # Dec 2026 (the FX-signals check on a scanned filing): loss first, booked in two places, both lines added up
+    ("--------", "Loss/(gain), split by where it's booked", "4. Operating profit\nThis is stated after charging/(crediting):\n"
+     "2025 2024\nNotes £000 £000\nAuditors' remuneration 57 49\nLoss/(gain) on foreign exchange (included in cost of sales) 128 (51)\n"
+     "Loss/(gain) on foreign exchange (included in administrative expenses) (86) 130\nDepreciation 13 499 882",
+     (-42_000, -79_000), ""),
     # Not the P&L line
     ("12467589", "translation reserve", "Foreign currency translation reserve 100,190 116,065", None, ""),
     ("09914960", "hedging and cash-pooling lines", "£'000 £'000\nFair value gains on exchange rate futures fair value "

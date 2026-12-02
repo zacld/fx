@@ -24,6 +24,8 @@ _LABEL = re.compile(
     r"(?<![A-Za-z])((?:net\s+)?(?:foreign\s+)?(?:exchange|currency)\s+(?:rate\s+)?"
     r"(?:\(?gains?\)?\s*/\s*\(?loss(?:es)?\)?|\(?loss(?:es)?\)?\s*/\s*\(?gains?\)?|differences?|gains?|loss(?:es)?)"
     r"|(?:\(?profit\)?|\(?gains?\)?)\s*/\s*\(?loss\)?\s+on\s+(?:foreign\s+)?(?:exchange|currency)"
+    # "Loss/(gain) on foreign exchange", "(Loss)/profit on exchange": loss first (Dec 2026, a filing's operating-profit note)
+    r"|\(?loss(?:es)?\)?\s*/\s*\(?(?:gains?|profit)\)?\s+on\s+(?:foreign\s+)?(?:exchange|currency)"
     r"|differences\s+on\s+foreign\s+exchange)",
     re.I)
 # OCR and layout debris allowed between the label and the figures: ", ", " : ", " ° ", "_".
@@ -31,7 +33,9 @@ _GAP = r"[\s:;,.°'\"_~|]{0,8}"
 # A figure: "52,195", "52195", "(25,479)", "-12,345", "1.2" (£m tables), "52.195" (OCR's comma as a full stop).
 _DIGITS = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
 _NUMBER = rf"\(\s?-?{_DIGITS}\s?\)|-?{_DIGITS}"
-_ROW = re.compile(_LABEL.pattern + rf"{_GAP}({_NUMBER})(?:{_GAP}({_NUMBER}|-|–|—))?(?![\d,])", re.I)
+# Between the label and the figures, a note of where it's booked: "(included in cost of sales)".
+_WHERE = r"(?:\s*\((?:included|within|in|recognised|shown|booked)\b[^)\d]{0,80}\))?"
+_ROW = re.compile(_LABEL.pattern + _WHERE + rf"{_GAP}({_NUMBER})(?:{_GAP}({_NUMBER}|-|–|—))?(?![\d,])", re.I)
 # Lines that look like the label but are something else.
 _NOT_PL = re.compile(r"translation|reserve|comprehensive|consolidation|futures|contracts|cash.?pool|hedg", re.I)
 _YEAR = re.compile(r"^(?:19|20)\d\d$")          # a bare column year, "2025"; "2,019" is a figure
@@ -122,48 +126,75 @@ def read(text: str, scale_text: Optional[str] = None, ocr: bool = False) -> Opti
     """
     # Table cells come with indentation and line breaks between them (iXBRL markup, pdftotext -layout columns).
     text = re.sub(r"[^\S\n]+", " ", re.sub(r"\s*\n\s*", "\n", text))
-    for m in _ROW.finditer(text):
-        label, first, second = " ".join(m.group(1).split()), m.group(2), m.group(3)
-        before = text[max(0, m.start() - 2_000):m.start()]
-        # "Currency translation differences", "Fair value gains on exchange rate futures": not the P&L line.
-        if _NOT_PL.search(label) or _NOT_PL.search(before[-40:].split("\n")[-1]):
-            continue
-        multiplier, currency = _scale(scale_text if scale_text is not None else before)
-        headed = _HEADING.search(scale_text if scale_text is not None else before) is not None
-        current = _value(first, millions=multiplier == 1_000_000)
-        if current is None:
-            continue
-        if ocr and currency == "$" and ("£" in text or not re.search(r"US\$|USD|dollar", text, re.I)):
-            currency = "£"   # OCR often reads "£" as "$": only a page that says dollars and never £ is in dollars
-        context = (scale_text if scale_text is not None else before)[-1_500:]
-        direction = _direction(label, context)
-        line = " ".join(text[m.start():m.end()].split())
+    return _first(text, scale_text, ocr)
 
-        def signed(token: str, amount: float) -> float:
-            if amount == 0:
-                return 0.0
-            if direction.endswith(" only"):
-                loss = direction == "loss only"
-            else:
-                loss = (direction == "loss") != _negative(token)
-            return -amount * multiplier if loss else amount * multiplier
 
-        prior_amount = _value(second, millions=multiplier == 1_000_000) if second else None
-        check = ""
-        if currency != "£":
-            check = f'FX line "{line}" is in {currency}, not pounds; check the accounts'
-        elif direction is None:
-            check = f'FX line "{line}" doesn\'t say gain or loss; check the accounts'
-        return {
-            "value": signed(first, current) if direction else None,
-            "prior": signed(second, prior_amount) if direction and prior_amount is not None else None,
-            "size": current * multiplier,
-            "label": label,
-            "line": line,
-            "check": check,
-            "headed": headed,   # a £ / £'000 / £m heading set the scale (False: pounds assumed)
-        }
+def _first(text: str, scale_text: Optional[str], ocr: bool) -> Optional[dict]:
+    rows = list(_ROW.finditer(text))
+    for i, m in enumerate(rows):
+        got = _one(m, text, scale_text, ocr)
+        if got is None:
+            continue
+        # One gain/loss split across lines by where it's booked ("Loss/(gain) on foreign exchange (included in cost of
+        # sales) 128 (51)", then "… (included in administrative expenses) (86) 130"): the lines right after it, added up.
+        if "(" in text[m.end(1):m.start(2)] and got["value"] is not None:
+            end = m.end()
+            for n in rows[i + 1:]:
+                if n.start() - end > 120 or "(" not in text[n.end(1):n.start(2)]:
+                    break
+                more = _one(n, text, scale_text, ocr)
+                if more is None or more["value"] is None or more["check"]:
+                    break
+                got["value"] += more["value"]
+                got["prior"] = (got["prior"] + more["prior"]) if got["prior"] is not None and more["prior"] is not None else None
+                got["line"] += " + " + more["line"]
+                got["size"] = abs(got["value"])
+                end = n.end()
+        return got
     return None
+
+
+def _one(m: "re.Match", text: str, scale_text: Optional[str], ocr: bool) -> Optional[dict]:
+    label, first, second = " ".join(m.group(1).split()), m.group(2), m.group(3)
+    before = text[max(0, m.start() - 2_000):m.start()]
+    # "Currency translation differences", "Fair value gains on exchange rate futures": not the P&L line.
+    if _NOT_PL.search(label) or _NOT_PL.search(before[-40:].split("\n")[-1]):
+        return None
+    multiplier, currency = _scale(scale_text if scale_text is not None else before)
+    headed = _HEADING.search(scale_text if scale_text is not None else before) is not None
+    current = _value(first, millions=multiplier == 1_000_000)
+    if current is None:
+        return None
+    if ocr and currency == "$" and ("£" in text or not re.search(r"US\$|USD|dollar", text, re.I)):
+        currency = "£"   # OCR often reads "£" as "$": only a page that says dollars and never £ is in dollars
+    context = (scale_text if scale_text is not None else before)[-1_500:]
+    direction = _direction(label, context)
+    line = " ".join(text[m.start():m.end()].split())
+
+    def signed(token: str, amount: float) -> float:
+        if amount == 0:
+            return 0.0
+        if direction.endswith(" only"):
+            loss = direction == "loss only"
+        else:
+            loss = (direction == "loss") != _negative(token)
+        return -amount * multiplier if loss else amount * multiplier
+
+    prior_amount = _value(second, millions=multiplier == 1_000_000) if second else None
+    check = ""
+    if currency != "£":
+        check = f'FX line "{line}" is in {currency}, not pounds; check the accounts'
+    elif direction is None:
+        check = f'FX line "{line}" doesn\'t say gain or loss; check the accounts'
+    return {
+        "value": signed(first, current) if direction else None,
+        "prior": signed(second, prior_amount) if direction and prior_amount is not None else None,
+        "size": current * multiplier,
+        "label": label,
+        "line": line,
+        "check": check,
+        "headed": headed,   # a £ / £'000 / £m heading set the scale (False: pounds assumed)
+    }
 
 
 def row_label(before: str) -> str:
