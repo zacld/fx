@@ -2,6 +2,14 @@
 
 `apps/web/src/accounts/AccountsApp.jsx` and its helpers, behind the Accounts password; the API is `apps/web/api/accounts.mjs`. Plus the /moves page.
 
+- **Paste a whole list of open leads at once** (2 Dec 2026). Zac got a list of the open leads created in the last four
+  months and asked for a system ready for the morning. The Scoreboard's *Mark leads in bulk* box now takes rows copied
+  straight from Excel (tab-separated: the company number cell first, then the first name cell; other cells only by
+  their exact name, so a town in another column can't match a company that starts with it), saves big pastes in
+  batches of 500, and has a tick-box, on by itself for a paste of 25 lines or more, "A list from elsewhere": those marks
+  are tagged `bulk` and kept off Your day, the marked-today count and the block results (they aren't a day's marking);
+  his own click on the company later drops the tag. As before, the matching happens in his browser and only his marks
+  for companies on our lists are saved — nothing else from the list, and the list isn't sent to Claude (agreed 22 Nov).
 - **Find a lead from any tab** (1 Dec 2026). Zac: "add a search function on the dash where I can search for specific
   leads". A box above the six tabs (`LeadSearch`; `format.js searchLeads`) searches every lead — the Accounts list, FX
   filings, owned abroad, "UK" in the name — by company number (with or without the leading zero), name (starting with

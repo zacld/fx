@@ -187,6 +187,14 @@ describe("/api/accounts", () => {
     expect((await send({ marks: [{ company_number: "00000001", review: "maybe" }] })).status).toBe(400);
     expect((await send({ marks: [{ company_number: "00000001", verdict: "not_fit", reason: "client" }] })).status).toBe(400);
     expect((await send({ marks: [] })).status).toBe(400);
+    // a whole list pasted at once (Zac, 2 Dec 2026) is tagged bulk; his own click on the company later drops the tag
+    await send({ marks: [{ company_number: "00000005", review: "open" }, { company_number: "00000006", verdict: "not_fit", reason: "Too small" }], bulk: true });
+    expect(s.blobs.checks["00000005"]).toMatchObject({ review: "open", bulk: true });
+    expect(s.blobs.verdicts["00000006"]).toMatchObject({ verdict: "not_fit", bulk: true });
+    await send({ company_number: "00000005", review: "mine" });
+    expect(s.blobs.checks["00000005"].bulk).toBeUndefined();
+    await send({ marks: [{ company_number: "00000005", review: "open" }] });
+    expect(s.blobs.checks["00000005"].bulk).toBeUndefined();   // a plain paste stays his own
   });
 
   it("keeps Zac's verdicts (good / not a fit with a listed reason) and returns them with the list", async () => {

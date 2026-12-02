@@ -652,21 +652,35 @@ export function matchCompanies(text = "", rows = []) {
   const byName = new Map();
   for (const r of rows) { const k = nameKey(r.company_name); if (k && !byName.has(k)) byName.set(k, r); }
   const keys = [...byName.keys()];
-  const find = (text) => {
+  const find = (text, prefix = true) => {
     const num = text.replace(/\s/g, "").toUpperCase();
     if (/^[A-Z]{0,2}\d{6,8}$/.test(num)) return byNumber.get(num.padStart(8, "0")) || byNumber.get(num) || null;
     // a name cut short on screen ("PROJECT TWENTY TOPCO LIMIT…"): its last, partial word dropped, then a unique prefix
     const cut = /(?:…|\.\.\.)\s*$/.test(text);
     const k = nameKey(cut ? text.replace(/\s*\S*(?:…|\.\.\.)\s*$/, "") : text);
     let row = byName.get(k) || null;
-    if (!row && (k.length >= 6 || cut)) { const hits = keys.filter((x) => x.startsWith(k)); if (hits.length === 1) row = byName.get(hits[0]); }
+    if (!row && prefix && (k.length >= 6 || cut)) { const hits = keys.filter((x) => x.startsWith(k)); if (hits.length === 1) row = byName.get(hits[0]); }
     return row;
   };
+  // a row copied from a spreadsheet: its cells, tab-separated ("ACME LIMITED<tab>01234567<tab>…"): a company number
+  // cell first, then the first other cell as a name, then the rest by their exact name only (a town or a person's name
+  // in another column mustn't match a company that starts with it)
+  const findRow = (text) => {
+    const cells = text.split("\t").map((c) => c.trim()).filter(Boolean);
+    if (cells.length < 2) return find(text);
+    const isNumber = (c) => /^[A-Z]{0,2}\d{6,8}$/.test(c.replace(/\s/g, "").toUpperCase());
+    for (const c of cells.filter(isNumber)) { const row = find(c); if (row) return row; }
+    const names = cells.filter((c) => !isNumber(c));
+    for (const [i, c] of names.entries()) { const row = find(c, i === 0); if (row) return row; }
+    return null;
+  };
   const matched = [], unmatched = [], seen = new Set();
-  for (const text of items) {
+  for (const raw of items) {
+    const text = raw.includes("\t") ? raw : raw.trim();
     const listed = text.replace(/^\d{1,4}\s*[.)\-:]\s*(?=\S)/, "");
-    const row = find(text) || (listed !== text ? find(listed) : null);
-    if (row && !seen.has(row.company_number)) { seen.add(row.company_number); matched.push({ text, row }); } else if (!row) unmatched.push(text);
+    const row = findRow(text) || (listed !== text ? findRow(listed) : null);
+    const shown = text.split("\t").map((c) => c.trim()).filter(Boolean)[0] || text;
+    if (row && !seen.has(row.company_number)) { seen.add(row.company_number); matched.push({ text: shown, row }); } else if (!row) unmatched.push(shown);
   }
   return { matched, unmatched };
 }
@@ -961,8 +975,9 @@ export function todaysList(rows, { contacted = {}, checks = {}, verdicts = {}, l
 // How many leads he marked today (any of the four buttons, or a mark made elsewhere).
 export function markedToday({ checks = {}, verdicts = {}, lists = {} } = {}, today = new Date().toISOString().slice(0, 10)) {
   const n = new Set();
-  for (const [k, v] of Object.entries(checks)) if (String(v?.review_at || "").startsWith(today)) n.add(k);
-  for (const [k, v] of Object.entries(verdicts)) if (String(v?.at || "").startsWith(today)) n.add(k);
+  // a whole list pasted at once (bulk) isn't a day's marking
+  for (const [k, v] of Object.entries(checks)) if (!v?.bulk && String(v?.review_at || "").startsWith(today)) n.add(k);
+  for (const [k, v] of Object.entries(verdicts)) if (!v?.bulk && String(v?.at || "").startsWith(today)) n.add(k);
   for (const [k, v] of Object.entries(lists)) if (String(v?.at || "").startsWith(today)) n.add(k);
   return n.size;
 }
@@ -1136,8 +1151,10 @@ export function seedGroups(rows = [], marks = {}) {
 // label, marked, good, taken, bad, neutral, rate} — rate the share of the judged (skips aside) that were new prospects.
 export function blockResults(rows, { checks = {}, verdicts = {}, lists = {} } = {}, since = "") {
   const marks = { checks, verdicts, lists };
-  const when = (n) => [checks[n]?.review_at, verdicts[n]?.at, lists[n]?.at].filter(Boolean).sort().pop() || "";
-  const done = rows.filter((r) => markClass(r.company_number, marks) && (!since || when(r.company_number).slice(0, 10) >= since));
+  // his own marks only: a whole list pasted at once (bulk, e.g. his open leads from elsewhere) isn't a block's result
+  const own = (m, at) => (m && !m.bulk ? m[at] : "");
+  const when = (n) => [own(checks[n], "review_at"), own(verdicts[n], "at"), lists[n]?.at].filter(Boolean).sort().pop() || "";
+  const done = rows.filter((r) => markClass(r.company_number, marks) && when(r.company_number) && (!since || when(r.company_number).slice(0, 10) >= since));
   return TEST_BLOCKS.blocks.map(([key, label, test]) => {
     const c = { key, label, marked: 0, good: 0, taken: 0, bad: 0, neutral: 0 };
     for (const r of done.filter(test)) { c.marked += 1; c[markClass(r.company_number, marks)] += 1; }
