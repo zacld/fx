@@ -2,6 +2,10 @@
 
 How every lead is scored, grouped, owned and qualified (`apps/web/src/accounts/format.js`, `control.js`, `ranking.js`, `scripts/rank-leads.mjs`), and how his marks steer it. The weights are logged here to be recalibrated against what he takes.
 
+- **The FX score is separate from the lead score** (2 Dec 2026). `fxsignals.js` (see dashboard.md) gives each company an
+  FX score out of 100 with its points, for the company page, a filter and a sort; it doesn't feed `leadScore` or the
+  ranking. A foreign parent only costs points where `financeSeat` leans to the money being run abroad (group treasury,
+  a cash pool, a board abroad) — not for being owned abroad.
 - **A pasted list doesn't lean the score** (2 Dec 2026). The open leads Zac pastes from a list (bulk marks) are left out
   of `reviewLearnings`: they aren't his judgement of a lead, and counted as "taken" they would push down the sources and
   niches the desk targets — the opposite of what he wants from them ("it can teach our scanner the types of companies

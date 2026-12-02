@@ -10,6 +10,7 @@ import { leadSource, likeGoodLeads, markClass, movesByCurrency, reasonsNotToProg
 import { feedRows, filedMonth, leadRows, learningRows, nicheLearnings, rankLeads, verdictLearnings } from "../src/accounts/ranking.js";
 import { SENDOUT } from "../src/accounts/sendout.js";
 import { runFromUk } from "../src/accounts/control.js";
+import { fxSignals } from "../src/accounts/fxsignals.js";
 import { openStore } from "./store.mjs";
 
 // orderPath: company numbers, best lead first (find_domains.py); groupsPath: each company's top UK parent (psc_deals.py);
@@ -109,6 +110,19 @@ console.log("FX filings by month filed: " + Object.entries(filedMonths).sort().m
 const short = (parts) => parts.slice(0, 4).map(([w, p]) => `${unnamed(w).split(" (")[0].slice(0, 40)} ${p > 0 ? "+" : ""}${p}`).join(" · ");
 console.log("\nTop 30 leads:");
 live.slice(0, 30).forEach((s, i) => console.log(`${String(i + 1).padStart(3)}. ${s.score} (${score100(s.score)}/100)  ${s.company_name}${s.onList ? "" : "  [FX filings]"}  — ${s.niche || "no niche"} — ${short(s.parts)}`));
+// FX signals (Zac, 2 Dec 2026: the FX score from public records, fxsignals.js): the top 20 live leads on the Accounts list
+// that he hasn't marked good, each with its FX score and the points behind it — the review table. Counts and company
+// names only, as the top-30 list above (public log).
+try {
+  const byNumber = new Map(listRows.map((r) => [r.company_number, r]));
+  const pick = live.filter((s) => s.onList && byNumber.has(s.company_number) && markClass(s.company_number, { checks, verdicts, lists }) !== "good").slice(0, 20);
+  console.log("\nFX signals — top 20 leads (not your good ones): FX score, then its points");
+  for (const s of pick) {
+    const fx = fxSignals(byNumber.get(s.company_number));
+    console.log(`  ${String(fx.score).padStart(3)}  ${s.company_name.slice(0, 44).padEnd(44)}  ${fx.confidence.padEnd(6)}  `
+      + (fx.items.map((x) => `${x.key}${x.points > 0 ? "+" : ""}${x.points}${x.type === "estimate" ? "(est)" : ""}`).join(" ") || "no signal"));
+  }
+} catch (e) { console.log(`FX signals: couldn't list (${e.message})`); }
 console.log("\nNiches by average lead score (8+ leads):");
 console.log("  avg  leads  60+  band  FX loss  ruled out  niche");
 for (const n of learn) console.log(`${String(n.avg).padStart(5)} ${String(n.leads).padStart(6)} ${String(n.strong).padStart(4)} ${String(n.band).padStart(5)} ${String(n.loss).padStart(8)} ${String(n.ruled_out).padStart(10)}  ${n.niche}`);
