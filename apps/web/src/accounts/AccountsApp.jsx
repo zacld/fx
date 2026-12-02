@@ -131,7 +131,8 @@ function Accounts({ data, password }) {
     fetch(`${API}?view=sendout`, { headers: { authorization: `Bearer ${password}` }, cache: "no-store" })
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
       .then((body) => { if (live) setSendoutBatches((body?.batches || []).map(sendoutBatch)); })
-      .catch(() => { if (live) { setSendoutBatches([]); setSendoutError("Couldn't load the send-out — reload the page."); } });
+      // a failed load leaves the history unknown (null), never empty: nothing is picked or saved without it
+      .catch(() => { if (live) setSendoutError("Couldn't load the send-out history — reload the page. Nothing is picked until it loads."); });
     return () => { live = false; };
   }, [password]);
   const sent = useMemo(() => sentOut(sendoutBatches || []), [sendoutBatches]);
@@ -754,7 +755,7 @@ function Accounts({ data, password }) {
        : filters.view === "sendout" ? <SendOut rows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} notes={notes} password={password}
                                               batches={sendoutBatches} setBatches={setSendoutBatches} loadError={sendoutError} sent={sent}
                                               sharedOf={ranked.shared_of || {}} ready={Boolean(ranked.made_at) && Boolean(signals.alerts_summary)} onOpen={openCompany} />
-       : filters.view === "sent" ? <SentOut rows={allRows} batches={sendoutBatches} setBatches={setSendoutBatches} sent={sent} password={password} onOpen={openCompany} />
+       : filters.view === "sent" ? <SentOut rows={allRows} batches={sendoutBatches} setBatches={setSendoutBatches} sent={sent} password={password} loadError={sendoutError} onOpen={openCompany} />
        : filters.view === "research" ? <ResearchHarder rows={allRows} contacted={contacted} checks={checks} lists={lists} onOpen={openCompany}
                                               setVerdict={setVerdict} setReview={setReview} setList={setList} notes={notes} saveNote={saveNote} />
        : filters.view === "hits" ? <HitList rows={open} onOpen={openCompany} onContact={contact} onEmail={toEmail} />
@@ -3176,7 +3177,7 @@ function SendOut({ rows, contacted, checks, verdicts, lists, notes = {}, passwor
       </details>
       {error && <div className="save-error" role="alert">{error}</div>}
       {rechecked && <p className="muted" role="status">{rechecked}</p>}
-      {!batches ? <p className="empty">Loading…</p>
+      {!batches ? <p className="empty">{loadError ? "" : "Loading…"}</p>
         : !batch?.companies.length && !live ? <>
           <p className="sendout-status"><b>First pick: Wednesday {weekLabel(SENDOUT.firstWeek)}, from 6pm.</b>
             {ready ? ` A preview of the ${preview.length} it would pick now — nothing is saved until then.` : " Loading your good leads…"}</p>
@@ -3235,8 +3236,8 @@ function SendOut({ rows, contacted, checks, verdicts, lists, notes = {}, passwor
 // off good leads, give them their own page"): every company already sent a gift, by week, newest first — logged by hand
 // on Send-out, or in a week marked sent. Off Good leads and never picked again; one logged by mistake goes back with
 // "Not sent".
-function SentOut({ rows, batches, setBatches, sent, password, onOpen }) {
-  const [error, setError] = useState("");
+function SentOut({ rows, batches, setBatches, sent, password, loadError = "", onOpen }) {
+  const [error, setError] = useState(loadError);
   const byNumber = useMemo(() => new Map(rows.map((r) => [r.company_number, r])), [rows]);
   const weeks = useMemo(() => {
     const by = {};
@@ -3259,7 +3260,7 @@ function SentOut({ rows, batches, setBatches, sent, password, onOpen }) {
           "Add a send-out you did by hand" on Send-out; one logged by mistake goes back with Not sent.</span>
       </div>
       {error && <div className="save-error" role="alert">{error}</div>}
-      {!batches ? <p className="empty">Loading…</p> : !weeks.length ? <p className="empty">Nothing sent yet.</p> : weeks.map(([week, items]) => (
+      {!batches ? <p className="empty">{error ? "" : "Loading…"}</p> : !weeks.length ? <p className="empty">Nothing sent yet.</p> : weeks.map(([week, items]) => (
         <section key={week}>
           <p className="sendout-status"><b>Week of {weekLabel(week)}</b> · {items.length}</p>
           <ol className="daily-rows">
