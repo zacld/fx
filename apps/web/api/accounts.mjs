@@ -205,7 +205,7 @@ export function applySendout(batches = [], body = {}, at = new Date().toISOStrin
     const { week, out, in: incoming } = body.sendout_swap || {};
     const b = list.find((x) => x.week === week);
     if (!b || !ok(out) || !(incoming == null || ok(incoming))) return { error: "send {sendout_swap: {week, out: company number, in: company number | null}}" };
-    if (!b.companies.includes(out)) return { batches: list };
+    if (!b.companies.includes(out) || b.sent_at) return { batches: list };   // a sent batch stays as it was sent
     b.companies = b.companies.flatMap((n) => (n === out ? (incoming && !b.companies.includes(incoming) ? [incoming] : []) : [n]));
     b.skipped = [...new Set([...(b.skipped || []), out])];
     return { batches: list };
