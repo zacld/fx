@@ -2,6 +2,13 @@
 
 `apps/web/src/accounts/AccountsApp.jsx` and its helpers, behind the Accounts password; the API is `apps/web/api/accounts.mjs`. Plus the /moves page.
 
+- **The company page at a glance** (2 Dec 2026). Zac: "it's a load of information but it takes ages to read. We need
+  who they bank with, what currencies, what turnover, what FX effect last year — at the top, bold, way more concise".
+  The page now opens with one bold block (`glance.js`): banks with, turnover (its year), the FX hit last year and the
+  year before, currencies (from its accounts or an estimate from what it trades), hedging, FX a year (estimate), owner
+  and where FX is decided, and why call now — each one line, linked to its source, "not found" where the records don't
+  say. Then the finance contact, notes and email; everything else (FX insight, ownership and structure, why it ranks,
+  the checklist, figures, filings and sources) sits in one "Full detail" section, closed until clicked.
 - **Corporate structure tree and the FX insight** (2 Dec 2026). Zac: "what I was trying to do is look at what Zint has
   as well, which is the magic FX and corporate structure, and replicate that". Built from public records only, no AI:
   - **Corporate structure** (Ownership panel): owners registered abroad at the top, every UK parent down to the
