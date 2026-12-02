@@ -7,7 +7,7 @@
 // an accountant's or a registered-office service; 26 Nov 2026: two of fifteen hand-picked addresses were wrong). The
 // contact names come from Cognism, so they're typed on the page and kept only in that browser tab (never saved: what
 // Cognism returns stays there). Rule-based, no AI.
-import { financeSeat } from "./control.js";
+import { financeSeat, foreignOwner, runFromUk, ukBankOwn } from "./control.js";
 import { naturalCompany } from "./email.js";
 import { goodLeadsList, groupKey, isOut, matchCompanies, topGoodLeads, TOP_GOOD } from "./format.js";
 
@@ -78,14 +78,23 @@ export const sendoutBatch = (b = {}) => (b.by_hand
 // Why a good lead can't go in the send-out (Zac, 2 Dec 2026: "build a system that can pick 30 of them, confirm they've got
 // the right addresses; if they haven't, it will get new ones"): an address that's probably not where the team works
 // (care of, a PO box, none, or a postcode shared by `sharedMin`+ companies — that week 6 of 30 sat at postcodes shared by
-// 120 to 74,000), no accounts filed for two years, or FX that leans to group treasury abroad. Empty when it can go.
+// 120 to 74,000), no accounts filed for two years, or FX decided abroad (below). Empty when it can go.
 export function sendoutCheck(r = {}, { shared = 0, today = Date.now(), rules = SENDOUT } = {}) {
   const why = addressFlags(r, { shared, rules }).map((f) => ({ kind: "address", text: f.text }));
   const filed = Date.parse(r.accounts_filed_on || "");
   if (Number.isFinite(filed) && today - filed > rules.staleDays * 864e5) {
     why.push({ kind: "stale", text: `Last accounts filed ${String(r.accounts_filed_on).slice(0, 10)} — over two years ago` });
   }
-  if (financeSeat(r).lean === "abroad") why.push({ kind: "abroad", text: "Its FX looks run from abroad (group treasury)" });
+  // FX decided abroad: the records lean that way, or it's owned abroad with nothing showing the UK runs its money — no UK
+  // bank in its own name (nor a lean to the UK), or its accounts say the group runs its treasury, FX or cash pool.
+  // (2 Dec 2026: a US-listed group's UK arm, no bank of its own on record, got through the lean alone.)
+  const owner = foreignOwner(r);
+  const lean = financeSeat(r).lean;
+  if (lean === "abroad") why.push({ kind: "abroad", text: "Its FX looks run from abroad (group treasury)" });
+  else if (owner && runFromUk(r).groupRun) why.push({ kind: "abroad", text: `Owned from ${owner.country}; its accounts say the group runs its money` });
+  else if (owner && lean !== "uk" && !ukBankOwn(r)) {
+    why.push({ kind: "abroad", text: `Owned from ${owner.country} with no UK bank in its own name — FX likely decided by the group` });
+  }
   return why;
 }
 

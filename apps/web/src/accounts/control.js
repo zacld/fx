@@ -46,6 +46,12 @@ export function foreignOwner(r = {}) {
 }
 
 const lenders = (r) => [r.incumbent_bank, r.main_bank, r.banking_relationships, r.bankers].filter(Boolean).join(" ; ");
+// A UK bank it deals with in its own name — its main bank, the accounts' bankers line, or a bank holding a charge over
+// it (Investec itself doesn't count: that's an existing client). "" when none is on its record.
+export function ukBankOwn(r = {}) {
+  const hits = [...lenders(r).matchAll(new RegExp(UK_BANKS.source, "gi"))].map((m) => m[0]).filter((b) => !/^INVESTEC$/i.test(b));
+  return hits[0] || "";
+}
 
 // {verdict, lean ("uk" | "abroad" | "unclear" | "uk-owned"), score, signs: [{text, points}], questions}
 export function financeSeat(r = {}) {

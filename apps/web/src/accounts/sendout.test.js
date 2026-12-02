@@ -129,6 +129,22 @@ describe("Picking the week's batch", () => {
     expect(sendoutCheck(rows[3], { today }).map((x) => x.kind)).toEqual(["abroad"]);
     expect(sendoutCheck(rows[0], { today })).toEqual([]);
   });
+  it("turns away a foreign group's UK arm with no UK bank of its own, keeps one that banks here (2 Dec 2026)", () => {
+    const today = Date.parse("2026-12-02T18:00:00Z");
+    const base = { registered_address: "Unit 3, Mill Lane, Harlow", postcode: "CM17 9ZZ", accounts_filed_on: "2026-06-30" };
+    const usArm = { ...base, company_name: "ACME ELECTRONICS (UK) LIMITED", ultimate_parent: "Acme Electronics, Inc", ultimate_parent_country: "United States" };
+    expect(sendoutCheck(usArm, { today }).map((x) => x.text)).toEqual(["Owned from United States with no UK bank in its own name — FX likely decided by the group"]);
+    // owned from Japan, a UK bank holds a charge / its accounts name UK bankers: run from here, kept
+    const japanArm = { ...base, ultimate_parent: "Kumo Seiki KK", ultimate_parent_country: "Japan" };
+    expect(sendoutCheck({ ...japanArm, banking_relationships: "HSBC UK BANK PLC" }, { today })).toEqual([]);
+    expect(sendoutCheck({ ...japanArm, bankers: "National Westminster Bank plc" }, { today })).toEqual([]);
+    // a charge to Investec only isn't a UK bank of its own (that's a client already); a group-run cash pool isn't either
+    expect(sendoutCheck({ ...japanArm, banking_relationships: "INVESTEC BANK PLC" }, { today }).map((x) => x.kind)).toEqual(["abroad"]);
+    expect(sendoutCheck({ ...japanArm, bankers: "HSBC", control_clues: "abroad|cash_pool|The company is part of the group's cash pool." }, { today })
+      .map((x) => x.kind)).toEqual(["abroad"]);
+    // UK-owned: no bank on record doesn't matter
+    expect(sendoutCheck(base, { today })).toEqual([]);
+  });
   it("knows every company ever in a batch, picked or swapped out", () => {
     expect([...inBatches([{ companies: ["01", "02"], skipped: ["03"] }, { companies: ["04"] }])]).toEqual(["01", "02", "03", "04"]);
   });
