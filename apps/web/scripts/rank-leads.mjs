@@ -6,7 +6,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { ALERTS_KEY, CHECKS_KEY, DEALS_KEY, FEED_KEY, FILINGS_KEY, KEY, LISTS_KEY, MOMENTS_KEY, NICHES_KEY, RANKED_KEY, STORE, VERDICTS_KEY, dealSignals, filingsMonthKey, signalsByCompany, readList } from "../api/accounts.mjs";
 import { KEY as MARKET_KEY, STORE as MARKET_STORE } from "../api/market.mjs";
-import { likeGoodLeads, markClass, movesByCurrency, reasonsNotToProgress, reviewLearnings, score100, setKnownGroups, setKnownLei, setScoreScale } from "../src/accounts/format.js";
+import { leadSource, likeGoodLeads, markClass, movesByCurrency, reasonsNotToProgress, reviewLearnings, score100, setKnownGroups, setKnownLei, setScoreScale } from "../src/accounts/format.js";
 import { feedRows, filedMonth, leadRows, learningRows, nicheLearnings, rankLeads, verdictLearnings } from "../src/accounts/ranking.js";
 import { SENDOUT } from "../src/accounts/sendout.js";
 import { runFromUk } from "../src/accounts/control.js";
@@ -141,6 +141,31 @@ for (const kind of ["source", "band", "niche", "sector"]) {
     + `strict ${n(({ u }) => u.strict)} (${seen.filter((x) => x.u.strict && open(x)).length} unmarked and big enough for Today's list), `
     + `partly ${n(({ u }) => u.partly)} (${seen.filter((x) => x.u.partly && open(x)).length} unmarked)`);
 }
+// The open leads Zac pasted from his own list (Zac, 2 Dec 2026: "we are using this to see if our list has any of these"):
+// where they sit among ours — how many fit well and rank high, and which sources and niches colleagues already work.
+// Counts, sources and niches only — never a company's name (public log).
+try {
+  const pasted = new Set(Object.entries(checks).filter(([, c]) => c?.bulk && c.review === "open").map(([n]) => n));
+  if (pasted.size) {
+    const live = scored.filter((x) => !x.absurd && !ruled_out[x.company_number]);
+    const top = new Set(live.slice().sort((a, b) => b.score - a.score).slice(0, 500).map((x) => x.company_number));
+    const hit = live.filter((x) => pasted.has(x.company_number));
+    const byNumber = new Map(marked.map((r) => [r.company_number, r]));
+    const tally = (f) => Object.entries(hit.reduce((o, x) => { const k = f(x) || "(none)"; o[k] = (o[k] || 0) + 1; return o; }, {}))
+      .sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => `${k} ${n}`).join("; ");
+    console.log(`\nOpen leads pasted from your list: ${pasted.size} marked, ${hit.length} among our live leads — `
+      + `${hit.filter((x) => (x.fit || 0) >= 60).length} Fit 60+, ${hit.filter((x) => top.has(x.company_number)).length} in our top 500`);
+    console.log(`  by source: ${tally((x) => (byNumber.has(x.company_number) ? leadSource(byNumber.get(x.company_number)) : "FX filings"))}`);
+    console.log(`  by niche:  ${tally((x) => x.niche)}`);
+    // the well-fitting leads not on his list and not marked: how many are this week's niche
+    const fresh = marked.filter((r) => !ruled_out[r.company_number] && !markClass(r.company_number, { checks, verdicts, lists }));
+    const fitOf = new Map(live.map((x) => [x.company_number, x.fit || 0]));
+    const good = fresh.filter((r) => (fitOf.get(r.company_number) || 0) >= 60);
+    const u = good.map((r) => runFromUk(r));
+    console.log(`  not on your list and not marked: ${good.length} Fit 60+ — ${u.filter((x) => x.strict).length} owned abroad and run from the UK, `
+      + `${u.filter((x) => x.partly).length} partly`);
+  }
+} catch (e) { console.log(`Open leads pasted from your list: couldn't count (${e.message})`); }   // never stops the ranking
 const reasons = {};
 for (const [number, why] of Object.entries(ruled_out)) {
   const k = why.split(" — ")[0].replace(/ \(sector \d+\)/, "").replace(/, by its name/, "");
