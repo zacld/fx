@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alertsSummary, applyEmail, carryOver, filingsCalls, filingsLosses, filingsMonth, handle, markFirstSeen, markedCompanies, readList, recordStatus, splitList, trimToFit } from "../api/accounts.mjs";
+import { STRUCTURE_PREFIX, detailShard, splitStructures, alertsSummary, applyEmail, carryOver, filingsCalls, filingsLosses, filingsMonth, handle, markFirstSeen, markedCompanies, readList, recordStatus, splitList, trimToFit } from "../api/accounts.mjs";
 
 const list = { made_at: "2026-10-21T06:00:00+00:00", count: 1, rows: [{ company_name: "A LTD", rank: 1 }] };
 // An in-memory Blobs store: the list under "latest", Zac's contacted marks under "contacted".
@@ -212,6 +212,24 @@ describe("/api/accounts", () => {
     expect(s.blobs.verdicts["00000008"]).toMatchObject({ verdict: "not_fit", reason: "Too small" });
     expect(s.blobs.checks["00000002"].review).toBe("open");   // marks from other times untouched
     expect((await send({ undo_pastes: ["yesterday"] })).status).toBe(400);
+  });
+
+  it("serves one company's corporate structure from its shard, names only for its own companies (Zac, 2 Dec 2026)", async () => {
+    const data = { companies: { "01234567": { up: [["00000010", "ACME UK HOLDINGS LIMITED", 0]], abroad: [["ACME AG", "Germany"]],
+      subs: [["00000013", 1, "01234567"]], sisters: ["00000012"] } },
+      nodes: { "00000010": ["ACME UK HOLDINGS LIMITED", "active", "GROUP", "70100"], "00000013": ["ACME TRADING LIMITED", "active", "FULL", "46420"],
+        "00000012": ["ACME SISTER LIMITED", "dissolved", "", ""], "99999999": ["SOMEONE ELSE LIMITED", "active", "", ""] } };
+    const shards = splitStructures(data);
+    expect(shards).toHaveLength(16);
+    const entry = shards[detailShard("01234567")]["01234567"];
+    expect(Object.keys(entry.nodes).sort()).toEqual(["00000010", "00000012", "00000013"]);   // not another company's
+    const s = memory();
+    shards.forEach((sh, i) => { s.blobs[`${STRUCTURE_PREFIX}${i}`] = sh; });
+    const opts = { password: "s3cret", store: s, delay: 0 };
+    const got = await (await handle(new Request("https://x/api/accounts?view=structure&company=01234567", { headers: { authorization: "Bearer s3cret" } }), opts)).json();
+    expect(got.structure).toMatchObject({ abroad: [["ACME AG", "Germany"]], sisters: ["00000012"] });
+    const none = await (await handle(new Request("https://x/api/accounts?view=structure&company=07654321", { headers: { authorization: "Bearer s3cret" } }), opts)).json();
+    expect(none.structure).toBeNull();
   });
 
   it("keeps Zac's verdicts (good / not a fit with a listed reason) and returns them with the list", async () => {

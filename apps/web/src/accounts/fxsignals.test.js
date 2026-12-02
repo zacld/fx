@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FX_SIGNAL_WEIGHTS, currencyCodes, fxSignals } from "./fxsignals.js";
+import { FX_SIGNAL_WEIGHTS, currencyCodes, fxInsight, fxSignals } from "./fxsignals.js";
 import { SORTS, sortRows } from "./format.js";
 
 const today = Date.parse("2026-12-02T12:00:00Z");
@@ -51,5 +51,17 @@ describe("FX signals (public records only)", () => {
     const rows = [{ ...hedger, company_number: "A", rank: 2, hmrc_import_months: 0, hmrc_export_months: 0 }, { ...hedger, company_number: "B", rank: 1 }, { company_number: "C", rank: 0 }];
     expect(SORTS.fxSignals.label).toBe("FX score (signals)");
     expect(sortRows(rows, "fxSignals").map((r) => r.company_number)).toEqual(["B", "A", "C"]);
+  });
+  it("writes the FX insight from the facts — a summary and the factors for and against, nothing a record doesn't say", () => {
+    const x = fxInsight({ ...hedger, fx_forwards: "", fx_forwards_evidence: "", fx_wallet_low_gbp: "6000000", fx_wallet_high_gbp: "9000000" }, { today });
+    expect(x.summary).toBe("It imports through customs 11 months a year and exports 4 months (Clothing). Its latest accounts show an FX loss of £320k, "
+      + "up from £90k lost the year before. It deals in USD, EUR; no hedging found in its filings.");
+    expect(x.positives.map((f) => f.text)).toContain("An FX loss and no hedging named — the cost of unmanaged FX is on its books");
+    expect(x.positives.find((f) => /FX a year/.test(f.text)).type).toBe("estimate");
+    const run = fxInsight({ ...hedger, ultimate_parent: "Kumo Seiki KK", ultimate_parent_country: "Japan", fx_forwards: "", main_bank: "", incumbent_bank: "",
+      control_clues: "abroad|cash_pool|The company is part of the group's cash pool arrangement." }, { today });
+    expect(run.negatives[0].text).toBe("The records lean to group treasury abroad running its money");
+    expect(run.summary).toMatch(/Owned from Japan \(Kumo Seiki KK\); likely run from abroad\.$/);
+    expect(fxInsight({}, { today })).toMatchObject({ summary: "", positives: [], negatives: [{ text: "Nothing about FX in its filings or customs records yet" }] });
   });
 });

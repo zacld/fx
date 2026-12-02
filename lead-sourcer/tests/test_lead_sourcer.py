@@ -3864,6 +3864,26 @@ class TestGroups(unittest.TestCase):
         self.assertLessEqual(owners.group_of("00000006", parents, names)["hops"], 2)       # a loop stops
 
 
+    def test_structure_up_abroad_down_and_sisters(self):
+        # Zac, 2 Dec 2026: a Zint-style corporate structure from the ownership snapshot alone
+        from sourcer import owners
+        recs = [("00000011", {"name": "ACME UK HOLDINGS LIMITED", "identification": {"country_registered": "England", "registration_number": "10"}}),
+                ("00000010", {"name": "ACME AG", "identification": {"country_registered": "Germany", "registration_number": "HRB 9"}}),
+                ("00000012", {"name": "ACME UK HOLDINGS LIMITED", "identification": {"country_registered": "England", "registration_number": "10"}}),
+                ("00000013", {"name": "ACME TRADING LIMITED", "identification": {"country_registered": "England", "registration_number": "11"}}),
+                ("00000014", {"name": "ACME TRADING LIMITED", "identification": {"country_registered": "England", "registration_number": "11"}}),
+                ("00000015", {"name": "ACME LOGISTICS LIMITED", "identification": {"country_registered": "England", "registration_number": "13"}})]
+        parents, names = {}, {}
+        list(owners.tee_parents(iter(recs), parents, names))
+        children = owners.children_index(parents)
+        st = owners.structure_of("00000011", parents, children, names)
+        self.assertEqual(st["up"], [["00000010", "ACME UK HOLDINGS LIMITED", 0]])
+        self.assertEqual(st["abroad"], [["ACME AG", "Germany"]])
+        self.assertEqual(st["subs"], [["00000013", 1, "00000011"], ["00000014", 1, "00000011"], ["00000015", 2, "00000013"]])
+        self.assertEqual(st["sisters"], ["00000012"])
+        top = owners.structure_of("00000010", parents, children, names)   # the top UK parent: no chain up, the group below
+        self.assertEqual((top["up"], top["abroad"], len(top["subs"])), ([], [["ACME AG", "Germany"]], 5))
+
 class TestHardToBroker(unittest.TestCase):
     """sourcer/niches.broker_shy: sectors payment firms often decline — never weapons, gambling, crypto, cannabis, adult."""
 

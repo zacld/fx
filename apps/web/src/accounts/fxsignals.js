@@ -6,7 +6,7 @@
 // Each item: {key, label, points, value, evidence, url, date, type} — type "recorded" when a filing or a register says
 // it, "estimate" when it's worked out (a customs code's usual currency, a lean on where FX is decided).
 import { financeSeat } from "./control.js";
-import { SORTS, fxBigEnough, fxLine, inCoreBand, money } from "./format.js";
+import { SORTS, fxBigEnough, fxLine, fxSizeLine, fxSizeOf, inCoreBand, money } from "./format.js";
 
 export const FX_SIGNAL_WEIGHTS = {
   hmrcTrader: 25,        // on HMRC's monthly importer / exporter lists
@@ -119,3 +119,57 @@ export function fxSignals(r = {}, { weights = FX_SIGNAL_WEIGHTS, today = Date.no
 export const fxSignalScore = (r) => fxSignals(r).score;
 // The lead list's sort by it (best first, then our rank)
 SORTS.fxSignals = { label: "FX score (signals)", key: (r) => -fxSignalScore(r) * 1e6 + (r.rank || 0) };
+
+// The FX insight (Zac, 2 Dec 2026: Zint's "magic FX", replicated without AI): two or three plain sentences and the
+// positive / negative factors, each worked out by a rule from the facts above and carrying the quote and link behind it —
+// nothing said that a record doesn't. {summary, positives: [factor], negatives: [factor]}; factor {text, evidence, url, type}.
+const pct = (v) => parseFloat(String(v || "")) || 0;
+export function fxInsight(r = {}, opts = {}) {
+  const fx = fxSignals(r, opts);
+  const has = (k) => fx.items.find((x) => x.key === k);
+  const seat = financeSeat(r);
+  const size = fxSizeOf(r);
+  const loss = Number(r.fx_gain_loss_gbp) || 0;
+  const prior = r.fx_gain_loss_prior_gbp === undefined || r.fx_gain_loss_prior_gbp === "" ? null : Number(r.fx_gain_loss_prior_gbp);
+  const imp = Number(r.hmrc_import_months) || 0, exp = Number(r.hmrc_export_months) || 0;
+  const abroadShare = pct(r.overseas_turnover_share);
+
+  const trade = [imp && `imports through customs ${imp} month${imp === 1 ? "" : "s"} a year`, exp && `exports ${exp} month${exp === 1 ? "" : "s"}`].filter(Boolean).join(" and ");
+  const sentences = [];
+  const goods = r.hmrc_goods ? ` (${r.hmrc_goods.split(",").slice(0, 2).join(",").trim()})` : "";
+  const who = [trade && `${trade}${goods}`, abroadShare >= 10 && `sells ${Math.round(abroadShare)}% abroad`].filter(Boolean);
+  if (who.length) sentences.push(`It ${who.join(", and ")}.`);
+  if (loss) {
+    const grew = prior !== null && Math.abs(loss) > Math.abs(prior);
+    sentences.push(`Its latest accounts show an FX ${loss < 0 ? "loss" : "gain"} of ${money(Math.abs(loss))}${prior !== null && prior ? `, ${grew ? "up" : "down"} from ${money(Math.abs(prior))} ${prior < 0 ? "lost" : "gained"} the year before` : ""}.`);
+  }
+  const cut = (t, n) => (t.length > n ? `${t.slice(0, n).replace(/\s+\S*$/, "")}…` : t);
+  if (fx.hedging.value && !r.fx_forwards && !/^Uses\b/.test(r.fx_today || "")) sentences.push(`Its accounts say it hedges: “${cut(fx.hedging.evidence, 150)}”`);
+  else if (fx.hedging.value) sentences.push(`It hedges (${fx.hedging.text})${fx.currencies.codes.length ? `, in ${fx.currencies.codes.join(", ")}` : ""}.`);
+  else if (fx.currencies.codes.length) sentences.push(`It deals in ${fx.currencies.codes.join(", ")}${fx.currencies.type === "estimate" ? " (estimated from what it trades)" : ""}; no hedging found in its filings.`);
+  else if (loss || who.length) sentences.push("No hedging found in its filings.");
+  if (seat.owner) sentences.push(`Owned from ${seat.owner.country} (${seat.owner.name}); ${seat.verdict.toLowerCase()}.`);
+  const summary = sentences.slice(0, 4).join(" ");
+
+  const positives = [], negatives = [];
+  const pos = (text, evidence = "", url = "", type = "recorded") => positives.push({ text, evidence, url, type });
+  const neg = (text, evidence = "", url = "", type = "recorded") => negatives.push({ text, evidence, url, type });
+  if (loss < 0 && !fx.hedging.value) pos("An FX loss and no hedging named — the cost of unmanaged FX is on its books", r.fx_gain_loss_evidence, r.fx_gain_loss_url || r.accounts_url);
+  else if (loss) pos(`FX ${loss < 0 ? "loss" : "gain"} of ${money(Math.abs(loss))} in its accounts`, r.fx_gain_loss_evidence, r.fx_gain_loss_url || r.accounts_url);
+  if (has("fxGainLossGrowing")) pos("The FX swing grew on the year before", has("fxGainLossGrowing").value, has("fxGainLossGrowing").url);
+  if (imp >= 6 || exp >= 6) pos("Trades through customs most months — a steady currency flow", has("hmrcTrader")?.evidence || "", has("hmrcTrader")?.url || "");
+  if (abroadShare >= 30) pos(`${Math.round(abroadShare)}% of sales abroad`, r.turnover_regions || "", r.turnover_regions_url || r.accounts_url || "");
+  if (r.subsidiaries_abroad) pos(`Subsidiaries abroad: ${r.subsidiaries_abroad}`, r.subsidiaries_abroad_evidence || "", r.accounts_url || "");
+  if (size && size.high >= 5_000_000) pos(`About ${fxSizeLine(size)} of FX a year (estimate)`, size.basis, "", "estimate");
+  if (fx.hedging.value) pos("Already hedges — it buys FX products, so there's a conversation to have", fx.hedging.evidence, fx.hedging.url);
+  // only with a record behind it: no owner found isn't "UK-owned"
+  if ((seat.lean === "uk" || seat.lean === "uk-owned") && seat.signs.some((x) => x.points > 0)) pos(seat.lean === "uk" ? "Owned abroad but decides in the UK" : "UK-owned — decided here",
+    seat.signs.filter((x) => x.points > 0).map((x) => x.text).join(" · "), "", "estimate");
+
+  if (has("groupTreasury")) neg("The records lean to group treasury abroad running its money", has("groupTreasury").evidence, has("groupTreasury").url, "estimate");
+  else if (seat.lean === "unclear" && seat.owner) neg(`Owned from ${seat.owner.country} — ask where FX is decided`, seat.signs.map((x) => x.text).join(" · "), "", "estimate");
+  if (size && size.high < 5_000_000) neg(`FX looks small: about ${fxSizeLine(size)} a year (estimate)`, size.basis, "", "estimate");
+  if (!loss && !fx.hedging.value && !fx.currencies.codes.length && !(imp || exp)) neg("Nothing about FX in its filings or customs records yet");
+  if (/provider/i.test(r.fx_today || "")) neg(`Has an FX provider already: ${r.fx_today}`, r.fx_today_evidence || "", r.fx_today_url || "");
+  return { summary, positives, negatives, score: fx.score, confidence: fx.confidence };
+}

@@ -36,6 +36,7 @@ on:
       - lead-sourcer/tools/psc_deals.py
       - apps/web/scripts/rank-leads.mjs
       - apps/web/scripts/seed-groups.mjs
+      - apps/web/scripts/structure-store.mjs
       - lead-sourcer/sourcer/gleif.py
       - lead-sourcer/tools/gleif_owners.py
       - apps/web/src/accounts/ranking.js
@@ -138,7 +139,7 @@ jobs:
           PYTHONUNBUFFERED: "1"
         run: |
           zip=$(ls -t ~/.cache/fx-lead-sourcer/BasicCompanyData*.zip 2>/dev/null | head -1 || true)
-          python3 tools/psc_deals.py --tracked tracked.json --traders traders.json --out deals.json --groups-out groups.json ${zip:+--bulk "$zip"}
+          python3 tools/psc_deals.py --tracked tracked.json --traders traders.json --out deals.json --groups-out groups.json --structure-out structure.json ${zip:+--bulk "$zip"}
       - name: Save
         run: |
           cd apps/web && node scripts/alerts-store.mjs put niches ../../lead-sourcer/niche_stats.json
@@ -147,6 +148,8 @@ jobs:
           node scripts/alerts-store.mjs put emerging ../../lead-sourcer/emerging.json
           # no file when the customs history was cut short (niche_hits.py): the last good moments stay
           if [ -f ../../lead-sourcer/moments.json ]; then node scripts/alerts-store.mjs put moments ../../lead-sourcer/moments.json; fi
+          # each tracked company's corporate structure, for the company page's tree (16 shards like the details)
+          if [ -s ../../lead-sourcer/structure.json ]; then node scripts/structure-store.mjs put ../../lead-sourcer/structure.json; fi
       # Who owns each tracked company, from the Global LEI register's free daily files (direct and ultimate parent, or why
       # none): one read of three files, no searching. The same read finds UK companies not tracked yet that hold an LEI
       # and are owned from abroad (needed to trade FX forwards) — the finder's next night checks them. Never fails the run.

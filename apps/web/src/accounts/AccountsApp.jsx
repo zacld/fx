@@ -2,7 +2,7 @@ import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, u
 import { FILINGS_SECTION, learningRows } from "./ranking.js";
 import { callSheet } from "./callsheet.js";
 import { searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, whyHere, RATINGS, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
-import { FX_SIGNAL_WEIGHTS, OGL_CREDIT, fxSignals, fxSignalScore } from "./fxsignals.js";
+import { FX_SIGNAL_WEIGHTS, OGL_CREDIT, fxInsight, fxSignals, fxSignalScore } from "./fxsignals.js";
 import { pitchFor, pitchLine } from "./pitch.js";
 import { crmDetail, crmNote } from "./crm.js";
 import { TEMPLATES, fillTemplate, stepTemplate } from "./templates.js";
@@ -241,6 +241,16 @@ function Accounts({ data, password }) {
     fetch(`${API}?view=details&company=${encodeURIComponent(pageNo)}`, { headers: { authorization: `Bearer ${password}` }, cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((body) => { if (live && body) setDetails((d) => ({ ...d, [pageNo]: body.details || {} })); }).catch(() => {});
+    return () => { live = false; };
+  }, [pageNo, password]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // The company's corporate structure (UK parents, owners abroad, subsidiaries, sister companies): loaded when opened
+  const [structures, setStructures] = useState({});
+  useEffect(() => {
+    if (!pageNo || pageNo in structures) return undefined;
+    let live = true;
+    fetch(`${API}?view=structure&company=${encodeURIComponent(pageNo)}`, { headers: { authorization: `Bearer ${password}` }, cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body) => { if (live && body) setStructures((d) => ({ ...d, [pageNo]: body.structure || null })); }).catch(() => {});
     return () => { live = false; };
   }, [pageNo, password]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { window.scrollTo(0, pageNo ? 0 : listScroll); }, [pageNo]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -534,7 +544,7 @@ function Accounts({ data, password }) {
       <VerdictContext.Provider value={verdictCtx}>
       <CompanyPage r={r} number={pageNo} madeAt={data.made_at} mark={contacted[pageNo]} onContact={contact}
                    note={notes[pageNo]} onSaveNote={(text) => saveNote(pageNo, text)} onBack={backToList} saveError={saveError} onEmail={toEmail}
-                   checks={checks} onCrm={setCrm} />
+                   checks={checks} onCrm={setCrm} structure={structures[pageNo]} rowsByNumber={rowsByNumber} onOpen={openCompany} />
       </VerdictContext.Provider>
     );
   }
@@ -3144,11 +3154,38 @@ function SendOutPlace({ r = {}, n, shared = 0, onOpen }) {
 // FX signals (fxsignals.js): the FX score with every point, each labelled Recorded (a filing or register says it) or
 // Estimate (worked out), with the quote behind it and a link to the filing. Public records only (OGL).
 const CONF_LABEL = { high: "High confidence", medium: "Medium confidence", low: "Low confidence" };
+function FactorList({ items, good }) {
+  return (
+    <ul className="fx-factors">
+      {items.map((f) => (
+        <li key={f.text}>
+          <span className={good ? "fx-yes" : "fx-no"}>{good ? "✓" : "✗"}</span> {f.text}
+          <span className={`chip ${f.type}`}>{f.type === "recorded" ? "Recorded" : "Estimate"}</span>
+          {(f.evidence || f.url) && (
+            <details className="fx-more"><summary>Read more</summary>
+              {f.evidence && <blockquote>“{f.evidence}”</blockquote>}
+              {f.url && <a href={f.url} target="_blank" rel="noreferrer">{/companieshouse|company-information/.test(f.url) ? "The filing at Companies House" : "Source"} ↗</a>}
+            </details>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
 function FxSignalsPanel({ r }) {
   const fx = fxSignals(r);
+  const insight = fxInsight(r);
   return (
     <section className="panel fx-signals">
-      <h2 className="panel-h">FX score {fx.score} of 100 <span className={`chip conf-${fx.confidence}`}>{CONF_LABEL[fx.confidence]}</span></h2>
+      <h2 className="panel-h">FX insight · score {fx.score} of 100 <span className={`chip conf-${fx.confidence}`}>{CONF_LABEL[fx.confidence]}</span></h2>
+      {insight.summary && <p className="fx-summary">{insight.summary}</p>}
+      {(insight.positives.length > 0 || insight.negatives.length > 0) && (
+        <div className="fx-factor-cols">
+          {insight.positives.length > 0 && <div><h4>For calling</h4><FactorList items={insight.positives} good /></div>}
+          {insight.negatives.length > 0 && <div><h4>Against</h4><FactorList items={insight.negatives} /></div>}
+        </div>
+      )}
+      <h4 className="panel-h">The score, point by point</h4>
       <p className="panel-p">
         <b>Currencies:</b> {fx.currencies.codes.length ? fx.currencies.codes.join(", ") : "none named"}
         {fx.currencies.codes.length > 0 && <span className={`chip ${fx.currencies.type}`}>{fx.currencies.type === "recorded" ? "Recorded" : "Estimate"}</span>}
@@ -3199,13 +3236,69 @@ function GroupTree({ r, o }) {
   );
 }
 
-function OwnershipPanel({ r }) {
+// The corporate structure as a tree (Zac, 2 Dec 2026: "Zint's … corporate structure — replicate that"), from the free
+// ownership snapshot (tools/psc_deals.py --structure-out): owners registered abroad at the top, the UK parents down to this
+// company, its subsidiaries under it (theirs indented), the subsidiaries its accounts name abroad, then its sister
+// companies. Each UK company links to Companies House; one on our lists opens its page here.
+const CH_COMPANY = "https://find-and-update.company-information.service.gov.uk/company/";
+function StructureBox({ n, name, note, self, st, rowsByNumber, onOpen }) {
+  const [nm, status, cat] = (n && st.nodes?.[n]) || [];
+  const row = n ? rowsByNumber?.get(n) : null;
+  return (
+    <span className={`st-box${self ? " self" : ""}`}>
+      {n ? <a href={`${CH_COMPANY}${n}`} target="_blank" rel="noreferrer">{name || nm || n}</a> : <b>{name}</b>}
+      {status && status !== "active" && <span className="chip">{status}</span>}
+      {cat && <span className="muted"> · {String(cat).toLowerCase()} accounts</span>}
+      {note && <span className="muted"> · {note}</span>}
+      {row && !self && <button className="chip chip-keep st-ours" onClick={() => onOpen(n)}>on our list{row.turnover_gbp ? ` · ${money(row.turnover_gbp)}` : ""}</button>}
+    </span>
+  );
+}
+function StructureTree({ r, o, st, rowsByNumber, onOpen }) {
+  const box = { st, rowsByNumber, onOpen };
+  const lines = [];
+  // owners abroad: the register's, else the one the accounts / LEI register name
+  const abroad = st.abroad?.length ? st.abroad.map(([name, country]) => ({ name, note: `${country || "abroad"} · registered outside the UK` }))
+    : o.says.filter((x) => x.status === "foreign" && x.owner).slice(0, 1).map((x) => ({ name: x.owner, note: `${x.country} · from the ${x.from}` }));
+  abroad.forEach((a, i) => lines.push({ key: `a${i}`, level: 0, el: <StructureBox name={a.name} note={a.note} {...box} /> }));
+  const top = abroad.length ? 1 : 0;
+  const ups = [...(st.up || [])].reverse();
+  ups.forEach(([n, name, others], i) => lines.push({ key: `u${n}`, level: top + i,
+    el: <StructureBox n={n} name={name} note={i === 0 ? `top UK parent${others ? ` (+${others} other UK owner${others === 1 ? "" : "s"})` : ""}` : (others ? `+${others} other UK owner${others === 1 ? "" : "s"}` : "")} {...box} /> }));
+  const self = top + ups.length;
+  lines.push({ key: "self", level: self, el: <StructureBox n={r.company_number} name={r.company_name} note="this company" self {...box} /> });
+  const kids = {};
+  for (const [n, depth, parent] of st.subs || []) (kids[parent] ||= []).push(n);
+  const walk = (parent, level) => (kids[parent] || []).forEach((n) => {
+    lines.push({ key: `s${n}`, level, el: <StructureBox n={n} {...box} /> });
+    walk(n, level + 1);
+  });
+  walk(r.company_number, self + 1);
+  if (r.subsidiaries_abroad) lines.push({ key: "abroad-subs", level: self + 1, el: <span className="st-box"><b>Abroad:</b> {r.subsidiaries_abroad} <span className="muted">· from its accounts</span></span> });
+  const counts = [abroad.length && `${abroad.length} owner${abroad.length === 1 ? "" : "s"} abroad`, ups.length && `${ups.length} UK parent${ups.length === 1 ? "" : "s"}`,
+    st.subs?.length && `${st.subs.length} UK subsidiar${st.subs.length === 1 ? "y" : "ies"}`, st.sisters?.length && `${st.sisters.length} sister compan${st.sisters.length === 1 ? "y" : "ies"}`].filter(Boolean);
+  return (
+    <div className="structure">
+      <h3 className="panel-h">Corporate structure{counts.length ? `: ${counts.join(" · ")}` : ""}</h3>
+      <ul className="st-tree">
+        {lines.map((l) => <li key={l.key} style={{ paddingLeft: `${l.level * 20}px` }}>{l.level > 0 && <span className="st-branch">└</span>}{l.el}</li>)}
+      </ul>
+      {st.sisters?.length > 0 && <>
+        <h4 className="panel-h">Sister companies (same parent)</h4>
+        <ul className="st-tree">{st.sisters.map((n) => <li key={n}><StructureBox n={n} {...box} /></li>)}</ul>
+      </>}
+      <p className="muted panel-p">From Companies House's register of people with significant control (corporate owners), {st.subs?.length >= 25 ? "the first 25 subsidiaries, " : ""}and the company's accounts.</p>
+    </div>
+  );
+}
+
+function OwnershipPanel({ r, structure, rowsByNumber, onOpen }) {
   const o = ownership(r);
   return (
     <section className="panel">
       <h2 className="panel-h">Ownership: {OWNERSHIP_LABEL[o.status]}{o.status === "foreign" ? ` (${o.country})` : ""}</h2>
       <p className="panel-p"><b>{o.chain.join(" → ")}</b></p>
-      <GroupTree r={r} o={o} />
+      {structure ? <StructureTree r={r} o={o} st={structure} rowsByNumber={rowsByNumber} onOpen={onOpen} /> : <GroupTree r={r} o={o} />}
       {o.says.length > 0 && <ul className="call-why">{o.says.map((x) => <li key={x.from}><b>{x.from}:</b> {x.status === "uk" ? "UK-owned" : x.status === "foreign" ? "Foreign-owned" : "Not known"}{x.owner ? ` — ${x.owner}` : ""}{x.status === "foreign" ? ` (${x.country})` : ""}{x.note ? ` (${x.note})` : ""}{x.quote ? <> — “{x.quote}”{x.url && <> <a href={x.url} target="_blank" rel="noreferrer">source ↗</a></>}</> : null}</li>)}</ul>}
       {o.source && <p className="muted panel-p">Answer from {o.source}.{r.ultimate_parent_evidence ? ` Accounts: “${r.ultimate_parent_evidence}”` : ""}</p>}
       <p className="panel-p">{o.searches.map(([label, url]) => <a key={url} className="chip" href={url} target="_blank" rel="noreferrer">{label} ↗</a>)}</p>
@@ -3968,7 +4061,7 @@ function Account({ r, isNew: fresh, mark, onContact, note, onSaveNote, onOpen, o
 
 // One company: everything the finder knows, each fact linked to the filing or charge it came from, with notes and
 // the Contacted button.
-function CompanyPage({ r, number, madeAt, mark, onContact, note, onSaveNote, onBack, saveError, onEmail, checks, onCrm }) {
+function CompanyPage({ r, number, madeAt, mark, onContact, note, onSaveNote, onBack, saveError, onEmail, checks, onCrm, structure, rowsByNumber, onOpen }) {
   useEffect(() => { document.title = r ? `${r.company_name} · Accounts` : "Accounts"; return () => { document.title = "Accounts"; }; }, [r]);
   if (!r) {
     return (
@@ -4045,7 +4138,7 @@ function CompanyPage({ r, number, madeAt, mark, onContact, note, onSaveNote, onB
           <ScoreBreakdown r={r} open />
         </section>
       )}
-      <OwnershipPanel r={r} />
+      <OwnershipPanel r={r} structure={structure} rowsByNumber={rowsByNumber} onOpen={onOpen} />
       <SeatPanel r={r} />
       <PitchPanel r={r} />
 
@@ -4500,7 +4593,7 @@ body .daily-row:hover{background:#fafaf8}
 .fact-chip b{font-weight:700;font-size:11px;color:#6f6e69}
 .daily-mode{margin:6px 0 10px;align-self:flex-start}.block-results .seg{display:inline-flex}.block-results{margin:0 0 14px}.block-results>summary{cursor:pointer;font-weight:700;margin-bottom:8px}
 .block-table{margin:8px 0}.block-table td,.block-table th{padding:6px 10px;text-align:right}.block-table td:first-child,.block-table th:first-child{text-align:left}
-.daily-block{margin:16px 0 6px}.block-h{font:700 15px 'Inter',sans-serif;margin:0 0 6px;color:var(--text)}.block-note{margin:-2px 0 8px;font-size:12.5px}.lead-search{position:relative;margin:0 0 10px}.lead-search-input{width:100%;box-sizing:border-box;font-size:15px;padding:9px 12px}.lead-search-results{position:absolute;z-index:30;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);max-height:60vh;overflow:auto}.lead-search-hit{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:left;background:none;border:0;padding:8px 10px;border-radius:6px;cursor:pointer;color:var(--text)}.lead-search-hit:hover,.lead-search-hit:focus{background:#f3f3f1;outline:none}.lsh-name{font-weight:600}.lsh-meta{grid-column:1;color:var(--muted);font-size:12.5px}.lsh-mark{grid-column:2;grid-row:1 / span 2;align-self:center;font-size:12px;color:var(--muted);white-space:nowrap}.lsh-mark.marked{color:#137333;font-weight:600}.lsh-none{padding:10px;color:var(--muted);font-size:13px}@media(max-width:560px){.lead-search-hit{grid-template-columns:1fr}.lsh-mark{grid-column:1;grid-row:auto}}.call-sheet{margin:8px 0 6px;padding:10px 12px 10px 28px;background:#f6f6f4;border-radius:6px;font-size:13.5px;line-height:1.5}.call-sheet li{margin:2px 0}.call-sheet b{color:var(--text)}.chip-keep{background:#e6f4ea;color:#137333}.chip-double{background:#fef3c7;color:#a87b00;font-weight:600}.daily-trigger{display:block;margin:3px 0 2px;font-size:13px;color:var(--text-2);line-height:1.4}.daily-trigger b{color:var(--text)}.trigger-focus{background:#e8f0fe;border-left:3px solid #1a5fb4;padding:4px 8px;border-radius:4px}.trigger-focus b{color:#174ea6}.fx-items{list-style:none;margin:6px 0;padding:0}.fx-items li{margin:6px 0;line-height:1.5}.fx-items .chip{margin-left:6px}.chip.recorded{background:#e6f4ea;color:#137333}.chip.estimate{background:#fef3c7;color:#8a6500}.conf-high{background:#e6f4ea;color:#137333}.conf-medium{background:#e8f0fe;color:#174ea6}.conf-low{background:#f1f1ef;color:var(--muted)}.fx-more{margin:2px 0 4px 34px;font-size:13px}.fx-more summary{cursor:pointer;color:var(--muted)}.fx-more blockquote{margin:6px 0;padding:6px 10px;border-left:3px solid var(--line);background:#f6f6f4;border-radius:4px}.group-tree{list-style:none;margin:8px 0;padding:0}.group-tree li{position:relative;margin:0;padding:4px 0 4px 18px;border-left:2px solid var(--line)}.group-tree li::before{content:'';position:absolute;left:0;top:13px;width:12px;border-top:2px solid var(--line)}.group-tree li.self b,.group-tree li.self a{font-weight:700}.ogl-credit{margin:24px 16px 16px;font-size:11.5px;color:var(--muted);text-align:center}
+.daily-block{margin:16px 0 6px}.block-h{font:700 15px 'Inter',sans-serif;margin:0 0 6px;color:var(--text)}.block-note{margin:-2px 0 8px;font-size:12.5px}.lead-search{position:relative;margin:0 0 10px}.lead-search-input{width:100%;box-sizing:border-box;font-size:15px;padding:9px 12px}.lead-search-results{position:absolute;z-index:30;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);max-height:60vh;overflow:auto}.lead-search-hit{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:left;background:none;border:0;padding:8px 10px;border-radius:6px;cursor:pointer;color:var(--text)}.lead-search-hit:hover,.lead-search-hit:focus{background:#f3f3f1;outline:none}.lsh-name{font-weight:600}.lsh-meta{grid-column:1;color:var(--muted);font-size:12.5px}.lsh-mark{grid-column:2;grid-row:1 / span 2;align-self:center;font-size:12px;color:var(--muted);white-space:nowrap}.lsh-mark.marked{color:#137333;font-weight:600}.lsh-none{padding:10px;color:var(--muted);font-size:13px}@media(max-width:560px){.lead-search-hit{grid-template-columns:1fr}.lsh-mark{grid-column:1;grid-row:auto}}.call-sheet{margin:8px 0 6px;padding:10px 12px 10px 28px;background:#f6f6f4;border-radius:6px;font-size:13.5px;line-height:1.5}.call-sheet li{margin:2px 0}.call-sheet b{color:var(--text)}.chip-keep{background:#e6f4ea;color:#137333}.chip-double{background:#fef3c7;color:#a87b00;font-weight:600}.daily-trigger{display:block;margin:3px 0 2px;font-size:13px;color:var(--text-2);line-height:1.4}.daily-trigger b{color:var(--text)}.trigger-focus{background:#e8f0fe;border-left:3px solid #1a5fb4;padding:4px 8px;border-radius:4px}.trigger-focus b{color:#174ea6}.fx-items{list-style:none;margin:6px 0;padding:0}.fx-items li{margin:6px 0;line-height:1.5}.fx-items .chip{margin-left:6px}.chip.recorded{background:#e6f4ea;color:#137333}.chip.estimate{background:#fef3c7;color:#8a6500}.conf-high{background:#e6f4ea;color:#137333}.conf-medium{background:#e8f0fe;color:#174ea6}.conf-low{background:#f1f1ef;color:var(--muted)}.fx-more{margin:2px 0 4px 34px;font-size:13px}.fx-more summary{cursor:pointer;color:var(--muted)}.fx-more blockquote{margin:6px 0;padding:6px 10px;border-left:3px solid var(--line);background:#f6f6f4;border-radius:4px}.group-tree{list-style:none;margin:8px 0;padding:0}.group-tree li{position:relative;margin:0;padding:4px 0 4px 18px;border-left:2px solid var(--line)}.group-tree li::before{content:'';position:absolute;left:0;top:13px;width:12px;border-top:2px solid var(--line)}.group-tree li.self b,.group-tree li.self a{font-weight:700}.fx-summary{font-size:15px;line-height:1.55;margin:6px 0 10px;color:var(--text)}.fx-factor-cols{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}.fx-factor-cols h4{margin:4px 0}.fx-factors{list-style:none;margin:0;padding:0}.fx-factors li{margin:5px 0;line-height:1.45}.fx-factors .chip{margin-left:6px}.fx-yes{color:#137333;font-weight:700}.fx-no{color:#b3261e;font-weight:700}@media(max-width:640px){.fx-factor-cols{grid-template-columns:1fr}}.structure{margin-top:10px}.st-tree{list-style:none;margin:6px 0;padding:0}.st-tree li{margin:3px 0;line-height:1.5}.st-branch{color:var(--muted);margin-right:6px}.st-box.self a,.st-box.self b{font-weight:700}.st-ours{margin-left:6px;cursor:pointer;border:0}.ogl-credit{margin:24px 16px 16px;font-size:11.5px;color:var(--muted);text-align:center}
 .fact-now{background:#e8f0fe;border-color:#aecbfa;color:#174ea6}.fact-now b{color:#174ea6}
 .fact-minus{background:#fce8e6;border-color:#f6aea9;color:#a50e0e}.fact-minus b{color:#a50e0e}
 body .co{color:var(--text)}body a.co:hover{color:var(--accent)}

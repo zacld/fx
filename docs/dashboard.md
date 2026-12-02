@@ -2,6 +2,19 @@
 
 `apps/web/src/accounts/AccountsApp.jsx` and its helpers, behind the Accounts password; the API is `apps/web/api/accounts.mjs`. Plus the /moves page.
 
+- **Corporate structure tree and the FX insight** (2 Dec 2026). Zac: "what I was trying to do is look at what Zint has
+  as well, which is the magic FX and corporate structure, and replicate that". Built from public records only, no AI:
+  - **Corporate structure** (Ownership panel): owners registered abroad at the top, every UK parent down to the
+    company (each linked to Companies House, "+N other UK owners" for a joint venture), the company, its UK
+    subsidiaries under it (theirs indented, the first 25), the subsidiaries its accounts name abroad, and its sister
+    companies; a company on our lists says so ("on our list · £45m") and opens its page. From the free ownership
+    snapshot the nightly job already reads (`owners.structure_of`, `tools/psc_deals.py --structure-out`), names, status
+    and accounts size from the bulk file; stored in 16 shards (`structure/0..15`, `scripts/structure-store.mjs`) and
+    loaded when a company page opens (`?view=structure`).
+  - **FX insight** (top of the FX panel, `fxsignals.js fxInsight`): two to four plain sentences — what it trades, its FX
+    gain/loss and the year before, how it hedges or the currencies it deals in, who owns it and where FX is decided —
+    and the factors for and against calling, each with its quote, link and a Recorded / Estimate label. Every sentence
+    comes from a fact on the page; nothing is said that a record doesn't.
 - **FX signals panel, group tree, FX score filter** (2 Dec 2026). Zac sent a "Zint-style FX intelligence" spec; most of
   it was already here (the daily accounts scan, the readers for FX lines, forwards, currencies and parents, HMRC's trader
   lists, the ownership chain), and its AI panel, new packages and a flat −20 for any foreign parent clash with the cost
