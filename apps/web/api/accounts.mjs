@@ -181,7 +181,8 @@ const WEEK = /^\d{4}-\d{2}-\d{2}$/;
 // (the one swapped out is never picked again); {sendout_sent: {week, sent}} marks the week's gifts sent, or not;
 // {sendout_add: {week, companies}} records gifts sent by hand (Zac, 2 Dec 2026: last week's went out before the tab
 // picked any) in the week's `hand` list, apart from its picked `companies` — never picked again, and a week with only
-// hand-sent gifts can still have its batch picked. Returns the new batches, or an error message.
+// hand-sent gifts can still have its batch picked; {sendout_unhand: {week, company}} takes one back off it (logged by
+// mistake). Returns the new batches, or an error message.
 // A batch saved by hand before `hand` existed ({by_hand: true, companies}) reads as hand-sent.
 export const sendoutBatch = (b = {}) => (b.by_hand
   ? (({ by_hand, sent_at, companies, ...rest }) => ({ ...rest, companies: [], hand: [...new Set([...(rest.hand || []), ...(companies || [])])] }))(b)
@@ -220,6 +221,15 @@ export function applySendout(batches = [], body = {}, at = new Date().toISOStrin
     if (b) { b.hand = [...new Set([...(b.hand || []), ...add])]; return { batches: list }; }
     return { batches: [{ week, companies: [], hand: [...new Set(add)], hand_at: at }, ...list]
       .sort((a, c) => c.week.localeCompare(a.week)).slice(0, SENDOUT_BATCHES_MAX) };
+  }
+  if ("sendout_unhand" in body) {
+    // {sendout_unhand: {week, company}}: a company logged as sent by hand that wasn't — back on his good leads
+    const { week, company } = body.sendout_unhand || {};
+    const b = list.find((x) => x.week === week);
+    if (!b || !ok(company)) return { error: "send {sendout_unhand: {week, company: company number}}" };
+    b.hand = (b.hand || []).filter((n) => n !== company);
+    for (const x of list) if (x.skipped) x.skipped = x.skipped.filter((n) => n !== company);   // pickable again
+    return { batches: list.filter((x) => x.companies.length || (x.hand || []).length || (x.skipped || []).length) };
   }
   if ("sendout_sent" in body) {
     const { week, sent } = body.sendout_sent || {};
@@ -544,7 +554,7 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
       await blobs.setJSON(SEARCHES_KEY, { searches });
       return reply({ searches }, 200);
     }
-    if ("sendout" in body || "sendout_swap" in body || "sendout_sent" in body || "sendout_add" in body) {
+    if ("sendout" in body || "sendout_swap" in body || "sendout_sent" in body || "sendout_add" in body || "sendout_unhand" in body) {
       const stored = (await blobs.get(SENDOUT_KEY, { type: "json" })) || {};
       const result = applySendout(stored.batches || [], body);
       if (result.error) return reply({ error: result.error }, 400);

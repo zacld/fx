@@ -9,7 +9,7 @@
 // Cognism returns stays there). Rule-based, no AI.
 import { financeSeat, foreignOwner, runFromUk, ukBankOwn } from "./control.js";
 import { naturalCompany } from "./email.js";
-import { goodLeadsList, groupKey, isOut, matchCompanies, topGoodLeads, TOP_GOOD } from "./format.js";
+import { goodLeadsList, groupKey, isOut, matchCompanies, presentedContact, splitName, topGoodLeads, TOP_GOOD } from "./format.js";
 
 export const SENDOUT = {
   n: 30,             // companies a week (15 until 2 Dec 2026 — Zac: "pick our best 30 leads")
@@ -96,6 +96,58 @@ export function sendoutCheck(r = {}, { shared = 0, today = Date.now(), rules = S
     why.push({ kind: "abroad", text: `Owned from ${owner.country} with no UK bank in its own name — FX likely decided by the group` });
   }
   return why;
+}
+
+// Every company already sent a gift (Zac, 2 Dec 2026: "I don't want any of the leads I have already sent out to on this
+// new list … remove them off good leads, give them their own page"): sent by hand (a week's `hand` list) or in a week
+// marked sent. {number: {week, how: "hand" | "batch"}}, the earliest week first.
+export function sentOut(batches = []) {
+  const sent = new Map();
+  const weeks = batches.map(sendoutBatch).sort((a, b) => a.week.localeCompare(b.week));
+  for (const b of weeks) {
+    for (const n of b.hand || []) if (!sent.has(n)) sent.set(n, { week: b.week, how: "hand" });
+    if (b.sent_at) for (const n of b.companies) if (!sent.has(n)) sent.set(n, { week: b.week, how: "batch" });
+  }
+  return sent;
+}
+
+// The contact's name for the gift (Zac, 2 Dec 2026: "why hasn't it got names — all my good leads in the notes have
+// names"): from his own note on the company, a name next to a role ("Sam Whitfield FD", "head of finance Jo Bloggs"),
+// else the finance contact on the public record. A suggestion in the boxes, which he can change; nothing is saved.
+const ROLE = "finance director|financial director|group fd|fd|cfo|chief financial officer|head of finance|finance manager|"
+  + "financial controller|fc|managing director|md|ceo|chief executive|owner|co-founder|founder|director|vice president|vp|chairman|treasurer|controller";
+const NAME_WORD = "[A-Za-z][A-Za-z'’-]+";
+const BEFORE_ROLE = new RegExp(`(?:^|[^A-Za-z'’-])(${NAME_WORD})\\s+(${NAME_WORD})\\s*[,(:–-]?\\s*(?:(?:is|the|our|their|as|a)\\s+)*(?:${ROLE})\\b`, "gi");
+// the role in any case, the name after it capitalised (a role first, then "Alex Rivers", not "keen to")
+const anyCase = (p) => p.replace(/[a-z]/g, (c) => `[${c}${c.toUpperCase()}]`);
+const AFTER_ROLE = new RegExp(`\\b(?:${anyCase(ROLE)})\\b\\s*[,:–-]?\\s*(?:(?:is|was)\\s+)?([A-Z][A-Za-z'’-]+)\\s+([A-Z][A-Za-z'’-]+)`, "g");
+const NOT_NAMES = new Set(("a an the and or but to of in on at for with from by as is was are be been it its it's this that these those "
+  + "call called calling ring rang email emailed spoke speak speaking ask asked send sent give gave get got go going went meet meeting met "
+  + "good great best lead leads note notes defo worth today tomorrow yesterday week weeks month new old next last first second third "
+  + "could would should will can may might must need needs want wants said says told tell think thinks maybe probably likely "
+  + "in-charge charge finances finance financial company group limited ltd plc holdings uk us fx bank banks investec crm zint cognism "
+  + "director directors owner owners founder ceo cfo fd md vp head manager controller chairman treasurer team their his her our my "
+  + "who whom which what where when why how not no yes also just only still now then here there back again check checked "
+  + "owned run runs based abroad parent new-fd current former ex interim acting deputy assistant senior junior chief vice president "
+  + "monday tuesday wednesday thursday friday morning afternoon evening mr mrs ms dr").split(/\s+/));
+const nameOk = (w) => w.length >= 2 && !NOT_NAMES.has(w.toLowerCase()) && !/\d/.test(w);
+const cap = (w) => w.split(/([-'’])/).map((p) => (/^[a-z]/i.test(p) ? p[0].toUpperCase() + p.slice(1).toLowerCase() : p)).join("");
+export function contactFromNote(text = "") {
+  const t = String(text || "").replace(/\s+/g, " ");
+  for (const rx of [BEFORE_ROLE, AFTER_ROLE]) {
+    rx.lastIndex = 0;
+    for (let m = rx.exec(t); m; m = rx.exec(t)) {
+      if (nameOk(m[1]) && nameOk(m[2])) return { first: cap(m[1]), last: cap(m[2]) };
+      rx.lastIndex = m.index + 1;
+    }
+  }
+  return { first: "", last: "" };
+}
+export function contactFor(r = {}, note = "") {
+  const fromNote = contactFromNote(note);
+  if (fromNote.first) return { ...fromNote, source: "your notes" };
+  if (presentedContact(r)) { const { first, last } = splitName(r.finance_contact); if (first && last) return { first, last, source: "public record" }; }
+  return { first: "", last: "", source: "" };
 }
 
 // Every company that's been in a batch (picked, or swapped out by Zac): never picked again.
