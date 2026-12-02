@@ -685,6 +685,22 @@ export function matchCompanies(text = "", rows = []) {
   return { matched, unmatched };
 }
 
+// A pasted list against ours (Zac, 2 Dec 2026: "it didn't say how many accounts we have that didn't match"): how many
+// of his lines are on our lists and how many aren't, and how many of our live leads aren't on his list — all of them,
+// those that fit well (Fit 60+) and those he hasn't marked yet. Counts only; worked out in the browser.
+export function pasteComparison(found, live = [], marks = {}) {
+  if (!found) return null;
+  const onList = new Set(found.matched.map((m) => m.row.company_number));
+  const rest = live.filter((r) => r.company_number && !onList.has(r.company_number));
+  return { lines: found.matched.length + found.unmatched.length, matched: onList.size, unmatched: found.unmatched.length,
+    ours: live.filter((r) => r.company_number).length, notOnList: rest.length, notOnListFit: rest.filter((r) => (r.lead_fit || 0) >= 60).length,
+    notOnListUnmarked: rest.filter((r) => !markClass(r.company_number, marks)).length };
+}
+export const comparisonLine = (c) => !c ? "" : `Your list: ${c.lines.toLocaleString()} line${c.lines === 1 ? "" : "s"} — `
+  + `${c.matched.toLocaleString()} on our lists, ${c.unmatched.toLocaleString()} not. Our leads: ${c.ours.toLocaleString()} — `
+  + `${c.notOnList.toLocaleString()} not on your list (${c.notOnListFit.toLocaleString()} of them Fit 60+, `
+  + `${c.notOnListUnmarked.toLocaleString()} not marked by you yet).`;
+
 // Several marks in one paste: a heading line names the mark for the names under it — "Added to mine:", "Open lead:",
 // "Owned abroad:", "Not a fit:" or "Not a fit (No real FX):" (the reason one of VERDICT_REASONS' words); names before
 // any heading take `fallback`. [{mark: {review} | {verdict: "not_fit", reason}, label, text}] in the order given.
