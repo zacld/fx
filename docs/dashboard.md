@@ -2,6 +2,12 @@
 
 `apps/web/src/accounts/AccountsApp.jsx` and its helpers, behind the Accounts password; the API is `apps/web/api/accounts.mjs`. Plus the /moves page.
 
+- **Undo a paste; no heading means Open lead** (2 Dec 2026). Zac pasted his open-leads list without the `Open lead:`
+  heading, so the lines took the box's old default, *Added to mine* — a good lead — and filled his Good leads: "remove
+  them and we will try this again". A paste saves all its marks at one time and a click never shares it, so
+  `format.js recentPastes` finds the pastes of the last 3 hours and *Undo pastes* (`POST {undo_pastes: [times]}`) puts
+  each company back: a pasted list now keeps the mark it replaced (`bulk_was`) and the undo restores it, or removes the
+  mark when there was none. Lines with no heading now take a mark picked in the box, **Open lead** unless he changes it.
 - **The paste box says how the two lists compare** (2 Dec 2026). Zac, after pasting his open leads: "it didn't say how
   many accounts we have that didn't match them". A bold line above the matches (`format.js pasteComparison`,
   `comparisonLine`): his lines on our lists and not, and our live leads not on his list — all, Fit 60+, and not yet

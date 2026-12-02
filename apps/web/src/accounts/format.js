@@ -701,6 +701,21 @@ export const comparisonLine = (c) => !c ? "" : `Your list: ${c.lines.toLocaleStr
   + `${c.notOnList.toLocaleString()} not on your list (${c.notOnListFit.toLocaleString()} of them Fit 60+, `
   + `${c.notOnListUnmarked.toLocaleString()} not marked by you yet).`;
 
+// The pastes of the last few hours (Zac, 2 Dec 2026: undo a paste that went in under the wrong mark): a paste saves all
+// its marks with one time and a click never shares one, so a time held by 2+ marks (or by a bulk mark) is a paste.
+// [{at, n}] newest first.
+export function recentPastes({ checks = {}, verdicts = {} } = {}, now = Date.now(), hours = 3) {
+  const by = new Map();
+  const add = (at, bulk) => {
+    if (!at || now - Date.parse(at) > hours * 3600e3) return;
+    const g = by.get(at) || { at, n: 0, bulk: false };
+    g.n += 1; g.bulk ||= Boolean(bulk); by.set(at, g);
+  };
+  for (const c of Object.values(checks)) if (c?.review) add(c.review_at, c.bulk);
+  for (const v of Object.values(verdicts)) if (v?.verdict) add(v.at, v.bulk);
+  return [...by.values()].filter((g) => g.n >= 2 || g.bulk).map(({ at, n }) => ({ at, n })).sort((a, b) => b.at.localeCompare(a.at));
+}
+
 // Several marks in one paste: a heading line names the mark for the names under it — "Added to mine:", "Open lead:",
 // "Owned abroad:", "Not a fit:" or "Not a fit (No real FX):" (the reason one of VERDICT_REASONS' words); names before
 // any heading take `fallback`. [{mark: {review} | {verdict: "not_fit", reason}, label, text}] in the order given.

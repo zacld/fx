@@ -195,6 +195,23 @@ describe("/api/accounts", () => {
     expect(s.blobs.checks["00000005"].bulk).toBeUndefined();
     await send({ marks: [{ company_number: "00000005", review: "open" }] });
     expect(s.blobs.checks["00000005"].bulk).toBeUndefined();   // a plain paste stays his own
+    // undoing a paste (Zac, 2 Dec 2026: a list with no heading went in as Added to mine): each mark goes back to the one it replaced
+    // the marks above were saved moments ago — date them earlier so they can't share the paste's time in this fast test
+    for (const c of Object.values(s.blobs.checks)) if (c.review_at) c.review_at = "2026-11-01T09:00:00.000Z";
+    for (const v of Object.values(s.blobs.verdicts)) if (v.at) v.at = "2026-11-01T09:00:00.000Z";
+    s.blobs.checks["00000007"] = { review: "skip", review_at: "2026-12-01T09:00:00.000Z" };
+    s.blobs.verdicts["00000008"] = { verdict: "not_fit", reason: "Too small", at: "2026-12-01T09:00:00.000Z" };
+    const pasted = await (await send({ marks: [{ company_number: "00000007", review: "mine" }, { company_number: "00000009", review: "mine" },
+      { company_number: "00000008", verdict: "good" }], bulk: true })).json();
+    const at = pasted.checks["00000009"].review_at;
+    expect(pasted.checks["00000007"]).toMatchObject({ review: "mine", bulk: true, bulk_was: { review: "skip" } });
+    const undone = await (await send({ undo_pastes: [at] })).json();
+    expect(undone.undone).toBe(3);
+    expect(s.blobs.checks["00000007"]).toEqual({ review: "skip", review_at: "2026-12-01T09:00:00.000Z" });
+    expect(s.blobs.checks["00000009"]).toBeUndefined();
+    expect(s.blobs.verdicts["00000008"]).toMatchObject({ verdict: "not_fit", reason: "Too small" });
+    expect(s.blobs.checks["00000002"].review).toBe("open");   // marks from other times untouched
+    expect((await send({ undo_pastes: ["yesterday"] })).status).toBe(400);
   });
 
   it("keeps Zac's verdicts (good / not a fit with a listed reason) and returns them with the list", async () => {

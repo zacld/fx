@@ -423,6 +423,33 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
   if (req.method === "POST") {
     const body = await req.json().catch(() => ({}));
     const { company_number: number, notes } = body;
+    if (Array.isArray(body.undo_pastes)) {   // undo whole pastes (Zac, 2 Dec 2026: a list pasted with no heading went in as
+      // "Added to mine" and filled his good leads): every mark saved at one of the given times — a paste saves its marks
+      // with one time, a click never shares it — goes back to what it replaced (bulk_was), or is removed
+      const times = new Set(body.undo_pastes.filter((t) => typeof t === "string" && /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(t)));
+      if (!times.size || body.undo_pastes.length > 50) return reply({ error: "send {undo_pastes: [the ISO times of the pastes]} (at most 50)" }, 400);
+      const io = await openMarks(blobs, db);
+      let undone = 0;
+      const checks = await io.change("check", (checks) => {
+        for (const [n, c] of Object.entries(checks)) {
+          if (!c?.review || !times.has(c.review_at)) continue;
+          const { review, review_at, bulk, bulk_was, ...rest } = c;
+          const back = { ...rest, ...(bulk_was || {}) };
+          if (Object.keys(back).length) checks[n] = back; else delete checks[n];
+          undone += 1;
+        }
+        return checks;
+      });
+      const verdicts = await io.change("verdict", (verdicts) => {
+        for (const [n, v] of Object.entries(verdicts)) {
+          if (!v?.verdict || !times.has(v.at)) continue;
+          if (v.bulk_was) verdicts[n] = v.bulk_was; else delete verdicts[n];
+          undone += 1;
+        }
+        return verdicts;
+      });
+      return reply({ checks, verdicts, undone }, 200);
+    }
     if (Array.isArray(body.marks)) {   // many marks at once (the Scoreboard's paste box): one read and one write of each
       // item, so rapid saves can't overwrite each other (KV serves a key's last value for up to a minute elsewhere)
       const marks = body.marks;
@@ -440,14 +467,19 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
       const checks = await io.change("check", (checks) => {
         for (const m of marks.filter((x) => "review" in x)) {
           const n = m.company_number.toUpperCase();
-          const { bulk, ...was } = checks[n] || {};
-          checks[n] = { ...was, review: m.review, review_at: at, ...tag };
+          // a pasted list keeps the mark it replaced (bulk_was), so undoing the paste puts his own mark back
+          const { bulk, bulk_was, ...was } = checks[n] || {};
+          const prior = bulk ? bulk_was : was.review ? { review: was.review, review_at: was.review_at } : null;
+          checks[n] = { ...was, review: m.review, review_at: at, ...tag, ...(tag.bulk && prior ? { bulk_was: prior } : {}) };
         }
         return checks;
       });
       const verdicts = await io.change("verdict", (verdicts) => {
         for (const m of marks.filter((x) => !("review" in x))) {
-          verdicts[m.company_number.toUpperCase()] = { verdict: m.verdict, ...(m.reason ? { reason: m.reason } : {}), ...(m.rating ? { rating: m.rating } : {}), at, ...tag };
+          const n = m.company_number.toUpperCase(), old = verdicts[n];
+          const prior = old?.bulk ? old.bulk_was : old;
+          verdicts[n] = { verdict: m.verdict, ...(m.reason ? { reason: m.reason } : {}), ...(m.rating ? { rating: m.rating } : {}), at, ...tag,
+            ...(tag.bulk && prior ? { bulk_was: prior } : {}) };
         }
         return verdicts;
       });
@@ -570,7 +602,7 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
       }
       const checks = await (await openMarks(blobs, db)).change("check", (checks) => {
         const entry = { ...(checks[number] || {}) };
-        delete entry.bulk;
+        delete entry.bulk; delete entry.bulk_was;
         if (body.review) Object.assign(entry, { review: body.review, review_at: new Date().toISOString() });
         else { delete entry.review; delete entry.review_at; }
         if (Object.keys(entry).length) checks[number] = entry; else delete checks[number];
