@@ -169,7 +169,7 @@ export const SEARCHES_KEY = "searches";              // {searches: [{id, text, a
 export const SEARCH_RESULTS_KEY = "search_results";  // {made_at, results: {id: {text, codes, rows, counts, done_at}}}
 export const SEARCHES_MAX = 30;
 export const SEARCH_TEXT_MAX = 200;
-// The weekly gift send-out (src/accounts/sendout.js): {batches: [{week, picked_at, companies, skipped?, sent_at?}]}, newest
+// The weekly gift send-out (src/accounts/sendout.js): {batches: [{week, picked_at, companies, skipped?, sent_at?, hand?}]}, newest
 // first — company numbers only; the contact names typed on the page never come here (they're from Cognism).
 export const SENDOUT_KEY = "sendout";
 export const SENDOUT_BATCHES_MAX = 52;
@@ -180,18 +180,25 @@ const WEEK = /^\d{4}-\d{2}-\d{2}$/;
 // wins, so two devices can't pick two batches); {sendout_swap: {week, out, in}} swaps one company for the next best
 // (the one swapped out is never picked again); {sendout_sent: {week, sent}} marks the week's gifts sent, or not;
 // {sendout_add: {week, companies}} records gifts sent by hand (Zac, 2 Dec 2026: last week's went out before the tab
-// picked any) — a new week's batch is saved as sent and by hand, an existing one gains the companies — so they're never
-// picked again. Returns the new batches, or an error message.
+// picked any) in the week's `hand` list, apart from its picked `companies` — never picked again, and a week with only
+// hand-sent gifts can still have its batch picked. Returns the new batches, or an error message.
+// A batch saved by hand before `hand` existed ({by_hand: true, companies}) reads as hand-sent.
+export const sendoutBatch = (b = {}) => (b.by_hand
+  ? (({ by_hand, sent_at, companies, ...rest }) => ({ ...rest, companies: [], hand: [...new Set([...(rest.hand || []), ...(companies || [])])] }))(b)
+  : { ...b, companies: b.companies || [] });
 export function applySendout(batches = [], body = {}, at = new Date().toISOString()) {
-  const list = batches.map((b) => ({ ...b }));
+  const list = batches.map(sendoutBatch);
   const ok = (n) => typeof n === "string" && COMPANY_NUMBER.test(n);
   if ("sendout" in body) {
     const { week, companies } = body.sendout || {};
     if (!WEEK.test(week || "") || !Array.isArray(companies) || !companies.length || companies.length > SENDOUT_COMPANIES_MAX || !companies.every(ok)) {
       return { error: `send {sendout: {week: "YYYY-MM-DD", companies: [company numbers, at most ${SENDOUT_COMPANIES_MAX}]}}` };
     }
-    if (list.some((b) => b.week === week)) return { batches: list };   // already frozen: keep the first
-    return { batches: [{ week, picked_at: at, companies: [...new Set(companies.map((n) => n.toUpperCase()))] }, ...list]
+    const picked = [...new Set(companies.map((n) => n.toUpperCase()))];
+    const had = list.find((b) => b.week === week);
+    if (had?.companies.length) return { batches: list };   // already frozen: keep the first
+    if (had) { Object.assign(had, { picked_at: at, companies: picked.filter((n) => !(had.hand || []).includes(n)) }); return { batches: list }; }
+    return { batches: [{ week, picked_at: at, companies: picked }, ...list]
       .sort((a, b) => b.week.localeCompare(a.week)).slice(0, SENDOUT_BATCHES_MAX) };
   }
   if ("sendout_swap" in body) {
@@ -210,8 +217,8 @@ export function applySendout(batches = [], body = {}, at = new Date().toISOStrin
     }
     const add = companies.map((n) => n.toUpperCase());
     const b = list.find((x) => x.week === week);
-    if (b) { b.companies = [...new Set([...b.companies, ...add])]; return { batches: list }; }
-    return { batches: [{ week, picked_at: at, companies: [...new Set(add)], sent_at: at, by_hand: true }, ...list]
+    if (b) { b.hand = [...new Set([...(b.hand || []), ...add])]; return { batches: list }; }
+    return { batches: [{ week, companies: [], hand: [...new Set(add)], hand_at: at }, ...list]
       .sort((a, c) => c.week.localeCompare(a.week)).slice(0, SENDOUT_BATCHES_MAX) };
   }
   if ("sendout_sent" in body) {

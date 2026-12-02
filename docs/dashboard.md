@@ -439,10 +439,14 @@
   **Add a send-out you did by hand** box on the tab: paste the companies (names or numbers a line, rows of the Cedar
   sheet, or the sheet copied as one run of text — `matchSent` searches every listed company's full name, longest first,
   in what the usual matcher misses), pick the week (`handWeek`: this week's until its batch is picked, else last week's),
-  and it's saved as that week's batch, sent and marked by hand (POST `{sendout_add: {week, companies}}`, merged into an
-  existing week). Those companies are then in a batch, so never picked again; any already in this week's unsent batch
-  are swapped out for the next best. The week list says "(last week)" and "sent by hand". Why: the week of 25 Nov's
-  gifts went out by hand before the tab picked anything, so it didn't know them.
+  and it's saved in that week's **hand** list (POST `{sendout_add: {week, companies}}`), apart from the week's picked
+  `companies`, and shown under the batch as "Sent by hand". Those companies are never picked again (`inBatches`); any
+  already in this week's unsent batch are swapped out for the next best; a week with only hand-sent gifts still gets its
+  batch picked. The week list says "(last week)" and "sent by hand". Why: the week of 25 Nov's gifts went out by hand
+  before the tab picked anything, so it didn't know them. Review fixes the same evening (Qodo, #179): the hand list
+  instead of merging into the picked batch (which left sent companies "to send", or blocked the week's pick), a failed
+  save keeps the pasted text and says nothing saved, "&" and "and" read alike, and a batch saved the first way
+  (`by_hand`) reads as hand-sent (`sendoutBatch`, in the page and the API).
 - **Weekly gift send-out — the Send-out tab** (Zac, 27 Nov 2026: "pick on Wednesday evening 15 of my good leads and get their registered address; once I enrich, add
   the contact name"; he chose a dashboard tab over a Notion page; `src/accounts/sendout.js`, `SendOut` in
   `AccountsApp.jsx`, Daily section, white): from Wednesday 18:00 UK time (`sendoutWeek`, summer time included) the first
