@@ -616,28 +616,63 @@ export function modelMatch(good, cand) {
 }
 // {company number: {like, like_name, score, same, by}} — each unmarked lead's closest good lead: by its industry profile
 // when it shares LIKE.min of it (by "profile"), else by its business model when it shares MODEL.min (by "model").
+// The page runs this on every mark (Zac, 2 Dec 2026: "my dash is slightly lagging my computer"): ~100 good leads against
+// ~15,000 leads is 3 million comparisons, which took ~3 s. Each good lead's traits are laid out once and a candidate that
+// can't match (no shared industry or niche; under two shared international traits) is dropped before any arithmetic —
+// the same scores and the same picks as profileMatch / modelMatch, which name the shared traits for the winner only.
+const SIZE_AT = Object.fromEntries(SIZE_BANDS.map((b, i) => [b, i]));
+const PROFILE_PAIRS = Object.entries(PROFILE_WEIGHTS), MODEL_PAIRS = Object.entries(MODEL_WEIGHTS);
+const traitsOf = (g, pairs) => {
+  const have = pairs.filter(([k]) => g[k]).map(([k, w]) => [k, w, g[k]]);
+  return { have, max: have.reduce((n, [, w]) => n + w, 0) };
+};
+const traitScore = (t, cand) => {
+  let got = 0;
+  for (const [k, w, v] of t.have) {
+    const c = cand[k];
+    if (c === v) got += w;
+    else if (k === "size" && c && Math.abs(SIZE_AT[c] - SIZE_AT[v]) === 1) got += w / 2;
+  }
+  return got / t.max;
+};
+function profileScore(t, g, cand) {
+  if (t.max < LIKE.minTraits) return 0;
+  if (!((g.industry && cand.industry === g.industry) || (g.niche && cand.niche === g.niche))) return 0;
+  return traitScore(t, cand);
+}
+function modelScore(t, g, cand) {
+  if (t.max < MODEL.minTraits) return 0;
+  let intl = 0;
+  for (const k of MODEL.international) if (g[k] && cand[k] === g[k]) intl += 1;
+  return intl >= MODEL.minInternational ? traitScore(t, cand) : 0;
+}
 export function likeGoodLeads(rows = [], checks = {}, verdicts = {}, lists = {}) {
   const good = goodLeads(rows, checks, verdicts, lists);
   const out = {};
   if (!good.length) return out;
-  const models = good.map((g) => modelProfile(rows.find((r) => r.company_number === g.company_number) || {}));
+  const byNumber = new Map(rows.map((r) => [r.company_number, r]));
+  const models = good.map((g) => modelProfile(byNumber.get(g.company_number) || {}));
+  const pt = good.map((g) => traitsOf(g.profile, PROFILE_PAIRS)), mt = models.map((m) => traitsOf(m, MODEL_PAIRS));
   for (const r of rows) {
     const n = r.company_number;
     if (!n || markClass(n, { checks, verdicts, lists })) continue;
     const p = leadProfile(r);
-    let best = null;
-    for (const g of good) {
-      const m = profileMatch(g.profile, p);
-      if (m.score >= LIKE.min && (!best || m.score > best.score)) best = { like: g.company_number, like_name: g.company_name, score: Math.round(m.score * 100) / 100, same: m.same, by: "profile" };
+    let bi = -1, bs = 0, by = "profile";
+    for (let i = 0; i < good.length; i++) {
+      const sc = profileScore(pt[i], good[i].profile, p);
+      if (sc >= LIKE.min && (bi < 0 || sc > bs)) { bi = i; bs = Math.round(sc * 100) / 100; }   // as before: vs the rounded best
     }
-    if (!best) {
-      const mp = modelProfile(r);
-      good.forEach((g, i) => {
-        const m = modelMatch(models[i], mp);
-        if (m.score >= MODEL.min && (!best || m.score > best.score)) best = { like: g.company_number, like_name: g.company_name, score: Math.round(m.score * 100) / 100, same: m.same, by: "model" };
-      });
+    let mp = null;
+    if (bi < 0) {
+      mp = modelProfile(r); by = "model";
+      for (let i = 0; i < good.length; i++) {
+        const sc = modelScore(mt[i], models[i], mp);
+        if (sc >= MODEL.min && (bi < 0 || sc > bs)) { bi = i; bs = Math.round(sc * 100) / 100; }
+      }
     }
-    if (best) out[n] = best;
+    if (bi < 0) continue;
+    const g = good[bi], m = by === "profile" ? profileMatch(g.profile, p) : modelMatch(models[bi], mp);
+    out[n] = { like: g.company_number, like_name: g.company_name, score: Math.round(m.score * 100) / 100, same: m.same, by };
   }
   return out;
 }

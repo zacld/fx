@@ -2,6 +2,11 @@
 
 `apps/web/src/accounts/AccountsApp.jsx` and its helpers, behind the Accounts password; the API is `apps/web/api/accounts.mjs`. Plus the /moves page.
 
+- **Marking no longer lags** (2 Dec 2026). Zac: "I think my dash is slightly lagging my computer". Every mark re-runs
+  the lookalikes of his good leads in the browser (`format.js likeGoodLeads`): ~100 good leads against ~15,000 leads,
+  3 million comparisons, ~3 s a click. Each good lead's traits are now laid out once and a lead that can't match (no
+  shared industry or niche; under two shared international traits) is dropped before any arithmetic: ~0.35 s, with
+  identical results (checked against the old code on 15,000 made-up leads, its tie-breaking kept).
 - **Where his open leads sit among ours** (2 Dec 2026). After comparing his list in the paste box, Zac asked for the
   next steps. The box's line now also says how many of the matches are Fit 60+ and in our top 500 by lead score (are
   colleagues taking our best leads or our weaker ones), and the nightly ranking log (`rank-leads.mjs`) counts the pasted
