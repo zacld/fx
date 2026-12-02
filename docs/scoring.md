@@ -6,6 +6,13 @@ How every lead is scored, grouped, owned and qualified (`apps/web/src/accounts/f
   FX score out of 100 with its points, for the company page, a filter and a sort; it doesn't feed `leadScore` or the
   ranking. A foreign parent only costs points where `financeSeat` leans to the money being run abroad (group treasury,
   a cash pool, a board abroad) — not for being owned abroad.
+  In scope by his own call (2 Dec 2026, after the 10 Nov "discovery, not finances" steer): he asked for a Zint-style FX
+  read and corporate structure from public records, and chose "fill gaps only" — no AI, nothing paid. Review fixes the
+  same day: hedging is counted from the accounts' own words only when they name an instrument (a forward, option, swap,
+  derivative — not "naturally hedged" or monitoring); currency names match whole words ("Canadian dollars" is CAD only,
+  "European" none) and a currency worked out from trade makes the item an estimate; the size points need a known
+  incorporation date 2+ years back, and turnover converted from another currency is an estimate; the score is worked
+  out once per row for the list's filter and sort.
 - **A pasted list doesn't lean the score** (2 Dec 2026). The open leads Zac pastes from a list (bulk marks) are left out
   of `reviewLearnings`: they aren't his judgement of a lead, and counted as "taken" they would push down the sources and
   niches the desk targets — the opposite of what he wants from them ("it can teach our scanner the types of companies

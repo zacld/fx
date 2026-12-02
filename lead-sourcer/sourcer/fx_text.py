@@ -158,7 +158,9 @@ def _one(m: "re.Match", text: str, scale_text: Optional[str], ocr: bool) -> Opti
     label, first, second = " ".join(m.group(1).split()), m.group(2), m.group(3)
     before = text[max(0, m.start() - 2_000):m.start()]
     # "Currency translation differences", "Fair value gains on exchange rate futures": not the P&L line.
-    if _NOT_PL.search(label) or _NOT_PL.search(before[-40:].split("\n")[-1]):
+    # … nor one whose booked-where note puts it outside the P&L ("(recognised in other comprehensive income)")
+    where = text[m.end(1):m.start(2)]
+    if _NOT_PL.search(label) or _NOT_PL.search(before[-40:].split("\n")[-1]) or _NOT_PL.search(where):
         return None
     multiplier, currency = _scale(scale_text if scale_text is not None else before)
     headed = _HEADING.search(scale_text if scale_text is not None else before) is not None

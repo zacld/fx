@@ -67,6 +67,8 @@ CASES = [
      "Loss/(gain) on foreign exchange (included in administrative expenses) (86) 130\nDepreciation 13 499 882",
      (-42_000, -79_000), ""),
     # Not the P&L line
+    ("--------", "booked outside the P&L", "Loss/(gain) on foreign exchange (recognised in other comprehensive income) 128 (51)",
+     None, ""),
     ("12467589", "translation reserve", "Foreign currency translation reserve 100,190 116,065", None, ""),
     ("09914960", "hedging and cash-pooling lines", "£'000 £'000\nFair value gains on exchange rate futures fair value "
      "hedges 564 -\nExchange rate gains on group cash-pooling balances 689 142", None, ""),

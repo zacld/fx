@@ -30,7 +30,13 @@ export function currencyCodes(text = "") {
   const t = String(text).toUpperCase(), out = [];
   const add = (c) => { if (c && c !== "GBP" && !out.includes(c)) out.push(c); };
   for (const m of t.matchAll(/\b[A-Z]{3}\b/g)) if (CODES.has(m[0])) add(m[0]);
-  for (const [name, code] of Object.entries(NAMES).sort((a, b) => b[0].length - a[0].length)) if (t.includes(name)) add(code);
+  // whole names only, plurals allowed, longest first, each match blanked so "Canadian dollars" isn't also a US dollar and
+  // "European" / "brand" aren't currencies
+  let rest = t;
+  for (const [name, code] of Object.entries(NAMES).sort((a, b) => b[0].length - a[0].length)) {
+    const rx = new RegExp(`\\b${name.replace(/ /g, "\\s+")}(?:S|ES)?\\b`, "g");
+    if (rx.test(rest)) { add(code); rest = rest.replace(rx, " "); }
+  }
   if (/US\$/.test(t)) add("USD");
   if (/€/.test(t)) add("EUR");
   return out;
@@ -74,7 +80,11 @@ export function fxSignals(r = {}, { weights = FX_SIGNAL_WEIGHTS, today = Date.no
 
   // its accounts' own words on handling currency risk ("The company uses forward foreign currency contracts to reduce
   // exposure …": lead-sourcer control.text_clues, own_fx_policy — the whole sentence)
-  const policy = String(r.control_clues || "").split(" ‖ ").map((c) => c.split("|")).find(([, kind]) => kind === "own_fx_policy")?.[2] || "";
+  const said = String(r.control_clues || "").split(" ‖ ").map((c) => c.split("|")).find(([, kind]) => kind === "own_fx_policy")?.[2] || "";
+  // counted as hedging only when it names an instrument (a forward, option, swap, derivative or hedging contract) — not
+  // monitoring exposure or a "natural hedge"
+  const policy = /\b(?:forwards?|options?|swaps?|derivatives?|hedging\s+(?:instruments?|contracts?)|(?:currency|exchange)\s+contracts?)\b/i.test(said)
+    && !/natural(?:ly)?\s+hedg/i.test(said) ? said : "";
   // 3. Hedging language — the filings scan's reading of the notes (fx_notes: forward contracts with their size, negations
   // such as "does not hedge" left out), or an FX provider's charge on the register
   const hedging = r.fx_forwards ? { value: true, text: r.fx_forwards, evidence: r.fx_forwards_evidence || "", url: r.fx_notes_url || r.accounts_url || "" }
@@ -86,21 +96,32 @@ export function fxSignals(r = {}, { weights = FX_SIGNAL_WEIGHTS, today = Date.no
   // 4. Currencies — named in its accounts (recorded), else the usual currencies of what it imports / exports (estimate)
   const filedCodes = currencyCodes([r.currencies_in_accounts, r.fx_forwards, r.fx_balances, r.fx_borrowings].filter(Boolean).join(" "));
   const tradeCodes = currencyCodes([r.import_currencies, r.export_currencies, r.main_currency].filter(Boolean).join(" "));
-  const currencies = filedCodes.length
-    ? { codes: filedCodes, type: "recorded", evidence: r.currencies_in_accounts_evidence || r.fx_forwards_evidence || "", url: r.fx_notes_url || r.accounts_url || "" }
-    : { codes: tradeCodes, type: "estimate", evidence: r.currency_evidence || (r.currency_source ? `from ${r.currency_source}` : ""), url: "" };
+  const traded = tradeCodes.filter((c) => !filedCodes.includes(c));
+  const tradeEvidence = r.currency_evidence || (r.currency_source ? `from ${r.currency_source}` : "the usual currencies of what it imports / exports (HMRC customs codes)");
+  const currencies = {
+    codes: [...filedCodes, ...traded], filed: filedCodes, traded,
+    type: traded.length ? "estimate" : "recorded",
+    evidence: [filedCodes.length && (r.currencies_in_accounts_evidence || r.fx_forwards_evidence || `in its accounts: ${filedCodes.join(", ")}`),
+      traded.length && `${traded.join(", ")}: ${tradeEvidence}`].filter(Boolean).join(" · "),
+    url: filedCodes.length ? r.fx_notes_url || r.accounts_url || "" : "https://www.uktradeinfo.com/trade-data/",
+  };
   if (currencies.codes.length >= 2) {
-    add("currencies", "Two or more currencies", weights.currencies, currencies.codes.join(", "), currencies.evidence, currencies.url, filed, currencies.type);
+    // recorded only when its accounts name two; with a currency worked out from its trade, an estimate
+    add("currencies", "Two or more currencies", weights.currencies, currencies.codes.join(", "), currencies.evidence, currencies.url, filed,
+      filedCodes.length >= 2 ? "recorded" : "estimate");
   }
 
   // 5. Size — the desk's band on filed turnover (or the group's), or £5m+ FX a year; trading 2+ years
   const age = yearsSince(r.incorporated_on, today);
   const banded = inCoreBand(r), bigFx = !banded && fxBigEnough(r);
-  if ((banded || bigFx) && (age === null || age >= 2)) {
-    const t = Number(r.turnover_gbp) || 0;
+  // 2+ years trading must be known (Companies House incorporation date), not assumed
+  if ((banded || bigFx) && age !== null && age >= 2) {
+    const t = Number(r.turnover_gbp) || 0, converted = !t && Number(r.turnover_foreign_gbp) || 0;
     add("sizeBand", banded ? "In the size band" : "£5m+ FX a year (estimate)", weights.sizeBand,
-      [t ? `turnover ${money(t)}` : "", bigFx ? r.fx_estimate || "FX estimate £5m+" : "", age !== null ? `trading ${Math.floor(age)} years` : ""].filter(Boolean).join(" · "),
-      r.turnover_source || r.size_basis || "", r.turnover_url || r.accounts_url || "", r.turnover_period_end || filed, banded ? "recorded" : "estimate");
+      [t ? `turnover ${money(t)}` : converted ? `turnover about ${money(converted)} (converted from its own currency)` : "",
+        bigFx ? r.fx_estimate || "FX estimate £5m+" : "", `trading ${Math.floor(age)} years`].filter(Boolean).join(" · "),
+      r.turnover_source || r.size_basis || "", r.turnover_url || r.accounts_url || "", r.turnover_period_end || filed,
+      banded && t ? "recorded" : "estimate");
   }
 
   // 6. Group treasury — only where the records lean to the money being run abroad (owned abroad and no UK bank,
@@ -116,7 +137,13 @@ export function fxSignals(r = {}, { weights = FX_SIGNAL_WEIGHTS, today = Date.no
   const confidence = recorded >= 3 ? "high" : recorded >= 1 ? "medium" : "low";
   return { score, items, currencies, hedging, confidence };
 }
-export const fxSignalScore = (r) => fxSignals(r).score;
+// The list's filter and sort read it many times a render: once per row object (a re-scored list brings new objects)
+const scoreCache = new WeakMap();
+export const fxSignalScore = (r) => {
+  if (!r || typeof r !== "object") return 0;
+  if (!scoreCache.has(r)) scoreCache.set(r, fxSignals(r).score);
+  return scoreCache.get(r);
+};
 // The lead list's sort by it (best first, then our rank)
 SORTS.fxSignals = { label: "FX score (signals)", key: (r) => -fxSignalScore(r) * 1e6 + (r.rank || 0) };
 

@@ -64,4 +64,24 @@ describe("FX signals (public records only)", () => {
     expect(run.summary).toMatch(/Owned from Japan \(Kumo Seiki KK\); likely run from abroad\.$/);
     expect(fxInsight({}, { today })).toMatchObject({ summary: "", positives: [], negatives: [{ text: "Nothing about FX in its filings or customs records yet" }] });
   });
+  it("review fixes: hedging only with an instrument, a known age, mixed currencies, converted turnover an estimate", () => {
+    const base = { company_number: "01234567", incorporated_on: "2004-03-01" };
+    const clue = (q) => ({ ...base, control_clues: `uk|own_fx_policy|${q}` });
+    expect(fxSignals(clue("The company monitors its currency exposure closely."), { today }).hedging.value).toBe(null);
+    expect(fxSignals(clue("The company is naturally hedged as sales and purchases are both in euros and uses no forwards."), { today }).hedging.value).toBe(null);
+    expect(fxSignals(clue("The company uses forward foreign currency contracts to reduce exposure."), { today }).hedging.value).toBe(true);
+    // no incorporation date: no size points
+    expect(fxSignals({ turnover_gbp: "45000000" }, { today }).items.some((x) => x.key === "sizeBand")).toBe(false);
+    // USD in its accounts, EUR from what it exports: both, as an estimate
+    const mixed = fxSignals({ ...base, currencies_in_accounts: "USD", export_currencies: "EUR" }, { today });
+    expect(mixed.currencies).toMatchObject({ codes: ["USD", "EUR"], type: "estimate" });
+    expect(mixed.items.find((x) => x.key === "currencies").type).toBe("estimate");
+    expect(fxSignals({ ...base, currency_source: "customs codes", import_currencies: "USD" }, { today }).currencies.url).toMatch(/uktradeinfo/);
+    // turnover converted from another currency: an estimate, with its amount
+    const conv = fxSignals({ ...base, turnover_foreign_gbp: "60000000" }, { today }).items.find((x) => x.key === "sizeBand");
+    expect(conv).toMatchObject({ type: "estimate" });
+    expect(conv.value).toMatch(/about £60\.0m \(converted/);
+    expect(currencyCodes("Borrowings in Canadian dollars")).toEqual(["CAD"]);
+    expect(currencyCodes("European brand distributor, USD")).toEqual(["USD"]);
+  });
 });
