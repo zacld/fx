@@ -1,7 +1,7 @@
 import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { FILINGS_SECTION, learningRows } from "./ranking.js";
 import { callSheet } from "./callsheet.js";
-import { searchLeads, markLabel, pasteComparison, comparisonLine, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, whyHere, RATINGS, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
+import { searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, whyHere, RATINGS, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
 import { pitchFor, pitchLine } from "./pitch.js";
 import { crmDetail, crmNote } from "./crm.js";
 import { TEMPLATES, fillTemplate, stepTemplate } from "./templates.js";
@@ -375,6 +375,18 @@ function Accounts({ data, password }) {
     return { saved: todo.length, already: items.length - todo.length, failed: 0 };
   }, [password, checks, verdicts]);
 
+  // Undo whole pastes (the Scoreboard's paste box): every mark saved at those times goes back to what it replaced.
+  const undoPastes = useCallback(async (times) => {
+    setSaveError("");
+    const res = await fetch(API, { method: "POST", headers: { authorization: `Bearer ${password}`, "content-type": "application/json" },
+      body: JSON.stringify({ undo_pastes: times }) }).catch(() => null);
+    const got = res && (await res.json().catch(() => null));
+    if (!res?.ok || !got) { setSaveError(`Couldn't undo (${got?.error || (res ? res.status : "no connection")}) — try again.`); return null; }
+    setChecks(got.checks || {});
+    setVerdicts(got.verdicts || {});
+    return got.undone;
+  }, [password]);
+
   // Zac's review of a lead (Good lead / Not a fit + reason): shown at once, undone if the save fails. Not a fit drops it
   // from every list like "qualified Out"; the daily ranking measures each source and niche against these.
   // A Good lead can carry a rating, 1–3 (Zac, 23 Nov 2026: "a 1-3 button so I can rank how good it is"); the same verdict
@@ -723,7 +735,7 @@ function Accounts({ data, password }) {
        : filters.view === "losses" ? <FxLosses password={password} listRows={rows} contacted={contacted} onContact={contact} onOpen={openCompany} onEmail={toEmail} />
        : filters.view === "niches" ? <Niches measured={signals.niches || {}} madeAt={signals.niches_made_at} learned={ranked.niches || []} verdicts={ranked.verdicts}
                                              headings={signals.headings || []} codes={signals.codes || []} onPick={(name) => set({ section: "", view: "", query: name })} />
-       : filters.view === "scoreboard" ? <Scoreboard rows={allRows} checks={checks} verdicts={verdicts} lists={lists} likes={likes} onOpen={openCompany} onMarkMany={markMany}
+       : filters.view === "scoreboard" ? <Scoreboard rows={allRows} checks={checks} verdicts={verdicts} lists={lists} likes={likes} onOpen={openCompany} onMarkMany={markMany} onUndoPastes={undoPastes}
                                                      onPick={(name) => set({ section: "", view: "", query: name })} />
        : filters.view === "jobs" ? <JobAdverts password={password} rowsByNumber={rowsByNumber} onOpen={openCompany} checks={checks} onReview={setReview} />
        : filters.view === "emerging" ? <EmergingLeads password={password} listed={listedNumbers} onOpen={openCompany} checks={checks} onReview={setReview} />
@@ -1713,7 +1725,7 @@ function EmergingLeads({ password, listed, onOpen, checks, onReview }) {
 // The Scoreboard tab (Zac, 22 Nov 2026: put the finding effort where the good leads come from): his marks (Open lead /
 // Added to mine / Good lead count good; Owned abroad / Not a fit count not) against each source, niche and industry,
 // the well-fitting leads still waiting there, and each good lead's lookalikes by profile (format.js likeGoodLeads).
-function Scoreboard({ rows, checks, verdicts, lists = {}, likes, onOpen, onPick, onMarkMany }) {
+function Scoreboard({ rows, checks, verdicts, lists = {}, likes, onOpen, onPick, onMarkMany, onUndoPastes }) {
   const [kind, setKind] = useState("source");
   const [open, setOpen] = useState("");
   const [paste, setPaste] = useState("");
@@ -1722,7 +1734,19 @@ function Scoreboard({ rows, checks, verdicts, lists = {}, likes, onOpen, onPick,
   // block results — on by itself for a long paste, his to change
   const [bulkPick, setBulkPick] = useState(null);
   const live = useMemo(() => rows.filter((r) => !r.dropped), [rows]);
-  const sections = useMemo(() => (paste.trim() ? markSections(paste).map((s) => ({ ...s, ...matchCompanies(s.text, live) })) : []), [paste, live]);
+  // lines with no heading take this mark — Open lead unless he picks another (Zac, 2 Dec 2026: a list pasted with no
+  // heading went in as Added to mine, a good lead)
+  const [fallback, setFallback] = useState("Open lead");
+  const fallbackMark = MARK_HEADINGS.find(([, , label]) => label === fallback)?.[1] || { review: "open" };
+  const sections = useMemo(() => (paste.trim() ? markSections(paste, fallbackMark).map((s) => ({ ...s, ...matchCompanies(s.text, live) })) : []),
+    [paste, live, fallback]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const pastes = useMemo(() => recentPastes({ checks, verdicts }), [checks, verdicts]);
+  const undoAll = async () => {
+    const n = pastes.reduce((k, p) => k + p.n, 0);
+    if (!window.confirm(`Undo ${pastes.length === 1 ? "the paste" : `the ${pastes.length} pastes`} of the last 3 hours (${n} marks)? Each company goes back to the mark it had before.`)) return;
+    const undone = await onUndoPastes(pastes.map((p) => p.at));
+    if (undone != null) setDone(`Undone: ${undone} mark${undone === 1 ? "" : "s"} taken off.`);
+  };
   const total = sections.reduce((n, s) => n + s.matched.length, 0);
   const found = paste.trim() ? { matched: sections.flatMap((s) => s.matched), unmatched: sections.flatMap((s) => s.unmatched) } : null;
   const pasted = found ? found.matched.length + found.unmatched.length : 0;
@@ -1773,6 +1797,9 @@ function Scoreboard({ rows, checks, verdicts, lists = {}, likes, onOpen, onPick,
           {sections.map((s) => `${s.label}: ${s.matched.length}`).join(" · ")}{found.unmatched.length ? ` · not on our lists: ${found.unmatched.slice(0, 8).join("; ")}${found.unmatched.length > 8 ? " …" : ""}` : ""}
           {sections.filter((s) => s.matched.length).map((s) => <div key={s.label} className="chips"><b>{s.label}</b>{s.matched.slice(0, 40).map((m) => <span key={m.row.company_number} className="chip">{m.row.company_name}</span>)}</div>)}
         </div>}
+        <label className="muted">Lines with no heading: <select value={fallback} onChange={(e) => setFallback(e.target.value)}>
+          {["Open lead", "Added to mine", "Owned abroad", "Skipped"].map((l) => <option key={l}>{l}</option>)}</select></label>
+        {pastes.length > 0 && <button className="btn-sm" onClick={undoAll}>Undo pastes of the last 3 hours ({pastes.reduce((k, p) => k + p.n, 0)} marks)</button>}
         {found && <label className="muted"><input type="checkbox" checked={bulk} onChange={(e) => setBulkPick(e.target.checked)} /> A list from elsewhere — keep these off Your day and the block results</label>}
         <button className="btn-sm" disabled={!total} onClick={markAll}>Mark {total}</button>
         {done && <span className="muted"> {done}</span>}
