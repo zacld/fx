@@ -3,7 +3,7 @@
 // handful of facts a call needs, each one line with its year and source, everything else in "Full detail" below.
 // [{label, value, sub, url}] — a fact the records don't give says so ("not found") rather than guessing.
 import { SEAT_LABEL, financeSeat } from "./control.js";
-import { bankUrl, cardTrigger, fxSizeLine, fxSizeOf, money, ownership } from "./format.js";
+import { bankUrl, cardTrigger, docLink, fxSizeLine, fxSizeOf, money, ownership } from "./format.js";
 import { fxSignals } from "./fxsignals.js";
 
 const year = (iso) => (/^\d{4}/.test(iso || "") ? String(iso).slice(0, 4) : "");
@@ -21,12 +21,13 @@ export function glance(r = {}) {
   const t = Number(r.turnover_gbp) || 0;
   const ty = year(r.turnover_period_end);
   add("Turnover", t ? `${money(t)}${ty ? ` (${ty})` : ""}` : r.turnover_check ? "check the accounts" : "",
-    [r.turnover_growth, r.size_basis].filter(Boolean)[0] || "", r.turnover_url || r.accounts_url || "");
+    [r.turnover_growth, r.size_basis].filter(Boolean)[0] || "", docLink(r.turnover_url || r.accounts_url || "", { kind: "turnover" }));
 
   const g = r.fx_gain_loss_gbp === undefined || r.fx_gain_loss_gbp === "" ? null : Number(r.fx_gain_loss_gbp);
   const prior = r.fx_gain_loss_prior_gbp === undefined || r.fx_gain_loss_prior_gbp === "" ? null : Number(r.fx_gain_loss_prior_gbp);
   add("FX hit last year", g !== null && Number.isFinite(g) && g !== 0 ? `${gainLoss(g)}${ty ? ` (${ty})` : ""}` : "",
-    prior !== null && Number.isFinite(prior) && prior !== 0 ? `year before: ${gainLoss(prior)}` : "", r.fx_gain_loss_url || r.accounts_url || "");
+    prior !== null && Number.isFinite(prior) && prior !== 0 ? `year before: ${gainLoss(prior)}` : "",
+    docLink(r.fx_gain_loss_url || r.accounts_url || "", { kind: "fx", quote: r.fx_gain_loss_evidence }));
 
   add("Currencies", fx.currencies.codes.join(", "),
     fx.currencies.codes.length ? (fx.currencies.type === "recorded" ? "named in its accounts" : "estimate, from what it trades") : "", fx.currencies.url);

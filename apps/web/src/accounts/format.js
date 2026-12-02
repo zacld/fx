@@ -123,6 +123,15 @@ export const bankUrl = (r) =>
 
 // A headline fact links to the record it is about: FX figures to the accounts' FX line, charges and debentures to
 // the register, anything else from the accounts to the accounts.
+// A link to a filing at the exact line (Zac, 2 Dec 2026: "it just takes me to the document's first page"): a Companies
+// House accounts document goes through /api/doc, which opens its web version at the figure's tag (kind: "fx" |
+// "turnover") or the quoted words; a PDF the finder read page by page keeps its #page; any other link is unchanged.
+const CH_DOC = /^https:\/\/find-and-update\.company-information\.service\.gov\.uk\/company\/[A-Z0-9]{8}\/filing-history\/[A-Za-z0-9_-]+\/document\b/;
+export function docLink(url = "", { kind = "", quote = "" } = {}) {
+  if (!url || !CH_DOC.test(url) || /#page=\d+/.test(url)) return url;
+  const q = String(quote || "").replace(/^(?:tagged in the accounts.*|scanned accounts p\d+:\s*|accounts text:\s*)/i, "").slice(0, 200);
+  return `/api/doc?u=${encodeURIComponent(url)}${kind ? `&k=${kind}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
+}
 export function factUrl(r, fact = "") {
   if (/\bFX\b|exchange|currency/i.test(fact) && r.fx_gain_loss_url) return r.fx_gain_loss_url;
   if (/debenture|charge|lender|refinanc|security/i.test(fact) && r.incumbent_bank_url) return r.incumbent_bank_url;
@@ -220,6 +229,10 @@ export function fxFacts(r) {
   const currencies = r.currencies_in_accounts ||
     (r.main_currency ? `${r.main_currency}${r.currency_source ? ` (${r.currency_source})` : ""}` : "");
   const handles = [r.fx_forwards, !r.fx_forwards || /provider/i.test(r.fx_today || "") ? r.fx_today : ""].filter(Boolean).join(" · ");
+  return fxFactsRaw(r, currencies, handles, before, after)
+    .map(([label, value, url, quote]) => [label, value, docLink(url, { kind: label === "FX gain/loss" ? "fx" : "", quote }), quote]);
+}
+function fxFactsRaw(r, currencies, handles, before, after) {
   return [
     ["Currencies", currencies, r.currencies_in_accounts ? r.fx_notes_url || r.accounts_url : "",
      r.currencies_in_accounts_evidence || r.currency_evidence],

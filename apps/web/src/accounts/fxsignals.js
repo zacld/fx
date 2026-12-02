@@ -6,7 +6,7 @@
 // Each item: {key, label, points, value, evidence, url, date, type} — type "recorded" when a filing or a register says
 // it, "estimate" when it's worked out (a customs code's usual currency, a lean on where FX is decided).
 import { financeSeat } from "./control.js";
-import { SORTS, fxBigEnough, fxLine, fxSizeLine, fxSizeOf, inCoreBand, money } from "./format.js";
+import { SORTS, docLink, fxBigEnough, fxLine, fxSizeLine, fxSizeOf, inCoreBand, money } from "./format.js";
 
 export const FX_SIGNAL_WEIGHTS = {
   hmrcTrader: 25,        // on HMRC's monthly importer / exporter lists
@@ -50,8 +50,10 @@ const yearsSince = (iso, today) => {
 // {score, items, currencies: {codes, type, evidence, url}, hedging: {value, evidence, url}, confidence}
 export function fxSignals(r = {}, { weights = FX_SIGNAL_WEIGHTS, today = Date.now() } = {}) {
   const items = [];
+  // each link opens the filing at the line (format.js docLink): the figure's tag for the FX line and turnover
+  const kindOf = (key) => (key.startsWith("fxGainLoss") ? "fx" : key === "sizeBand" ? "turnover" : "");
   const add = (key, label, points, value, evidence = "", url = "", date = "", type = "recorded") =>
-    items.push({ key, label, points, value, evidence, url, date, type });
+    items.push({ key, label, points, value, evidence, url: docLink(url, { kind: kindOf(key), quote: evidence }), date, type });
   const filed = r.accounts_filed_on || r.turnover_period_end || "";
 
   // 1. HMRC trader — HMRC's lists carry no company number: matched on the registered name (and postcode where it has one)
@@ -135,7 +137,8 @@ export function fxSignals(r = {}, { weights = FX_SIGNAL_WEIGHTS, today = Date.no
   const score = Math.max(0, Math.min(100, items.reduce((n, x) => n + x.points, 0)));
   const recorded = items.filter((x) => x.points > 0 && x.type === "recorded" && x.key !== "sizeBand").length;
   const confidence = recorded >= 3 ? "high" : recorded >= 1 ? "medium" : "low";
-  return { score, items, currencies, hedging, confidence };
+  return { score, items, confidence, currencies: { ...currencies, url: docLink(currencies.url, { quote: currencies.evidence }) },
+    hedging: { ...hedging, url: docLink(hedging.url, { quote: hedging.evidence }) } };
 }
 // The list's filter and sort read it many times a render: once per row object (a re-scored list brings new objects)
 const scoreCache = new WeakMap();
@@ -179,8 +182,9 @@ export function fxInsight(r = {}, opts = {}) {
   const summary = sentences.slice(0, 4).join(" ");
 
   const positives = [], negatives = [];
-  const pos = (text, evidence = "", url = "", type = "recorded") => positives.push({ text, evidence, url, type });
-  const neg = (text, evidence = "", url = "", type = "recorded") => negatives.push({ text, evidence, url, type });
+  const at = (text, evidence, url) => docLink(url, { kind: /FX (?:loss|gain|swing)/.test(text) ? "fx" : "", quote: evidence });
+  const pos = (text, evidence = "", url = "", type = "recorded") => positives.push({ text, evidence, url: at(text, evidence, url), type });
+  const neg = (text, evidence = "", url = "", type = "recorded") => negatives.push({ text, evidence, url: at(text, evidence, url), type });
   if (loss < 0 && !fx.hedging.value) pos("An FX loss and no hedging named — the cost of unmanaged FX is on its books", r.fx_gain_loss_evidence, r.fx_gain_loss_url || r.accounts_url);
   else if (loss) pos(`FX ${loss < 0 ? "loss" : "gain"} of ${money(Math.abs(loss))} in its accounts`, r.fx_gain_loss_evidence, r.fx_gain_loss_url || r.accounts_url);
   if (has("fxGainLossGrowing")) pos("The FX swing grew on the year before", has("fxGainLossGrowing").value, has("fxGainLossGrowing").url);
