@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CEDAR_COLUMNS, DEFAULT_MESSAGE, SENDOUT, addressFlags, cedarRow, companyLabel, fillMessage, inBatches, sendoutLive, sendoutPick, sendoutWeek, splitAddress, teamName } from "./sendout.js";
+import { CEDAR_COLUMNS, DEFAULT_MESSAGE, SENDOUT, addWeeks, addressFlags, handWeek, matchSent, cedarRow, companyLabel, fillMessage, inBatches, sendoutLive, sendoutPick, sendoutWeek, splitAddress, teamName } from "./sendout.js";
 import { setKnownGroups } from "./format.js";
 
 describe("The send-out week: from Wednesday 18:00 UK time", () => {
@@ -109,5 +109,33 @@ describe("Picking the week's 15", () => {
   });
   it("knows every company ever in a batch, picked or swapped out", () => {
     expect([...inBatches([{ companies: ["01", "02"], skipped: ["03"] }, { companies: ["04"] }])]).toEqual(["01", "02", "03", "04"]);
+  });
+});
+
+describe("A send-out done by hand (2 Dec 2026)", () => {
+  // made-up companies only (public repo)
+  const rows = [
+    { company_number: "01234567", company_name: "ACME TRADING LIMITED" },
+    { company_number: "07654321", company_name: "TRADING LIMITED" },
+    { company_number: "02222222", company_name: "BRISTOL FOODS PLC" },
+    { company_number: "03333333", company_name: "HARBOUR TEXTILES LTD" },
+  ];
+  it("picks 30 a week now", () => expect(SENDOUT.n).toBe(30));
+  it("finds companies in the Cedar sheet pasted as one run of text, the longest name first", () => {
+    const text = "Sam Whitfieldsam@example.com0118 000 0000SamWhitfieldAcme Trading Limited4 Mill LaneBD4 9ZZSam Whitfieldsam@example.com"
+      + "0118 000 0000JoBloggsBristol Foods PLC12 Quay StreetBS1 9ZZ";
+    const got = matchSent(text, rows);
+    expect(got.rows.map((r) => r.company_number).sort()).toEqual(["01234567", "02222222"]);   // not TRADING LIMITED inside ACME's name
+  });
+  it("still reads a name a line, a number, and says what it couldn't match", () => {
+    const got = matchSent("Harbour Textiles Ltd\n07654321\nNobody Here Ltd", rows);
+    expect(got.rows.map((r) => r.company_number)).toEqual(["03333333", "07654321"]);
+    expect(got.unmatched).toEqual(["Nobody Here Ltd"]);
+  });
+  it("files it under this week until this week's batch is picked, else last week", () => {
+    expect(addWeeks("2026-12-02", -1)).toBe("2026-11-25");
+    expect(handWeek([], "2026-11-25")).toBe("2026-11-25");                     // Wed 2 Dec before 6pm: still the week of 25 Nov
+    expect(handWeek([], "2026-12-02")).toBe("2026-11-25");                     // from 6pm, the first live week
+    expect(handWeek([{ week: "2026-12-09", companies: [] }], "2026-12-09")).toBe("2026-12-02");
   });
 });

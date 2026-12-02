@@ -170,6 +170,14 @@ describe("/api/accounts", () => {
     await post({ sendout_sent: { week: "2026-11-25", sent: false } });
     expect((await view())[0].sent_at).toBeUndefined();
     expect(JSON.stringify(s.blobs.sendout)).not.toMatch(/first_name|last_name/);   // names are typed on the page only
+    // gifts sent by hand: a new week saved as sent and by hand; an existing week gains the companies
+    await post({ sendout_add: { week: "2026-11-11", companies: ["03333333", "03333333"] } });
+    batches = await view();
+    expect(batches.find((b) => b.week === "2026-11-11")).toMatchObject({ companies: ["03333333"], by_hand: true });
+    expect(batches.find((b) => b.week === "2026-11-11").sent_at).toBeTruthy();
+    await post({ sendout_add: { week: "2026-11-25", companies: ["04444444"] } });
+    expect((await view()).find((b) => b.week === "2026-11-25").companies).toEqual(["22222222", "04444444"]);
+    expect((await post({ sendout_add: { week: "2026-11-25", companies: [] } })).status).toBe(400);
   });
 
   it("saves many marks in one request without losing any", async () => {

@@ -8,10 +8,10 @@
 // contact names come from Cognism, so they're typed on the page and kept only in that browser tab (never saved: what
 // Cognism returns stays there). Rule-based, no AI.
 import { naturalCompany } from "./email.js";
-import { goodLeadsList, groupKey, isOut, topGoodLeads, TOP_GOOD } from "./format.js";
+import { goodLeadsList, groupKey, isOut, matchCompanies, topGoodLeads, TOP_GOOD } from "./format.js";
 
 export const SENDOUT = {
-  n: 15,             // companies a week
+  n: 30,             // companies a week (15 until 2 Dec 2026 — Zac: "pick our best 30 leads")
   day: 3, hour: 18,  // Wednesday, 18:00 UK time
   sharedMin: 40,     // companies registered at one postcode before it's flagged as a probable accountant's / service address
   firstWeek: "2026-12-02",   // the first batch picked (the tab went live after the week of 25 Nov's gifts had gone out)
@@ -30,6 +30,41 @@ export function sendoutWeek(now = new Date(), { day = SENDOUT.day, hour = SENDOU
   let back = (WEEKDAYS.indexOf(p.weekday) - day + 7) % 7;
   if (back === 0 && Number(p.hour) < hour) back = 7;
   return new Date(Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day) - back)).toISOString().slice(0, 10);
+}
+
+// The week a send-out done by hand most likely belongs to: this week's, until its batch is picked (before the first
+// live week, or before Wednesday 6pm), else the week before.
+export const addWeeks = (week, n) => new Date(Date.parse(`${week}T12:00:00Z`) + n * 7 * 864e5).toISOString().slice(0, 10);
+export function handWeek(batches = [], week = sendoutWeek(), rules = SENDOUT) {
+  return !sendoutLive(week, rules) && !batches.some((b) => b.week === week) ? week : addWeeks(week, -1);
+}
+
+// The companies in a pasted send-out — names or numbers a line, cells from the Cedar sheet, or the sheet copied as
+// one run of text with nothing between the cells ("…0118 000 0000SamWhitfieldACME TRADING LIMITED4 Mill Lane…"):
+// what the usual matcher misses is searched for every listed company's full name (two words or more, the longest
+// first, so "ACME TRADING LTD" isn't read as "TRADING LTD").
+const fullName = (s) => String(s || "").toUpperCase().replace(/PUBLIC LIMITED COMPANY/g, "PLC").replace(/LIMITED/g, "LTD")
+  .replace(/[^A-Z0-9&]+/g, " ").trim();
+export function matchSent(text = "", rows = []) {
+  const { matched, unmatched } = matchCompanies(text, rows);
+  const found = new Map(matched.map((m) => [m.row.company_number, m.row]));
+  const left = [];
+  if (unmatched.length) {
+    const names = rows.map((r) => [fullName(r.company_name), r]).filter(([k]) => k.length >= 12 && k.includes(" "))
+      .sort((a, b) => b[0].length - a[0].length);
+    for (const item of unmatched) {
+      let t = fullName(item), hit = false;
+      for (const [k, r] of names) {
+        const i = t.indexOf(k);
+        if (i < 0) continue;
+        hit = true;
+        if (!found.has(r.company_number)) found.set(r.company_number, r);
+        t = t.slice(0, i) + " ".repeat(k.length) + t.slice(i + k.length);
+      }
+      if (!hit) left.push(item);
+    }
+  }
+  return { rows: [...found.values()], unmatched: left };
 }
 
 // Every company that's been in a batch (picked, or swapped out by Zac): never picked again.
