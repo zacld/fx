@@ -696,8 +696,11 @@ export function pasteComparison(found, live = [], marks = {}) {
   const onList = new Set(found.matched.map((m) => m.row.company_number));
   const rest = live.filter((r) => r.company_number && !onList.has(r.company_number));
   // where his list's companies sit in ours: how many fit well, and how many are in our top 500 by lead score
-  const top = new Set([...live].filter((r) => r.company_number).sort((a, b) => (b.lead_score || 0) - (a.lead_score || 0)).slice(0, 500).map((r) => r.company_number));
-  const hits = live.filter((r) => onList.has(r.company_number));
+  // each company once, ruled-out ones (qualified Out) left out — as the nightly log counts them
+  const seen = new Set(), workable = [];
+  for (const r of live) if (r.company_number && !isOut(r) && !seen.has(r.company_number)) { seen.add(r.company_number); workable.push(r); }
+  const top = new Set(workable.slice().sort((a, b) => (b.lead_score || 0) - (a.lead_score || 0)).slice(0, 500).map((r) => r.company_number));
+  const hits = workable.filter((r) => onList.has(r.company_number));
   return { lines: found.matched.length + found.unmatched.length, matched: onList.size, unmatched: found.unmatched.length,
     matchedFit: hits.filter((r) => (r.lead_fit || 0) >= 60).length, matchedTop: hits.filter((r) => top.has(r.company_number)).length,
     ours: live.filter((r) => r.company_number).length, notOnList: rest.length, notOnListFit: rest.filter((r) => (r.lead_fit || 0) >= 60).length,

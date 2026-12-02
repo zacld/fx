@@ -699,6 +699,9 @@ describe("Moments in the lead score", () => {
     expect(res.reduce((n, b) => n + b.marked, 0)).toBeLessThanOrEqual(1);   // only his own click can count
     // the comparison he asked for: his lines on / not on our lists, and our leads not on his list
     const live = [...rows.map((r, i) => ({ ...r, lead_fit: i === 2 ? 70 : 40 })), { company_number: "00000009", company_name: "OTHER LIMITED", lead_fit: 80 }];
+    // a ruled-out company and a repeated row don't count towards Fit 60+ or the top 500
+    const extra = [{ ...live[0], lead_fit: 90 }, { company_number: "00000010", company_name: "OUT LIMITED", lead_fit: 99, lead_score: 999, qualified: "Out" }];
+    expect(pasteComparison({ matched, unmatched }, [...live, ...extra], {})).toMatchObject({ matchedFit: 0, matchedTop: 2 });
     const c = pasteComparison({ matched, unmatched }, live, { checks: { "00000009": { review: "mine" } } });
     expect(c).toEqual({ lines: 5, matched: 2, unmatched: 3, matchedFit: 0, matchedTop: 2, ours: 4, notOnList: 2, notOnListFit: 2, notOnListUnmarked: 1 });
     expect(comparisonLine(c)).toBe("Your list: 5 lines — 2 on our lists (0 of them Fit 60+, 2 in our top 500), 3 not. Our leads: 4 — 2 not on your list (2 of them Fit 60+, 1 not marked by you yet).");
