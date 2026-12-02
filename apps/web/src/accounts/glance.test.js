@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { glance } from "./glance.js";
+import { findPhrase } from "./format.js";
 
 describe("the company page at a glance (Zac, 2 Dec 2026: bank, currencies, turnover, FX hit — concise, at the top)", () => {
   it("gives each key fact one line with its year, and says 'not found' rather than guessing", () => {
@@ -16,5 +17,19 @@ describe("the company page at a glance (Zac, 2 Dec 2026: bank, currencies, turno
     expect(empty["Banks with"]).toMatchObject({ value: "not found", missing: true });
     expect(empty["FX hit last year"].missing).toBe(true);
     expect(empty.Hedging.value).toBe("none found");
+  });
+  it("gives the words to Ctrl+F in the filing (Zac, 2 Dec 2026: 'provide the sentence … so I can just search for it')", () => {
+    expect(findPhrase('accounts text: "Exchange differences 150,529 41,380"', "fx")).toBe("Exchange differences");
+    expect(findPhrase('scanned accounts p25: "Loss/(gain) on foreign exchange (included in cost of sales) 128 (51)"', "fx"))
+      .toBe("Loss/(gain) on foreign exchange (included in cost");
+    expect(findPhrase("tagged in the accounts", "fx")).toBe("exchange");
+    expect(findPhrase("", "turnover")).toBe("Turnover");
+    expect(findPhrase("The company uses forward foreign currency contracts to reduce exposure to the variability of rates."))
+      .toBe("The company uses forward foreign currency contracts");
+    expect(findPhrase("")).toBe("");
+    const g = Object.fromEntries(glance({ company_number: "01234567", turnover_gbp: "45000000", fx_gain_loss_gbp: "-320000",
+      fx_gain_loss_evidence: 'accounts text: "Exchange differences 320,000 90,000"' }).map((x) => [x.label, x]));
+    expect([g.Turnover.find, g["FX hit last year"].find]).toEqual(["Turnover", "Exchange differences"]);
+    expect(g["Banks with"].find).toBe("");   // nothing found, nothing to search
   });
 });
