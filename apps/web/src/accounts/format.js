@@ -692,12 +692,17 @@ export function pasteComparison(found, live = [], marks = {}) {
   if (!found) return null;
   const onList = new Set(found.matched.map((m) => m.row.company_number));
   const rest = live.filter((r) => r.company_number && !onList.has(r.company_number));
+  // where his list's companies sit in ours: how many fit well, and how many are in our top 500 by lead score
+  const top = new Set([...live].filter((r) => r.company_number).sort((a, b) => (b.lead_score || 0) - (a.lead_score || 0)).slice(0, 500).map((r) => r.company_number));
+  const hits = live.filter((r) => onList.has(r.company_number));
   return { lines: found.matched.length + found.unmatched.length, matched: onList.size, unmatched: found.unmatched.length,
+    matchedFit: hits.filter((r) => (r.lead_fit || 0) >= 60).length, matchedTop: hits.filter((r) => top.has(r.company_number)).length,
     ours: live.filter((r) => r.company_number).length, notOnList: rest.length, notOnListFit: rest.filter((r) => (r.lead_fit || 0) >= 60).length,
     notOnListUnmarked: rest.filter((r) => !markClass(r.company_number, marks)).length };
 }
 export const comparisonLine = (c) => !c ? "" : `Your list: ${c.lines.toLocaleString()} line${c.lines === 1 ? "" : "s"} — `
-  + `${c.matched.toLocaleString()} on our lists, ${c.unmatched.toLocaleString()} not. Our leads: ${c.ours.toLocaleString()} — `
+  + `${c.matched.toLocaleString()} on our lists (${c.matchedFit.toLocaleString()} of them Fit 60+, ${c.matchedTop.toLocaleString()} in our top 500), `
+  + `${c.unmatched.toLocaleString()} not. Our leads: ${c.ours.toLocaleString()} — `
   + `${c.notOnList.toLocaleString()} not on your list (${c.notOnListFit.toLocaleString()} of them Fit 60+, `
   + `${c.notOnListUnmarked.toLocaleString()} not marked by you yet).`;
 

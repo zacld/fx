@@ -2,6 +2,12 @@
 
 `apps/web/src/accounts/AccountsApp.jsx` and its helpers, behind the Accounts password; the API is `apps/web/api/accounts.mjs`. Plus the /moves page.
 
+- **Where his open leads sit among ours** (2 Dec 2026). After comparing his list in the paste box, Zac asked for the
+  next steps. The box's line now also says how many of the matches are Fit 60+ and in our top 500 by lead score (are
+  colleagues taking our best leads or our weaker ones), and the nightly ranking log (`rank-leads.mjs`) counts the pasted
+  open leads (bulk Open lead marks) by source and niche, Fit 60+ and top 500, and how many well-fitting unmarked leads are
+  this week's owned-abroad niche. Counts, sources and niches only — never a company's name, and the list's own figures
+  stay out of the repo.
 - **Undo a paste; no heading means Open lead** (2 Dec 2026). Zac pasted his open-leads list without the `Open lead:`
   heading, so the lines took the box's old default, *Added to mine* — a good lead — and filled his Good leads: "remove
   them and we will try this again". A paste saves all its marks at one time and a click never shares it, so
