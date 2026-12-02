@@ -1,5 +1,5 @@
 // The weekly gift send-out (Zac, 27 Nov 2026: "pick on Wednesday evening 15 of my good leads and get their registered
-// address; once I enrich, add the contact name"). From Wednesday 18:00 UK time the Send-out tab freezes a batch of 15
+// address; once I enrich, add the contact name"). From Wednesday 18:00 UK time the Send-out tab freezes a batch of 30 (15 until 2 Dec 2026)
 // of his good leads (the Top 20
 // order, `topGoodLeads`), skipping any company already in a batch, contacted, out, or a second company of a group
 // already in the batch. Each row carries its registered office split into the Cedar sheet's columns, with a flag when
