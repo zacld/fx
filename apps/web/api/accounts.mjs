@@ -144,6 +144,19 @@ export function splitDetails(rows = []) {
 }
 export const RANKED_KEY = "leads/ranked";   // {made_at, rows, ruled_out, niches}: every scanned lead ranked (scripts/rank-leads.mjs)
 export const PARENTS_KEY = "parents";   // {made_at, companies: {number: {ultimate_parent, country, evidence, accounts_url, read} | {none, read}}}: tools/parents_from_accounts.py
+// Each tracked company's corporate structure (tools/psc_deals.py --structure-out → scripts/structure-store.mjs), in the
+// details' 16 shards: {number: {up, abroad, subs, sisters, nodes: {number: [name, status, accounts category, SIC]}}}
+export const STRUCTURE_PREFIX = "structure/";
+export function splitStructures(data = {}) {
+  const shards = Array.from({ length: DETAIL_SHARDS }, () => ({}));
+  const nodes = data.nodes || {};
+  for (const [n, st] of Object.entries(data.companies || {})) {
+    const named = {};
+    for (const m of [...st.up.map((u) => u[0]), ...st.subs.map((x) => x[0]), ...st.sisters]) if (nodes[m]) named[m] = nodes[m];
+    shards[detailShard(n)][n] = { ...st, nodes: named };
+  }
+  return shards;
+}
 export const OWNERS_KEY = "owners";     // {made_at, companies: {number: {owner, kind, country, quote, url, searched}}, usage}: tools/owner_search.py
 export const DOMAINS_KEY = "domains";   // {made_at, sites: {number: {website, confidence, found}}, none}: tools/find_domains.py
 export const DEALS_KEY = "deals";   // {made_at, items}: purchases from the ownership register (tools/psc_deals.py)
@@ -700,6 +713,11 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
     const number = String(params.get("company") || "").toUpperCase();
     const shard = number ? await blobs.get(`${DETAILS_PREFIX}${detailShard(number)}`, { type: "json" }) : null;
     return reply({ company_number: number, details: shard?.[number] || {} }, 200);
+  }
+  if (params.get("view") === "structure") {   // one company's corporate structure (the company page's tree)
+    const number = String(params.get("company") || "").toUpperCase();
+    const shard = number ? await blobs.get(`${STRUCTURE_PREFIX}${detailShard(number)}`, { type: "json" }) : null;
+    return reply({ company_number: number, structure: shard?.[number] || null }, 200);
   }
   if (params.get("view") === "part") {
     const n = Number(params.get("n"));

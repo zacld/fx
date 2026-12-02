@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { WINDOW_WORDS, affected, describeMove, eventsFor, impactLine, mainWindow, pct } from "./moves.js";
 import { askFor, presentedContact } from "../accounts/format.js";
+import { OGL_CREDIT } from "../accounts/fxsignals.js";
 
 // The day-to-day market moves: how the pound has moved against each currency
 // (official ECB rates, /api/market), why (the event engine's recent events,
@@ -104,6 +105,7 @@ export default function MovesApp() {
             <p className="note">Change is in what £1 buys: negative = the pound fell (imports cost more), positive = it rose (export takings worth less).</p>
           </>
         )}
+        <p className="ogl-credit" style={{ fontSize: "11.5px", color: "#777", textAlign: "center", margin: "24px 16px 16px" }}>Exchange rates from the ECB; company data from Companies House and HMRC. {OGL_CREDIT}</p>
       </main>
     </>
   );

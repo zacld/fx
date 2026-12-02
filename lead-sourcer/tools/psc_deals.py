@@ -93,6 +93,8 @@ def main() -> None:
     p.add_argument("--window", type=int, default=owners.WINDOW_DAYS)
     p.add_argument("--out", default="deals.json")
     p.add_argument("--niche-stats", default="niche_stats.json")
+    p.add_argument("--structure-out", default="", help="each tracked company's corporate structure (owners.structure_of): "
+                   "UK parents up to the top, owners abroad, subsidiaries, sister companies — with names, status and size")
     p.add_argument("--groups-out", default="", help="each tracked company's top UK parent (owners.group_of) and, for a holding "
                    "company, what its trading subsidiaries do (owners.group_activity)")
     args = p.parse_args()
@@ -118,11 +120,22 @@ def main() -> None:
     # what holding companies' groups trade: every tracked company's subsidiaries, read down the same register
     children = owners.children_index(parents) if args.groups_out else {}
     subs_of = {n: owners.descendants(n, children) for n in tracked if n in children}
+    # the corporate structure of every tracked company that has one (owners.structure_of): chain up, owners abroad,
+    # subsidiaries, sister companies — saved in shards for the company page's structure tree
+    structures = {}
+    if args.structure_out:
+        children = children or owners.children_index(parents)
+        for n in tracked:
+            st = owners.structure_of(n, parents, children, owner_names)
+            if st["up"] or st["abroad"] or st["subs"] or st["sisters"]:
+                structures[n] = st
     print(f"Companies with a new corporate owner in the last {args.window} days: {len(changes):,}")
 
     # Names, status, size and sector codes of every company involved (targets and UK buyers), one bulk-file pass
     numbers = set(changes) | {g["top"] for g in groups.values() if g["hops"]}
     numbers |= set(subs_of) | {d for ds in subs_of.values() for d in ds}
+    for st in structures.values():
+        numbers |= {u[0] for u in st["up"]} | {x[0] for x in st["subs"]} | set(st["sisters"])
     for c in changes.values():
         for d in c["new"]:
             n = owners.ch_number((d.get("identification") or {}).get("registration_number") or "")
@@ -158,6 +171,20 @@ def main() -> None:
         for top, k in by_top.most_common(10):
             if k > 1:
                 print(f"  {k:3}  {names.get(top) or next(g['top_name'] for g in groups.values() if g['top'] == top)}")
+    if args.structure_out:
+        def node(n):
+            rec = registry.get(n) or {}
+            return [rec.get("name") or names.get(n, ""), (rec.get("status") or "").lower(), rec.get("category") or "",
+                    ((rec.get("sic_codes") or [""])[0])]
+        everyone = {x for st in structures.values() for x in [u[0] for u in st["up"]] + [s_[0] for s_ in st["subs"]] + st["sisters"]}
+        with open(args.structure_out, "w", encoding="utf-8") as f:
+            json.dump({"made_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "companies": structures,
+                       "nodes": {n: node(n) for n in everyone}}, f, separators=(",", ":"))
+        print(f"Corporate structures: {len(structures):,} of {len(tracked):,} tracked companies — with UK parents "
+              f"{sum(1 for st in structures.values() if st['up']):,}, owners abroad {sum(1 for st in structures.values() if st['abroad']):,}, "
+              f"subsidiaries {sum(1 for st in structures.values() if st['subs']):,}, sister companies "
+              f"{sum(1 for st in structures.values() if st['sisters']):,}; {len(everyone):,} companies named "
+              f"({os.path.getsize(args.structure_out) / 1e6:.1f} MB)")
     found = owners.deals(changes, names)
     # A buyer taking REORG_SAME_DAY+ companies on one day is a new holding company put over a group — a reorganisation,
     # not purchases (one GB Global Management "bought" 20 of its own group on 4 Nov 2026)

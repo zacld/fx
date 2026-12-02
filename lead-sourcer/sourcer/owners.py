@@ -250,6 +250,43 @@ def descendants(number: str, children: dict, max_depth: int = 4, cap: int = 80) 
     return out
 
 
+
+# The corporate structure (Zac, 2 Dec 2026: "Zint's … corporate structure — replicate that"): from the free ownership
+# snapshot alone, each company's chain of UK parents up to the top, the owners registered abroad above that, its
+# subsidiaries below (theirs too) and its sister companies (the rest of its immediate parent's). Numbers only; the names,
+# status and size come from the bulk file (tools/psc_deals.py --structure-out).
+def structure_of(number: str, parents: dict, children: dict, names: dict, max_hops: int = 8,
+                 subs_cap: int = 25, sisters_cap: int = 12) -> dict:
+    """{up: [[number, owner's name on the register, other UK owners at that level]] nearest first,
+    abroad: [[name, country]] the owners registered abroad above the top UK parent (or above the company itself),
+    subs: [[number, depth, parent]] nearest first, sisters: [number]}."""
+    up, cur, seen = [], number, {number}
+    for _ in range(max_hops):
+        uk = sorted({p[0] for p in parents.get(cur, []) if p[0] and p[2] and p[0] not in seen})
+        if not uk:
+            break
+        cur = uk[0]
+        seen.add(cur)
+        up.append([cur, names.get(cur, ""), len(uk) - 1])
+    abroad = []
+    for p in parents.get(cur, []):
+        if not p[2] and p[1] and [p[1], p[3]] not in abroad:
+            abroad.append([p[1], p[3]])
+    subs, level, mine = [], [number], {number}
+    for depth in range(1, 4):
+        nxt = []
+        for n in level:
+            for c in sorted(children.get(n, [])):
+                if c not in mine and len(subs) < subs_cap:
+                    mine.add(c)
+                    subs.append([c, depth, n])
+                    nxt.append(c)
+        level = nxt
+        if not level or len(subs) >= subs_cap:
+            break
+    sisters = [c for c in sorted(children.get(up[0][0], [])) if c not in mine][:sisters_cap] if up else []
+    return {"up": up, "abroad": abroad[:3], "subs": subs, "sisters": sisters}
+
 def group_activity(own_sics: list[str], subs: list[str], registry: dict, sized: set, niche_for=None) -> Optional[dict]:
     """{sic, subs, names, niche} for a company whose own sector codes say nothing about what it trades (non_trading) —
     its active trading subsidiaries' codes, a full / medium / group-accounts subsidiary counting three times a small

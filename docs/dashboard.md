@@ -2,6 +2,32 @@
 
 `apps/web/src/accounts/AccountsApp.jsx` and its helpers, behind the Accounts password; the API is `apps/web/api/accounts.mjs`. Plus the /moves page.
 
+- **Corporate structure tree and the FX insight** (2 Dec 2026). Zac: "what I was trying to do is look at what Zint has
+  as well, which is the magic FX and corporate structure, and replicate that". Built from public records only, no AI:
+  - **Corporate structure** (Ownership panel): owners registered abroad at the top, every UK parent down to the
+    company (each linked to Companies House, "+N other UK owners" for a joint venture), the company, its UK
+    subsidiaries under it (theirs indented, the first 25), the subsidiaries its accounts name abroad, and its sister
+    companies; a company on our lists says so ("on our list · £45m") and opens its page. From the free ownership
+    snapshot the nightly job already reads (`owners.structure_of`, `tools/psc_deals.py --structure-out`), names, status
+    and accounts size from the bulk file; stored in 16 shards (`structure/0..15`, `scripts/structure-store.mjs`) and
+    loaded when a company page opens (`?view=structure`).
+  - **FX insight** (top of the FX panel, `fxsignals.js fxInsight`): two to four plain sentences — what it trades, its FX
+    gain/loss and the year before, how it hedges or the currencies it deals in, who owns it and where FX is decided —
+    and the factors for and against calling, each with its quote, link and a Recorded / Estimate label. Every sentence
+    comes from a fact on the page; nothing is said that a record doesn't.
+- **FX signals panel, group tree, FX score filter** (2 Dec 2026). Zac sent a "Zint-style FX intelligence" spec; most of
+  it was already here (the daily accounts scan, the readers for FX lines, forwards, currencies and parents, HMRC's trader
+  lists, the ownership chain), and its AI panel, new packages and a flat −20 for any foreign parent clash with the cost
+  rule, the stdlib rule and his best leads (owned abroad, run from the UK). He chose "fill gaps only" and to keep the
+  current foreign-parent logic. Added: `fxsignals.js` — an FX score out of 100 from the checks the finder already runs,
+  weights in one place (`FX_SIGNAL_WEIGHTS`: HMRC trader +25, FX gain/loss +20 and +5 if bigger than last year, hedging
+  +20, two or more currencies +10, size band (or £5m+ FX) and 2+ years trading +15, −20 only where `financeSeat` leans to
+  the money being run abroad); each item labelled Recorded or Estimate with its quote ("Read more") and the filing's link,
+  and a confidence badge. On the company page above "FX in their accounts"; a group tree (the company, its top UK parent
+  linked, the owner abroad unlinked) in the Ownership panel; "FX score 40+/60+/80+" filter and an "FX score (signals)"
+  sort on the lead list; the Open Government Licence credit at the foot of every page. Display only — the lead score and
+  the ranking are unchanged (scoring frozen this week). The nightly ranking log prints the top 20 leads (not his good
+  ones) with their FX scores for review.
 - **Marking no longer lags** (2 Dec 2026). Zac: "I think my dash is slightly lagging my computer". Every mark re-runs
   the lookalikes of his good leads in the browser (`format.js likeGoodLeads`): ~100 good leads against ~15,000 leads,
   3 million comparisons, ~3 s a click. Each good lead's traits are now laid out once and a lead that can't match (no

@@ -2,6 +2,14 @@
 
 What tells us it's time to call, and where new companies come from (`tools/ch_alerts.py`, `sourcer/owners.py`, `sourcer/deals.py`, `sourcer/jobs.py`, `sourcer/hmrc.py`).
 
+- **FX line: loss-first labels and lines split by where they're booked** (2 Dec 2026). Checking the FX-signals spec
+  against a scanned filing (a US-owned distributor's 2025 accounts), the FX line reader (`sourcer/fx_text.py`) missed
+  "Loss/(gain) on foreign exchange (included in cost of sales) 128 (51)" and the admin-expenses line under it. It now
+  knows the loss-first label ("Loss/(gain) on …"), allows a note of where it's booked between the label and the figures,
+  and adds up the lines right after it that are split the same way (there: a £42k net loss, £79k the year before). A
+  case in `tests/test_fx_cases.py`. The same check found that hedging wording without a contract size ("uses forward
+  foreign currency contracts to reduce exposure …") is caught by `control.text_clues` (own_fx_policy), not `fx_notes`
+  (which keeps forwards with a size); the dashboard's FX score now counts it as hedging.
 - **Deals: the Hit list and New money** (Zac, 12 Nov 2026: "forget the contact etc — go hard on companies who filed
   recently with an FX loss and a new FD, or are purchasing subsidiaries; and companies just funded which will have FX,
   or just bought by a PE"). Three sources: (1) the filing's own text (`sourcer/deals.py`, in every FX filings row —
