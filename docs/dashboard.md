@@ -2,6 +2,17 @@
 
 `apps/web/src/accounts/AccountsApp.jsx` and its helpers, behind the Accounts password; the API is `apps/web/api/accounts.mjs`. Plus the /moves page.
 
+- **Source links open the filing at the line** (2 Dec 2026). Zac: "when I click the hyperlink to look at the document it
+  just takes me to the document's first page — ideally we'd go to the exact page". A scanned / PDF filing the finder
+  read page by page already linked `#page=N`; an electronic (iXBRL) filing — most of them — has no pages to read, so its
+  links opened page 1. Now they go through `/api/doc` (`api/doc.mjs`, `functions/api/doc.js`): it opens Companies
+  House's own web version of the filing (`format=xhtml`) and scrolls to the element nearest the figure's tag (the FX
+  gain/loss or turnover concept) or the quoted words (the forward-contract sentence, the FX line's label); a filing
+  with no web version, or a line not found, opens the PDF as before. Only Companies House document links are followed,
+  nothing is stored, no password (public filings). Checked on a real filing: the element lands within 72px of the
+  FX line, in about 2 ms. Links built with `format.js docLink` in the glance block, the FX panel, the FX facts and
+  the figures.
+
 - **The company page at a glance** (2 Dec 2026). Zac: "it's a load of information but it takes ages to read. We need
   who they bank with, what currencies, what turnover, what FX effect last year — at the top, bold, way more concise".
   The page now opens with one bold block (`glance.js`): banks with, turnover (its year), the FX hit last year and the
