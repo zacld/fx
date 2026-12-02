@@ -2,6 +2,10 @@
 
 `apps/web/src/accounts/AccountsApp.jsx` and its helpers, behind the Accounts password; the API is `apps/web/api/accounts.mjs`. Plus the /moves page.
 
+- **The paste box says how the two lists compare** (2 Dec 2026). Zac, after pasting his open leads: "it didn't say how
+  many accounts we have that didn't match them". A bold line above the matches (`format.js pasteComparison`,
+  `comparisonLine`): his lines on our lists and not, and our live leads not on his list — all, Fit 60+, and not yet
+  marked by him. Shown again in the saved message after marking. Counts only, worked out in his browser.
 - **Paste a whole list of open leads at once** (2 Dec 2026). Zac got a list of the open leads created in the last four
   months and asked for a system ready for the morning. The Scoreboard's *Mark leads in bulk* box now takes rows copied
   straight from Excel (tab-separated: the company number cell first, then the first name cell; other cells only by
