@@ -433,6 +433,17 @@
   finance contact +5. A contacted one drops off and the next moves up; Excel with rank, points and why. Rule-based; the
   weights are logged here to be recalibrated against what he calls. The white Daily pages' gain / loss colours are darker
   steps of the same blue / red (6.3:1 / 5.8:1 on white).
+- **Send-out: the pick checks each address and gets new ones** (2 Dec 2026, evening). Zac: "the whole point of this
+  exercise is to build a system that can pick 30 of them, confirm they've got the right addresses; if they haven't, it
+  will get new ones". The first batch of 30 had six companies registered at an accountant's, a solicitor's or a
+  registered-office service (postcodes shared by 120 to 74,000 companies — the tab flagged them but still picked them),
+  two with no accounts online since 2021 and a US-listed group whose FX runs from the US. `sendoutCheck` now turns a
+  good lead away for: an address flag (`addressFlags`: none, care of, a PO box, a postcode shared by `SENDOUT.sharedMin`
+  (40)+ companies), no accounts filed for two years (`SENDOUT.staleDays`, from `accounts_filed_on`), or FX that leans to
+  group treasury abroad (`financeSeat(...).lean === "abroad"`). `sendoutPick` skips those for the next best, and the tab
+  re-checks this week's unsent batch once it loads, swapping any that fail (a batch picked before the check, like the
+  first one, is fixed the first time the tab opens). Business parks shared by 40+ companies are turned away too — the
+  price of not sending gifts to accountants.
 - **Send-out: 30 a week, and weeks sent by hand** (2 Dec 2026). Zac: "pick our best 30 leads … I've just uploaded the
   last week send out so you wanna make sure the list isn't including any of these companies and also move those leads …
   to the last week send out tab". The weekly batch is now 30 (`SENDOUT.n`, the store's limit already 30). A new

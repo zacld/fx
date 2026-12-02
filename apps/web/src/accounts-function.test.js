@@ -167,6 +167,8 @@ describe("/api/accounts", () => {
     expect((await post({ sendout_swap: { week: "2026-01-01", out: "22222222" } })).status).toBe(400);
     await post({ sendout_sent: { week: "2026-11-25", sent: true } });
     expect((await view())[0].sent_at).toBeTruthy();
+    await post({ sendout_swap: { week: "2026-11-25", out: "22222222", in: "09999999" } });   // a sent batch isn't changed
+    expect((await view())[0].companies).toEqual(["22222222"]);
     await post({ sendout_sent: { week: "2026-11-25", sent: false } });
     expect((await view())[0].sent_at).toBeUndefined();
     expect(JSON.stringify(s.blobs.sendout)).not.toMatch(/first_name|last_name/);   // names are typed on the page only

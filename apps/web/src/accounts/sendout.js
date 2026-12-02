@@ -7,6 +7,7 @@
 // an accountant's or a registered-office service; 26 Nov 2026: two of fifteen hand-picked addresses were wrong). The
 // contact names come from Cognism, so they're typed on the page and kept only in that browser tab (never saved: what
 // Cognism returns stays there). Rule-based, no AI.
+import { financeSeat } from "./control.js";
 import { naturalCompany } from "./email.js";
 import { goodLeadsList, groupKey, isOut, matchCompanies, topGoodLeads, TOP_GOOD } from "./format.js";
 
@@ -14,6 +15,7 @@ export const SENDOUT = {
   n: 30,             // companies a week (15 until 2 Dec 2026 — Zac: "pick our best 30 leads")
   day: 3, hour: 18,  // Wednesday, 18:00 UK time
   sharedMin: 40,     // companies registered at one postcode before it's flagged as a probable accountant's / service address
+  staleDays: 730,    // no accounts filed for two years: skipped (2 Dec 2026: two of the 30 had nothing newer than 2021 online)
   firstWeek: "2026-12-02",   // the first batch picked (the tab went live after the week of 25 Nov's gifts had gone out)
 };
 // Batches are picked from the first week on; before it the tab shows what it would pick and saves nothing, so no good
@@ -73,6 +75,20 @@ export const sendoutBatch = (b = {}) => (b.by_hand
   ? (({ by_hand, sent_at, companies, ...rest }) => ({ ...rest, companies: [], hand: [...new Set([...(rest.hand || []), ...(companies || [])])] }))(b)
   : { ...b, companies: b.companies || [] });
 
+// Why a good lead can't go in the send-out (Zac, 2 Dec 2026: "build a system that can pick 30 of them, confirm they've got
+// the right addresses; if they haven't, it will get new ones"): an address that's probably not where the team works
+// (care of, a PO box, none, or a postcode shared by `sharedMin`+ companies — that week 6 of 30 sat at postcodes shared by
+// 120 to 74,000), no accounts filed for two years, or FX that leans to group treasury abroad. Empty when it can go.
+export function sendoutCheck(r = {}, { shared = 0, today = Date.now(), rules = SENDOUT } = {}) {
+  const why = addressFlags(r, { shared, rules }).map((f) => ({ kind: "address", text: f.text }));
+  const filed = Date.parse(r.accounts_filed_on || "");
+  if (Number.isFinite(filed) && today - filed > rules.staleDays * 864e5) {
+    why.push({ kind: "stale", text: `Last accounts filed ${String(r.accounts_filed_on).slice(0, 10)} — over two years ago` });
+  }
+  if (financeSeat(r).lean === "abroad") why.push({ kind: "abroad", text: "Its FX looks run from abroad (group treasury)" });
+  return why;
+}
+
 // Every company that's been in a batch (picked, or swapped out by Zac): never picked again.
 export function inBatches(batches = []) {
   const seen = new Set();
@@ -81,8 +97,9 @@ export function inBatches(batches = []) {
 }
 
 // The week's companies: his good leads in the Top 20 order (stars, score, owner, size, why now), not contacted, not
-// out, not in an earlier batch (or swapped out of this one), not already sent a gift from the Mail list, and one per group.
-export function sendoutPick(rows = [], marks = {}, { contacted = {}, batches = [], keep = [], n = SENDOUT.n } = {}) {
+// out, not in an earlier batch (or swapped out of this one), not already sent a gift from the Mail list, one per group,
+// and passing `sendoutCheck` (its address, recent accounts, FX decided here) — the next best comes in instead.
+export function sendoutPick(rows = [], marks = {}, { contacted = {}, batches = [], keep = [], n = SENDOUT.n, shared = {}, today = Date.now() } = {}) {
   const used = inBatches(batches);
   const gifted = (num) => marks.lists?.[num]?.list === "post" && marks.lists[num]?.seq?.gift;
   const ranked = topGoodLeads(goodLeadsList(rows, marks), { contacted }, { ...TOP_GOOD, n: Infinity });
@@ -93,6 +110,7 @@ export function sendoutPick(rows = [], marks = {}, { contacted = {}, batches = [
     if (picked.length >= n) break;
     const num = x.r.company_number;
     if (picked.includes(num) || used.has(num) || gifted(num) || isOut(x.r)) continue;
+    if (sendoutCheck(x.r, { shared: Number(shared[num]) || 0, today }).length) continue;
     const g = groupKey(x.r);
     if (groups.has(g)) continue;
     groups.add(g);

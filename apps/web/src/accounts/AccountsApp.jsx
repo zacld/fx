@@ -10,7 +10,7 @@ import { TEMPLATES, fillTemplate, stepTemplate } from "./templates.js";
 import { GRID_COLUMNS, ROLES, SEQUENCE, callScript, gridCells, nextStep, plan, sequenceRank, todayQueue } from "./sequence.js";
 import { firstName } from "./email.js";
 import { columnsFor, downloadSheet } from "./xlsx.js";
-import { CEDAR_COLUMNS, DEFAULT_MESSAGE, SENDOUT, addWeeks, addressFlags, cedarRow, companyLabel, handWeek, matchSent, sendoutBatch, sendoutLive, sendoutPick, sendoutWeek, splitAddress } from "./sendout.js";
+import { CEDAR_COLUMNS, DEFAULT_MESSAGE, SENDOUT, addWeeks, addressFlags, cedarRow, companyLabel, handWeek, matchSent, sendoutBatch, sendoutCheck, sendoutLive, sendoutPick, sendoutWeek, splitAddress } from "./sendout.js";
 import { emailDraft } from "./email.js";
 import { VERDICT_REASONS, applyEmail } from "../../api/accounts.mjs";
 import { CHANNELS, RESPONSES, STATES, applyContact, followUp, sortFollowUps, touchesOf } from "./followups.js";
@@ -3049,13 +3049,13 @@ function SendOut({ rows, contacted, checks, verdicts, lists, password, sharedOf 
   };
   const marks = useMemo(() => ({ checks, verdicts, lists }), [checks, verdicts, lists]);
   const byNumber = useMemo(() => new Map(rows.map((r) => [r.company_number, r])), [rows]);
-  const preview = useMemo(() => (!live && ready && batches ? sendoutPick(rows, marks, { contacted, batches }) : []),
-    [live, ready, batches, rows, marks, contacted]);
+  const preview = useMemo(() => (!live && ready && batches ? sendoutPick(rows, marks, { contacted, batches, shared: sharedOf }) : []),
+    [live, ready, batches, rows, marks, contacted, sharedOf]);
   // freeze this week's batch the first time the tab opens after Wednesday 18:00 (once every lead has loaded)
   const freezing = useRef(false);
   useEffect(() => {
     if (!live || !batches || !ready || freezing.current || batches.some((b) => b.week === week && b.companies.length)) return;
-    const companies = sendoutPick(rows, marks, { contacted, batches });
+    const companies = sendoutPick(rows, marks, { contacted, batches, shared: sharedOf });
     if (!companies.length) return;
     freezing.current = true;
     post({ sendout: { week, companies } }).finally(() => { freezing.current = false; });
@@ -3069,10 +3069,32 @@ function SendOut({ rows, contacted, checks, verdicts, lists, password, sharedOf 
   const swapIn = (all, b, out) => {
     const keep = b.companies.filter((n) => n !== out);
     const withOut = all.map((x) => (x.week === b.week ? { ...x, skipped: [...(x.skipped || []), out] } : x));
-    const next = sendoutPick(rows, marks, { contacted, batches: withOut, keep, n: b.companies.length });
+    const next = sendoutPick(rows, marks, { contacted, batches: withOut, keep, n: b.companies.length, shared: sharedOf });
     return post({ sendout_swap: { week: b.week, out, in: next.find((n) => !b.companies.includes(n)) || null } });
   };
   const swap = (out) => swapIn(batches, batch, out);
+  // this week's batch, re-checked once it's loaded (and after it's picked): any company whose address, accounts or FX seat
+  // fails the check is swapped for the next best that passes — a batch picked before the check existed included
+  const [rechecked, setRechecked] = useState("");
+  const rechecking = useRef(false);
+  useEffect(() => {
+    const b = (batches || []).find((x) => x.week === week);
+    if (!ready || !b?.companies.length || b.sent_at || rechecking.current) return;
+    const failing = b.companies.filter((n) => byNumber.has(n) && sendoutCheck(byNumber.get(n), { shared: Number(sharedOf[n]) || 0 }).length);
+    if (!failing.length) return;
+    rechecking.current = true;
+    (async () => {
+      let all = batches, done = 0;
+      for (const n of failing) {
+        const cur = all.find((x) => x.week === week);
+        if (!cur?.companies.includes(n)) continue;
+        const next = await swapIn(all, cur, n);
+        if (!next) break;
+        all = next; done += 1;
+      }
+      setRechecked(done ? `${done} swapped out by the address and accounts check and replaced with the next best.` : "");
+    })().finally(() => { rechecking.current = false; });
+  }, [ready, batches, week, byNumber, sharedOf]);   // eslint-disable-line react-hooks/exhaustive-deps
   // a send-out done by hand (last week's went out before the tab picked any): pasted in, saved as that week's, sent —
   // never picked again, and swapped out of this week's batch if it's already there and not yet sent
   const [hand, setHand] = useState({ text: "", week: "", note: "" });
@@ -3099,7 +3121,8 @@ function SendOut({ rows, contacted, checks, verdicts, lists, password, sharedOf 
     <div className="list daily sendout">
       <div className="daily-head">
         <span className="muted">Every Wednesday from 6pm: {SENDOUT.n} of your good leads for the gift send-out, best first, with their registered office in the Cedar sheet's
-          columns. Add each contact's name once you've found them in Cognism — the names stay in this browser tab only, never saved to the site.</span>
+          columns — any whose address looks like an accountant's or a registered-office service, with no accounts for two years,
+          or whose FX looks run from abroad is skipped for the next best. Add each contact's name once you've found them in Cognism — the names stay in this browser tab only, never saved to the site.</span>
         {batch?.companies.length > 0 && <button className="btn-sm export" onClick={exportSheet}>Cedar sheet (Excel){named ? ` · ${named} named` : ""}</button>}
       </div>
       {(batches || []).length > 1 && (
@@ -3130,6 +3153,7 @@ function SendOut({ rows, contacted, checks, verdicts, lists, password, sharedOf 
         {hand.note && <p className="muted" role="status">{hand.note}</p>}
       </details>
       {error && <div className="save-error" role="alert">{error}</div>}
+      {rechecked && <p className="muted" role="status">{rechecked}</p>}
       {!batches ? <p className="empty">Loading…</p>
         : !batch?.companies.length && !live ? <>
           <p className="sendout-status"><b>First pick: Wednesday {weekLabel(SENDOUT.firstWeek)}, from 6pm.</b>

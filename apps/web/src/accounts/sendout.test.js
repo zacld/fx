@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CEDAR_COLUMNS, DEFAULT_MESSAGE, SENDOUT, addWeeks, addressFlags, handWeek, matchSent, sendoutBatch, cedarRow, companyLabel, fillMessage, inBatches, sendoutLive, sendoutPick, sendoutWeek, splitAddress, teamName } from "./sendout.js";
+import { CEDAR_COLUMNS, DEFAULT_MESSAGE, SENDOUT, addWeeks, addressFlags, handWeek, matchSent, sendoutBatch, sendoutCheck, cedarRow, companyLabel, fillMessage, inBatches, sendoutLive, sendoutPick, sendoutWeek, splitAddress, teamName } from "./sendout.js";
 import { setKnownGroups } from "./format.js";
 
 describe("The send-out week: from Wednesday 18:00 UK time", () => {
@@ -85,8 +85,9 @@ describe("Names on the card", () => {
   });
 });
 
-describe("Picking the week's 15", () => {
-  const row = (n, extra = {}) => ({ company_number: n, company_name: `COMPANY ${n} LIMITED`, lead_score: 50, ...extra });
+describe("Picking the week's batch", () => {
+  const row = (n, extra = {}) => ({ company_number: n, company_name: `COMPANY ${n} LIMITED`, lead_score: 50,
+    registered_address: `${n} Mill Lane, Bradford`, postcode: "BD4 9ZZ", ...extra });   // an address of its own: picked
   const good = (...ns) => Object.fromEntries(ns.map((n, i) => [n, { verdict: "good", rating: 1, at: `2026-11-${10 + i}T10:00:00Z` }]));
   it("takes his good leads in the Top 20 order, skipping the contacted, the out and those already in a batch", () => {
     setKnownGroups({});
@@ -106,6 +107,27 @@ describe("Picking the week's 15", () => {
     // a swap: 04 stays first, 02 (swapped out) isn't picked again, so its group's other company can come in
     expect(sendoutPick(rows, marks, { keep: ["04"], batches: [{ week: "2026-11-25", companies: ["04"], skipped: ["02"] }], n: 15 })).toEqual(["04", "01"]);
     setKnownGroups({});
+  });
+  it("skips a good lead whose address, accounts or FX seat fail the check, and takes the next best (2 Dec 2026)", () => {
+    setKnownGroups({});
+    const today = Date.parse("2026-12-02T18:00:00Z");
+    const ok = { registered_address: "Unit 3, Mill Lane, Bradford", postcode: "BD4 9ZZ", accounts_filed_on: "2026-06-30" };
+    const rows = [
+      row("01", { ...ok }),
+      row("02", { ...ok, postcode: "EC1V 9ZZ" }),                                   // a registered-office service postcode
+      row("03", { ...ok, accounts_filed_on: "2022-05-01" }),                        // nothing filed for over two years
+      row("04", { ...ok, ultimate_parent: "Kumo Seiki KK", ultimate_parent_country: "Japan", board_line: "0 of 3 directors live in the UK",
+        control_clues: "abroad|cash_pool|The company is part of the group's cash pool arrangement." }),   // FX run from abroad
+      row("05", { ...ok, registered_address: "c/o Example Accountants LLP, 1 High Street, Leeds" }),
+      row("06", { ...ok }),
+    ];
+    const marks = { verdicts: good("01", "02", "03", "04", "05", "06"), checks: {}, lists: {} };
+    const shared = { "02": 73959 };
+    expect(sendoutPick(rows, marks, { n: 15, shared, today })).toEqual(["06", "01"]);
+    expect(sendoutCheck(rows[1], { shared: 73959, today }).map((x) => x.kind)).toEqual(["address"]);
+    expect(sendoutCheck(rows[2], { today }).map((x) => x.kind)).toEqual(["stale"]);
+    expect(sendoutCheck(rows[3], { today }).map((x) => x.kind)).toEqual(["abroad"]);
+    expect(sendoutCheck(rows[0], { today })).toEqual([]);
   });
   it("knows every company ever in a batch, picked or swapped out", () => {
     expect([...inBatches([{ companies: ["01", "02"], skipped: ["03"] }, { companies: ["04"] }])]).toEqual(["01", "02", "03", "04"]);
