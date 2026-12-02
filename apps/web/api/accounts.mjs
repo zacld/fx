@@ -174,11 +174,14 @@ export const SEARCH_TEXT_MAX = 200;
 export const SENDOUT_KEY = "sendout";
 export const SENDOUT_BATCHES_MAX = 52;
 export const SENDOUT_COMPANIES_MAX = 30;
+export const SENDOUT_ADD_MAX = 60;   // a hand-sent week pasted in
 const WEEK = /^\d{4}-\d{2}-\d{2}$/;
 // One save to the send-out batches: {sendout: {week, companies}} freezes the week's batch (the first save of a week
 // wins, so two devices can't pick two batches); {sendout_swap: {week, out, in}} swaps one company for the next best
-// (the one swapped out is never picked again); {sendout_sent: {week, sent}} marks the week's gifts sent, or not.
-// Returns the new batches, or an error message.
+// (the one swapped out is never picked again); {sendout_sent: {week, sent}} marks the week's gifts sent, or not;
+// {sendout_add: {week, companies}} records gifts sent by hand (Zac, 2 Dec 2026: last week's went out before the tab
+// picked any) — a new week's batch is saved as sent and by hand, an existing one gains the companies — so they're never
+// picked again. Returns the new batches, or an error message.
 export function applySendout(batches = [], body = {}, at = new Date().toISOString()) {
   const list = batches.map((b) => ({ ...b }));
   const ok = (n) => typeof n === "string" && COMPANY_NUMBER.test(n);
@@ -199,6 +202,17 @@ export function applySendout(batches = [], body = {}, at = new Date().toISOStrin
     b.companies = b.companies.flatMap((n) => (n === out ? (incoming && !b.companies.includes(incoming) ? [incoming] : []) : [n]));
     b.skipped = [...new Set([...(b.skipped || []), out])];
     return { batches: list };
+  }
+  if ("sendout_add" in body) {
+    const { week, companies } = body.sendout_add || {};
+    if (!WEEK.test(week || "") || !Array.isArray(companies) || !companies.length || companies.length > SENDOUT_ADD_MAX || !companies.every(ok)) {
+      return { error: `send {sendout_add: {week: "YYYY-MM-DD", companies: [company numbers, at most ${SENDOUT_ADD_MAX}]}}` };
+    }
+    const add = companies.map((n) => n.toUpperCase());
+    const b = list.find((x) => x.week === week);
+    if (b) { b.companies = [...new Set([...b.companies, ...add])]; return { batches: list }; }
+    return { batches: [{ week, picked_at: at, companies: [...new Set(add)], sent_at: at, by_hand: true }, ...list]
+      .sort((a, c) => c.week.localeCompare(a.week)).slice(0, SENDOUT_BATCHES_MAX) };
   }
   if ("sendout_sent" in body) {
     const { week, sent } = body.sendout_sent || {};
@@ -523,7 +537,7 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
       await blobs.setJSON(SEARCHES_KEY, { searches });
       return reply({ searches }, 200);
     }
-    if ("sendout" in body || "sendout_swap" in body || "sendout_sent" in body) {
+    if ("sendout" in body || "sendout_swap" in body || "sendout_sent" in body || "sendout_add" in body) {
       const stored = (await blobs.get(SENDOUT_KEY, { type: "json" })) || {};
       const result = applySendout(stored.batches || [], body);
       if (result.error) return reply({ error: result.error }, 400);

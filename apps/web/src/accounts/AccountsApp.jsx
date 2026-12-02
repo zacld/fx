@@ -10,7 +10,7 @@ import { TEMPLATES, fillTemplate, stepTemplate } from "./templates.js";
 import { GRID_COLUMNS, ROLES, SEQUENCE, callScript, gridCells, nextStep, plan, sequenceRank, todayQueue } from "./sequence.js";
 import { firstName } from "./email.js";
 import { columnsFor, downloadSheet } from "./xlsx.js";
-import { CEDAR_COLUMNS, DEFAULT_MESSAGE, SENDOUT, addressFlags, cedarRow, companyLabel, sendoutLive, sendoutPick, sendoutWeek, splitAddress } from "./sendout.js";
+import { CEDAR_COLUMNS, DEFAULT_MESSAGE, SENDOUT, addWeeks, addressFlags, cedarRow, companyLabel, handWeek, matchSent, sendoutLive, sendoutPick, sendoutWeek, splitAddress } from "./sendout.js";
 import { emailDraft } from "./email.js";
 import { VERDICT_REASONS, applyEmail } from "../../api/accounts.mjs";
 import { CHANNELS, RESPONSES, STATES, applyContact, followUp, sortFollowUps, touchesOf } from "./followups.js";
@@ -598,7 +598,7 @@ function Accounts({ data, password }) {
             Good leads <span className="tab-n">{goodCount}</span>
           </button>
           <button role="tab" hidden={!inTabs("sendout")} style={{ order: tabOrder(tabSection, "sendout") }} aria-selected={filters.view === "sendout"} className={`tab${filters.view === "sendout" ? " on" : ""}`}
-                  title="Every Wednesday from 6pm: 15 of your good leads for the gift send-out, with their registered office in the Cedar sheet's columns"
+                  title={`Every Wednesday from 6pm: ${SENDOUT.n} of your good leads for the gift send-out, with their registered office in the Cedar sheet's columns`}
                   onClick={() => set({ section: "", view: "sendout" })}>
             Send-out
           </button>
@@ -3065,11 +3065,29 @@ function SendOut({ rows, contacted, checks, verdicts, lists, password, sharedOf 
   const setName = (n, k, v) => setNamesState((s) => { const next = { ...s, [n]: { ...(s[n] || {}), [k]: v } }; writeStored("sessionStorage", `sendout-names-${week}`, next); return next; });
   const opts = (n) => ({ owner: settings.owner || "", email: settings.email || "", phone: settings.phone || "", gift: settings.gift || "",
     template: settings.message || DEFAULT_MESSAGE, first: names[n]?.first || "", last: names[n]?.last || "", message: names[n]?.message || "" });
-  const swap = async (out) => {
-    const keep = batch.companies.filter((n) => n !== out);
-    const withOut = batches.map((b) => (b.week === batch.week ? { ...b, skipped: [...(b.skipped || []), out] } : b));
-    const next = sendoutPick(rows, marks, { contacted, batches: withOut, keep, n: batch.companies.length });
-    await post({ sendout_swap: { week: batch.week, out, in: next.find((n) => !batch.companies.includes(n)) || null } });
+  const swapIn = (all, b, out) => {
+    const keep = b.companies.filter((n) => n !== out);
+    const withOut = all.map((x) => (x.week === b.week ? { ...x, skipped: [...(x.skipped || []), out] } : x));
+    const next = sendoutPick(rows, marks, { contacted, batches: withOut, keep, n: b.companies.length });
+    return post({ sendout_swap: { week: b.week, out, in: next.find((n) => !b.companies.includes(n)) || null } });
+  };
+  const swap = (out) => swapIn(batches, batch, out);
+  // a send-out done by hand (last week's went out before the tab picked any): pasted in, saved as that week's, sent —
+  // never picked again, and swapped out of this week's batch if it's already there and not yet sent
+  const [hand, setHand] = useState({ text: "", week: "", note: "" });
+  const handFound = useMemo(() => (hand.text.trim() && rows.length ? matchSent(hand.text, rows) : null), [hand.text, rows]);
+  const handTo = hand.week || (batches ? handWeek(batches, week) : "");
+  const saveHand = async () => {
+    const add = handFound.rows.map((r) => r.company_number);
+    let all = await post({ sendout_add: { week: handTo, companies: add } });
+    let out = 0;
+    for (const n of add) {
+      const b = all && handTo !== week && all.find((x) => x.week === week && !x.sent_at && x.companies.includes(n));
+      if (!b) continue;
+      all = (await swapIn(all, b, n)) || all;
+      out += 1;
+    }
+    setHand({ text: "", week: "", note: `${add.length} saved to the week of ${weekLabel(handTo)}${out ? ` · ${out} taken out of this week's and replaced` : ""}.` });
   };
   const exportSheet = () => downloadSheet(batch.companies.map((n) => cedarRow(byNumber.get(n) || { company_name: `Company ${n}` }, opts(n))),
     columnsFor(CEDAR_COLUMNS.map(([k]) => k), Object.fromEntries(CEDAR_COLUMNS)), `cedar-send-out-${batch.week}.xlsx`, "Send out");
@@ -3077,13 +3095,13 @@ function SendOut({ rows, contacted, checks, verdicts, lists, password, sharedOf 
   return (
     <div className="list daily sendout">
       <div className="daily-head">
-        <span className="muted">Every Wednesday from 6pm: 15 of your good leads for the gift send-out, best first, with their registered office in the Cedar sheet's
+        <span className="muted">Every Wednesday from 6pm: {SENDOUT.n} of your good leads for the gift send-out, best first, with their registered office in the Cedar sheet's
           columns. Add each contact's name once you've found them in Cognism — the names stay in this browser tab only, never saved to the site.</span>
         {batch && <button className="btn-sm export" onClick={exportSheet}>Cedar sheet (Excel){named ? ` · ${named} named` : ""}</button>}
       </div>
       {(batches || []).length > 1 && (
         <label className="sendout-week">Week of <select className="input" value={current} onChange={(e) => setShown(e.target.value === week ? "" : e.target.value)}>
-          {batches.map((b) => <option key={b.week} value={b.week}>{weekLabel(b.week)}{b.week === week ? " (this week)" : ""}{b.sent_at ? " · sent" : ""}</option>)}
+          {batches.map((b) => <option key={b.week} value={b.week}>{weekLabel(b.week)}{b.week === week ? " (this week)" : b.week === addWeeks(week, -1) ? " (last week)" : ""}{b.by_hand ? " · sent by hand" : b.sent_at ? " · sent" : ""}</option>)}
         </select></label>)}
       <details className="sendout-settings">
         <summary>Your details on the sheet{settings.owner ? `: ${settings.owner}` : " — add them once"}</summary>
@@ -3094,6 +3112,19 @@ function SendOut({ rows, contacted, checks, verdicts, lists, password, sharedOf 
             <textarea className="input" rows={7} value={settings.message || DEFAULT_MESSAGE} onChange={(e) => setSetting("message", e.target.value)} /></label>
         </div>
         <p className="muted">Kept on this device only.</p>
+      </details>
+      <details className="sendout-settings sendout-hand">
+        <summary>Add a send-out you did by hand — so those companies are never picked again</summary>
+        <label className="sendout-week">Week of <select className="input" value={handTo} onChange={(e) => setHand((h) => ({ ...h, week: e.target.value }))}>
+          {[0, -1, -2, -3, -4].map((d) => addWeeks(week, d)).map((w) => <option key={w} value={w}>{weekLabel(w)}{w === week ? " (this week)" : w === addWeeks(week, -1) ? " (last week)" : ""}</option>)}
+        </select></label>
+        <textarea className="input" rows={4} value={hand.text} placeholder="Paste the companies — names or numbers, one a line, or the rows of the Cedar sheet"
+          aria-label="Companies sent by hand" onChange={(e) => setHand((h) => ({ ...h, text: e.target.value, note: "" }))} />
+        {handFound && <p className="muted">{handFound.rows.length} found on our lists: {handFound.rows.map((r) => r.company_name).join(", ") || "none"}
+          {handFound.unmatched.length ? ` · ${handFound.unmatched.length} line${handFound.unmatched.length === 1 ? "" : "s"} not matched` : ""}</p>}
+        <button className="btn-sm" disabled={!handFound?.rows.length || !batches || !handTo} onClick={saveHand}>
+          Save {handFound?.rows.length || 0} to the week of {handTo ? weekLabel(handTo) : "…"} as sent</button>
+        {hand.note && <p className="muted" role="status">{hand.note}</p>}
       </details>
       {error && <div className="save-error" role="alert">{error}</div>}
       {!batches ? <p className="empty">Loading…</p>
@@ -3108,7 +3139,7 @@ function SendOut({ rows, contacted, checks, verdicts, lists, password, sharedOf 
               </li>))}
           </ol>
         </>
-        : !batch ? <p className="empty">{ready ? "No good leads left to send — mark more leads good on Today's list." : "Picking this week's 15…"}</p> : <>
+        : !batch ? <p className="empty">{ready ? "No good leads left to send — mark more leads good on Today's list." : `Picking this week's ${SENDOUT.n}…`}</p> : <>
           <p className="sendout-status">
             <b>{batch.companies.length} companies</b> · picked {weekLabel(String(batch.picked_at).slice(0, 10))}
             {batch.sent_at ? <> · gifts sent {weekLabel(String(batch.sent_at).slice(0, 10))}</> : null}
