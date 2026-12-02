@@ -694,6 +694,7 @@ describe("Moments in the lead score", () => {
     const verdicts = { "07654321": { verdict: "not_fit", reason: "Too small", at: `${today}T08:00:00Z`, bulk: true } };
     expect(markedToday({ checks, verdicts }, today)).toBe(1);
     expect(markActions({ checks, verdicts }).map((a) => a.n)).toEqual(["SC123456"]);
+    expect(reviewLearnings(rows, checks, verdicts).reviewed).toBe(1);   // the pasted ones don't lean the score
     const res = blockResults(rows.map((r) => ({ ...r, lead_score: 50, lead_fit: 60 })), { checks, verdicts }, "");
     expect(res.reduce((n, b) => n + b.marked, 0)).toBeLessThanOrEqual(1);   // only his own click can count
     // the comparison he asked for: his lines on / not on our lists, and our leads not on his list

@@ -496,6 +496,9 @@ export function reviewLearnings(rows = [], checks = {}, verdicts = {}, rules = L
   const groups = { source: {}, niche: {}, industry: {} };
   let reviewed = 0, goods = 0;
   for (const r of rows) {
+    // a whole list pasted at once (bulk, Zac 2 Dec 2026: the desk's open leads) doesn't lean the score: it isn't his
+    // judgement of a lead, and as "taken" it would push down the very sources and niches the desk targets
+    if (checks[r.company_number]?.bulk || verdicts[r.company_number]?.bulk) continue;
     const cls = markClass(r.company_number, { checks, verdicts, lists });
     if (!cls || cls === "neutral") continue;
     reviewed += 1;

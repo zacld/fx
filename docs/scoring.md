@@ -2,6 +2,11 @@
 
 How every lead is scored, grouped, owned and qualified (`apps/web/src/accounts/format.js`, `control.js`, `ranking.js`, `scripts/rank-leads.mjs`), and how his marks steer it. The weights are logged here to be recalibrated against what he takes.
 
+- **A pasted list doesn't lean the score** (2 Dec 2026). The open leads Zac pastes from a list (bulk marks) are left out
+  of `reviewLearnings`: they aren't his judgement of a lead, and counted as "taken" they would push down the sources and
+  niches the desk targets — the opposite of what he wants from them ("it can teach our scanner the types of companies
+  which are targeted"). It also keeps this week's scoring freeze. Using them as a profile of what the desk targets (a
+  gentle lift for untouched lookalikes) is the next step, after the freeze.
 - **Lead score** (Zac's steer, 10 Nov 2026: "recent, FX loss, nice industry, new FD, has subsidiaries — extra points";
   `leadScore` / `LEAD_POINTS` / `leadLine` / `withLeadScores` in `format.js`): points, each with its reason — strong
   filed FX proof 20 (some 8), FX loss £50k+ 20 (£250k+ 30) and +10 when those accounts were filed in the last 6 months,
