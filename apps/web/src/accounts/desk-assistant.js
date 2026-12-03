@@ -66,20 +66,23 @@ export function classifyDeskCommand(text, today = deskDay()) {
   const s = String(text || "").trim();
   if (!s || s.length > 240) return { error: "Enter a short instruction (up to 240 characters)." };
   let intent = "";
-  if (/\b(?:call|phone|ring)\s+list\b/i.test(s)) intent = "call_list";
+  if (/\b(?:email|e-mail)\s+list\b/i.test(s)) intent = "email_list";
+  else if (/\b(?:mail|post|chocolate|gift)\s+list\b/i.test(s)) intent = "post_list";
+  else if (/\b(?:call|phone|ring)\s+list\b/i.test(s)) intent = "call_list";
   else if (/\bfollow[ -]?up\b|\bchase\b|\bcheck back\b/i.test(s)) intent = "follow_up";
-  else if (/\b(?:call|ring|phone)\b/i.test(s) && /\b(?:today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\d{4}-\d\d-\d\d)\b/i.test(s)) intent = "call";
+  else if (/\b(?:call|ring|phone|dial)\b/i.test(s) && /\b(?:today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\d{4}-\d\d-\d\d|in\s+\d+\s+days?|on\s+\d+)\b/i.test(s)) intent = "call";
+  else if (/\b(?:today.s?\s+(?:work|tasks?)|on\s+(?:the\s+)?today\s+(?:list|page))\b/i.test(s)) intent = "call";
   else if (/\bremind\b/i.test(s)) intent = /\bcall\b/i.test(s) ? "call" : "follow_up";
   if (!intent) return { error: "Try: ‘add this lead to my call list’, ‘call this lead today’, or ‘follow up with this lead next Tuesday’." };
-  const due = intent === "call_list" ? "" : parseDue(s, today);
-  if (intent !== "call_list" && !due) return { error: "Which day? Try ‘tomorrow’, ‘next Tuesday’ or ‘2026-12-10’." };
+  const due = ["call_list", "email_list", "post_list"].includes(intent) ? "" : parseDue(s, today) || (/\b(?:today.s?\s+(?:work|tasks?)|on\s+(?:the\s+)?today\s+(?:list|page))\b/i.test(s) ? today : "");
+  if (!["call_list", "email_list", "post_list"].includes(intent) && !due) return { error: "Which day? Try ‘tomorrow’, ‘next Tuesday’ or ‘2026-12-10’." };
   return { intent, due };
 }
 export function proposeDeskCommand(text, rows = [], currentCompany = "", today = deskDay(), hint = null) {
   const action = hint || classifyDeskCommand(text, today);
   if (action.error) return { error: action.error };
-  if (!["call", "call_list", "follow_up"].includes(action.intent)) return { error: "I can only prepare call-list actions and dated reminders." };
-  if (action.intent !== "call_list" && !validDay(action.due)) return { error: "The reminder needs a valid date." };
+  if (!["call", "call_list", "email_list", "post_list", "follow_up"].includes(action.intent)) return { error: "I can prepare lists and dated reminders, but never contact prospects." };
+  if (!["call_list", "email_list", "post_list"].includes(action.intent) && !validDay(action.due)) return { error: "The reminder needs a valid date." };
   const found = resolveCompany(hint?.company || text, rows, currentCompany);
   if (!found.matches.length) return { error: "I couldn't identify the company. Open its page and say ‘this lead’, or use its Companies House number." };
   return { ...action, companies: found.matches, company: found.matches.length === 1 ? found.matches[0] : null, ambiguous: found.matches.length > 1 };
