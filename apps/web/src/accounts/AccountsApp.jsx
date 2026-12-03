@@ -10,7 +10,7 @@ import { TEMPLATES, fillTemplate, stepTemplate } from "./templates.js";
 import { GRID_COLUMNS, ROLES, SEQUENCE, callScript, gridCells, nextStep, plan, sequenceRank, todayQueue } from "./sequence.js";
 import { firstName } from "./email.js";
 import { columnsFor, downloadSheet } from "./xlsx.js";
-import { CEDAR_COLUMNS, DEFAULT_MESSAGE, SENDOUT, addWeeks, addressFlags, cedarRow, companyLabel, contactFor, handWeek, matchSent, sendoutBatch, sendoutCheck, sendoutLive, sentOut, sendoutPick, sendoutWeek, splitAddress } from "./sendout.js";
+import { CEDAR_COLUMNS, DEFAULT_MESSAGE, SENDOUT, addWeeks, addressFlags, cedarRow, companyLabel, contactFor, handWeek, matchSent, sendoutBatch, sendoutCheck, sendoutLive, sentOut, sendoutPick, sendoutWeek, sendTo, splitAddress } from "./sendout.js";
 import { emailDraft } from "./email.js";
 import { VERDICT_REASONS, applyEmail } from "../../api/accounts.mjs";
 import { CHANNELS, RESPONSES, STATES, applyContact, followUp, sortFollowUps, touchesOf } from "./followups.js";
@@ -125,12 +125,13 @@ function Accounts({ data, password }) {
   // The gift send-out's weeks (src/accounts/sendout.js), shared by Good leads (which leaves out every company already sent a
   // gift), Send-out and Sent out.
   const [sendoutBatches, setSendoutBatches] = useState(null);
+  const [sendoutAddresses, setSendoutAddresses] = useState({});   // {number: the send-to address he saved}
   const [sendoutError, setSendoutError] = useState("");
   useEffect(() => {
     let live = true;
     fetch(`${API}?view=sendout`, { headers: { authorization: `Bearer ${password}` }, cache: "no-store" })
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
-      .then((body) => { if (live) setSendoutBatches((body?.batches || []).map(sendoutBatch)); })
+      .then((body) => { if (live) { setSendoutBatches((body?.batches || []).map(sendoutBatch)); setSendoutAddresses(body?.addresses || {}); } })
       // a failed load leaves the history unknown (null), never empty: nothing is picked or saved without it
       .catch(() => { if (live) setSendoutError("Couldn't load the send-out history — reload the page. Nothing is picked until it loads."); });
     return () => { live = false; };
@@ -754,6 +755,7 @@ function Accounts({ data, password }) {
                                               saveNote={saveNote} setRating={setRating} onOpen={openCompany} />
        : filters.view === "sendout" ? <SendOut rows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} notes={notes} password={password}
                                               batches={sendoutBatches} setBatches={setSendoutBatches} loadError={sendoutError} sent={sent}
+                                              addresses={sendoutAddresses} setAddresses={setSendoutAddresses}
                                               sharedOf={ranked.shared_of || {}} ready={Boolean(ranked.made_at) && Boolean(signals.alerts_summary)} onOpen={openCompany} />
        : filters.view === "sent" ? <SentOut rows={allRows} batches={sendoutBatches} setBatches={setSendoutBatches} sent={sent} password={password} loadError={sendoutError} onOpen={openCompany} />
        : filters.view === "research" ? <ResearchHarder rows={allRows} contacted={contacted} checks={checks} lists={lists} onOpen={openCompany}
@@ -3046,7 +3048,7 @@ const SENDOUT_SETTINGS = "sendout-settings";
 const readStored = (kind, key, fallback) => { try { return JSON.parse(window[kind].getItem(key)) ?? fallback; } catch { return fallback; } };
 const writeStored = (kind, key, value) => { try { window[kind].setItem(key, JSON.stringify(value)); } catch { /* not kept */ } };
 const weekLabel = (week) => new Date(`${week}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-function SendOut({ rows, contacted, checks, verdicts, lists, notes = {}, password, batches, setBatches, loadError = "", sent = new Map(), sharedOf = {}, ready, onOpen }) {
+function SendOut({ rows, contacted, checks, verdicts, lists, notes = {}, password, batches, setBatches, addresses = {}, setAddresses = () => {}, loadError = "", sent = new Map(), sharedOf = {}, ready, onOpen }) {
   const [error, setError] = useState(loadError);
   const [shown, setShown] = useState("");
   const [settings, setSettingsState] = useState(() => readStored("localStorage", SENDOUT_SETTINGS, {}));
@@ -3062,17 +3064,19 @@ function SendOut({ rows, contacted, checks, verdicts, lists, notes = {}, passwor
     if (!res?.ok) { setError(got?.error || "Couldn't save — try again."); return null; }
     const next = (got.batches || []).map(sendoutBatch);
     setBatches(next);
+    if (got.addresses) setAddresses(got.addresses);
     return next;
   };
+  const saveAddress = (n, address) => post({ sendout_address: { company: n, address } });
   const marks = useMemo(() => ({ checks, verdicts, lists }), [checks, verdicts, lists]);
   const byNumber = useMemo(() => new Map(rows.map((r) => [r.company_number, r])), [rows]);
-  const preview = useMemo(() => (!live && ready && batches ? sendoutPick(rows, marks, { contacted, batches, shared: sharedOf }) : []),
-    [live, ready, batches, rows, marks, contacted, sharedOf]);
+  const preview = useMemo(() => (!live && ready && batches ? sendoutPick(rows, marks, { contacted, batches, shared: sharedOf, addresses }) : []),
+    [live, ready, batches, rows, marks, contacted, sharedOf, addresses]);
   // freeze this week's batch the first time the tab opens after Wednesday 18:00 (once every lead has loaded)
   const freezing = useRef(false);
   useEffect(() => {
     if (!live || !batches || !ready || freezing.current || batches.some((b) => b.week === week && b.companies.length)) return;
-    const companies = sendoutPick(rows, marks, { contacted, batches, shared: sharedOf });
+    const companies = sendoutPick(rows, marks, { contacted, batches, shared: sharedOf, addresses });
     if (!companies.length) return;
     freezing.current = true;
     post({ sendout: { week, companies } }).finally(() => { freezing.current = false; });
@@ -3090,11 +3094,11 @@ function SendOut({ rows, contacted, checks, verdicts, lists, notes = {}, passwor
   const auto = (n) => contactFor(byNumber.get(n) || {}, notes[n]?.text || "");
   const nameOf = (n, k) => (names[n]?.[k] !== undefined ? names[n][k] : auto(n)[k]);
   const opts = (n) => ({ owner: settings.owner || "", email: settings.email || "", phone: settings.phone || "", gift: settings.gift || "",
-    template: settings.message || DEFAULT_MESSAGE, first: nameOf(n, "first"), last: nameOf(n, "last"), message: names[n]?.message || "" });
+    template: settings.message || DEFAULT_MESSAGE, first: nameOf(n, "first"), last: nameOf(n, "last"), message: names[n]?.message || "", to: addresses[n] || null });
   const swapIn = (all, b, out) => {
     const keep = b.companies.filter((n) => n !== out);
     const withOut = all.map((x) => (x.week === b.week ? { ...x, skipped: [...(x.skipped || []), out] } : x));
-    const next = sendoutPick(rows, marks, { contacted, batches: withOut, keep, n: b.companies.length, shared: sharedOf });
+    const next = sendoutPick(rows, marks, { contacted, batches: withOut, keep, n: b.companies.length, shared: sharedOf, addresses });
     return post({ sendout_swap: { week: b.week, out, in: next.find((n) => !b.companies.includes(n)) || null } });
   };
   const swap = (out) => swapIn(batches, batch, out);
@@ -3105,7 +3109,7 @@ function SendOut({ rows, contacted, checks, verdicts, lists, notes = {}, passwor
   useEffect(() => {
     const b = (batches || []).find((x) => x.week === week);
     if (!ready || !b?.companies.length || b.sent_at || rechecking.current) return;
-    const failing = b.companies.filter((n) => sentBeforeThisWeek.has(n) || (byNumber.has(n) && sendoutCheck(byNumber.get(n), { shared: Number(sharedOf[n]) || 0 }).length));
+    const failing = b.companies.filter((n) => sentBeforeThisWeek.has(n) || (byNumber.has(n) && sendoutCheck(byNumber.get(n), { shared: Number(sharedOf[n]) || 0, to: addresses[n] || null }).length));
     if (!failing.length) return;
     rechecking.current = true;
     (async () => {
@@ -3119,7 +3123,7 @@ function SendOut({ rows, contacted, checks, verdicts, lists, notes = {}, passwor
       }
       setRechecked(done ? `${done} swapped out (already sent, or failing the address, accounts or FX check) and replaced with the next best.` : "");
     })().finally(() => { rechecking.current = false; });
-  }, [ready, batches, week, byNumber, sharedOf, sentBeforeThisWeek]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ready, batches, week, byNumber, sharedOf, sentBeforeThisWeek, addresses]);   // eslint-disable-line react-hooks/exhaustive-deps
   // a send-out done by hand (last week's went out before the tab picked any): pasted in, saved as that week's, sent —
   // never picked again, and swapped out of this week's batch if it's already there and not yet sent
   const [hand, setHand] = useState({ text: "", week: "", note: "" });
@@ -3148,7 +3152,7 @@ function SendOut({ rows, contacted, checks, verdicts, lists, notes = {}, passwor
   return (
     <div className="list daily sendout">
       <div className="daily-head">
-        <span className="muted">Every Wednesday from 6pm: {SENDOUT.n} of your good leads for the gift send-out, best first, with their registered office in the Cedar sheet's
+        <span className="muted">Every Wednesday from 6pm: {SENDOUT.n} of your good leads for the gift send-out, best first, with the address each gift goes to (the one you checked and saved, else the registered office) in the Cedar sheet's
           columns. Never a company already sent a gift (those are on Sent out); any whose address looks like an accountant's or a registered-office service, with no
           accounts for two years, or whose FX looks run from abroad is skipped for the next best. Names come from your notes on each company, else the finance contact on the
           record; change any here — what you type stays in this browser tab only.</span>
@@ -3191,7 +3195,7 @@ function SendOut({ rows, contacted, checks, verdicts, lists, notes = {}, passwor
             {preview.map((n, i) => (
               <li className="daily-row sendout-row" key={n}>
                 <span className="daily-n">{i + 1}</span>
-                <div className="daily-main"><SendOutPlace r={byNumber.get(n)} n={n} shared={Number(sharedOf[n]) || 0} onOpen={onOpen} /></div>
+                <div className="daily-main"><SendOutPlace r={byNumber.get(n)} n={n} shared={Number(sharedOf[n]) || 0} to={addresses[n]} onOpen={onOpen} /></div>
               </li>))}
           </ol>
         </>
@@ -3216,7 +3220,8 @@ function SendOut({ rows, contacted, checks, verdicts, lists, notes = {}, passwor
                 <li className="daily-row sendout-row" key={n}>
                   <span className="daily-n">{i + 1}</span>
                   <div className="daily-main">
-                    <SendOutPlace r={r} n={n} shared={Number(sharedOf[n]) || 0} onOpen={onOpen} />
+                    <SendOutPlace r={r} n={n} shared={Number(sharedOf[n]) || 0} to={addresses[n]} onOpen={onOpen}
+                      onSave={current === week && !batch.sent_at ? (a) => saveAddress(n, a) : null} />
                     <div className="sendout-names">
                       <input className="input" placeholder="First name" aria-label={`Contact's first name at ${r.company_name}`} value={nameOf(n, "first")} onChange={(e) => setName(n, "first", e.target.value)} />
                       <input className="input" placeholder="Last name" aria-label={`Contact's last name at ${r.company_name}`} value={nameOf(n, "last")} onChange={(e) => setName(n, "last", e.target.value)} />
@@ -3323,14 +3328,37 @@ function SentOut({ rows, batches, setBatches, sent, password, loadError = "", on
   );
 }
 // A send-out row's company, its number and its registered office, with why the address may not reach the team.
-function SendOutPlace({ r = {}, n, shared = 0, onOpen }) {
-  const a = splitAddress(r), flags = addressFlags(r, { shared });
+// A company's place on the send-out: the address the gift goes to — the one he saved (checked against the company's own
+// website: a floor, a unit, a trading name, a corrected postcode), else the registered office with its warnings — and,
+// on this week's unsent list, a box to change it (3 Dec 2026, Zac: the dashboard should use the checked addresses).
+const ADDRESS_INPUTS = [["company_name", "Name on the parcel"], ["address_1", "Address 1"], ["address_2", "Address 2"], ["city", "City"],
+  ["postcode", "Postcode"], ["team", "Team name in the message"], ["note", "Where it's from (e.g. their website)"]];
+function SendOutPlace({ r = {}, n, shared = 0, to = null, onOpen, onSave = null }) {
+  const a = sendTo(r, to), flags = to ? [] : addressFlags(r, { shared });
+  const reg = splitAddress(r);
+  const [draft, setDraft] = useState(null);
   const open = (e) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey) { e.preventDefault(); onOpen(n); } };
+  const start = () => setDraft({ company_name: to?.company_name || "", address_1: a.line1, address_2: a.line2, city: a.city, postcode: a.postcode,
+    team: to?.team || "", note: to?.note || "" });
+  const save = async () => { if (await onSave(draft)) setDraft(null); };
   return <>
-    <span className="good-top"><a className="co" href={companyPath(n)} onClick={open}>{companyLabel(r.company_name || `Company ${n}`)}</a>
+    <span className="good-top"><a className="co" href={companyPath(n)} onClick={open}>{to?.company_name || companyLabel(r.company_name || `Company ${n}`)}</a>
       <span className="muted sendout-num">{n}</span></span>
     <span className="daily-sub">{[a.care_of, a.line1, a.line2, a.city, a.postcode].filter(Boolean).join(", ") || "No registered office on file"}</span>
+    {a.saved
+      ? <span className="muted sendout-checked">✓ Checked address{a.note ? ` — ${a.note}` : ""}. Registered office: {[reg.line1, reg.line2, reg.city, reg.postcode].filter(Boolean).join(", ") || "none on file"}</span>
+      : <span className="muted sendout-checked">Registered office (Companies House)</span>}
     {flags.map((f) => <p className="sendout-flag" key={f.kind}>⚠ {f.text}</p>)}
+    {onSave && !draft && <button type="button" className="btn-xs" onClick={start}>{a.saved ? "Edit address" : "Change address"}</button>}
+    {onSave && draft && <div className="sendout-grid sendout-address">
+      {ADDRESS_INPUTS.map(([k, label]) => (
+        <label key={k} className={k === "note" ? "wide" : ""}>{label}<input className="input" value={draft[k]} onChange={(e) => setDraft((d) => ({ ...d, [k]: e.target.value }))} /></label>))}
+      <div className="wide">
+        <button type="button" className="btn-sm" disabled={!draft.address_1.trim() || !draft.postcode.trim()} onClick={save}>Save address</button>
+        {a.saved && <button type="button" className="btn-sm" onClick={async () => { if (await onSave(null)) setDraft(null); }}>Back to the registered office</button>}
+        <button type="button" className="btn-sm" onClick={() => setDraft(null)}>Cancel</button>
+      </div>
+    </div>}
   </>;
 }
 
@@ -4756,6 +4784,7 @@ a{color:var(--accent)}
 @media(max-width:700px){.daily-row{flex-wrap:wrap;gap:8px 10px}.daily-btns{width:100%;justify-content:flex-end;gap:7px}.dot-btn{width:38px;height:38px}}
 .sendout-week{display:inline-flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13px;color:var(--text-2)}
 .sendout-settings{margin:0 0 12px;font-size:13px}.sendout-settings summary{cursor:pointer;color:var(--text-2)}
+.sendout-checked{display:block;font-size:12px;margin:2px 0 4px}.sendout-address{padding:8px 0}.sendout-address .wide{display:flex;gap:8px;flex-wrap:wrap}
 .sendout-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 12px;margin:10px 0 4px}
 .sendout-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}.sendout-grid .wide{grid-column:1/-1}
 .sendout-grid textarea,.sendout-message textarea{width:100%;resize:vertical;font:13px/1.45 'Inter',sans-serif}

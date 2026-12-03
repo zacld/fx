@@ -433,6 +433,14 @@
   finance contact +5. A contacted one drops off and the next moves up; Excel with rank, points and why. Rule-based; the
   weights are logged here to be recalibrated against what he calls. The white Daily pages' gain / loss colours are darker
   steps of the same blue / red (6.3:1 / 5.8:1 on white).
+- **Send-out: a checked address per company, used everywhere** (3 Dec 2026, night). Zac asked that the dashboard use the
+  addresses checked against each company's own website, not only the Companies House registered office (which lacked a
+  floor or unit for several, had one postcode wrong, and named a holding company instead of the trading one). The store's
+  `sendout` key now keeps `addresses` ({number: {company_name, team, address_1, address_2, postcode, city, note, at}})
+  beside the batches; `{sendout_address: {company, address | null}}` sets or clears one, and every batch change keeps
+  them. The Send-out tab shows the saved address (with the registered office beneath it and where the address came from),
+  an "Edit address" box on this week's unsent list, and the Cedar sheet and message use it (`sendTo`, `cedarRow`'s `to`).
+  A saved address counts as checked, so its registered office's warnings no longer swap the company out.
 - **Send-out names: read his notes the way he writes them, then the register** (3 Dec 2026, late). Zac: "names on
   everything". His notes put the name first ("Firstname Surname great lead …"), mid-sentence with no role, next to a
   role in lower case ("fd is Firstname surname"), or as an email name ("fc is first.last"). `contactFromNote` now trusts

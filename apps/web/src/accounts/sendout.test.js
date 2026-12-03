@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CEDAR_COLUMNS, DEFAULT_MESSAGE, SENDOUT, addWeeks, addressFlags, contactFor, contactFromNote, handWeek, matchSent, sendoutBatch, sendoutCheck, sentOut, cedarRow, companyLabel, fillMessage, inBatches, sendoutLive, sendoutPick, sendoutWeek, splitAddress, teamName } from "./sendout.js";
+import { CEDAR_COLUMNS, DEFAULT_MESSAGE, SENDOUT, sendTo, addWeeks, addressFlags, contactFor, contactFromNote, handWeek, matchSent, sendoutBatch, sendoutCheck, sentOut, cedarRow, companyLabel, fillMessage, inBatches, sendoutLive, sendoutPick, sendoutWeek, splitAddress, teamName } from "./sendout.js";
 import { setKnownGroups } from "./format.js";
 
 describe("The send-out week: from Wednesday 18:00 UK time", () => {
@@ -246,5 +246,17 @@ describe("Sent out and the contact's name (2 Dec 2026)", () => {
     expect(contactFor({ lead_director: "Alex Rivers" })).toEqual({ first: "Alex", last: "Rivers", source: "the register: lead director" });
     expect(contactFor({ lead_director: "Alex Rivers" }, "fd is Sam Whitfield")).toEqual({ first: "Sam", last: "Whitfield", source: "your notes" });
     expect(contactFor({})).toEqual({ first: "", last: "", source: "" });
+  });
+  it("sends to the address he saved, over the registered office, and trusts it in the check", () => {
+    const r = { company_name: "ACME TRADING LIMITED", registered_address: "C/O Sam Whitfield & Co, 1 High Street, Leeds, LS1 1AA", postcode: "LS1 1AA" };
+    const to = { company_name: "ACME Ltd", team: "ACME", address_1: "2nd Floor, 5 Mill Lane", address_2: "", city: "York", postcode: "YO1 1AA", note: "their website" };
+    expect(sendoutCheck(r).some((w) => w.kind === "address")).toBe(true);
+    expect(sendoutCheck(r, { to }).some((w) => w.kind === "address")).toBe(false);
+    const row = cedarRow(r, { first: "Jo", to });
+    expect([row.company_name, row.address_1, row.city, row.postcode]).toEqual(["ACME Ltd", "2nd Floor, 5 Mill Lane", "York", "YO1 1AA"]);
+    expect(row.message).toContain("the wider ACME team");
+    expect(cedarRow(r).address_1).not.toBe("2nd Floor, 5 Mill Lane");
+    expect(sendTo(r, to).saved).toBe(true);
+    expect(sendTo(r).saved).toBe(false);
   });
 });

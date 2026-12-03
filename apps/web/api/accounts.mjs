@@ -265,6 +265,31 @@ export function applySendout(batches = [], body = {}, at = new Date().toISOStrin
   }
   return { error: "unknown send-out change" };
 }
+// Where each gift actually goes (3 Dec 2026, Zac: make the dashboard use the checked addresses): the registered office
+// is only a start — a floor, a unit, a trading name or a corrected postcode from the company's own website wins.
+// {number: {company_name?, team?, address_1, address_2?, postcode, city, note?, at}}, typed on the Send-out tab.
+// {sendout_address: {company, address | null}} sets one, or puts it back to the registered office.
+export const SENDOUT_ADDRESSES_MAX = 500;
+const ADDRESS_FIELDS = { company_name: 120, team: 60, address_1: 120, address_2: 120, postcode: 10, city: 60, note: 300 };
+export function applySendoutAddress(addresses = {}, body = {}, at = new Date().toISOString()) {
+  const { company, address } = body.sendout_address || {};
+  if (typeof company !== "string" || !COMPANY_NUMBER.test(company)) return { error: "send {sendout_address: {company: company number, address: {...} | null}}" };
+  const next = { ...addresses };
+  const n = company.toUpperCase();
+  if (address === null) { delete next[n]; return { addresses: next }; }
+  if (!address || typeof address !== "object") return { error: "an address is {address_1, address_2, postcode, city, company_name, team, note}" };
+  const clean = {};
+  for (const [k, max] of Object.entries(ADDRESS_FIELDS)) {
+    const v = address[k];
+    if (v === undefined || v === null || v === "") continue;
+    if (typeof v !== "string" || v.length > max) return { error: `${k} is text of at most ${max} characters` };
+    clean[k] = v.trim();
+  }
+  if (!clean.address_1 || !clean.postcode) return { error: "an address needs at least its first line and postcode" };
+  if (!(n in next) && Object.keys(next).length >= SENDOUT_ADDRESSES_MAX) return { error: `at most ${SENDOUT_ADDRESSES_MAX} saved addresses` };
+  next[n] = { ...clean, at };
+  return { addresses: next };
+}
 export const JOBS_KEY = "jobs";   // {made_at, counts, queries, employers, lookups}: the job-advert finder (tools/ch_alerts.py --signals, sourcer/jobs.py)
 export const EMERGING_KEY = "emerging/companies";   // {made_at, niches, rows}: every sized company in an emerging niche (niche_hits)
 export const LOOKALIKES_KEY = "lookalikes";
@@ -579,12 +604,20 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
       await blobs.setJSON(SEARCHES_KEY, { searches });
       return reply({ searches }, 200);
     }
+    if ("sendout_address" in body) {
+      const stored = (await blobs.get(SENDOUT_KEY, { type: "json" })) || {};
+      const result = applySendoutAddress(stored.addresses || {}, body);
+      if (result.error) return reply({ error: result.error }, 400);
+      await blobs.setJSON(SENDOUT_KEY, { ...stored, batches: stored.batches || [], addresses: result.addresses });
+      return reply({ batches: stored.batches || [], addresses: result.addresses }, 200);
+    }
     if ("sendout" in body || "sendout_swap" in body || "sendout_sent" in body || "sendout_add" in body || "sendout_unhand" in body || "sendout_hand_exactly" in body) {
       const stored = (await blobs.get(SENDOUT_KEY, { type: "json" })) || {};
       const result = applySendout(stored.batches || [], body);
       if (result.error) return reply({ error: result.error }, 400);
-      await blobs.setJSON(SENDOUT_KEY, { batches: result.batches });
-      return reply({ batches: result.batches }, 200);
+      // the saved addresses ride along untouched
+      await blobs.setJSON(SENDOUT_KEY, { ...stored, batches: result.batches });
+      return reply({ batches: result.batches, addresses: stored.addresses || {} }, 200);
     }
     if ("email" in body) {
       const e = body.email;
@@ -716,7 +749,8 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
                    lookalikes: alike || { items: [] } }, 200);
   }
   if (params.get("view") === "sendout") {
-    return reply({ batches: ((await blobs.get(SENDOUT_KEY, { type: "json" })) || {}).batches || [] }, 200);
+    const stored = (await blobs.get(SENDOUT_KEY, { type: "json" })) || {};
+    return reply({ batches: stored.batches || [], addresses: stored.addresses || {} }, 200);
   }
   if (params.get("view") === "losses") {
     return reply((await blobs.get(LOSSES_KEY, { type: "json" })) || { rows: [] }, 200);

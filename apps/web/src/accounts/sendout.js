@@ -79,8 +79,9 @@ export const sendoutBatch = (b = {}) => (b.by_hand
 // the right addresses; if they haven't, it will get new ones"): an address that's probably not where the team works
 // (care of, a PO box, none, or a postcode shared by `sharedMin`+ companies — that week 6 of 30 sat at postcodes shared by
 // 120 to 74,000), no accounts filed for two years, or FX decided abroad (below). Empty when it can go.
-export function sendoutCheck(r = {}, { shared = 0, today = Date.now(), rules = SENDOUT } = {}) {
-  const why = addressFlags(r, { shared, rules }).map((f) => ({ kind: "address", text: f.text }));
+export function sendoutCheck(r = {}, { shared = 0, today = Date.now(), rules = SENDOUT, to = null } = {}) {
+  // a send-to address he saved (checked against the company's own site) replaces the registered office's check
+  const why = to ? [] : addressFlags(r, { shared, rules }).map((f) => ({ kind: "address", text: f.text }));
   const filed = Date.parse(r.accounts_filed_on || "");
   if (Number.isFinite(filed) && today - filed > rules.staleDays * 864e5) {
     why.push({ kind: "stale", text: `Last accounts filed ${String(r.accounts_filed_on).slice(0, 10)} — over two years ago` });
@@ -241,7 +242,7 @@ export function inBatches(batches = []) {
 // The week's companies: his good leads in the Top 20 order (stars, score, owner, size, why now), not contacted, not
 // out, not in an earlier batch (or swapped out of this one), not already sent a gift from the Mail list, one per group,
 // and passing `sendoutCheck` (its address, recent accounts, FX decided here) — the next best comes in instead.
-export function sendoutPick(rows = [], marks = {}, { contacted = {}, batches = [], keep = [], n = SENDOUT.n, shared = {}, today = Date.now() } = {}) {
+export function sendoutPick(rows = [], marks = {}, { contacted = {}, batches = [], keep = [], n = SENDOUT.n, shared = {}, today = Date.now(), addresses = {} } = {}) {
   const used = inBatches(batches);
   const gifted = (num) => marks.lists?.[num]?.list === "post" && marks.lists[num]?.seq?.gift;
   const ranked = topGoodLeads(goodLeadsList(rows, marks), { contacted }, { ...TOP_GOOD, n: Infinity });
@@ -252,7 +253,7 @@ export function sendoutPick(rows = [], marks = {}, { contacted = {}, batches = [
     if (picked.length >= n) break;
     const num = x.r.company_number;
     if (picked.includes(num) || used.has(num) || gifted(num) || isOut(x.r)) continue;
-    if (sendoutCheck(x.r, { shared: Number(shared[num]) || 0, today }).length) continue;
+    if (sendoutCheck(x.r, { shared: Number(shared[num]) || 0, today, to: addresses[num] || null }).length) continue;
     const g = groupKey(x.r);
     if (groups.has(g)) continue;
     groups.add(g);
@@ -341,11 +342,17 @@ export const CEDAR_COLUMNS = [
   ["first_name", "First Name"], ["last_name", "Last Name"], ["company_name", "Company Name"], ["address_1", "Address 1"],
   ["address_2", "Address 2"], ["postcode", "Postcode"], ["city", "City"], ["gift", "Gift"], ["message", "Message to be included"],
 ];
-export function cedarRow(r, { owner = "", email = "", phone = "", gift = "", template = DEFAULT_MESSAGE, first = "", last = "", message = "" } = {}) {
+// The address a gift goes to: the one he saved for the company (`to`, from the Send-out tab), else its registered office.
+export function sendTo(r = {}, to = null) {
+  if (to?.address_1) return { line1: to.address_1, line2: to.address_2 || "", city: to.city || "", postcode: to.postcode || "", saved: true, note: to.note || "" };
   const a = splitAddress(r);
+  return { line1: a.line1, line2: a.line2, city: a.city, postcode: a.postcode, care_of: a.care_of, saved: false, note: "" };
+}
+export function cedarRow(r, { owner = "", email = "", phone = "", gift = "", template = DEFAULT_MESSAGE, first = "", last = "", message = "", to = null } = {}) {
+  const a = sendTo(r, to);
   return {
     owner, owner_email: email, owner_phone: phone, first_name: first.trim(), last_name: last.trim(),
-    company_name: companyLabel(r.company_name), address_1: a.line1, address_2: a.line2, postcode: a.postcode, city: a.city, gift,
-    message: message || fillMessage(template, { first, team: teamName(r.company_name), owner }),
+    company_name: to?.company_name || companyLabel(r.company_name), address_1: a.line1, address_2: a.line2, postcode: a.postcode, city: a.city, gift,
+    message: message || fillMessage(template, { first, team: to?.team || teamName(r.company_name), owner }),
   };
 }
