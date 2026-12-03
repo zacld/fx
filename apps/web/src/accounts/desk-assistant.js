@@ -51,7 +51,7 @@ export function resolveCompany(text, rows = [], currentCompany = "") {
   const ids = companyIds(text);
   if (ids.length) return { matches: unique.filter((r) => ids.includes(r.company_number.toUpperCase())), explicit: true };
   const normal = clean(text);
-  const named = unique.filter((r) => { const name = clean(r.company_name); return name.length >= 4 && normal.includes(name); });
+  const named = unique.filter((r) => { const name = clean(r.company_name); return name.length >= 3 && normal.includes(name); });
   // Prefer exact full-name matches over partial searches, which may be ambiguous.
   if (named.length) return { matches: named, explicit: true };
   const mentionsCurrent = /\b(?:this|current|selected|that)\s+(?:lead|company|account)\b|\bthis one\b/i.test(text);
