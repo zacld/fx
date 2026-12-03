@@ -108,7 +108,7 @@ export function findDeskLeads(question, ctx = {}) {
   const count = matches.length, limit = number(q, 7);
   return {
     kind: "results", title: filters.length ? "Matching leads" : "Top leads to review",
-    text: `${count.toLocaleString("en-GB")} companies in the loaded dashboard match ${filters.length ? filters.map(([s]) => s).join(" + ") : "your available prospects"}. Displaying ${Math.min(limit, count)} by existing lead score. The dashboard doesn't verify whether a lead is new to the bank's CRM.`,
+    text: `${count.toLocaleString("en-GB")} matching companies in the loaded dashboard (including the filtered set) — ${filters.length ? filters.map(([s]) => s).join(" + ") : "your available prospects"}. Displaying ${Math.min(limit, count)} by existing lead score. The dashboard doesn't verify whether a lead is new to the bank's CRM.`,
     items: matches.slice(0, limit).map((r) => ({ ...tidy(r), status: markLabel(r.company_number, marks) })),
   };
 }
@@ -138,7 +138,7 @@ export function answerDeskQuestion(question, ctx = {}) {
       items,
     };
   }
-  if (/\b(?:how\s+(?:am\s+i|are\s+my\s+leads)|(?:my|the)\s+(?:new\s+lead\s+rate|success\s+rate|review\s+stats)|(?:what|how)\s+many\s+(?:new\s+)?(?:leads\s+)?(?:have\s+i\s+)?(?:marked|reviewed))\b/.test(q)) {
+  if (/\b(?:how\s+(?:am\s+i|are\s+my\s+leads)|(?:my|the)\s+(?:new[ -]?lead\s+(?:review\s+)?rate|success\s+rate|review\s+(?:stats|results|rate))|new[ -]?lead\s+(?:review\s+)?rate|(?:what|how)\s+many\s+(?:new\s+)?(?:leads\s+)?(?:have\s+i\s+)?(?:marked|reviewed))\b/.test(q)) {
     const result = reviewLearnings(rows, ctx.checks || {}, ctx.verdicts || {}, undefined, ctx.lists || {});
     return { kind: "stats", title: "Your lead review results",
       text: `${result.reviewed} leads judged individually; ${result.usual}% marked as new prospects by your own marks. This excludes bulk imports and skips; it measures review outcomes, not meeting conversion.`,
