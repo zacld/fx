@@ -120,7 +120,7 @@ const NAME_WORD = "[A-Za-z][A-Za-z'’-]+";
 const BEFORE_ROLE = new RegExp(`(?:^|[^A-Za-z'’-])(${NAME_WORD})\\s+(${NAME_WORD})\\s*[,(:–-]?\\s*(?:(?:is|the|our|their|as|a)\\s+)*(?:${ROLE})\\b`, "gi");
 // the role in any case, the name after it capitalised (a role first, then "Alex Rivers", not "keen to")
 const anyCase = (p) => p.replace(/[a-z]/g, (c) => `[${c}${c.toUpperCase()}]`);
-const AFTER_ROLE = new RegExp(`\\b(?:${anyCase(ROLE)})\\b\\s*[,:–-]?\\s*(?:(?:is|was)\\s+)?([A-Z][A-Za-z'’-]+)\\s+([A-Z][A-Za-z'’-]+)`, "g");
+const AFTER_ROLE = new RegExp(`\\b(?:${anyCase(ROLE)})\\b\\s*[,:–-]?\\s*(?:(?:is|was)\\s+)?([A-Z][A-Za-z'’-]+)\\s+([A-Za-z][A-Za-z'’-]+)`, "g");
 const NOT_NAMES = new Set(("a an the and or but to of in on at for with from by as is was are be been it its it's this that these those "
   + "call called calling ring rang email emailed spoke speak speaking ask asked send sent give gave get got go going went meet meeting met "
   + "good great best lead leads note notes defo worth today tomorrow yesterday week weeks month new old next last first second third "
@@ -129,22 +129,49 @@ const NOT_NAMES = new Set(("a an the and or but to of in on at for with from by 
   + "director directors owner owners founder ceo cfo fd md vp head manager controller chairman treasurer team their his her our my "
   + "who whom which what where when why how not no yes also just only still now then here there back again check checked "
   + "owned run runs based abroad parent new-fd current former ex interim acting deputy assistant senior junior chief vice president "
-  + "monday tuesday wednesday thursday friday morning afternoon evening mr mrs ms dr").split(/\s+/));
-const nameOk = (w) => w.length >= 2 && !NOT_NAMES.has(w.toLowerCase()) && !/\d/.test(w);
+  + "monday tuesday wednesday thursday friday morning afternoon evening mr mrs ms dr "
+  + "before after contacted contact keen spoke emailed rang replied reply follow followed up chase chased lost won "
+  // firms a note names that aren't the contact (auditors, banks)
+  + "thornton deloitte kpmg pwc bdo rsm mazars forvis barclays hsbc natwest lloyds santander").split(/\s+/));
+// words that are also surnames count as names when written with a capital ("Sam Banks md", not "banks with HSBC")
+const SURNAMES_TOO = new Set(["bank", "banks", "chase", "lord", "young", "king", "long"]);
+const nameOk = (w) => w.length >= 2 && !/\d/.test(w)
+  && (!NOT_NAMES.has(w.toLowerCase()) || (SURNAMES_TOO.has(w.toLowerCase()) && /^[A-Z]/.test(w)));
 // A first name read from his own note has to be a known first name (3 Dec 2026: a note's "Barclay if …" and "contacted
 // before …" came out as names): blank beats a wrong name on a gift. Names on the record (the register, the accounts)
 // are read without it.
-const FIRST_NAMES = new Set(("aaron abby abdul abigail adam adrian aidan aiden alan alastair albert alec alex alexa alexander alexandra alexis alfie ali alice alicia alison alistair allan amanda amber amelia amir amit amy ana andre andrea andreas andrew andy angela angus anil anita ann anna anne annette anthony antonio april archie arjun arthur ash ashley ashok aisha barbara barry beatrice becky ben benjamin bernard beth bethany bill billy blake bob bradley brandon brendan brian bridget bruce bryan caitlin callum calum cameron carl carla carlos carmen carol caroline carolyn carrie catherine cathy charles charlie charlotte chloe chris christian christina christine christopher claire clare clive colin connor conor craig dale damian damien dan dana daniel danielle danny darren dave david dawn dean debbie deborah declan denise dennis derek diana diane dominic don donna doug douglas duncan dylan ed eddie edward eileen elaine eleanor elena eliza elizabeth ella ellie emily emma eric erin ethan eva eve evelyn faisal fatima felix fiona frances francesca francis frank fraser freddie frederick gail gareth garry gary gavin gemma geoff geoffrey george georgia georgina gerald gerard gill gillian giles glen glenn gordon graeme graham grant greg gregory hamish hannah harriet harrison harry hassan hayley heather helen henry holly howard hugh hugo iain ian imogen imran isaac isabel isabella isabelle jack jackie jacob jade jake james jamie jan jane janet janice jasmine jason jay jayne jean jeff jeffrey jemma jenna jennifer jenny jeremy jess jessica jill jim jimmy jo joan joanna joanne jodie joe joel john johnny jon jonathan jordan jose joseph josh joshua joy joyce judith judy jules julia julian julie justin karen karl kate katherine kathleen kathryn kathy katie katy kay keith kelly ken kenneth kenny kerry kevin kieran kim kirsty kristian kyle lars laura lauren lawrence leah lee leigh leo leon lesley leslie lewis liam lily linda lindsay lisa liz lloyd logan lorna lorraine louis louisa louise lucas lucy luke lynn lynne maddie madeleine maggie malcolm mandy manoj marc marcus margaret maria marian marie mark martin martyn mary matt matthew maureen max megan melanie melissa mia michael michaela michelle mick mike miles millie mohamed mohammed molly monica morgan muhammad nadia naomi natalie natasha nathan neil nicholas nick nicky nicola nicole nigel niall nina noah noel norman oliver olivia omar oscar owen paddy pamela patricia patrick paul paula pauline penny pete peter phil philip phillip phoebe pippa polly priya rachael rachel rahul raj rajesh ralph ray raymond rebecca reece rhys richard rick rob robbie robert robin rod roger rohan ron ronan ronald rory rosa rose rosie ross roy ruby rupert russell ruth ryan sadie sally sam samantha samuel sandra sanjay sara sarah scott sean sebastian seb shane sharon shaun sheila shirley simon sion sonia sophia sophie stacey stanley steph stephanie stephen steve steven stewart stuart sue susan suzanne sylvia tara ted terence teresa terry thomas tim timothy toby tom tommy tony tracey tracy trevor tristan tyler valerie vanessa vicky victor victoria vikram vince vincent vivien warren wayne wendy will william yasmin yvonne zac zach zachary zoe").split(" "));
+const FIRST_NAMES = new Set(("aaron abby abdul abigail adam adrian aidan aiden alan alastair albert alec alex alexa alexander alexandra alexis alfie ali alice alicia alison alistair allan amanda amber amelia amir amit amy ana andre andrea andreas andrew andy angela angus anil anita ann anna anne annette anthony antonio april archie arjun arthur ash ashley ashok aisha barbara barry beatrice becky ben benjamin bernard beth bethany bill billy blake bob bradley brandon brendan brian bridget bruce bryan caitlin callum calum cameron carl carla carlos carmen carol caroline carolyn carrie catherine cathy charles charlie charlotte chloe chris christian christina christine christopher claire clare clive colin connor conor craig dale damian damien dan dana daniel danielle danny darren dave david dawn dean debbie deborah declan denise dennis derek diana diane dominic don donna doug douglas duncan dylan ed eddie edward eileen elaine eleanor elena eliza elizabeth ella ellie emily emma eric erin ethan eva eve evelyn faisal fatima felix fiona frances francesca francis frank fraser freddie frederick gail gareth garry gary gavin gemma geoff geoffrey george georgia georgina gerald gerard gill gillian giles glen glenn gordon graeme graham grant greg gregory hamish hannah harriet harrison harry hassan hayley heather helen henry holly howard hugh hugo iain ian imogen imran isaac isabel isabella isabelle jack jackie jacob jade jake james jamie jan jane janet janice jasmine jason jay jayne jean jeff jeffrey jemma jenna jennifer jenny jeremy jess jessica jill jim jimmy jo joan joanna joanne jodie joe joel john johnny jon jonathan jordan jose joseph josh joshua joy joyce judith judy jules julia julian julie justin karen karl kate katherine kathleen kathryn kathy katie katy kay keith kelly ken kenneth kenny kerry kevin kieran kim kirsty kristian kyle lars laura lauren lawrence leah lee leigh leo leon lesley leslie lewis liam lily linda lindsay lisa liz lloyd logan lorna lorraine louis louisa louise lucas lucy luke lynn lynne maddie madeleine maggie malcolm mandy manoj marc marcus margaret maria marian marie mark martin martyn mary matt matthew maureen max megan melanie melissa mia michael michaela michelle mick mike miles millie mohamed mohammed molly monica morgan muhammad nadia naomi natalie natasha nathan neil nicholas nick nicky nicola nicole nigel niall nina noah noel norman oliver olivia omar oscar owen paddy pamela patricia patrick paul paula pauline penny pete peter phil philip phillip phoebe pippa polly priya rachael rachel rahul raj rajesh ralph ray raymond rebecca reece rhys richard rick rob robbie robert robin rod roger rohan ron ronan ronald rory rosa rose rosie ross roy ruby rupert russell ruth ryan annelie anneliese daria hakan johan pieter hendrik hans jurgen stefan marco luca giulia sofia ingrid astrid erik sven kenji hiroshi takeshi yuki sadie sally sam samantha samuel sandra sanjay sara sarah scott sean sebastian seb shane sharon shaun sheila shirley simon sion sonia sophia sophie stacey stanley steph stephanie stephen steve steven stewart stuart sue susan suzanne sylvia tara ted terence teresa terry thomas tim timothy toby tom tommy tony tracey tracy trevor tristan tyler valerie vanessa vicky victor victoria vikram vince vincent vivien warren wayne wendy will william yasmin yvonne zac zach zachary zoe").split(" "));
 const firstOk = (w) => FIRST_NAMES.has(String(w).toLowerCase()) && nameOk(w);
 const cap = (w) => w.split(/([-'’])/).map((p) => (/^[a-z]/i.test(p) ? p[0].toUpperCase() + p.slice(1).toLowerCase() : p)).join("");
+// How he writes them (3 Dec 2026): the name first ("Sam Whitfield great lead, is fd"), next to the role ("Jo Bloggs md",
+// "fd is Alex rivers"), or as an email name ("fc is sam.whitfield"). Made-up names here: the repo is public.
+const capd = (w) => /^[A-Z]/.test(w);
+const START_NAME = /^\s*([A-Za-z][A-Za-z'’-]+)\s+([A-Za-z][A-Za-z'’-]+)\b/;
+const EMAIL_NAME = new RegExp(`\\b(?:${anyCase(ROLE)})\\b\\s*(?:is\\s+|:\\s*|-\\s*)?([a-z]{2,})[._]([a-z]{2,})\\b`, "i");
+const MID_NAME = /\b([A-Z][a-z'’-]+)\s+((?:(?:Du|De|Da|Di|Van|Von|Le|La|Mac|Mc|O')\s+)?[A-Z][a-z'’-]+)\b(\s+(?:Limited|Ltd|Group|Holdings|Plc|LLP|&))?/g;
 export function contactFromNote(text = "", { known = true } = {}) {
   const t = String(text || "").replace(/\s+/g, " ");
-  const first = known ? firstOk : nameOk;
+  // a name is trusted when both words are written with capitals, or the first is a known first name
+  // (an "-ed"/"-ing" word isn't a first name unless it's a known one: "Contacted Before")
+  const ok = (a, b) => nameOk(a) && nameOk(b) && (!known || firstOk(a) || (capd(a) && capd(b) && !/(?:ed|ing)$/i.test(a)));
+  const start = START_NAME.exec(t);
+  if (known && start && capd(start[1]) && capd(start[2]) && ok(start[1], start[2])) return { first: cap(start[1]), last: cap(start[2]) };
   for (const rx of [BEFORE_ROLE, AFTER_ROLE]) {
     rx.lastIndex = 0;
     for (let m = rx.exec(t); m; m = rx.exec(t)) {
-      if (first(m[1]) && nameOk(m[2])) return { first: cap(m[1]), last: cap(m[2]) };
+      if (ok(m[1], m[2])) return { first: cap(m[1]), last: cap(m[2]) };
       rx.lastIndex = m.index + 1;
+    }
+  }
+  const mail = EMAIL_NAME.exec(t);
+  if (mail && ok(mail[1], mail[2]) && firstOk(mail[1])) return { first: cap(mail[1]), last: cap(mail[2]) };
+  // a name in the middle with no role ("worth a touch Sam Du Whitfield"): a known first name, a capitalised surname
+  // (with its "Du", "Van" …), and not the start of a company's name
+  if (known) {
+    MID_NAME.lastIndex = 0;
+    for (let m = MID_NAME.exec(t); m; m = MID_NAME.exec(t)) {
+      const last = m[2].split(" ").pop();
+      if (firstOk(m[1]) && nameOk(last) && !m[3]) return { first: cap(m[1]), last: m[2] };
     }
   }
   return { first: "", last: "" };
@@ -181,7 +208,27 @@ export function contactFor(r = {}, note = "") {
   if (fromNote.first) return { ...fromNote, source: "your notes" };
   const fd = fdOnRecord(r);
   if (fd) return { ...fd, source: "the FD on its record" };
+  const reg = officerOnRecord(r);
+  if (reg) return reg;
   return { first: "", last: "", source: "" };
+}
+
+// No FD anywhere (3 Dec 2026, Zac: "names on everything"): the register's people, the finance-shaped one first — the
+// company secretary who's also a director (most often the finance lead), the secretary, the director who signed the
+// accounts, then the lead director. Each says which it is, so he knows it's the register's best guess, not an FD.
+const OFFICER_ORDER = [
+  [/company secretary and director/i, "the register: company secretary and director"],
+  [/company secretary/i, "the register: company secretary"],
+  [/signed the accounts/i, "the register: signed the accounts"],
+];
+export function officerOnRecord(r = {}) {
+  const clues = String(r.finance_contact_clues || "").split(" | ").map((c) => c.split(" — ")).filter((c) => c[0] && c[1]);
+  for (const [rx, source] of OFFICER_ORDER) {
+    const hit = clues.find((c) => rx.test(c[1]));
+    if (hit) { const { first, last } = splitName(hit[0]); if (first && last) return { first, last, source }; }
+  }
+  if (r.lead_director) { const { first, last } = splitName(r.lead_director); if (first && last) return { first, last, source: "the register: lead director" }; }
+  return null;
 }
 
 // Every company that's been in a batch (picked, or swapped out by Zac): never picked again.
