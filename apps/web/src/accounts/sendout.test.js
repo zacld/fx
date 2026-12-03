@@ -203,9 +203,11 @@ describe("Sent out and the contact's name (2 Dec 2026)", () => {
     expect(contactFromNote("good lead defo worth a send out Sam Whitfield vice president could be in charge")).toEqual({ first: "Sam", last: "Whitfield" });
     expect(contactFromNote("jo bloggs head of finance +44 7000 000000")).toEqual({ first: "Jo", last: "Bloggs" });
     expect(contactFromNote("spoke to the FD, Priya Shah - keen")).toEqual({ first: "Priya", last: "Shah" });
-    expect(contactFromNote("Hanna Lowe (CFO) wants a call back")).toEqual({ first: "Hanna", last: "Lowe" });
+    expect(contactFromNote("Hannah Lowe (CFO) wants a call back")).toEqual({ first: "Hannah", last: "Lowe" });
+    expect(contactFromNote("Xanthe Lowe (CFO) wants a call back")).toEqual({ first: "", last: "" });   // not a known first name: blank, not a guess
     for (const t of ["give gail the fc a call", "call to clarify if fx is done in the uk", "Owned by ACME Group Limited, director lives in Spain",
-      "spoke to md about fx, Keen To Talk", ""]) expect(contactFromNote(t)).toEqual({ first: "", last: "" });
+      "spoke to md about fx, Keen To Talk", "", "Barclay if FD changes we call", "Contacted Before by the MD, no FX",
+      "Grant Thornton are the auditors, FD unknown"]) expect(contactFromNote(t)).toEqual({ first: "", last: "" });
   });
   it("takes the note's name first, else a finance contact on the record (not a guess)", () => {
     const r = { finance_contact: "Alex Rivers", finance_contact_confidence: "Likely" };

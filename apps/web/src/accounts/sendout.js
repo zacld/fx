@@ -131,13 +131,19 @@ const NOT_NAMES = new Set(("a an the and or but to of in on at for with from by 
   + "owned run runs based abroad parent new-fd current former ex interim acting deputy assistant senior junior chief vice president "
   + "monday tuesday wednesday thursday friday morning afternoon evening mr mrs ms dr").split(/\s+/));
 const nameOk = (w) => w.length >= 2 && !NOT_NAMES.has(w.toLowerCase()) && !/\d/.test(w);
+// A first name read from his own note has to be a known first name (3 Dec 2026: a note's "Barclay if …" and "contacted
+// before …" came out as names): blank beats a wrong name on a gift. Names on the record (the register, the accounts)
+// are read without it.
+const FIRST_NAMES = new Set(("aaron abby abdul abigail adam adrian aidan aiden alan alastair albert alec alex alexa alexander alexandra alexis alfie ali alice alicia alison alistair allan amanda amber amelia amir amit amy ana andre andrea andreas andrew andy angela angus anil anita ann anna anne annette anthony antonio april archie arjun arthur ash ashley ashok aisha barbara barry beatrice becky ben benjamin bernard beth bethany bill billy blake bob bradley brandon brendan brian bridget bruce bryan caitlin callum calum cameron carl carla carlos carmen carol caroline carolyn carrie catherine cathy charles charlie charlotte chloe chris christian christina christine christopher claire clare clive colin connor conor craig dale damian damien dan dana daniel danielle danny darren dave david dawn dean debbie deborah declan denise dennis derek diana diane dominic don donna doug douglas duncan dylan ed eddie edward eileen elaine eleanor elena eliza elizabeth ella ellie emily emma eric erin ethan eva eve evelyn faisal fatima felix fiona frances francesca francis frank fraser freddie frederick gail gareth garry gary gavin gemma geoff geoffrey george georgia georgina gerald gerard gill gillian giles glen glenn gordon graeme graham grant greg gregory hamish hannah harriet harrison harry hassan hayley heather helen henry holly howard hugh hugo iain ian imogen imran isaac isabel isabella isabelle jack jackie jacob jade jake james jamie jan jane janet janice jasmine jason jay jayne jean jeff jeffrey jemma jenna jennifer jenny jeremy jess jessica jill jim jimmy jo joan joanna joanne jodie joe joel john johnny jon jonathan jordan jose joseph josh joshua joy joyce judith judy jules julia julian julie justin karen karl kate katherine kathleen kathryn kathy katie katy kay keith kelly ken kenneth kenny kerry kevin kieran kim kirsty kristian kyle lars laura lauren lawrence leah lee leigh leo leon lesley leslie lewis liam lily linda lindsay lisa liz lloyd logan lorna lorraine louis louisa louise lucas lucy luke lynn lynne maddie madeleine maggie malcolm mandy manoj marc marcus margaret maria marian marie mark martin martyn mary matt matthew maureen max megan melanie melissa mia michael michaela michelle mick mike miles millie mohamed mohammed molly monica morgan muhammad nadia naomi natalie natasha nathan neil nicholas nick nicky nicola nicole nigel niall nina noah noel norman oliver olivia omar oscar owen paddy pamela patricia patrick paul paula pauline penny pete peter phil philip phillip phoebe pippa polly priya rachael rachel rahul raj rajesh ralph ray raymond rebecca reece rhys richard rick rob robbie robert robin rod roger rohan ron ronan ronald rory rosa rose rosie ross roy ruby rupert russell ruth ryan sadie sally sam samantha samuel sandra sanjay sara sarah scott sean sebastian seb shane sharon shaun sheila shirley simon sion sonia sophia sophie stacey stanley steph stephanie stephen steve steven stewart stuart sue susan suzanne sylvia tara ted terence teresa terry thomas tim timothy toby tom tommy tony tracey tracy trevor tristan tyler valerie vanessa vicky victor victoria vikram vince vincent vivien warren wayne wendy will william yasmin yvonne zac zach zachary zoe").split(" "));
+const firstOk = (w) => FIRST_NAMES.has(String(w).toLowerCase()) && nameOk(w);
 const cap = (w) => w.split(/([-'’])/).map((p) => (/^[a-z]/i.test(p) ? p[0].toUpperCase() + p.slice(1).toLowerCase() : p)).join("");
-export function contactFromNote(text = "") {
+export function contactFromNote(text = "", { known = true } = {}) {
   const t = String(text || "").replace(/\s+/g, " ");
+  const first = known ? firstOk : nameOk;
   for (const rx of [BEFORE_ROLE, AFTER_ROLE]) {
     rx.lastIndex = 0;
     for (let m = rx.exec(t); m; m = rx.exec(t)) {
-      if (nameOk(m[1]) && nameOk(m[2])) return { first: cap(m[1]), last: cap(m[2]) };
+      if (first(m[1]) && nameOk(m[2])) return { first: cap(m[1]), last: cap(m[2]) };
       rx.lastIndex = m.index + 1;
     }
   }
@@ -163,7 +169,7 @@ function fdOnRecord(r = {}) {
   // the accounts: "Finance director appointed <when>", the name in the sentence it was read from
   if (r.new_fd_in_accounts && r.new_fd_in_accounts_evidence) {
     const t = String(r.new_fd_in_accounts_evidence);
-    const byRole = contactFromNote(t);
+    const byRole = contactFromNote(t, { known: false });
     if (byRole.first) return byRole;
     const m = APPOINTED.exec(t);
     if (m && nameOk(m[1]) && nameOk(m[2])) return { first: cap(m[1]), last: cap(m[2]) };
