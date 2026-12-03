@@ -37,9 +37,14 @@ export function applyDeskTask(tasks = [], body = {}, at = new Date().toISOString
   if (previous.some((t) => t.company_number === company_number && t.kind === task.kind && t.due === task.due && !t.done_at)) {
     return { tasks: previous, duplicate: true };
   }
-  if (previous.length >= DESK_TASKS_MAX) return { error: `at most ${DESK_TASKS_MAX} tasks; finish or remove some first` };
+  // Completed tasks are history, not an ever-growing quota. Keep all active tasks and
+  // only as many recently completed records as fit below the store cap.
+  const active = previous.filter((t) => !t.done_at);
+  if (active.length >= DESK_TASKS_MAX) return { error: `at most ${DESK_TASKS_MAX} active tasks; finish some first` };
+  const completed = previous.filter((t) => t.done_at).sort((a, b) => String(b.done_at).localeCompare(String(a.done_at)));
+  const keep = [...active, ...completed.slice(0, Math.max(0, DESK_TASKS_MAX - active.length - 1))];
   const id = "t" + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
-  return { tasks: [{ id, company_number, kind: task.kind, due: task.due, created_at: at }, ...previous] };
+  return { tasks: [{ id, company_number, kind: task.kind, due: task.due, created_at: at }, ...keep] };
 }
 export const deskTasksDue = (tasks = [], today = "") => [...tasks]
   .filter((t) => !t.done_at && validDay(t.due) && (!today || t.due <= today))
