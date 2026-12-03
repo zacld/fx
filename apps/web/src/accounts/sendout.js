@@ -143,10 +143,38 @@ export function contactFromNote(text = "") {
   }
   return { first: "", last: "" };
 }
+// "Sam Whitfield was appointed …", "Jo Bloggs (appointed 1 March 2026)": a full first name, not an initial
+const APPOINTED = /\b([A-Z][a-z'’-]+)\s+(?:[A-Z]\.?\s+)?([A-Z][a-z'’-]+)\s*(?:,\s*|\(\s*)?(?:was\s+|has\s+been\s+|who\s+was\s+)?appointed\b/;
+// A person's name at the start of a record's text: "Sam Whitfield (2026-10)", "Jane Smith appointed 3 Nov 2026".
+const NAME_AT_START = /^(?:Mr|Mrs|Ms|Miss|Dr)?\.?\s*([A-Z][A-Za-z'’-]+)\s+(?:[A-Z][A-Za-z'’-]+\s+)?([A-Z][A-Za-z'’-]+)\b/;
+function nameAtStart(text = "") {
+  const m = NAME_AT_START.exec(String(text || "").trim());
+  return m && nameOk(m[1]) && nameOk(m[2]) ? { first: cap(m[1]), last: cap(m[2]) } : null;
+}
+// The FD named on a good lead's record (Zac, 3 Dec 2026: "all of my good leads have FDs named — why have leads on
+// send-out not got names?"): the finance contact, else a new FD from the register or the accounts.
+function fdOnRecord(r = {}) {
+  if (presentedContact(r)) { const { first, last } = splitName(r.finance_contact); if (first && last) return { first, last }; }
+  const fd = String(r.lead_flags?.newFd ? r.lead_flags.fdWhy || "" : "");
+  if (fd && !/^Hiring/i.test(fd)) {
+    const found = nameAtStart(fd.replace(/^New finance director:?\s*/i, "").replace(/^\((.*)\)$/, "$1"));
+    if (found) return found;
+  }
+  // the accounts: "Finance director appointed <when>", the name in the sentence it was read from
+  if (r.new_fd_in_accounts && r.new_fd_in_accounts_evidence) {
+    const t = String(r.new_fd_in_accounts_evidence);
+    const byRole = contactFromNote(t);
+    if (byRole.first) return byRole;
+    const m = APPOINTED.exec(t);
+    if (m && nameOk(m[1]) && nameOk(m[2])) return { first: cap(m[1]), last: cap(m[2]) };
+  }
+  return null;
+}
 export function contactFor(r = {}, note = "") {
   const fromNote = contactFromNote(note);
   if (fromNote.first) return { ...fromNote, source: "your notes" };
-  if (presentedContact(r)) { const { first, last } = splitName(r.finance_contact); if (first && last) return { first, last, source: "public record" }; }
+  const fd = fdOnRecord(r);
+  if (fd) return { ...fd, source: "the FD on its record" };
   return { first: "", last: "", source: "" };
 }
 

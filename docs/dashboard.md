@@ -433,6 +433,12 @@
   finance contact +5. A contacted one drops off and the next moves up; Excel with rank, points and why. Rule-based; the
   weights are logged here to be recalibrated against what he calls. The white Daily pages' gain / loss colours are darker
   steps of the same blue / red (6.3:1 / 5.8:1 on white).
+- **Send-out names: the FD on each good lead's record too** (3 Dec 2026). Zac: "all of my good leads have FDs named
+  apart from one — why have leads on send-out not got names?". `contactFor` took only his note or a presented finance
+  contact; it now also takes a new FD from the register (`lead_flags.fdWhy`, a name at the start of it) or the accounts
+  (the sentence `new_fd_in_accounts_evidence`: a name by the role, or "<name> was appointed"; a full first name only, not
+  an initial), labelled "the FD on its record". The exports he'd sent were made before names were
+  added at all (2 Dec, night).
 - **One paste makes Sent out exactly his sent list** (3 Dec 2026). Putting wrongly logged companies back one at a time
   "doesn't let me". A box on Sent out takes his whole sent list (names, numbers or Cedar rows): it shows how many go back
   and how many are added, then POST `{sendout_hand_exactly: {week, companies}}` keeps only those on every hand list
