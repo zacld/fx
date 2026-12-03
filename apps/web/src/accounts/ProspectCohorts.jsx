@@ -64,7 +64,7 @@ export default function ProspectCohorts({ rows = [], onOpen }) {
       .cohort-signal .seg{display:flex}
       .cohort-signal .seg button{flex:1}
       .cohort-result{border-bottom:1px solid var(--line);padding:14px 4px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-      .cohort-company{font:600 16px inherit;color:var(--accent);border:0;background:transparent;cursor:pointer;text-align:left}
+      .cohort-company{font-family:inherit;font-size:16px;font-weight:600;color:var(--accent);border:0;background:transparent;cursor:pointer;text-align:left}
       .cohort-tags{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px}
       .cohort-tag{background:var(--surface-2);border-radius:5px;padding:4px 8px;font-size:12px}
     `}</style>
