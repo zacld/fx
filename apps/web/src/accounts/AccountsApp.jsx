@@ -768,7 +768,8 @@ function Accounts({ data, password }) {
                                                links={<>Also: <button className="linkish" onClick={() => set({ section: "", view: "jobs" })}>Job adverts</button> · <button className="linkish" onClick={() => set({ section: "", view: "emerging" })}>Emerging leads</button> · <button className="linkish" onClick={() => set({ section: "", view: "search" })}>Niche search</button></>} />
        : filters.view === "hidden" ? <FitTiming mode="hidden" rows={rows.filter((r) => !contacted[r.company_number])} onOpen={openCompany} onContact={contact} onEmail={toEmail} />
        : filters.view === "new" ? <FitTiming mode="new" rows={rows.filter((r) => !contacted[r.company_number])} onOpen={openCompany} onContact={contact} onEmail={toEmail} />
-       : filters.view === "cohorts" ? <ProspectCohorts rows={allRows} onOpen={openCompany} />
+       : filters.view === "cohorts" ? <ProspectCohorts rows={allRows} onOpen={openCompany} password={password} checks={checks} verdicts={verdicts} lists={lists}
+                                              contacted={contacted} sent={sent} />
        : filters.view === "foreign" ? <FitTiming mode="foreign" rows={foreignRows.filter((r) => !contacted[r.company_number])} onOpen={openCompany} onContact={contact} onEmail={toEmail} />
        : filters.view === "uk" ? <FitTiming mode="uk" rows={ukRows.filter((r) => !contacted[r.company_number])} onOpen={openCompany} onContact={contact} onEmail={toEmail} />
        : filters.view === "fit" || filters.view === "now" ? <FitTiming mode={filters.view} rows={open} onOpen={openCompany} onContact={contact} onEmail={toEmail} />

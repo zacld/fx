@@ -165,6 +165,26 @@ export const DEALS_KEY = "deals";   // {made_at, items}: purchases from the owne
 export const MOMENTS_KEY = "moments";
 // The Niche search (Zac, 21 Nov 2026: "focus on finding niche companies"): the page asks, the Niche search workflow
 // answers (tools/niche_search.py) — two items so neither writer overwrites the other.
+// Prospect cohorts he saved (src/accounts/cohorts.js): {cohorts: [{id, name, all, exclude, min_turnover, saved_at}]} —
+// written only by the page; signal ids only, no company names.
+export const COHORTS_KEY = "cohorts";
+export const COHORTS_MAX = 30;
+const SIGNAL_ID = /^[a-z_]{2,30}$/;
+export function applyCohorts(cohorts = [], body = {}, at = new Date().toISOString()) {
+  if ("cohort_remove" in body) return { cohorts: cohorts.filter((c) => c.id !== body.cohort_remove) };
+  const c = body.cohort_save || {};
+  const name = typeof c.name === "string" ? c.name.replace(/\s+/g, " ").trim() : "";
+  const ids = (x) => Array.isArray(x) && x.length <= 20 && x.every((id) => typeof id === "string" && SIGNAL_ID.test(id));
+  const min = Number(c.min_turnover) || 0;
+  if (!name || name.length > 80 || !ids(c.all) || !ids(c.exclude || []) || !c.all.length || min < 0 || min > 1e10) {
+    return { error: "send {cohort_save: {name (at most 80 characters), all: [signal ids], exclude: [signal ids], min_turnover}}" };
+  }
+  const saved = { id: typeof c.id === "string" && /^c[a-z0-9]{1,15}$/.test(c.id) ? c.id : `c${Date.now().toString(36)}`, name,
+    all: [...new Set(c.all)], exclude: [...new Set(c.exclude || [])], min_turnover: min, saved_at: at };
+  const rest = cohorts.filter((x) => x.id !== saved.id && x.name.toLowerCase() !== name.toLowerCase());
+  if (rest.length >= COHORTS_MAX) return { error: `at most ${COHORTS_MAX} saved cohorts — remove one first` };
+  return { cohorts: [saved, ...rest] };
+}
 export const SEARCHES_KEY = "searches";              // {searches: [{id, text, asked_at}]} — written only by the page
 export const SEARCH_RESULTS_KEY = "search_results";  // {made_at, results: {id: {text, codes, rows, counts, done_at}}}
 export const SEARCHES_MAX = 30;
@@ -604,6 +624,13 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
       await blobs.setJSON(SEARCHES_KEY, { searches });
       return reply({ searches }, 200);
     }
+    if ("cohort_save" in body || "cohort_remove" in body) {
+      const stored = (await blobs.get(COHORTS_KEY, { type: "json" })) || {};
+      const result = applyCohorts(stored.cohorts || [], body);
+      if (result.error) return reply({ error: result.error }, 400);
+      await blobs.setJSON(COHORTS_KEY, { cohorts: result.cohorts });
+      return reply({ cohorts: result.cohorts }, 200);
+    }
     if ("sendout_address" in body) {
       const stored = (await blobs.get(SENDOUT_KEY, { type: "json" })) || {};
       const result = applySendoutAddress(stored.addresses || {}, body);
@@ -747,6 +774,9 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
     const [asked, results, alike] = await Promise.all([SEARCHES_KEY, SEARCH_RESULTS_KEY, LOOKALIKES_KEY].map((k) => blobs.get(k, { type: "json" })));
     return reply({ searches: asked?.searches || [], results: results?.results || {}, results_made_at: results?.made_at || "",
                    lookalikes: alike || { items: [] } }, 200);
+  }
+  if (params.get("view") === "cohorts") {
+    return reply({ cohorts: ((await blobs.get(COHORTS_KEY, { type: "json" })) || {}).cohorts || [] }, 200);
   }
   if (params.get("view") === "sendout") {
     const stored = (await blobs.get(SENDOUT_KEY, { type: "json" })) || {};

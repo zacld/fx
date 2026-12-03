@@ -629,8 +629,36 @@ and, behind the Accounts password, the accounts each move hits with a call
 line. Workflow `fx-market-moves.yml`; data in the private KV store behind
 `/api/market`. No AI; doesn't touch the company finder or the event engine.
 
-## Sellbird-inspired prospect cohorts (3 Dec 2026)
+## Prospect cohorts (Sellbird-inspired, 3 Dec 2026)
 
-Under **Leads → Show → Prospect cohorts**, a read-only workspace combines existing public-data signals using required and excluded conditions. Five built-in hypotheses cover foreign-owned UK operations, international models, finance leadership changes, treasury hiring and PE-backed FX companies. Matches retain existing lead scores and company drill-downs, and the cohort selectors do not write to the store or any bank system.
+Under **Leads → Show → Prospect cohorts**. Zac's plan (3 Dec 2026, after comparing his engine with the open-source
+Sellbird): "create prospect groups based on combinations of signals … save these as sourcing strategies and compare
+their success rates". Written independently from the idea. Sellbird is AGPL-3.0, so none of its code is copied.
 
-This is an independently implemented signal query over current lead rows, **not Sellbird code**. Evidence of local control is not proof of who authorises FX transactions; an absent source signal means unknown, not a negative fact. The feature does not change ranking weights, nightly jobs, lists, marks, CRM records or outreach. Its initial value is comparing sourcing ideas before building additional ingestion or historical monitoring.
+- **Signals** (`cohorts.js` `COHORT_SIGNALS`) are read from what each lead's record already holds. Each says why it
+  fired: the filing line, the owner on the register, the job advert with its link.
+  - FX: strong FX proof (filed FX score 50+), an FX loss, the FX line swinging £100k+ and doubling year on year, already
+    hedging.
+  - Ownership: owned from abroad (`foreignOwner`); owned abroad but decides in the UK (`runFromUk` strict, or
+    `financeSeat` leaning UK, and never when the accounts say the group runs treasury); PE-backed.
+  - Operations: subsidiaries abroad; a UK regional HQ or treasury role.
+  - Change: a new FD in post (an advert for one is "hiring", not a new FD); turnover up 20%+.
+  - Hiring: from the Job adverts store, matched by company number. Treasury, FX or currency work; a finance lead;
+    teams abroad or trade roles.
+  - A field the record doesn't have is "not shown", never a no.
+- **Ideas to start from**: eight presets from the plan, plus any he saves. Saved ideas are a name, signal ids and a
+  minimum turnover, in the store's `cohorts` key, written only by the page (`{cohort_save}`, `{cohort_remove}`;
+  `?view=cohorts`). They hold no company names.
+- **The record**: each idea's companies he has judged, counted the way the feedback loop counts them (`markClass`;
+  skips and pasted bulk lists don't count). New against already open against not a fit, and the share that were new
+  against his usual rate. "Better" or "worse" means a quarter above or below his usual, on 5+ judged. The score's own
+  lean asks 1.5×. On the first run (3 Dec): his usual is 16% new; "growing 20%+ with FX proof" was 23%. "Foreign-owned,
+  run from the UK" was 15%: 106 of its 142 judged were already open.
+- **The list to work** shows only companies he hasn't judged, contacted or sent a gift (a box shows them all), best
+  lead score first, each with its evidence.
+- It changes no score, mark, list or nightly job, sends nothing, and holds nothing from the bank. A UK-control signal
+  is not proof of who signs off FX.
+
+The first version (PR #190) read fields the leads rarely have. "UK financial control" matched 89% of leads, because
+any UK-owned company counted. Foreign-owned, new FD and PE found a fraction of what the rest of the page finds, and job
+adverts weren't read at all. It also had no record or saving. This version fixes those.
