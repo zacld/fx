@@ -433,6 +433,11 @@
   finance contact +5. A contacted one drops off and the next moves up; Excel with rank, points and why. Rule-based; the
   weights are logged here to be recalibrated against what he calls. The white Daily pages' gain / loss colours are darker
   steps of the same blue / red (6.3:1 / 5.8:1 on white).
+- **A name from his notes must start with a known first name** (3 Dec 2026, evening). The first export with names had two
+  read wrongly from his notes ("Barclay if …", "contacted before …" next to a role). `contactFromNote` now takes a name
+  from a note only when its first word is a common first name (`FIRST_NAMES` in sendout.js); an unusual first name stays
+  blank for him to fill, since blank beats a wrong name on a gift. Names on the record (the register, the accounts) are
+  read as before.
 - **Send-out names: the FD on each good lead's record too** (3 Dec 2026). Zac: "all of my good leads have FDs named
   apart from one — why have leads on send-out not got names?". `contactFor` took only his note or a presented finance
   contact; it now also takes a new FD from the register (`lead_flags.fdWhy`, a name at the start of it) or the accounts
