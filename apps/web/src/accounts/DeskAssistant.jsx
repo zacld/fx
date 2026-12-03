@@ -9,7 +9,8 @@ const actionText = (p) => p.intent === "call_list" ? "Add to Call list" : p.inte
 
 export function DeskReminders({ rows = [], tasks = [], onOpen, onDone, today = deskDay() }) {
   const due = deskTasksDue(tasks, today);
-  const future = deskTasksUpcoming(tasks, today).slice(0, 3);
+  const totalUpcoming = deskTasksUpcoming(tasks, today);
+  const future = totalUpcoming.slice(0, 3);
   if (!due.length && !future.length) return null;
   const byNumber = new Map(rows.map((r) => [r.company_number, r.company_name]));
   const item = (task) => <div className="desk-reminder" key={task.id}>
@@ -18,7 +19,7 @@ export function DeskReminders({ rows = [], tasks = [], onOpen, onDone, today = d
     <button type="button" className="btn-sm" onClick={() => onDone(task.id)}>Done</button>
   </div>;
   return <details className="due-block desk-reminder-block" open={due.length > 0}>
-    <summary>My task reminders <span className="tab-n">{due.length} due · {future.length} upcoming</span></summary>
+    <summary>My task reminders <span className="tab-n">{due.length} due · {totalUpcoming.length} upcoming</span></summary>
     {due.map(item)}
     {future.length > 0 && <><p className="muted">Upcoming</p>{future.map(item)}</>}
   </details>;
@@ -116,7 +117,7 @@ export default function DeskAssistant({ rows = [], currentCompany = "", password
               </select>
             : <p>{proposal.company?.company_name} ({proposal.company?.company_number})</p>}
           {moveList && moveList !== "call" && <p className="desk-warning">This company is currently on another list. Confirming will move it to the Call list.</p>}
-          <p className="muted">{proposal.intent === "call_list" ? "Changes your existing Call list only." : "Creates a private dashboard reminder under Today. It does not mark the company contacted."}</p>
+          <p className="muted">{proposal.intent === "call_list" ? "Changes your existing Call list only." : "Creates a dashboard-only reminder under Today (no phone notification). It does not mark the company contacted."}</p>
           <button type="button" className="btn-primary" onClick={confirm} disabled={!proposal.company || busy || !tasksReady}>
             {busy ? "Saving…" : "Confirm and save"}
           </button>
