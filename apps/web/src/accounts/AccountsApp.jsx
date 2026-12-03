@@ -3269,8 +3269,10 @@ function SentOut({ rows, batches, setBatches, sent, password, loadError = "", on
   const fullPlan = useMemo(() => {
     if (!fullFound) return null;
     const keep = new Set(fullFound.rows.map((r) => r.company_number));
+    // one sent before that's no longer on our lists can't be matched from a paste: it stays logged as sent
+    for (const n of handNow) if (!byNumber.has(n)) keep.add(n);
     return { keep, back: [...handNow].filter((n) => !keep.has(n)), add: [...keep].filter((n) => !sent.has(n)) };
-  }, [fullFound, handNow, sent]);
+  }, [fullFound, handNow, sent, byNumber]);
   const saveFull = async () => {
     setError("");
     const res = await fetch(API, { method: "POST", headers: { authorization: `Bearer ${password}`, "content-type": "application/json" },
@@ -3290,6 +3292,7 @@ function SentOut({ rows, batches, setBatches, sent, password, loadError = "", on
         {fullFound && <p className="muted">{fullFound.rows.length} found on our lists{fullFound.unmatched.length ? ` · ${fullFound.unmatched.length} line${fullFound.unmatched.length === 1 ? "" : "s"} not on our lists (they can't be picked anyway)` : ""}
           {fullPlan ? ` · ${fullPlan.back.length} logged by mistake go back${fullPlan.back.length ? `: ${fullPlan.back.map((n) => companyLabel(byNumber.get(n)?.company_name || n)).join(", ")}` : ""} · ${fullPlan.add.length} to add` : ""}</p>}
         <button className="btn-sm" disabled={!fullFound?.rows.length || !batches} onClick={saveFull}>Make Sent out exactly these {fullFound?.rows.length || 0}</button>
+        {fullPlan && fullPlan.keep.size > fullFound.rows.length && <p className="muted">{fullPlan.keep.size - fullFound.rows.length} sent before and no longer on our lists stay logged as sent.</p>}
         {full.note && <p className="muted" role="status">{full.note}</p>}
       </details>
       <div className="daily-head">
