@@ -662,3 +662,18 @@ their success rates". Written independently from the idea. Sellbird is AGPL-3.0,
 The first version (PR #190) read fields the leads rarely have. "UK financial control" matched 89% of leads, because
 any UK-owned company counted. Foreign-owned, new FD and PE found a fraction of what the rest of the page finds, and job
 adverts weren't read at all. It also had no record or saving. This version fixes those.
+
+## Desk assistant and manual task reminders (3 Dec 2026)
+
+A floating **Desk assistant** opens from either the dashboard's lists or an individual company page. It interprets simple typed instructions locally and **previews the exact company, destination and date for approval**. It never sends a prospect message, browses the bank's systems, or applies an action without the user's confirmation.
+
+- "Add this lead to my Call list" uses the existing `list: "call"` change (the same API path as the Call list buttons, keeping any existing sequence). If the company is already on Email/Mail list, the preview warns that this will move it.
+- "Call this lead today" creates a standalone `call` reminder due today in **Today → My task reminders**. It does **not** start a sequence, mark the company contacted or move it to a list. There is no longer a separate "Call today" tab.
+- "Remind me to follow up with this lead next Tuesday" creates a dated `follow_up` reminder. This works for companies not yet contacted; it does not fabricate a contact touch. The current automatic follow-up system remains unchanged.
+- A company can be specified by its exact Companies House number, full or partial name, or "this lead" on its detail page. Ambiguous company matches must be selected explicitly. Relative dates are calculated in Europe/London and shown before saving. Unsupported instructions are refused.
+- The private reminder store is `desk/tasks` behind the existing Accounts password: company number, task type and date only, no names, free-text prompts, CRM data or client information. The browser loads it on entry; Today shows overdue/due and upcoming reminders with a Done button; the sidebar shows pending tasks and company links. Every write waits for server acknowledgement, and a failed load blocks edits.
+- The optional **Interpret with AI** button is a genuine Groq interpretation call, but **disabled by default**. Only user-typed text (never lead rows, marks or documents) would be sent to the external provider. It returns a strictly validated proposal, cannot call tools or modify records, and requires the same confirmation step. This is behind `DESK_AI_ENABLED=true` and encrypted `DESK_AI_GROQ_KEY` in Cloudflare Pages environment secrets, with a server-side cap of 20 explicit requests per UK day. Do not enable without bank/privacy approval for sending the typed text to an external processor. Local commands require no key, AI or new costs. No secrets in the repository.
+
+Implementation: `src/accounts/desk-assistant.js` (local command parser), `desk-tasks.js` (validated reminders), `DeskAssistant.jsx` (floating panel and Today task list), `api/desk-ai.mjs` (optional AI interpreter), `api/accounts.mjs` (same authenticated storage surface), `functions/api/accounts.js` (opt-in provider configuration). Tests cover ambiguous matching, dates, successful and rejected writes, idempotence, authentication and feature gating.
+
+This feature is independent of lead scoring, the nightly finder, the cohort experiment, contact histories and the 18-step outreach sequences.
