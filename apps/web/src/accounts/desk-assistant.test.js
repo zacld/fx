@@ -43,4 +43,16 @@ describe("desk assistant command interpretation", () => {
     expect(proposeDeskCommand("call today", special, "", today).error).toMatch(/identify/);
   });
 
+  it("resolves a company safely against 9,474 synthetic leads without a full-board recomputation", () => {
+    const synthetic = Array.from({ length: 9474 }, (_, i) => ({
+      company_number: String(i).padStart(8, "0"), company_name: `SYNTHETIC BUSINESS ${i} LIMITED`,
+    }));
+    const start = performance.now();
+    const p = proposeDeskCommand("Call 00009473 today", synthetic, "", today);
+    const elapsed = performance.now() - start;
+    expect(p.company?.company_number).toBe("00009473");
+    console.log(`Desk assistant lookup / 9,474 synthetic leads: ${elapsed.toFixed(1)} ms`);
+    expect(elapsed).toBeLessThan(1500); // generous CI guard, not a mobile performance claim
+  });
+
 });
