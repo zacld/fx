@@ -33,7 +33,6 @@ export default function DeskAssistant({ rows = [], currentCompany = "", password
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [aiAvailable, setAiAvailable] = useState(false);
-  const [aiRequested, setAiRequested] = useState(false);
   const field = useRef(null);
   const today = deskDay();
   const byNumber = useMemo(() => new Map(rows.map((r) => [r.company_number, r.company_name])), [rows]);
@@ -65,7 +64,6 @@ export default function DeskAssistant({ rows = [], currentCompany = "", password
       const body = await res.json().catch(() => ({}));
       if (!res.ok || body.error) throw new Error(body.error || "Couldn't interpret that");
       preview(body);
-      setAiRequested(true);
     } catch (e) { setProposal(null); setError(e.message); }
     finally { setBusy(false); }
   };
@@ -75,7 +73,7 @@ export default function DeskAssistant({ rows = [], currentCompany = "", password
     try {
       await onApply({ intent: proposal.intent, due: proposal.due, company_number: proposal.company.company_number });
       setNotice(`Saved: ${actionText(proposal)} — ${proposal.company.company_name}`);
-      setInstruction(""); setProposal(null); setAiRequested(false);
+      setInstruction(""); setProposal(null);
     } catch (e) { setError(e.message || "Couldn't save the change."); }
     finally { setBusy(false); }
   };
@@ -98,7 +96,7 @@ export default function DeskAssistant({ rows = [], currentCompany = "", password
         <form onSubmit={(e) => { e.preventDefault(); preview(); }}>
           <label htmlFor="desk-instruction">What would you like to do?</label>
           <textarea id="desk-instruction" ref={field} className="input desk-input" rows={3} maxLength={240}
-            value={instruction} onChange={(e) => { setInstruction(e.target.value); setProposal(null); setError(""); setNotice(""); setAiRequested(false); }}
+            value={instruction} onChange={(e) => { setInstruction(e.target.value); setProposal(null); setError(""); setNotice(""); }}
             placeholder="Add this lead to my Call list…" />
           <button type="submit" className="btn-primary" disabled={!instruction.trim() || busy}>Review action</button>
           {aiAvailable && <button type="button" className="btn-sm" onClick={askAI} disabled={!instruction.trim() || busy}
@@ -144,7 +142,7 @@ export default function DeskAssistant({ rows = [], currentCompany = "", password
       </div>
     </aside>}
     <style>{`
-      .desk-fab{position:fixed;bottom:20px;right:20px;z-index:70;border:1px solid var(--line);background:var(--text);color:var(--surface);padding:12px 16px;border-radius:999px;font:600 13px inherit;cursor:pointer;box-shadow:0 4px 16px #0002}
+      .desk-fab{position:fixed;bottom:20px;right:20px;z-index:70;border:1px solid var(--line);background:var(--text);color:var(--surface);padding:12px 16px;border-radius:999px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 4px 16px #0002}
       .desk-count{display:inline-block;border-radius:20px;padding:0 6px;background:var(--warn);color:white}
       .desk-panel{position:fixed;bottom:78px;right:20px;z-index:71;width:min(420px,calc(100vw - 32px));max-height:min(720px,calc(100dvh - 104px));background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px #0003;display:flex;flex-direction:column}
       .desk-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
