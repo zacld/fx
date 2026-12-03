@@ -1,5 +1,6 @@
 import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { FILINGS_SECTION, learningRows } from "./ranking.js";
+import ProspectCohorts from "./ProspectCohorts.jsx";
 import { callSheet } from "./callsheet.js";
 import { findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, whyHere, RATINGS, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
 import { FX_SIGNAL_WEIGHTS, OGL_CREDIT, fxInsight, fxSignals, fxSignalScore } from "./fxsignals.js";
@@ -675,7 +676,7 @@ function Accounts({ data, password }) {
             Email drafts <span className="tab-n">{emailItems.length}</span>
           </button>
         </div>
-        {!["daily", "wrapped", "goodleads", "sendout", "research", "fresh", "filings", "email", "losses", "alerts", "niches", "search", "emerging", "jobs", "scoreboard", "hits", "money", "shy", "fit", "now", "uk", "foreign", "today", "new", "hidden", "simple"].includes(filters.view) && !filters.view?.startsWith("list-") && <>
+        {!["daily", "wrapped", "goodleads", "sendout", "research", "cohorts", "fresh", "filings", "email", "losses", "alerts", "niches", "search", "emerging", "jobs", "scoreboard", "hits", "money", "shy", "fit", "now", "uk", "foreign", "today", "new", "hidden", "simple"].includes(filters.view) && !filters.view?.startsWith("list-") && <>
         <div className="groups" role="group" aria-label="Finance contact">
           <span className="groups-l">Finance contact</span>
           {["", ...CONTACT_GROUPS].map((g) => (
@@ -767,6 +768,8 @@ function Accounts({ data, password }) {
                                                links={<>Also: <button className="linkish" onClick={() => set({ section: "", view: "jobs" })}>Job adverts</button> · <button className="linkish" onClick={() => set({ section: "", view: "emerging" })}>Emerging leads</button> · <button className="linkish" onClick={() => set({ section: "", view: "search" })}>Niche search</button></>} />
        : filters.view === "hidden" ? <FitTiming mode="hidden" rows={rows.filter((r) => !contacted[r.company_number])} onOpen={openCompany} onContact={contact} onEmail={toEmail} />
        : filters.view === "new" ? <FitTiming mode="new" rows={rows.filter((r) => !contacted[r.company_number])} onOpen={openCompany} onContact={contact} onEmail={toEmail} />
+       : filters.view === "cohorts" ? <ProspectCohorts rows={allRows} onOpen={openCompany} password={password} checks={checks} verdicts={verdicts} lists={lists}
+                                              contacted={contacted} sent={sent} />
        : filters.view === "foreign" ? <FitTiming mode="foreign" rows={foreignRows.filter((r) => !contacted[r.company_number])} onOpen={openCompany} onContact={contact} onEmail={toEmail} />
        : filters.view === "uk" ? <FitTiming mode="uk" rows={ukRows.filter((r) => !contacted[r.company_number])} onOpen={openCompany} onContact={contact} onEmail={toEmail} />
        : filters.view === "fit" || filters.view === "now" ? <FitTiming mode={filters.view} rows={open} onOpen={openCompany} onContact={contact} onEmail={toEmail} />
@@ -3811,7 +3814,7 @@ const TAB_SECTIONS = [
   ["today", "Today", ["daily", "today"]],
   ["good", "Good leads", ["goodleads", "research", "sendout", "sent"]],
   ["pipeline", "Pipeline", ["list-call", "list-email", "list-post", "contacted", "email"]],
-  ["leads", "Leads", ["", "fit", "now", "hits", "losses", "new", "fresh", "hidden", "emerging", "filings", "shy", "foreign", "uk", "simple"]],
+  ["leads", "Leads", ["", "cohorts", "fit", "now", "hits", "losses", "new", "fresh", "hidden", "emerging", "filings", "shy", "foreign", "uk", "simple"]],
   ["sources", "Sources", ["money", "alerts", "jobs", "search"]],
   ["day", "Your day", ["wrapped", "scoreboard", "niches"]],
 ];
@@ -3821,7 +3824,7 @@ const GONE_VIEWS = { calls: "daily", outreach: "list-call" };
 const sectionOf = (view) => TAB_SECTIONS.find(([, , views]) => views.includes(view || ""))?.[0] || "today";
 // The Leads tab's "Show" list: every view of the leads, with what it shows
 const LEAD_VIEWS = [
-  ["", "All leads"], ["fit", "Best fit"], ["now", "Call now"], ["hits", "Hit list"], ["losses", "FX losses"],
+  ["", "All leads"], ["cohorts", "Prospect cohorts"], ["fit", "Best fit"], ["now", "Call now"], ["hits", "Hit list"], ["losses", "FX losses"],
   ["new", "New this week"], ["fresh", "Fresh finds"], ["hidden", "Hidden from filters"], ["emerging", "Emerging niches"],
   ["filings", "FX filings"], ["shy", "Hard to broker"], ["foreign", "Foreign-owned"], ["uk", "UK in name"], ["simple", "P&L sheet"],
 ];
