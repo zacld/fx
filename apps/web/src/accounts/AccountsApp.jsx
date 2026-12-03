@@ -3261,8 +3261,40 @@ function SentOut({ rows, batches, setBatches, sent, password, loadError = "", on
     setBatches((got.batches || []).map(sendoutBatch));
   };
   const open = (e, n) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey) { e.preventDefault(); onOpen(n); } };
+  // one paste of his whole sent list makes the hand-sent lists exactly that (Zac, 3 Dec 2026: putting wrong ones back one
+  // by one "doesn't let me"): any logged by mistake go back, any missing go on
+  const [full, setFull] = useState({ text: "", note: "" });
+  const fullFound = useMemo(() => (full.text.trim() && rows.length ? matchSent(full.text, rows) : null), [full.text, rows]);
+  const handNow = useMemo(() => new Set([...sent].filter(([, x]) => x.how === "hand").map(([n]) => n)), [sent]);
+  const fullPlan = useMemo(() => {
+    if (!fullFound) return null;
+    const keep = new Set(fullFound.rows.map((r) => r.company_number));
+    // one sent before that's no longer on our lists can't be matched from a paste: it stays logged as sent
+    for (const n of handNow) if (!byNumber.has(n)) keep.add(n);
+    return { keep, back: [...handNow].filter((n) => !keep.has(n)), add: [...keep].filter((n) => !sent.has(n)) };
+  }, [fullFound, handNow, sent, byNumber]);
+  const saveFull = async () => {
+    setError("");
+    const res = await fetch(API, { method: "POST", headers: { authorization: `Bearer ${password}`, "content-type": "application/json" },
+      body: JSON.stringify({ sendout_hand_exactly: { week: addWeeks(sendoutWeek(), -1), companies: [...fullPlan.keep] } }) }).catch(() => null);
+    const got = res && (await res.json().catch(() => null));
+    if (!res?.ok) { setError(got?.error || "Couldn't save — try again."); return; }
+    setBatches((got.batches || []).map(sendoutBatch));
+    setFull({ text: "", note: `Done: Sent out is now your ${fullPlan.keep.size}${fullPlan.back.length ? ` · ${fullPlan.back.length} put back on Good leads` : ""}`
+      + `${fullPlan.add.length ? ` · ${fullPlan.add.length} added` : ""}.` });
+  };
   return (
     <div className="list daily sendout">
+      <details className="sendout-settings sendout-hand" open={Boolean(full.text)}>
+        <summary>Paste your whole sent list — Sent out becomes exactly that</summary>
+        <textarea className="input" rows={5} value={full.text} placeholder="Every company you've sent a gift to — names or numbers, one a line, or rows of the Cedar sheet"
+          aria-label="Your whole sent list" onChange={(e) => setFull({ text: e.target.value, note: "" })} />
+        {fullFound && <p className="muted">{fullFound.rows.length} found on our lists{fullFound.unmatched.length ? ` · ${fullFound.unmatched.length} line${fullFound.unmatched.length === 1 ? "" : "s"} not on our lists (they can't be picked anyway)` : ""}
+          {fullPlan ? ` · ${fullPlan.back.length} logged by mistake go back${fullPlan.back.length ? `: ${fullPlan.back.map((n) => companyLabel(byNumber.get(n)?.company_name || n)).join(", ")}` : ""} · ${fullPlan.add.length} to add` : ""}</p>}
+        <button className="btn-sm" disabled={!fullFound?.rows.length || !batches} onClick={saveFull}>Make Sent out exactly these {fullFound?.rows.length || 0}</button>
+        {fullPlan && fullPlan.keep.size > fullFound.rows.length && <p className="muted">{fullPlan.keep.size - fullFound.rows.length} sent before and no longer on our lists stay logged as sent.</p>}
+        {full.note && <p className="muted" role="status">{full.note}</p>}
+      </details>
       <div className="daily-head">
         <span className="muted">{sent.size} companies already sent a gift. They're off Good leads and never picked for a send-out again. Add more with
           "Add a send-out you did by hand" on Send-out; one logged by mistake goes back with Not sent.</span>

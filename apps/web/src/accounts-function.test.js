@@ -195,6 +195,18 @@ describe("/api/accounts", () => {
     await post({ sendout_unhand: { week: "2026-10-28", company: "07777777" } });
     expect((await view()).some((b) => b.week === "2026-10-28")).toBe(false);
     expect((await post({ sendout_unhand: { week: "2026-01-07", company: "07777777" } })).status).toBe(400);
+    // his whole sent list in one paste: hand lists keep only those (the rest back, pickable again), missing ones added
+    s.blobs.sendout = { batches: [
+      { week: "2026-11-25", companies: ["01000001"], skipped: ["03000003"], hand: ["02000002", "03000003", "04000004"] },
+      { week: "2026-11-11", companies: [], hand: ["05000005"] },
+      { week: "2026-11-18", companies: ["06000006"], sent_at: "x" },
+    ] };
+    await post({ sendout_hand_exactly: { week: "2026-11-25", companies: ["02000002", "05000005", "07000007"] } });
+    const after = await view();
+    expect(after.find((b) => b.week === "2026-11-25")).toMatchObject({ companies: ["01000001"], hand: ["02000002", "07000007"], skipped: [] });
+    expect(after.find((b) => b.week === "2026-11-11").hand).toEqual(["05000005"]);
+    expect(after.find((b) => b.week === "2026-11-18")).toMatchObject({ companies: ["06000006"], sent_at: "x" });   // a sent week stays
+    expect((await post({ sendout_hand_exactly: { week: "2026-11-25", companies: [] } })).status).toBe(400);
     expect((await post({ sendout_add: { week: "2026-11-25", companies: [] } })).status).toBe(400);
   });
 

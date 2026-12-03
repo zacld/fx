@@ -433,6 +433,11 @@
   finance contact +5. A contacted one drops off and the next moves up; Excel with rank, points and why. Rule-based; the
   weights are logged here to be recalibrated against what he calls. The white Daily pages' gain / loss colours are darker
   steps of the same blue / red (6.3:1 / 5.8:1 on white).
+- **One paste makes Sent out exactly his sent list** (3 Dec 2026). Putting wrongly logged companies back one at a time
+  "doesn't let me". A box on Sent out takes his whole sent list (names, numbers or Cedar rows): it shows how many go back
+  and how many are added, then POST `{sendout_hand_exactly: {week, companies}}` keeps only those on every hand list
+  (the rest back on Good leads and pickable again), adds any missing to last week's, and leaves weeks the tab picked
+  and he marked sent as they are.
 - **Send-out never shows a company sent before, even in a week marked sent** (3 Dec 2026). Zac: "I can literally see
   companies off our sent list". A week marked sent listed all its companies, sent-before ones included (and could no
   longer swap them), and that night's week had been marked sent before "Mark gifts sent" asked first. The list and the
