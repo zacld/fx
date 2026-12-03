@@ -50,15 +50,15 @@ export function resolveCompany(text, rows = [], currentCompany = "") {
   const unique = [...new Map(rows.filter((r) => r?.company_number && r.company_name).map((r) => [r.company_number, r])).values()];
   const ids = companyIds(text);
   if (ids.length) return { matches: unique.filter((r) => ids.includes(r.company_number.toUpperCase())), explicit: true };
-  const normal = clean(text);
-  const named = unique.filter((r) => { const name = clean(r.company_name); return name.length >= 3 && normal.includes(name); });
-  // Prefer exact full-name matches over partial searches, which may be ambiguous.
-  if (named.length) return { matches: named, explicit: true };
   const mentionsCurrent = /\b(?:this|current|selected|that)\s+(?:lead|company|account)\b|\bthis one\b/i.test(text);
   if (mentionsCurrent && currentCompany) return { matches: unique.filter((r) => r.company_number === currentCompany), explicit: true };
-  // Extract a shorter company phrase only after the action/due words have been removed.
+  // Strip action and date words before matching company names: without this, a business
+  // called “Call Ltd” could be selected merely because the instruction says “call”.
+  const normal = clean(text).replace(/\b\d{1,2}\s+(?:days?|weeks?|january|february|march|april|may|june|july|august|september|october|november|december)\b/g, " ");
   const stripped = normal.replace(/\b(?:please|could|you|can|add|put|move|place|send|set|create|make|remind|me|to|my|the|a|on|for|with|about|in|from|list|call|phone|ring|today|tomorrow|next|this|follow|up|task|reminder|check|back|contact|tuesday|wednesday|thursday|friday|saturday|sunday|monday|at|of|company|lead|account)\b/g, " ").replace(/\b\d{4}\s+\d{2}\s+\d{2}\b/g, " ").replace(/\s+/g, " ").trim();
-  if (!stripped || stripped.length < 4) return { matches: [], explicit: false };
+  if (!stripped || stripped.length < 3) return { matches: [], explicit: false };
+  const named = unique.filter((r) => { const name = clean(r.company_name); return name.length >= 3 && stripped.includes(name); });
+  if (named.length) return { matches: named, explicit: true };
   const partial = unique.filter((r) => { const name = clean(r.company_name); return name.startsWith(stripped) || name.split(" ").some((w) => w.length >= 4 && w === stripped); });
   return { matches: partial.slice(0, 20), explicit: true };
 }
