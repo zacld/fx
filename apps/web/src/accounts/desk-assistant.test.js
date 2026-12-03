@@ -37,4 +37,10 @@ describe("desk assistant command interpretation", () => {
     expect(proposeDeskCommand("call 99999999 today", rows, "", today).error).toMatch(/identify/);
     expect(resolveCompany("this company", rows, "00000002").matches).toHaveLength(1);
   });
+  it("never mistakes action words for company names", () => {
+    const special = [...rows, { company_number: "00000004", company_name: "CALL LIMITED" }, { company_number: "00000005", company_name: "TODAY LIMITED" }];
+    expect(proposeDeskCommand("Call this lead today", special, "00000003", today).company.company_number).toBe("00000003");
+    expect(proposeDeskCommand("call today", special, "", today).error).toMatch(/identify/);
+  });
+
 });
