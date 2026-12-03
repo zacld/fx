@@ -210,7 +210,13 @@ describe("Sent out and the contact's name (2 Dec 2026)", () => {
   it("takes the note's name first, else a finance contact on the record (not a guess)", () => {
     const r = { finance_contact: "Alex Rivers", finance_contact_confidence: "Likely" };
     expect(contactFor(r, "FD: Sam Whitfield")).toEqual({ first: "Sam", last: "Whitfield", source: "your notes" });
-    expect(contactFor(r, "")).toEqual({ first: "Alex", last: "Rivers", source: "public record" });
+    expect(contactFor(r, "")).toEqual({ first: "Alex", last: "Rivers", source: "the FD on its record" });
+    // a new FD on the register or in the accounts
+    expect(contactFor({ lead_flags: { newFd: true, fdWhy: "New finance director: Sam Whitfield (2026-10)" } }, "")).toMatchObject({ first: "Sam", last: "Whitfield" });
+    expect(contactFor({ lead_flags: { newFd: true, fdWhy: "New finance director (Jane Smith appointed 3 Nov 2026)" } }, "")).toMatchObject({ first: "Jane", last: "Smith" });
+    expect(contactFor({ new_fd_in_accounts: "Jo Bloggs" }, "")).toMatchObject({ first: "Jo", last: "Bloggs" });
+    expect(contactFor({ lead_flags: { newFd: true, fdWhy: "New finance director appointed 3 March 2026" } }, "")).toMatchObject({ first: "", last: "" });
+    expect(contactFor({ lead_flags: { newFd: true, fdWhy: "Hiring a finance director (Group FD, 2026-11-20)" } }, "")).toMatchObject({ first: "" });
     expect(contactFor({ ...r, finance_contact_confidence: "Guess" }, "")).toEqual({ first: "", last: "", source: "" });
   });
 });
