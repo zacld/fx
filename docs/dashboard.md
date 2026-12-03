@@ -628,3 +628,9 @@ recent events for the pair ("why it moved", read-only from `events.json`)
 and, behind the Accounts password, the accounts each move hits with a call
 line. Workflow `fx-market-moves.yml`; data in the private KV store behind
 `/api/market`. No AI; doesn't touch the company finder or the event engine.
+
+## Sellbird-inspired prospect cohorts (3 Dec 2026)
+
+Under **Leads → Show → Prospect cohorts**, a read-only workspace combines existing public-data signals using required and excluded conditions. Five built-in hypotheses cover foreign-owned UK operations, international models, finance leadership changes, treasury hiring and PE-backed FX companies. Matches retain existing lead scores and company drill-downs, and the cohort selectors do not write to the store or any bank system.
+
+This is an independently implemented signal query over current lead rows, **not Sellbird code**. Evidence of local control is not proof of who authorises FX transactions; an absent source signal means unknown, not a negative fact. The feature does not change ranking weights, nightly jobs, lists, marks, CRM records or outreach. Its initial value is comparing sourcing ideas before building additional ingestion or historical monitoring.
