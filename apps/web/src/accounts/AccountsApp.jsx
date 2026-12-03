@@ -3078,6 +3078,11 @@ function SendOut({ rows, contacted, checks, verdicts, lists, notes = {}, passwor
     post({ sendout: { week, companies } }).finally(() => { freezing.current = false; });
   }, [live, batches, ready, week, rows, marks, contacted]);   // eslint-disable-line react-hooks/exhaustive-deps
   const current = shown || week;
+  // already sent before this list, whatever this list's own state: logged by hand (any week, this one too) or in another
+  // week marked sent — never shown, exported or kept in this week's (2 Dec 2026: a week marked sent showed them all)
+  const sentBeforeOf = (w) => sentOut((batches || []).map((b) => (b.week === w ? { ...b, sent_at: undefined } : b)));
+  const sentBefore = useMemo(() => sentBeforeOf(current), [batches, current]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const sentBeforeThisWeek = useMemo(() => sentBeforeOf(week), [batches, week]);   // eslint-disable-line react-hooks/exhaustive-deps
   const batch = (batches || []).find((b) => b.week === current);
   const setSetting = (k, v) => setSettingsState((s) => { const next = { ...s, [k]: v }; writeStored("localStorage", SENDOUT_SETTINGS, next); return next; });
   const setName = (n, k, v) => setNamesState((s) => { const next = { ...s, [n]: { ...(s[n] || {}), [k]: v } }; writeStored("sessionStorage", `sendout-names-${week}`, next); return next; });
@@ -3100,7 +3105,7 @@ function SendOut({ rows, contacted, checks, verdicts, lists, notes = {}, passwor
   useEffect(() => {
     const b = (batches || []).find((x) => x.week === week);
     if (!ready || !b?.companies.length || b.sent_at || rechecking.current) return;
-    const failing = b.companies.filter((n) => sent.has(n) || (byNumber.has(n) && sendoutCheck(byNumber.get(n), { shared: Number(sharedOf[n]) || 0 }).length));
+    const failing = b.companies.filter((n) => sentBeforeThisWeek.has(n) || (byNumber.has(n) && sendoutCheck(byNumber.get(n), { shared: Number(sharedOf[n]) || 0 }).length));
     if (!failing.length) return;
     rechecking.current = true;
     (async () => {
@@ -3114,7 +3119,7 @@ function SendOut({ rows, contacted, checks, verdicts, lists, notes = {}, passwor
       }
       setRechecked(done ? `${done} swapped out (already sent, or failing the address, accounts or FX check) and replaced with the next best.` : "");
     })().finally(() => { rechecking.current = false; });
-  }, [ready, batches, week, byNumber, sharedOf, sent]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ready, batches, week, byNumber, sharedOf, sentBeforeThisWeek]);   // eslint-disable-line react-hooks/exhaustive-deps
   // a send-out done by hand (last week's went out before the tab picked any): pasted in, saved as that week's, sent —
   // never picked again, and swapped out of this week's batch if it's already there and not yet sent
   const [hand, setHand] = useState({ text: "", week: "", note: "" });
@@ -3135,7 +3140,8 @@ function SendOut({ rows, contacted, checks, verdicts, lists, notes = {}, passwor
       + `${out ? ` · ${out} taken out of this week's and replaced` : ""}${stuck ? ` · ${stuck} still in this week's — use Swap` : ""}.` });
   };
   // the batch as shown and exported: never a company already sent, whatever a swap did (this week's own, once marked sent, stay)
-  const listed = batch ? (batch.sent_at ? batch.companies : batch.companies.filter((n) => !sent.has(n))) : [];
+  const listed = batch ? batch.companies.filter((n) => !sentBefore.has(n)) : [];
+  const hidden = batch ? batch.companies.length - listed.length : 0;
   const exportSheet = () => downloadSheet(listed.map((n) => cedarRow(byNumber.get(n) || { company_name: `Company ${n}` }, opts(n))),
     columnsFor(CEDAR_COLUMNS.map(([k]) => k), Object.fromEntries(CEDAR_COLUMNS)), `cedar-send-out-${batch.week}.xlsx`, "Send out");
   const named = listed.filter((n) => nameOf(n, "first")).length;
@@ -3198,8 +3204,10 @@ function SendOut({ rows, contacted, checks, verdicts, lists, notes = {}, passwor
               post({ sendout_sent: { week: batch.week, sent: !batch.sent_at } });
             }}>{batch.sent_at ? "Not sent yet" : "Mark gifts sent"}</button>
           </p>
-          {batch.sent_at && current === week && <p className="save-error" role="status">This week is marked as sent, so nothing in it can be swapped. If you haven't posted these yet,
-            press <b>Not sent yet</b> and the list is re-checked straight away.</p>}
+          {hidden > 0 && <p className="muted" role="status">{hidden} already sent before (on Sent out) {hidden === 1 ? "is" : "are"} left off this list and the Cedar sheet
+            {batch.sent_at ? "." : " — being replaced with your next best."}</p>}
+          {batch.sent_at && current === week && <p className="save-error" role="status">This week is marked as sent, so nothing in it can be swapped{hidden ? ` and the ${hidden} left off can't be replaced` : ""}. If you
+            haven't posted these yet, press <b>Not sent yet</b> and it's re-checked and refilled straight away.</p>}
           <ol className="daily-rows">
             {listed.map((n, i) => {
               const r = byNumber.get(n) || { company_number: n, company_name: `Company ${n}` };

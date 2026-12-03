@@ -433,6 +433,12 @@
   finance contact +5. A contacted one drops off and the next moves up; Excel with rank, points and why. Rule-based; the
   weights are logged here to be recalibrated against what he calls. The white Daily pages' gain / loss colours are darker
   steps of the same blue / red (6.3:1 / 5.8:1 on white).
+- **Send-out never shows a company sent before, even in a week marked sent** (3 Dec 2026). Zac: "I can literally see
+  companies off our sent list". A week marked sent listed all its companies, sent-before ones included (and could no
+  longer swap them), and that night's week had been marked sent before "Mark gifts sent" asked first. The list and the
+  Cedar sheet now always leave out a company logged by hand (any week, this one too) or sent in another week
+  (`sentOut` with the shown week's own mark ignored), say how many were left off, and the re-check swaps them on an
+  unsent week; on a sent one the red note says to press "Not sent yet" to refill.
 - **Sent out page; good leads already gifted leave Good leads; names from his notes** (2 Dec 2026, night). Zac: "I want
   30 leads of my good leads sheet … I DON'T want any of the leads I have already sent out to on this new list … remove
   them off good leads, give them their own page" and "why hasn't it got names — all my good leads in the notes have
