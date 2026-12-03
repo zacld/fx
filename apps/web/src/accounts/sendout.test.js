@@ -214,7 +214,13 @@ describe("Sent out and the contact's name (2 Dec 2026)", () => {
     // a new FD on the register or in the accounts
     expect(contactFor({ lead_flags: { newFd: true, fdWhy: "New finance director: Sam Whitfield (2026-10)" } }, "")).toMatchObject({ first: "Sam", last: "Whitfield" });
     expect(contactFor({ lead_flags: { newFd: true, fdWhy: "New finance director (Jane Smith appointed 3 Nov 2026)" } }, "")).toMatchObject({ first: "Jane", last: "Smith" });
-    expect(contactFor({ new_fd_in_accounts: "Jo Bloggs" }, "")).toMatchObject({ first: "Jo", last: "Bloggs" });
+    // the accounts: the name in the sentence the appointment was read from, a full first name only
+    const acc = (sentence) => contactFor({ new_fd_in_accounts: "Finance director appointed 1 March 2026", new_fd_in_accounts_evidence: sentence }, "");
+    expect(acc("Jo Bloggs was appointed as finance director on 1 March 2026.")).toMatchObject({ first: "Jo", last: "Bloggs" });
+    expect(acc("Jo Bloggs (appointed 1 March 2026)")).toMatchObject({ first: "Jo", last: "Bloggs" });
+    expect(acc("The finance director, Sam Whitfield, joined in March.")).toMatchObject({ first: "Sam", last: "Whitfield" });
+    expect(acc("Mr S Whitfield (appointed 1 March 2026)")).toMatchObject({ first: "" });
+    expect(contactFor({ new_fd_in_accounts: "Finance director appointed 1 March 2026" }, "")).toMatchObject({ first: "" });
     expect(contactFor({ lead_flags: { newFd: true, fdWhy: "New finance director appointed 3 March 2026" } }, "")).toMatchObject({ first: "", last: "" });
     expect(contactFor({ lead_flags: { newFd: true, fdWhy: "Hiring a finance director (Group FD, 2026-11-20)" } }, "")).toMatchObject({ first: "" });
     expect(contactFor({ ...r, finance_contact_confidence: "Guess" }, "")).toEqual({ first: "", last: "", source: "" });

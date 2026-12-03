@@ -143,6 +143,8 @@ export function contactFromNote(text = "") {
   }
   return { first: "", last: "" };
 }
+// "Sam Whitfield was appointed …", "Jo Bloggs (appointed 1 March 2026)": a full first name, not an initial
+const APPOINTED = /\b([A-Z][a-z'’-]+)\s+(?:[A-Z]\.?\s+)?([A-Z][a-z'’-]+)\s*(?:,\s*|\(\s*)?(?:was\s+|has\s+been\s+|who\s+was\s+)?appointed\b/;
 // A person's name at the start of a record's text: "Sam Whitfield (2026-10)", "Jane Smith appointed 3 Nov 2026".
 const NAME_AT_START = /^(?:Mr|Mrs|Ms|Miss|Dr)?\.?\s*([A-Z][A-Za-z'’-]+)\s+(?:[A-Z][A-Za-z'’-]+\s+)?([A-Z][A-Za-z'’-]+)\b/;
 function nameAtStart(text = "") {
@@ -158,7 +160,15 @@ function fdOnRecord(r = {}) {
     const found = nameAtStart(fd.replace(/^New finance director:?\s*/i, "").replace(/^\((.*)\)$/, "$1"));
     if (found) return found;
   }
-  return r.new_fd_in_accounts ? nameAtStart(String(r.new_fd_in_accounts).replace(/^\((.*)\)$/, "$1")) : null;
+  // the accounts: "Finance director appointed <when>", the name in the sentence it was read from
+  if (r.new_fd_in_accounts && r.new_fd_in_accounts_evidence) {
+    const t = String(r.new_fd_in_accounts_evidence);
+    const byRole = contactFromNote(t);
+    if (byRole.first) return byRole;
+    const m = APPOINTED.exec(t);
+    if (m && nameOk(m[1]) && nameOk(m[2])) return { first: cap(m[1]), last: cap(m[2]) };
+  }
+  return null;
 }
 export function contactFor(r = {}, note = "") {
   const fromNote = contactFromNote(note);
