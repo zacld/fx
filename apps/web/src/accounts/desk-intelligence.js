@@ -4,7 +4,7 @@
 import { financeSeat } from "./control.js";
 import {
   foreignOwned, growthPct, industryOf, leadFacts, markClass, markLabel, money,
-  peBackedOf, reviewLearnings, searchLeads, sourceDocuments, whyHere,
+  peBackedOf, reviewLearnings, score100, searchLeads, sourceDocuments, whyHere,
 } from "./format.js";
 import { todayQueue } from "./sequence.js";
 import { followUp } from "./followups.js";
@@ -28,7 +28,7 @@ const tidy = (r) => ({
   company_number: r.company_number,
   company_name: r.company_name || r.company_number,
   turnover: Number(r.turnover_gbp) > 0 ? money(Number(r.turnover_gbp)) : "",
-  score: Number.isFinite(Number(r.lead_score)) ? Math.round(Number(r.lead_score)) : null,
+  score: r.lead_score === undefined || r.lead_score === null ? null : Number(score100(r.lead_score)),
   reasons: whyHere(r, 3).filter(Boolean),
   status: "",
   url: r.accounts_url || r.fx_gain_loss_url || r.companies_house_url || "",
