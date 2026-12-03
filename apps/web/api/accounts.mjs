@@ -16,6 +16,7 @@
 // Platform-free: functions/api/accounts.js passes the password and the store.
 import { validSequence } from "../src/accounts/sequence.js";
 import { applyContact, invalidChange } from "../src/accounts/followups.js";
+import { applyDeskTask } from "../src/accounts/desk-tasks.js";
 import { markDiff, marksLive, outreachPage, readMarks, writeMarks } from "./db.mjs";
 import { OUTREACH, outreachWhy } from "../src/accounts/format.js";
 
@@ -168,6 +169,8 @@ export const MOMENTS_KEY = "moments";
 // Prospect cohorts he saved (src/accounts/cohorts.js): {cohorts: [{id, name, all, exclude, min_turnover, saved_at}]} —
 // written only by the page; signal ids only, no company names.
 export const COHORTS_KEY = "cohorts";
+// Private manual reminders; no CRM sync, no emails, no raw prompts or personal details.
+export const DESK_TASKS_KEY = "desk/tasks";
 export const COHORTS_MAX = 30;
 const SIGNAL_ID = /^[a-z_]{2,30}$/;
 export function applyCohorts(cohorts = [], body = {}, at = new Date().toISOString()) {
@@ -624,6 +627,13 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
       await blobs.setJSON(SEARCHES_KEY, { searches });
       return reply({ searches }, 200);
     }
+    if ("desk_task" in body || "desk_task_done" in body || "desk_task_remove" in body) {
+      const stored = (await blobs.get(DESK_TASKS_KEY, { type: "json" })) || {};
+      const result = applyDeskTask(stored.tasks || [], body);
+      if (result.error) return reply({ error: result.error }, 400);
+      if (!result.duplicate) await blobs.setJSON(DESK_TASKS_KEY, { tasks: result.tasks });
+      return reply({ tasks: result.tasks, duplicate: Boolean(result.duplicate) }, 200);
+    }
     if ("cohort_save" in body || "cohort_remove" in body) {
       const stored = (await blobs.get(COHORTS_KEY, { type: "json" })) || {};
       const result = applyCohorts(stored.cohorts || [], body);
@@ -774,6 +784,9 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
     const [asked, results, alike] = await Promise.all([SEARCHES_KEY, SEARCH_RESULTS_KEY, LOOKALIKES_KEY].map((k) => blobs.get(k, { type: "json" })));
     return reply({ searches: asked?.searches || [], results: results?.results || {}, results_made_at: results?.made_at || "",
                    lookalikes: alike || { items: [] } }, 200);
+  }
+  if (params.get("view") === "desk_tasks") {
+    return reply({ tasks: ((await blobs.get(DESK_TASKS_KEY, { type: "json" })) || {}).tasks || [] }, 200);
   }
   if (params.get("view") === "cohorts") {
     return reply({ cohorts: ((await blobs.get(COHORTS_KEY, { type: "json" })) || {}).cohorts || [] }, 200);
