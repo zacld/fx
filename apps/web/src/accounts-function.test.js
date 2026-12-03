@@ -210,6 +210,27 @@ describe("/api/accounts", () => {
     expect((await post({ sendout_add: { week: "2026-11-25", companies: [] } })).status).toBe(400);
   });
 
+  it("saves a checked send-to address per company, kept through every batch change", async () => {
+    const s = memory();
+    const opts = { password: "s3cret", store: s, delay: 0 };
+    const post = (body) => handle(new Request("https://x/api/accounts", { method: "POST", headers: { authorization: "Bearer s3cret" }, body: JSON.stringify(body) }), opts);
+    const view = async () => (await (await handle(new Request("https://x/api/accounts?view=sendout", { headers: { authorization: "Bearer s3cret" } }), opts)).json());
+    await post({ sendout: { week: "2026-12-02", companies: ["01234567"] } });
+    const address = { company_name: "ACME Ltd", address_1: "2nd Floor, 5 Mill Lane", postcode: "YO1 1AA", city: "York", note: "their website" };
+    expect((await post({ sendout_address: { company: "01234567", address } })).status).toBe(200);
+    expect((await view()).addresses["01234567"]).toMatchObject(address);
+    await post({ sendout_swap: { week: "2026-12-02", out: "01234567", in: "07654321" } });   // a batch change keeps the addresses
+    const after = await view();
+    expect(after.batches[0].companies).toEqual(["07654321"]);
+    expect(after.addresses["01234567"].address_1).toBe("2nd Floor, 5 Mill Lane");
+    expect((await post({ sendout_address: { company: "01234567", address: { address_1: "x" } } })).status).toBe(400);   // no postcode
+    expect((await post({ sendout_address: { company: "nope", address } })).status).toBe(400);
+    expect((await post({ sendout_address: { company: "01234567", address: { ...address, city: "y".repeat(61) } } })).status).toBe(400);
+    await post({ sendout_address: { company: "01234567", address: null } });   // back to the registered office
+    expect((await view()).addresses).toEqual({});
+    expect((await view()).batches[0].companies).toEqual(["07654321"]);
+  });
+
   it("saves many marks in one request without losing any", async () => {
     const s = memory();
     s.blobs.checks = { "00000001": { crm: "2026-11-01" } };
