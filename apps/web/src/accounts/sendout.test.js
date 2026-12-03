@@ -204,7 +204,18 @@ describe("Sent out and the contact's name (2 Dec 2026)", () => {
     expect(contactFromNote("jo bloggs head of finance +44 7000 000000")).toEqual({ first: "Jo", last: "Bloggs" });
     expect(contactFromNote("spoke to the FD, Priya Shah - keen")).toEqual({ first: "Priya", last: "Shah" });
     expect(contactFromNote("Hannah Lowe (CFO) wants a call back")).toEqual({ first: "Hannah", last: "Lowe" });
-    expect(contactFromNote("Xanthe Lowe (CFO) wants a call back")).toEqual({ first: "", last: "" });   // not a known first name: blank, not a guess
+    // the way he writes them: the name first, next to the role in any case, or an email name (made-up names)
+    expect(contactFromNote("Sam Whitfield great lead 1-5 today is fd")).toEqual({ first: "Sam", last: "Whitfield" });
+    expect(contactFromNote("Xanthe Okonkwo great lead could be number 1 today")).toEqual({ first: "Xanthe", last: "Okonkwo" });
+    expect(contactFromNote("Simon Acre if the fd")).toEqual({ first: "Simon", last: "Acre" });
+    expect(contactFromNote("great leed three owners, Xanthe Moss md +44 7000 000000")).toEqual({ first: "Xanthe", last: "Moss" });
+    expect(contactFromNote("good leed fd is Peter rivers")).toEqual({ first: "Peter", last: "Rivers" });
+    expect(contactFromNote("fc is sarah.whitfield good lead")).toEqual({ first: "Sarah", last: "Whitfield" });
+    expect(contactFromNote("Great Lead worth a send out")).toEqual({ first: "", last: "" });
+    expect(contactFromNote("good lead worth a touch Johan Du Whitfield slightly complicated parent")).toEqual({ first: "Johan", last: "Du Whitfield" });
+    expect(contactFromNote("three owners: Moss & Lane (Shipping) Limited, ACME Freight Limited Hendrik Banks md +44 7000 000000")).toEqual({ first: "Hendrik", last: "Banks" });
+    expect(contactFromNote("banks with hsbc, Sam Whitfield Limited is the parent")).toEqual({ first: "", last: "" });
+    expect(contactFromNote("Xanthe Lowe (CFO) wants a call back")).toEqual({ first: "Xanthe", last: "Lowe" });   // both written with capitals: trusted
     for (const t of ["give gail the fc a call", "call to clarify if fx is done in the uk", "Owned by ACME Group Limited, director lives in Spain",
       "spoke to md about fx, Keen To Talk", "", "Barclay if FD changes we call", "Contacted Before by the MD, no FX",
       "Grant Thornton are the auditors, FD unknown"]) expect(contactFromNote(t)).toEqual({ first: "", last: "" });
@@ -226,5 +237,14 @@ describe("Sent out and the contact's name (2 Dec 2026)", () => {
     expect(contactFor({ lead_flags: { newFd: true, fdWhy: "New finance director appointed 3 March 2026" } }, "")).toMatchObject({ first: "", last: "" });
     expect(contactFor({ lead_flags: { newFd: true, fdWhy: "Hiring a finance director (Group FD, 2026-11-20)" } }, "")).toMatchObject({ first: "" });
     expect(contactFor({ ...r, finance_contact_confidence: "Guess" }, "")).toEqual({ first: "", last: "", source: "" });
+  });
+  it("falls back to the register's people, the finance-shaped one first, and says so", () => {
+    expect(contactFor({ finance_contact_clues: "Sam Q Whitfield — company secretary and director | Jo Bloggs — signed the accounts", lead_director: "Alex Rivers" }))
+      .toEqual({ first: "Sam", last: "Whitfield", source: "the register: company secretary and director" });
+    expect(contactFor({ finance_contact_clues: "Jo Bloggs — signed the accounts", lead_director: "Alex Rivers" }))
+      .toEqual({ first: "Jo", last: "Bloggs", source: "the register: signed the accounts" });
+    expect(contactFor({ lead_director: "Alex Rivers" })).toEqual({ first: "Alex", last: "Rivers", source: "the register: lead director" });
+    expect(contactFor({ lead_director: "Alex Rivers" }, "fd is Sam Whitfield")).toEqual({ first: "Sam", last: "Whitfield", source: "your notes" });
+    expect(contactFor({})).toEqual({ first: "", last: "", source: "" });
   });
 });

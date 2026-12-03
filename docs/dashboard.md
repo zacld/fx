@@ -433,6 +433,15 @@
   finance contact +5. A contacted one drops off and the next moves up; Excel with rank, points and why. Rule-based; the
   weights are logged here to be recalibrated against what he calls. The white Daily pages' gain / loss colours are darker
   steps of the same blue / red (6.3:1 / 5.8:1 on white).
+- **Send-out names: read his notes the way he writes them, then the register** (3 Dec 2026, late). Zac: "names on
+  everything". His notes put the name first ("Firstname Surname great lead …"), mid-sentence with no role, next to a
+  role in lower case ("fd is Firstname surname"), or as an email name ("fc is first.last"). `contactFromNote` now trusts
+  a name written with two capitals, or one starting with a known first name (a short list of non-English first names
+  added), and skips "-ed"/"-ing" words and auditors' and banks' names; surnames that are also words ("Banks") count
+  only when capitalised. Where no note or FD names anyone, `officerOnRecord` takes the register's people already on the
+  row (`finance_contact_clues`, `lead_director`): the company secretary who's also a director (most often the finance
+  lead), then the secretary, the director who signed the accounts, the lead director. The box says which ("from the
+  register: company secretary and director"), so it's never passed off as an FD. This week's 30: 29 named.
 - **A name from his notes must start with a known first name** (3 Dec 2026, evening). The first export with names had two
   read wrongly from his notes ("Barclay if …", "contacted before …" next to a role). `contactFromNote` now takes a name
   from a note only when its first word is a common first name (`FIRST_NAMES` in sendout.js); an unusual first name stays
