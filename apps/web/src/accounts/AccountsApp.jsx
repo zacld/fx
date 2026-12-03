@@ -336,7 +336,8 @@ function Accounts({ data, password }) {
   }, [password]);
   const deskApply = useCallback(async ({ intent, due, company_number }) => {
     if (!deskTasksReady) throw new Error("Reminders have not loaded yet. Reload the dashboard.");
-    if (intent === "call_list") return save(company_number, { list: "call" });
+    const list = { call_list: "call", email_list: "email", post_list: "post" }[intent];
+    if (list) return save(company_number, { list });
     if (intent !== "call" && intent !== "follow_up") throw new Error("Unsupported desk command");
     return deskPost({ desk_task: { company_number, kind: intent, due } });
   }, [save, deskPost, deskTasksReady]);
@@ -601,8 +602,9 @@ function Accounts({ data, password }) {
       <CompanyPage r={r} number={pageNo} madeAt={data.made_at} mark={contacted[pageNo]} onContact={contact}
                    note={notes[pageNo]} onSaveNote={(text) => saveNote(pageNo, text)} onBack={backToList} saveError={saveError} onEmail={toEmail}
                    checks={checks} onCrm={setCrm} structure={structures[pageNo]} rowsByNumber={rowsByNumber} onOpen={openCompany} />
-      <DeskAssistant rows={allRows} currentCompany={pageNo} password={password} tasks={deskTasks} tasksReady={deskTasksReady}
-                     tasksError={deskTasksError} lists={lists} onApply={deskApply} onDone={deskDone} onOpen={openCompany} />
+      <DeskAssistant rows={allRows} currentCompany={pageNo} tasks={deskTasks} tasksReady={deskTasksReady}
+                     tasksError={deskTasksError} lists={lists} contacted={contacted} checks={checks} verdicts={verdicts}
+                     onApply={deskApply} onDone={deskDone} onOpen={openCompany} />
       </VerdictContext.Provider>
     );
   }
@@ -853,8 +855,9 @@ function Accounts({ data, password }) {
         )}
       </div>
       )}
-      <DeskAssistant rows={allRows} password={password} tasks={deskTasks} tasksReady={deskTasksReady} tasksError={deskTasksError}
-                     lists={lists} onApply={deskApply} onDone={deskDone} onOpen={openCompany} />
+      <DeskAssistant rows={allRows} tasks={deskTasks} tasksReady={deskTasksReady} tasksError={deskTasksError}
+                     lists={lists} contacted={contacted} checks={checks} verdicts={verdicts}
+                     onApply={deskApply} onDone={deskDone} onOpen={openCompany} />
     </main>
     </VerdictContext.Provider>
   );
