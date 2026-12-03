@@ -23,8 +23,7 @@ export async function interpretDeskAI(message, today, key, fetcher = fetch) {
   }
   const body = {
     model: "openai/gpt-oss-20b",
-    temperature: 0,
-    max_completion_tokens: 180,
+    max_completion_tokens: 350,
     messages: [
       { role: "system", content: `You classify a user's one-step sales task instruction into JSON. Current UK date: ${today}.
 Only support: call_list (add to call list), call (schedule a call), follow_up (schedule a follow-up).
