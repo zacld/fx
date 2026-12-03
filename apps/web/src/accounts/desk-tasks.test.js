@@ -36,4 +36,12 @@ describe("private desk reminders", () => {
     expect(deskTasksDue(tasks, "2026-12-03").map((x) => x.id)).toEqual(["t1234567890123458", "t1234567890123456"]);
     expect(deskTasksUpcoming(tasks, "2026-12-03").map((x) => x.id)).toEqual(["t1234567890123457"]);
   });
+  it("does not exhaust capacity with old completed reminders", () => {
+    const completed = Array.from({ length: 500 }, (_, i) => ({ id: "t" + String(i).padStart(16, "0"), company_number: "00000001", kind: "call", due: "2026-12-03", created_at: at, done_at: at }));
+    const next = applyDeskTask(completed, { desk_task: { company_number: "00000002", kind: "call", due: "2026-12-04" } }, at);
+    expect(next.error).toBeUndefined();
+    expect(next.tasks).toHaveLength(500);
+    expect(next.tasks[0]).toMatchObject({ company_number: "00000002", due: "2026-12-04" });
+  });
+
 });
