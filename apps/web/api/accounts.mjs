@@ -17,6 +17,8 @@
 import { validSequence } from "../src/accounts/sequence.js";
 import { applyContact, invalidChange } from "../src/accounts/followups.js";
 import { applyDeskTask } from "../src/accounts/desk-tasks.js";
+import { deskDay } from "../src/accounts/desk-assistant.js";
+import { DESK_AI_MAX_DAILY, interpretDeskAI } from "./desk-ai.mjs";
 import { markDiff, marksLive, outreachPage, readMarks, writeMarks } from "./db.mjs";
 import { OUTREACH, outreachWhy } from "../src/accounts/format.js";
 
@@ -528,7 +530,7 @@ export async function openMarks(blobs, db) {
   };
 }
 
-export async function handle(req, { password = "", store, db = null, delay = WRONG_PASSWORD_DELAY_MS } = {}) {
+export async function handle(req, { password = "", store, db = null, ai = null, delay = WRONG_PASSWORD_DELAY_MS } = {}) {
   if (req.method !== "GET" && req.method !== "POST") return reply({ error: "method not allowed" }, 405);
   if (!password) return reply({ error: "ACCOUNTS_PASSWORD is not set on the site yet" }, 503);
   const given = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
@@ -626,6 +628,19 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
       }
       await blobs.setJSON(SEARCHES_KEY, { searches });
       return reply({ searches }, 200);
+    }
+    if ("assistant_interpret" in body) {
+      if (!ai?.enabled || !ai?.key) return reply({ error: "External AI is disabled. Basic commands work locally." }, 503);
+      const message = body.assistant_interpret;
+      if (typeof message !== "string" || !message.trim() || message.length > 240) return reply({ error: "Enter an instruction up to 240 characters." }, 400);
+      const ukToday = deskDay(new Date());
+      // Explicit requests only, capped to avoid accidental API spend. Store a count, never the text.
+      const usageKey = `desk/ai-usage/${ukToday}`;
+      const used = (await blobs.get(usageKey, { type: "json" })) || { count: 0 };
+      if (used.count >= DESK_AI_MAX_DAILY) return reply({ error: "AI daily limit reached. Basic commands still work." }, 429);
+      await blobs.setJSON(usageKey, { count: used.count + 1 });
+      const interpretation = await interpretDeskAI(message, ukToday, ai.key, ai.fetcher);
+      return reply(interpretation, interpretation.error ? 422 : 200);
     }
     if ("desk_task" in body || "desk_task_done" in body || "desk_task_remove" in body) {
       const stored = (await blobs.get(DESK_TASKS_KEY, { type: "json" })) || {};
@@ -784,6 +799,9 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
     const [asked, results, alike] = await Promise.all([SEARCHES_KEY, SEARCH_RESULTS_KEY, LOOKALIKES_KEY].map((k) => blobs.get(k, { type: "json" })));
     return reply({ searches: asked?.searches || [], results: results?.results || {}, results_made_at: results?.made_at || "",
                    lookalikes: alike || { items: [] } }, 200);
+  }
+  if (params.get("view") === "desk_ai") {
+    return reply({ available: Boolean(ai?.enabled && ai?.key), daily_limit: DESK_AI_MAX_DAILY }, 200);
   }
   if (params.get("view") === "desk_tasks") {
     return reply({ tasks: ((await blobs.get(DESK_TASKS_KEY, { type: "json" })) || {}).tasks || [] }, 200);
