@@ -55,4 +55,15 @@ describe("desk assistant command interpretation", () => {
     expect(elapsed).toBeLessThan(1500); // generous CI guard, not a mobile performance claim
   });
 
+  it("routes all three existing outreach lists without adding an API", () => {
+    expect(classifyDeskCommand("Put this lead on the email list", today)).toMatchObject({ intent: "email_list", due: "" });
+    expect(classifyDeskCommand("Add this lead to my post list", today)).toMatchObject({ intent: "post_list", due: "" });
+    expect(classifyDeskCommand("Move this lead to the call list", today)).toMatchObject({ intent: "call_list", due: "" });
+    expect(proposeDeskCommand("Add 00000003 to my email list", rows, "", today).company.company_number).toBe("00000003");
+  });
+  it("understands Today work without making up a contacted mark", () => {
+    expect(classifyDeskCommand("Put this lead on today's work", today)).toMatchObject({ intent: "call", due: today });
+    expect(proposeDeskCommand("Put this lead on today's work", rows, "00000002", today).company.company_number).toBe("00000002");
+  });
+
 });
