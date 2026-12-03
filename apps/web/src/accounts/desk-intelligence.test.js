@@ -17,7 +17,7 @@ describe("local dashboard research assistant", () => {
     const res = answerDeskQuestion("Show 5 companies with FX losses over £100k", ctx);
     expect(res.kind).toBe("results");
     expect(res.items.map((r) => r.company_number)).toEqual(["00000001"]);
-    expect(res.text).toMatch(/1 companies/);
+    expect(res.text).toMatch(/1 company/);
   });
   it("can combine turnover, sector and FX evidence", () => {
     const res = answerDeskQuestion("Show 5 food companies with FX losses and turnover over £50m", ctx);
