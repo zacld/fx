@@ -82,4 +82,12 @@ describe("local dashboard research assistant", () => {
     expect(res.items).toHaveLength(10);
     expect(elapsed).toBeLessThan(1500); // generous CI guard, not a phone benchmark
   });
+  it("refuses unsupported negative and multi-threshold queries rather than claiming a match", () => {
+    expect(answerDeskQuestion("Show companies without FX exposure", ctx).kind).toBe("message");
+    expect(answerDeskQuestion("Show companies with FX losses below £100k", ctx).kind).toBe("message");
+    expect(answerDeskQuestion("Show companies not in the CRM", ctx).kind).toBe("message");
+    expect(answerDeskQuestion("Show companies with FX losses over £50k and turnover above £30m", ctx).kind).toBe("message");
+    expect(answerDeskQuestion("Show companies with FX exposure", ctx).kind).toBe("message");
+  });
+
 });
