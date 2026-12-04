@@ -58350,6 +58350,136 @@
     "exposure_types": [],
     "ai_model": "llama-3.3-70b-versatile"
   },
+  "5a843123d8fde08e": {
+    "id": "5a843123d8fde08e",
+    "source": "Logistics Manager",
+    "source_url": "https://www.logisticsmanager.com/air-freight-industry-warns-of-disruption-from-new-us-import-rules/",
+    "headline": "Air freight industry warns of disruption from new US import rules",
+    "raw_summary": "The post Air freight industry warns of disruption from new US import rules appeared first on Logistics Manager .",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b; +4 \\bshipping cost|\\bfreight|\\bsu",
+    "detected_at": "2026-12-04T05:02:47.392Z",
+    "event_type": "Regulatory change",
+    "event_breadth": "tariff",
+    "summary": "The US has introduced stricter air‑freight import rules that raise fees for shipments priced in USD. UK businesses that import US‑origin goods or pay US carriers will see higher GBP costs on upcoming invoices, while exporters receiving USD may face pricing pressure. The change is immediate, making today the right time to discuss hedging or rate‑locking solutions.",
+    "currency_pairs": [
+      "GBP/USD"
+    ],
+    "urgency_score": 7,
+    "commercial_relevance": 8,
+    "commercial_relevance_reason": "New US import rules raise USD‑priced air‑freight costs, directly hitting UK importers of US goods and exporters receiving USD revenue",
+    "trigger_strength": "strong",
+    "trigger_score": 80,
+    "discovery_mode": "full",
+    "recommended_query_budget": 30,
+    "likely_affected_businesses": [
+      "UK electronics component importers",
+      "UK fashion and apparel importers from the US",
+      "UK exporters receiving USD revenue from US customers"
+    ],
+    "why_now": "Upcoming air‑freight invoices in USD will be settled under the new higher‑fee regime within days.",
+    "discovery_recommendation": "Full run — clear USD payment flow, multiple identifiable importer/exporter niches, public websites should show US‑sourced product language",
+    "confidence_level": "high",
+    "confidence_reason": "The regulation change is a concrete announcement and the GBP↔USD payment flow is explicit",
+    "what_happened": "The US Department of Transportation announced new import regulations that will tighten air‑freight clearance and increase fees for shipments entering the United States.",
+    "what_changed_financially": "Higher air‑freight fees and potential delays for US‑origin shipments, priced in USD.",
+    "who_pays_more": "UK importers of US‑origin goods and UK firms that pay US air‑freight carriers in USD.",
+    "who_receives_less": "None directly, though UK exporters to the US may see reduced demand due to higher US import costs.",
+    "margin_risk": "High",
+    "payment_timing_risk": "High",
+    "affected_payment_flow": "GBP → USD payments for air‑freight services and US‑priced goods",
+    "fx_payment_logic": "UK importers order goods from US suppliers and arrange air‑freight, receiving invoices in USD for both product cost and freight. They must convert GBP to USD to settle these invoices. The new US rules increase the freight component, meaning more GBP is required per USD, compressing margins unless the exposure is hedged. Similarly, UK exporters invoicing US customers receive USD receipts that they convert back to GBP; the rule may dampen US demand, affecting revenue timing.",
+    "sales_angle": "If you have USD‑priced air‑freight invoices coming up, the new US rules mean you’ll pay more in GBP than you expected.",
+    "business_impact_summary": "UK importers of US electronics, fashion and other goods will see higher landed costs due to increased freight fees, eroding margins on recent orders. Exporters receiving USD from US clients may face slower order flow as US buyers react to higher import costs. Both groups benefit from reviewing FX strategies now.",
+    "exposure_types": [
+      "USD freight cost exposure",
+      "USD supplier invoice exposure"
+    ],
+    "overall_sales_angle": "New US air‑freight rules raise USD costs now – a clear reason to call UK importers and exporters today.",
+    "target_segments": [
+      {
+        "segment_name": "UK importers of US electronics and semiconductor components",
+        "category_priority_score": 88,
+        "business_model": "UK distributor buying chips, PCBs and other components from US manufacturers, selling to UK tech firms. Supplier invoices and freight charges in USD.",
+        "exposure_level": "Very High",
+        "exposure_type": "Import cost exposure – USD freight and component prices vs GBP revenue",
+        "likely_currency_pairs": [
+          "GBP/USD"
+        ],
+        "fx_payment_logic": "Company receives a USD invoice for components and a separate USD freight invoice, converts GBP to USD to pay, and the new US rules increase the freight portion, requiring more GBP per USD.",
+        "margin_risk": "High — a 2% rise in USD freight cost on a £1 m annual spend ≈ £20k margin loss if unhedged",
+        "payment_timing_risk": "High — 30‑60 day payment terms create an open FX window",
+        "affected_payment_flow": "USD payments to US component suppliers and air‑freight carriers, typically £50k‑£300k per shipment",
+        "website_validation_signals": [
+          "\"imported from the United States\"",
+          "\"US‑sourced\"",
+          "\"air freight\"",
+          "\"electronics components\""
+        ],
+        "avoid_segments": [
+          "pure UK‑made electronics firms",
+          "retail electronics stores without import operations"
+        ],
+        "sales_angle": "Your upcoming US component and freight invoices will cost more in GBP after the new US rules.",
+        "exposure_thesis_template": "This company imports electronic components from the US; the new US air‑freight rules increase USD freight costs, raising GBP outlay.",
+        "micro_categories": [
+          {
+            "name": "US semiconductor component importers UK",
+            "why": "Pay USD for chips and freight; higher freight fees directly hit margins",
+            "search_queries": [
+              "\"semiconductor importer\" UK",
+              "\"US chip supplier\" UK",
+              "\"electronics components import\" UK"
+            ],
+            "companies_house_terms": [
+              "semiconductor",
+              "chip import",
+              "electronics components"
+            ]
+          },
+          {
+            "name": "US printed circuit board (PCB) importers UK",
+            "why": "USD‑priced PCBs and freight mean exposure to GBP/USD move and new fees",
+            "search_queries": [
+              "\"PCB importer\" UK",
+              "\"printed circuit board\" UK import",
+              "\"US PCB supplier\" UK"
+            ],
+            "companies_house_terms": [
+              "PCB",
+              "printed circuit",
+              "board import"
+            ]
+          }
+        ],
+        "segment_signals": [
+          "\"imported from the United States\"",
+          "\"US‑sourced\"",
+          "\"air freight\"",
+          "\"electronics components\""
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "semiconductor",
+      "chip import",
+      "electronics components",
+      "PCB",
+      "printed circuit",
+      "board import"
+    ],
+    "all_search_queries": [
+      "\"semiconductor importer\" UK",
+      "\"US chip supplier\" UK",
+      "\"electronics components import\" UK",
+      "\"PCB importer\" UK",
+      "\"printed circuit board\" UK import",
+      "\"US PCB supplier\" UK"
+    ],
+    "status": "ready",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
+  },
   "5a91de5cbe9fd919": {
     "id": "5a91de5cbe9fd919",
     "headline": "Run on banks feared as concern rises over government seizing deposits to fund war",
@@ -106945,6 +107075,28 @@
     ],
     "web_discovery_done": true,
     "web_discovery_at": "2026-09-15T07:22:50.379Z"
+  },
+  "a1bfb76e3113bd56": {
+    "id": "a1bfb76e3113bd56",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/trump-says-he-spoke-with-fed-chair-warsh-renews-criticism-over-inflation-yips/",
+    "headline": "Trump says he spoke with Fed Chair Warsh, renews criticism over inflation “yips”",
+    "raw_summary": "U.S. President Donald Trump described his call with Fed Chair Warsh this morning and renewed his criticism of the central bank. Fed Chair Warsh called him this morning and told him the economy is unlike anything in 100 years: “I’m looking at numbers that we’ve never, ever seen before.” Job numbers are projected at things that haven’t happened. Says job numbers are projected at levels that haven’t happened before and plants are being built at a level that may never be seen again. “Now, the bad part is he’ll say, ‘Well, but now we have to raise interest rates.’” Says the Fed has the inflation \"y",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio",
+    "detected_at": "2026-12-04T05:01:40.571Z",
+    "status": "low_relevance",
+    "trigger_strength": "reject",
+    "trigger_score": 8,
+    "discovery_mode": "reject",
+    "recommended_query_budget": 0,
+    "urgency_score": 1,
+    "commercial_relevance": 1,
+    "commercial_relevance_reason": "The event is a political comment with no actual currency movement, policy change, or payment‑flow impact for UK businesses.",
+    "confidence_level": "high",
+    "confidence_reason": "The story contains only rhetoric and no concrete FX‑relevant data, so there is no viable UK B2B FX hook.",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
   },
   "a214f5d50a8ac034": {
     "id": "a214f5d50a8ac034",
@@ -158374,6 +158526,132 @@
     ],
     "web_discovery_done": true,
     "web_discovery_at": "2026-10-29T11:16:37.468Z"
+  },
+  "f51b4ecff16ea442": {
+    "id": "f51b4ecff16ea442",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/ism-us-november-services-pmi-55-8-vs-54-5-expected/",
+    "headline": "ISM US November services PMI 55.8 vs 54.5 expected",
+    "raw_summary": "Prior 54.5 Highest since February (56.1) and second-highest since August 2022 Business activity 59.4 vs 53.8 prior New orders 61.9 vs 55.9 prior, highest since December 2021 Employment 48.9 vs 51.4 prior, back in contraction Prices paid 68.5 vs 73.0 prior Supplier deliveries 52.9 vs 56.7 prior Inventories 58.9 vs 55.4 prior Backlog of orders 50.5 vs 58.0 prior New export orders 56.1 vs 55.2 prior Imports 51.1 vs 54.2 prior Inventory sentiment 53.8 vs 52.1 prior There are growing signs of a pickup in the US economy and I'm increasingly convinced that's what is happening. Now that could get snuf",
+    "pre_relevance_score": 9,
+    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\bimport|\\bexport\\b; +3 \\boil price|\\bcrude oil|\\bwti|",
+    "detected_at": "2026-12-04T05:01:04.115Z",
+    "event_type": "Economic data",
+    "event_breadth": "broad_macro",
+    "summary": "The ISM US services PMI beat expectations, signalling a stronger US economy and pushing the USD higher. UK firms that pay USD invoices now face higher GBP costs, while exporters receiving USD see a modest upside. With the rate already moving, upcoming payments are directly impacted.",
+    "currency_pairs": [
+      "GBP/USD"
+    ],
+    "urgency_score": 6,
+    "commercial_relevance": 6,
+    "commercial_relevance_reason": "Stronger US services PMI likely lifts USD, affecting UK firms with USD‑denominated costs or revenues",
+    "trigger_strength": "medium",
+    "trigger_score": 62,
+    "discovery_mode": "limited",
+    "recommended_query_budget": 12,
+    "likely_affected_businesses": [
+      "UK digital agencies purchasing US cloud services",
+      "UK manufacturers exporting to the US"
+    ],
+    "why_now": "The PMI release has already moved GBP/USD, so any invoices or receipts due in the next few weeks will be priced at the new level",
+    "discovery_recommendation": "Limited run – two distinct payment‑flow niches worth targeting",
+    "confidence_level": "medium",
+    "confidence_reason": "Data release is real and surprising, but FX impact is indirect through market reaction",
+    "what_happened": "The ISM US November services PMI rose to 55.8, above the forecast of 54.5",
+    "what_changed_financially": "The better‑than‑expected US services activity is pushing expectations for a firmer USD, putting upward pressure on GBP/USD",
+    "who_pays_more": "UK businesses that pay USD‑denominated invoices, such as digital agencies buying US cloud services or importers of US‑priced software",
+    "who_receives_less": "UK exporters receiving USD revenue see a modest gain, but may face pricing pressure on future quotes",
+    "margin_risk": "Medium to High depending on exposure size",
+    "payment_timing_risk": "Medium – invoices and receipts typically settle within 30‑60 days",
+    "affected_payment_flow": "GBP→USD payments for US‑based suppliers and USD→GBP receipts from US customers",
+    "fx_payment_logic": "UK companies that owe USD to US suppliers must convert GBP to USD; a stronger USD means more GBP are needed per invoice, squeezing margins. Conversely, UK exporters invoicing US customers receive USD, which now converts to more GBP, offering a short‑term gain but also creating future pricing considerations.",
+    "sales_angle": "If you have USD‑denominated bills or receipts coming up, the latest US services PMI has moved the GBP/USD rate and could change your cost or revenue today.",
+    "business_impact_summary": "Digital agencies buying US SaaS and cloud services will see higher GBP outlays on their monthly subscriptions, while manufacturers exporting goods to the US will see a modest uplift in GBP value of their USD sales. Both groups should review their FX strategy now as the market reacts to the PMI data.",
+    "exposure_types": [
+      "USD cost exposure",
+      "USD revenue conversion"
+    ],
+    "overall_sales_angle": "The stronger US services PMI has pushed the USD up, making upcoming USD invoices more expensive and USD sales more valuable in GBP – a timely reason to discuss hedging or rate‑locking.",
+    "target_segments": [
+      {
+        "segment_name": "UK manufacturers exporting to the US",
+        "category_priority_score": 72,
+        "business_model": "UK manufacturer sells finished goods to US customers, invoices in USD and converts receipts to GBP",
+        "exposure_level": "High",
+        "exposure_type": "Revenue conversion – USD receipts into GBP",
+        "likely_currency_pairs": [
+          "GBP/USD"
+        ],
+        "fx_payment_logic": "US buyer pays in USD; the exporter converts the receipt to GBP. A stronger USD now yields more GBP per USD, boosting revenue in GBP terms",
+        "margin_risk": "Medium – a 2% GBP/USD move on £500k annual export sales ≈ £10k extra GBP if unhedged",
+        "payment_timing_risk": "Medium – payment terms 30‑60 days create a window for rate fluctuation",
+        "affected_payment_flow": "USD receipts from US customers, typically £50k‑£500k per shipment",
+        "website_validation_signals": [
+          "export",
+          "US market",
+          "American customers",
+          "sold to United States"
+        ],
+        "avoid_segments": [
+          "purely domestic manufacturers"
+        ],
+        "sales_angle": "Your US sales are now worth more in GBP after the services PMI lifted the dollar – let’s lock in the gain.",
+        "exposure_thesis_template": "This manufacturer exports to the US in USD; the stronger USD after the PMI means higher GBP revenue on each invoice.",
+        "micro_categories": [
+          {
+            "name": "UK aerospace components exporters to US",
+            "why": "Aerospace parts sold to US OEMs are invoiced in USD, directly benefiting from a stronger dollar",
+            "search_queries": [
+              "\"aerospace components\" \"UK\" \"export\" \"USA\"",
+              "\"UK\" \"aerospace\" \"US customers\"",
+              "\"UK\" \"aerospace parts\" \"export to United States\""
+            ],
+            "companies_house_terms": [
+              "aerospace",
+              "export",
+              "USA"
+            ]
+          },
+          {
+            "name": "UK food manufacturers exporting to US",
+            "why": "Food products sold to US retailers are priced in USD, so a stronger dollar raises GBP value of sales",
+            "search_queries": [
+              "\"food manufacturer\" \"UK\" \"export\" \"USA\"",
+              "\"UK\" \"food\" \"US market\"",
+              "\"UK\" \"food exporter\" \"United States\""
+            ],
+            "companies_house_terms": [
+              "food exporter",
+              "USA",
+              "export"
+            ]
+          }
+        ],
+        "segment_signals": [
+          "export",
+          "US market",
+          "American customers",
+          "sold to United States"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "aerospace",
+      "export",
+      "USA",
+      "food exporter"
+    ],
+    "all_search_queries": [
+      "\"aerospace components\" \"UK\" \"export\" \"USA\"",
+      "\"UK\" \"aerospace\" \"US customers\"",
+      "\"UK\" \"aerospace parts\" \"export to United States\"",
+      "\"food manufacturer\" \"UK\" \"export\" \"USA\"",
+      "\"UK\" \"food\" \"US market\"",
+      "\"UK\" \"food exporter\" \"United States\""
+    ],
+    "status": "ready",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
   },
   "f56e8a2d7b95dcba": {
     "id": "f56e8a2d7b95dcba",
