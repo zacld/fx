@@ -1,6 +1,7 @@
 import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { FILINGS_SECTION, learningRows } from "./ranking.js";
 import ProspectCohorts from "./ProspectCohorts.jsx";
+import DeskAssistant, { DeskReminders } from "./DeskAssistant.jsx";
 import { callSheet } from "./callsheet.js";
 import { findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, whyHere, RATINGS, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
 import { FX_SIGNAL_WEIGHTS, OGL_CREDIT, fxInsight, fxSignals, fxSignalScore } from "./fxsignals.js";
@@ -138,6 +139,18 @@ function Accounts({ data, password }) {
     return () => { live = false; };
   }, [password]);
   const sent = useMemo(() => sentOut(sendoutBatches || []), [sendoutBatches]);
+  // Manual dashboard reminders, independent of contacted marks and the outreach sequence.
+  const [deskTasks, setDeskTasks] = useState([]);
+  const [deskTasksReady, setDeskTasksReady] = useState(false);
+  const [deskTasksError, setDeskTasksError] = useState("");
+  useEffect(() => {
+    let live = true;
+    fetch(`${API}?view=desk_tasks`, { headers: { authorization: `Bearer ${password}` }, cache: "no-store" })
+      .then(async (res) => { const body = await res.json().catch(() => ({})); if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`); return body; })
+      .then((body) => { if (live) { setDeskTasks(body.tasks || []); setDeskTasksReady(true); } })
+      .catch((e) => { if (live) setDeskTasksError(`Couldn\u0027t load reminders (${e.message}). Reload before adding tasks.`); });
+    return () => { live = false; };
+  }, [password]);
   useEffect(() => {
     let live = true;
     fetch(`${API}?view=ranked`, { headers: { authorization: `Bearer ${password}` }, cache: "no-store" })
@@ -306,6 +319,32 @@ function Accounts({ data, password }) {
     queue.current = run;
     return run;
   }, [password]);
+
+  // Desk assistant changes are serialised separately, with server confirmation before showing success.
+  const deskQueue = useRef(Promise.resolve());
+  const deskPost = useCallback((change) => {
+    const run = deskQueue.current.catch(() => {}).then(async () => {
+      const res = await fetch(API, { method: "POST", headers: { authorization: `Bearer ${password}`, "content-type": "application/json" }, body: JSON.stringify(change) });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+      setDeskTasks(body.tasks || []);
+      setDeskTasksError("");
+      return body;
+    });
+    deskQueue.current = run;
+    return run;
+  }, [password]);
+  const deskApply = useCallback(async ({ intent, due, company_number }) => {
+    if (!deskTasksReady) throw new Error("Reminders have not loaded yet. Reload the dashboard.");
+    const list = { call_list: "call", email_list: "email", post_list: "post" }[intent];
+    if (list) return save(company_number, { list });
+    if (intent !== "call" && intent !== "follow_up") throw new Error("Unsupported desk command");
+    return deskPost({ desk_task: { company_number, kind: intent, due } });
+  }, [save, deskPost, deskTasksReady]);
+  const deskDone = useCallback(async (id) => {
+    try { return await deskPost({ desk_task_done: { id, done: true } }); }
+    catch (e) { setDeskTasksError(`Couldn\u0027t complete reminder (${e.message}).`); throw e; }
+  }, [deskPost]);
 
   // A follow-up change for one company ({contacted, channel} logs a touch, {contacted: false} takes it off the
   // contacted list, {response}, {follow_up_at}): shown at once, undone if the save fails.
@@ -563,6 +602,9 @@ function Accounts({ data, password }) {
       <CompanyPage r={r} number={pageNo} madeAt={data.made_at} mark={contacted[pageNo]} onContact={contact}
                    note={notes[pageNo]} onSaveNote={(text) => saveNote(pageNo, text)} onBack={backToList} saveError={saveError} onEmail={toEmail}
                    checks={checks} onCrm={setCrm} structure={structures[pageNo]} rowsByNumber={rowsByNumber} onOpen={openCompany} />
+      <DeskAssistant rows={allRows} currentCompany={pageNo} tasks={deskTasks} tasksReady={deskTasksReady}
+                     tasksError={deskTasksError} lists={lists} contacted={contacted} checks={checks} verdicts={verdicts}
+                     onApply={deskApply} onDone={deskDone} onOpen={openCompany} />
       </VerdictContext.Provider>
     );
   }
@@ -740,6 +782,8 @@ function Accounts({ data, password }) {
       </div>
 
       {filters.view === "daily" || filters.view === "today" ? <>
+          {deskTasksError && <p className="save-error" role="alert">{deskTasksError}</p>}
+          <DeskReminders rows={allRows} tasks={deskTasks} onOpen={openCompany} onDone={(id) => deskDone(id).catch(() => {})} />
           {todayDue > 0 && <details className="due-block" open>
             <summary>Follow-ups due today <span className="tab-n">{todayDue}</span></summary>
             <Today rows={allRows} lists={lists} onOpen={openCompany} />
@@ -811,6 +855,9 @@ function Accounts({ data, password }) {
         )}
       </div>
       )}
+      <DeskAssistant rows={allRows} tasks={deskTasks} tasksReady={deskTasksReady} tasksError={deskTasksError}
+                     lists={lists} contacted={contacted} checks={checks} verdicts={verdicts}
+                     onApply={deskApply} onDone={deskDone} onOpen={openCompany} />
     </main>
     </VerdictContext.Provider>
   );

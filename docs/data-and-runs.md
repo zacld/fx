@@ -113,3 +113,9 @@ The store (Cloudflare KV), the database (D1), the workflows, the clock and the f
   leaves the best-ranked showing with "part of the list didn't load — refresh" in the top bar. Next: the finder's
   slots raised to fill its time budget once a night's run time at 6,000 is known, then the page served from the
   database a page at a time.
+
+## Desk assistant's private tasks (3 Dec 2026)
+
+The Accounts API's `desk/tasks` item stores up to 500 personal dashboard reminders, each containing only a company number, `call` or `follow_up`, a due calendar day, and creation/completion times. `GET /api/accounts?view=desk_tasks` and POST `desk_task`, `desk_task_done` or `desk_task_remove` are password-protected. No lead record, notes, raw command, CRM content or contact history is stored in this key. It is deliberately separate from the D1-synchronised company marks and does not affect ranking.
+
+The local assistant uses existing lead rows already loaded into the browser: `desk-intelligence.js` reads the dashboard's search, evidence, marks, daily sequence and follow-up helpers. It adds **no API endpoint beyond the pre-existing authenticated `/api/accounts` task/list operations**, no model calls, no API key, no browser model download and no new persistent record for research queries. Natural-language questions and results remain in the current browser session; unsupported requests return a limitation, not invented data. The previously proposed external Groq interpreter was removed before merging.
