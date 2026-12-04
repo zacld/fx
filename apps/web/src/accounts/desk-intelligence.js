@@ -62,6 +62,15 @@ export function describeLead(r, marks = {}) {
 
 export function findDeskLeads(question, ctx = {}) {
   const q = String(question || "").toLowerCase();
+  // Refuse unsupported constraints instead of silently dropping them and producing
+  // an unrelated top-leads list. Never claim a lead is absent from the bank CRM.
+  const unsupportedNegative = /\b(?:without|exclude|excluding|under|below|less\s+than|between|except|no\s+fx)\b/.test(q)
+    || /\bnot\b/.test(q.replace(/\bnot\s+(?:yet\s+)?(?:contacted|reviewed|judged|marked)\b/g, ""));
+  const poundAmounts = [...q.matchAll(/£\s*\d+(?:\.\d+)?\s*(?:bn|billion|million|thousand|m|k)?\b/g)];
+  if (unsupportedNegative || poundAmounts.length > 1 || /\b(?:crm\s+(?:new|unknown|absent)|not\s+in\s+(?:the\s+)?crm)\b/.test(q)) {
+    return { kind: "message", title: "That filter isn't supported",
+      text: "I can't reliably apply exclusions, lower/upper ranges, multiple money thresholds or bank CRM criteria. Try one positive evidence filter at a time, such as ‘Show 5 companies with FX losses over £100k’. I haven't returned an unfiltered list." };
+  }
   const all = safeRows(ctx.rows);
   const marks = { checks: ctx.checks || {}, verdicts: ctx.verdicts || {}, lists: ctx.lists || {} };
   // Only recognised filters may be applied; never pretend to have tested an unsupported condition.
@@ -98,6 +107,10 @@ export function findDeskLeads(question, ctx = {}) {
   const sector = sectors.find((s) => new RegExp(`\\b${s}`).test(q));
   if (sector) filters.push([`Industry/niche mentions “${sector}”`, (r) =>
     String(industryOf(r) + " " + (r.fx_niche || "")).toLowerCase().includes(sector)]);
+  if (!filters.length && /\b(?:with|where|having|over|above|at\s+least|minimum|fx\s+exposure|currency|hedg|turnover|revenue|foreign|owned|treasury|new\s+fd)\b/.test(q)) {
+    return { kind: "message", title: "I couldn't apply that condition",
+      text: "That specific filter isn't supported by the local assistant yet. I won't replace it with a generic lead ranking. Try ‘FX losses’, ‘turnover over £50m’, ‘new finance director’, ‘foreign-owned run from UK’ or ‘on my Call list’." };
+  }
   const listOnly = filters.some(([name]) => /On your .* list/.test(name) || name === "Marked good");
   const matches = all.filter((r) => {
     if (r.qualified === "Out" || (!listOnly && ctx.contacted?.[r.company_number])) return false;
