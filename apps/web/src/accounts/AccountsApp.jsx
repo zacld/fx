@@ -2,7 +2,7 @@ import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, u
 import { FILINGS_SECTION, learningRows } from "./ranking.js";
 import ProspectCohorts from "./ProspectCohorts.jsx";
 import { callSheet } from "./callsheet.js";
-import { findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, whyHere, RATINGS, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
+import { rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, whyHere, RATINGS, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
 import { FX_SIGNAL_WEIGHTS, OGL_CREDIT, fxInsight, fxSignals, fxSignalScore } from "./fxsignals.js";
 import { glance } from "./glance.js";
 import { pitchFor, pitchLine } from "./pitch.js";
@@ -2952,7 +2952,8 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
   const [only, setOnly] = useState("top");   // "top" (the best 20, ranked), "" (all), a mark kind, or "rated3" / "unrated"
   const [copied, setCopied] = useState("");
   // a company already sent a gift is on Sent out, not here
-  const all = useMemo(() => goodLeadsList(rows, { checks, verdicts, lists }).filter((x) => !sent.has(x.r.company_number)), [rows, checks, verdicts, lists, sent]);
+  // every good lead (his base), ranked best first by the Top 20's points
+  const all = useMemo(() => rankGoodLeads(goodLeadsList(rows, { checks, verdicts, lists }).filter((x) => !sent.has(x.r.company_number))), [rows, checks, verdicts, lists, sent]);
   const top = useMemo(() => topGoodLeads(all, { contacted }), [all, contacted]);
   const counts = useMemo(() => all.reduce((c, x) => ({ ...c, [x.mark.kind]: (c[x.mark.kind] || 0) + 1 }), {}), [all]);
   const list = only === "top" ? top
@@ -3730,14 +3731,12 @@ function MyLists({ which, rows, lists, notes = {}, onOpen, onContact, onEmail })
   const missingCount = mine.filter(([, v]) => v.missing).length;
   const today = new Date();
   const lossFirst = which === "call" ? byRecentLoss(today) : () => 0;
-  // open leads: ranked, best lead score first (the score the rest of the page ranks by)
-  const ranked = which === "open" ? (a, b) => (Number(byNumber[b[0]]?.lead_score) || 0) - (Number(byNumber[a[0]]?.lead_score) || 0) : () => 0;
   const list = mine.filter(([, v]) => Boolean(v.missing) === missingOnly)
-    .sort((a, b) => ranked(a, b) || lossFirst(byNumber[a[0]], byNumber[b[0]])
+    .sort((a, b) => lossFirst(byNumber[a[0]], byNumber[b[0]])
       || sequenceRank(a[1].seq, today).localeCompare(sequenceRank(b[1].seq, today)) || String(b[1].at).localeCompare(String(a[1].at)))
     .map(([n, v]) => ({ ...(byNumber[n] || { company_number: n, company_name: n }), added_at: v.at, missing: v.missing, seq: v.seq }));
   const due = mine.filter(([, v]) => !v.missing && ["overdue", "today"].includes(nextStep(v.seq, today)?.when)).length;
-  const need = { open: "a number or the finance director's name", call: "a number or the finance director's name", email: "an email address", post: "a name or address" }[which] || "the details";
+  const need = { call: "a number or the finance director's name", email: "an email address", post: "a name or address" }[which] || "the details";
   // Laid out like Zac's follow-up grid: account, number, name, title, CRM, then blank LinkedIn / email / mobile for him to
   // fill from Cognism on the bank's side (never stored here), Send out or Cold, the gift date and every step's date.
   const exportList = () => downloadSheet(list.map((r) => ({
@@ -3781,7 +3780,7 @@ function MyLists({ which, rows, lists, notes = {}, onOpen, onContact, onEmail })
               <span className="muted">added {filedWhen(String(r.added_at || "").slice(0, 10))}</span></div>
           </div>
           {which === "post" && <p className="panel-p"><b>{letterAddressee(r)}</b>{r.registered_address ? ` · ${r.registered_address}${r.postcode ? `, ${r.postcode}` : ""}` : " · address: see Companies House"}</p>}
-          {which === "call" || which === "open"
+          {which === "call"
             ? <ul className="call-sheet" aria-label={`Call notes: ${r.company_name}`}>
                 {callSheet(r, { note: notes[r.company_number]?.text || "" }).map((l) => <li key={l.label}><b>{l.label}:</b> {l.text}</li>)}
               </ul>
@@ -3815,7 +3814,7 @@ function MyLists({ which, rows, lists, notes = {}, onOpen, onContact, onEmail })
 const TAB_SECTIONS = [
   ["today", "Today", ["daily", "today"]],
   ["good", "Good leads", ["goodleads", "research", "sendout", "sent"]],
-  ["pipeline", "Pipeline", ["list-open", "list-call", "list-email", "list-post", "contacted", "email"]],
+  ["pipeline", "Pipeline", ["list-call", "list-email", "list-post", "contacted", "email"]],
   ["leads", "Leads", ["", "cohorts", "fit", "now", "hits", "losses", "new", "fresh", "hidden", "emerging", "filings", "shy", "foreign", "uk", "simple"]],
   ["sources", "Sources", ["money", "alerts", "jobs", "search"]],
   ["day", "Your day", ["wrapped", "scoreboard", "niches"]],
@@ -3832,9 +3831,7 @@ const LEAD_VIEWS = [
 ];
 // a tab's place in its section (flex order): the order TAB_SECTIONS lists them
 const tabOrder = (section, view) => { const i = TAB_SECTIONS.find(([k]) => k === section)?.[2].indexOf(view); return i >= 0 ? i : 99; };
-// open: his own open leads to work, best lead score first (Zac, 7 Dec 2026: "here is a list of my open leads, let's rank them,
-// create a list on the dash"); post: the chocolate / letter mailing
-const LIST_NAMES = { open: "Open leads", call: "Call list", email: "Email list", post: "Mail list" };
+const LIST_NAMES = { call: "Call list", email: "Email list", post: "Mail list" };   // post: the chocolate / letter mailing
 function ListButtons({ number }) {
   const { lists, setList } = useContext(VerdictContext);
   const on = lists?.[number]?.list;

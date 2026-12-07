@@ -433,13 +433,15 @@
   finance contact +5. A contacted one drops off and the next moves up; Excel with rank, points and why. Rule-based; the
   weights are logged here to be recalibrated against what he calls. The white Daily pages' gain / loss colours are darker
   steps of the same blue / red (6.3:1 / 5.8:1 on white).
-- **Pipeline → Open leads: his own open leads, ranked** (7 Dec 2026). Zac: "here is a list of my open leads, let's
-  rank them, create a list on the dash, the ones on send out remove off this". A fourth list beside Call, Email and Mail
-  (`LISTS` gains `open`). Best lead score first, with the same call sheet as the Call list, and a "+ Open leads" button
-  on every card. Only company numbers go on it; nothing else from the export he gave (no names, statuses or record
-  ids) is stored, logged or committed. Like any list, it counts as already open in the feedback loop. Filled on 7 Dec
-  from his export: 139 leads, of which 113 matched a company on the page (100 distinct). Left off: 20 on this week's
-  send-out, 24 on Sent out, 3 in the same group as one on the send-out, and 2 already on his Call list (one list each).
+- **Good leads = his base, ranked in full; no separate Open leads list** (7 Dec 2026). Zac sent his open leads to rank
+  and list. A Pipeline → Open leads list went up that morning, then came out: "every single lead that's on the list I sent
+  you is obviously gonna be on good leads, because the good lead section is the ones that I've added in my base". He
+  chose one place, Good leads. The 11 companies from his export that weren't counting as good leads (3 had an Open or
+  Skip mark over them) are now marked Good lead. "All" on Good leads is ranked best first by the Top 20's own points
+  (`rankGoodLeads`: his stars, the score, who owns it, size, why now), with "Why it's #N" on every card and the rank in
+  the export. Only company numbers came from his export; no names, statuses or record ids were stored, logged or
+  committed. Of the 100 export companies on the page, 24 were already on Sent out. 17 of his good leads weren't in the
+  export, so he may not have added them to his base yet.
 - **Send-out: a checked address per company, used everywhere** (3 Dec 2026, night). Zac asked that the dashboard use the
   addresses checked against each company's own website, not only the Companies House registered office (which lacked a
   floor or unit for several, had one postcode wrong, and named a holding company instead of the trading one). The store's
