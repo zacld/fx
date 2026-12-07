@@ -433,6 +433,18 @@
   finance contact +5. A contacted one drops off and the next moves up; Excel with rank, points and why. Rule-based; the
   weights are logged here to be recalibrated against what he calls. The white Daily pages' gain / loss colours are darker
   steps of the same blue / red (6.3:1 / 5.8:1 on white).
+- **Target, and Export for Copilot** (7 Dec 2026). Zac: "a button on each of the cards saying target which will move it to a
+  targeted section, and also a button at the top which will export the company names, contact info, i.e. the email, and
+  instructions to send these for Copilot".
+  - Every Good leads card has **Target**. A targeted company moves to **Good leads → Targeted** and off My open leads and
+    Not on your sheet; pressing it again takes it back. Stored as the `targets` key `{number: at}`, set with
+    `{target: {company, on}}` and read with `?view=targets`.
+  - **Export for Copilot** on Targeted saves a sheet: company, number, first and last name (and where the name is from),
+    an empty Email address column, subject and email. The email is the intro template, as on the card.
+  - It also copies instructions to paste into Copilot with the sheet: draft each email in Outlook, keep the lines as
+    written, add his signature, and **send nothing**, leaving them all in Drafts for him to check and send (Priority 15).
+  - No email address is stored on the page (Priority 12, and Cognism's data stays in Cognism). He fills that column from
+    Cognism.
 - **A call script and a no-gift intro email on every good lead** (7 Dec 2026). Zac sent the email he sends after a gift
   and his own call script: "we haven't sent a gift to these people … quite broad".
   - Each Good leads card, My open leads included, has **Call script** and **Intro email (no gift)**, each with Copy.

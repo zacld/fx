@@ -169,6 +169,10 @@ export const MOMENTS_KEY = "moments";
 // added in my base"): {numbers: [company numbers], at}, from the export he pastes on Good leads → My open leads. Company
 // numbers only: no names, statuses or record ids from the export. Replaced whole by each paste.
 export const BASE_KEY = "base";
+// The good leads he's targeting now (Zac, 7 Dec 2026: "a button on each of the cards saying target which will move it to a
+// targeted section"): {number: at}. {target: {company, on}} adds or takes one off; ?view=targets reads them.
+export const TARGETS_KEY = "targets";
+export const TARGETS_MAX = 500;
 export const BASE_MAX = 2000;
 // Prospect cohorts he saved (src/accounts/cohorts.js): {cohorts: [{id, name, all, exclude, min_turnover, saved_at}]} —
 // written only by the page; signal ids only, no company names.
@@ -629,6 +633,16 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
       await blobs.setJSON(SEARCHES_KEY, { searches });
       return reply({ searches }, 200);
     }
+    if ("target" in body) {
+      const { company, on } = body.target || {};
+      if (typeof company !== "string" || !COMPANY_NUMBER.test(company) || typeof on !== "boolean") return reply({ error: "send {target: {company: company number, on: true | false}}" }, 400);
+      const targets = { ...((await blobs.get(TARGETS_KEY, { type: "json" })) || {}) };
+      const n = company.toUpperCase();
+      if (on && !targets[n] && Object.keys(targets).length >= TARGETS_MAX) return reply({ error: `at most ${TARGETS_MAX} targets` }, 400);
+      if (on) targets[n] = targets[n] || new Date().toISOString(); else delete targets[n];
+      await blobs.setJSON(TARGETS_KEY, targets);
+      return reply({ targets }, 200);
+    }
     if ("base_set" in body) {
       const list = body.base_set;
       if (!Array.isArray(list) || list.length > BASE_MAX || !list.every((n) => typeof n === "string" && COMPANY_NUMBER.test(n))) {
@@ -788,6 +802,9 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
     const [asked, results, alike] = await Promise.all([SEARCHES_KEY, SEARCH_RESULTS_KEY, LOOKALIKES_KEY].map((k) => blobs.get(k, { type: "json" })));
     return reply({ searches: asked?.searches || [], results: results?.results || {}, results_made_at: results?.made_at || "",
                    lookalikes: alike || { items: [] } }, 200);
+  }
+  if (params.get("view") === "targets") {
+    return reply({ targets: (await blobs.get(TARGETS_KEY, { type: "json" })) || {} }, 200);
   }
   if (params.get("view") === "base") {
     return reply({ base: (await blobs.get(BASE_KEY, { type: "json" })) || { numbers: [], at: "" } }, 200);

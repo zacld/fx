@@ -147,6 +147,14 @@ function Accounts({ data, password }) {
     return () => { live = false; };
   }, [password]);
   const baseSet = useMemo(() => new Set(base.numbers || []), [base]);
+  // the good leads he's targeting now (Good leads → Targeted): {number: at}
+  const [targets, setTargets] = useState({});
+  useEffect(() => {
+    let live = true;
+    fetch(`${API}?view=targets`, { headers: { authorization: `Bearer ${password}` }, cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null)).then((body) => { if (live && body?.targets) setTargets(body.targets); }).catch(() => {});
+    return () => { live = false; };
+  }, [password]);
   useEffect(() => {
     let live = true;
     fetch(`${API}?view=ranked`, { headers: { authorization: `Bearer ${password}` }, cache: "no-store" })
@@ -633,6 +641,11 @@ function Accounts({ data, password }) {
                   onClick={() => set({ section: "", view: "notbase" })}>
             Not on your sheet
           </button>
+          <button role="tab" hidden={!inTabs("targeted")} style={{ order: tabOrder(tabSection, "targeted") }} aria-selected={filters.view === "targeted"} className={`tab${filters.view === "targeted" ? " on" : ""}`}
+                  title="The good leads you pressed Target on — export them for Copilot to draft the emails"
+                  onClick={() => set({ section: "", view: "targeted" })}>
+            Targeted <span className="tab-n">{Object.keys(targets).length}</span>
+          </button>
           <button role="tab" hidden={!inTabs("sendout")} style={{ order: tabOrder(tabSection, "sendout") }} aria-selected={filters.view === "sendout"} className={`tab${filters.view === "sendout" ? " on" : ""}`}
                   title={`Every Wednesday from 6pm: ${SENDOUT.n} of your good leads for the gift send-out, with their registered office in the Cedar sheet's columns`}
                   onClick={() => set({ section: "", view: "sendout" })}>
@@ -771,7 +784,8 @@ function Accounts({ data, password }) {
        : filters.view === "wrapped" ? <YourDay rows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} notes={notes}
                                               onOpen={openCompany} onBack={() => set({ section: "", view: "daily" })}
                                               startReport={finishing} onReportClosed={() => setFinishing(false)} />
-       : filters.view === "goodleads" || filters.view === "base" || filters.view === "notbase" ? <GoodLeads key={filters.view} scope={filters.view === "goodleads" ? "" : filters.view}
+       : ["goodleads", "base", "notbase", "targeted"].includes(filters.view) ? <GoodLeads key={filters.view} scope={filters.view === "goodleads" ? "" : filters.view}
+                                              targets={targets} setTargets={setTargets}
                                               base={baseSet} baseAt={base.at} setBase={setBase} password={password} setChecks={setChecks} setVerdicts={setVerdicts}
                                               sendoutNow={(sendoutBatches || []).find((b) => b.week === sendoutWeek())?.companies || []}
                                               rows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} notes={notes} sent={sent}
@@ -2983,7 +2997,8 @@ const nameStem = (name = "") => {
   return words.length > 1 || stem.length >= 5 ? stem : "";
 };
 function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent = new Map(), saveNote, setRating, onOpen,
-  scope = "", base = new Set(), baseAt = "", setBase = () => {}, password = "", setChecks = () => {}, setVerdicts = () => {}, sendoutNow = [] }) {
+  scope = "", base = new Set(), baseAt = "", setBase = () => {}, password = "", setChecks = () => {}, setVerdicts = () => {}, sendoutNow = [],
+  targets = {}, setTargets = () => {} }) {
   // "top" (the best 20, ranked), "" (all), a mark kind, "rated3" / "unrated"; on My open leads "best" (the best 30) / "rest"
   const [only, setOnly] = useState(scope === "base" ? "best" : scope ? "" : "top");
   const [copied, setCopied] = useState("");
@@ -2997,12 +3012,36 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
     const names = new Set(sendoutNow.map((n) => nameStem(byNumber.get(n)?.company_name)).filter(Boolean));
     return (n) => nums.has(n) || groups.has(groupKey(row(n))) || names.has(nameStem(byNumber.get(n)?.company_name));
   }, [sendoutNow, byNumber]);
-  const inScope = (n) => (scope === "base" ? base.has(n) && !outNow(n) : scope === "notbase" ? !base.has(n) : true);
+  // a targeted company moves to Targeted, off My open leads and Not on your sheet
+  const inScope = (n) => (scope === "targeted" ? Boolean(targets[n]) : scope === "base" ? base.has(n) && !outNow(n) && !targets[n]
+    : scope === "notbase" ? !base.has(n) && !targets[n] : true);
   // a company already sent a gift is on Sent out, not here; every good lead (his base), ranked best first by the Top 20's points
   const all = useMemo(() => rankGoodLeads(goodLeadsList(rows, { checks, verdicts, lists })
-    .filter((x) => !sent.has(x.r.company_number) && inScope(x.r.company_number))), [rows, checks, verdicts, lists, sent, base, outNow, scope]);   // eslint-disable-line react-hooks/exhaustive-deps
+    .filter((x) => !sent.has(x.r.company_number) && inScope(x.r.company_number))), [rows, checks, verdicts, lists, sent, base, outNow, scope, targets]);   // eslint-disable-line react-hooks/exhaustive-deps
   // the sheet from his base, pasted: names or numbers, one a line, or the export's rows. Saved as company numbers; any on
   // it not yet a good lead becomes one (he: every lead on it is a good lead), an Open / Skip mark over it cleared.
+  const [targetNote, setTargetNote] = useState("");
+  const toggleTarget = async (n) => {
+    setTargetNote("");
+    const res = await fetch(API, { method: "POST", headers: { authorization: `Bearer ${password}`, "content-type": "application/json" },
+      body: JSON.stringify({ target: { company: n, on: !targets[n] } }) }).catch(() => null);
+    const got = res && (await res.json().catch(() => null));
+    if (res?.ok && got?.targets) setTargets(got.targets); else setTargetNote(got?.error || "Couldn't save the target — try again.");
+  };
+  // Export for Copilot (Zac, 7 Dec 2026: "a button at the top which will export the company names, contact info, i.e. the
+  // email, and instructions to send these for Copilot"): the sheet of company, name, subject and email, and the
+  // instructions copied to paste in with it. Copilot drafts; he checks and sends each one (no email address is stored
+  // here — the column is for the address from Cognism).
+  const exportCopilot = async () => {
+    const out = list.map((x) => { const e = introFor(x.r, notes[x.r.company_number]?.text || "");
+      return { company_name: x.r.company_name, company_number: x.r.company_number, first_name: e.first, last_name: e.last, name_from: e.source,
+        email_address: "", subject: e.subject, email: e.text }; });
+    downloadSheet(out, columnsFor(["company_name", "company_number", "first_name", "last_name", "name_from", "email_address", "subject", "email"],
+      { company_name: "Company", company_number: "Companies House number", first_name: "First name", last_name: "Last name", name_from: "Name from",
+        email_address: "Email address", subject: "Subject", email: "Email" }, []), `copilot-emails-${new Date().toISOString().slice(0, 10)}.xlsx`, "Emails");
+    try { await navigator.clipboard.writeText(COPILOT_PROMPT(out.length)); setTargetNote(`Sheet saved with ${out.length} emails, and the Copilot instructions are copied — fill in the Email address column from Cognism, attach the sheet to Copilot and paste.`); }
+    catch { setTargetNote(`Sheet saved with ${out.length} emails. Copy the instructions below into Copilot with the sheet.`); }
+  };
   const [paste, setPaste] = useState({ text: "", note: "", saving: false });
   const pasted = useMemo(() => (scope === "base" && paste.text.trim() ? matchCompanies(paste.text, rows) : null), [scope, paste.text, rows]);
   const saveBase = async () => {
@@ -3059,6 +3098,8 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
         {scope === "base"
           ? <span className="muted">The open leads on the sheet from your base{baseAt ? ` (pasted ${filedWhen(String(baseAt).slice(0, 10))})` : ""}, ranked best first by the same points as
             the Top {TOP_GOOD.n}: your best {BASE_BEST} first, then the rest. This week's send-out, and any company in the same group, is left off; ones already gifted are on Sent out.</span>
+          : scope === "targeted" ? <span className="muted">The good leads you're targeting, ranked. Export for Copilot saves the sheet (company, name, subject, email) and
+            copies the instructions: fill in the Email address column from Cognism, attach the sheet to Copilot and paste. Copilot leaves them as drafts for you to check and send.</span>
           : scope === "notbase" ? <span className="muted">Good leads that aren't on the sheet from your base{baseAt ? ` (pasted ${filedWhen(String(baseAt).slice(0, 10))})` : ""}: add
             them to your base, or take the Good lead mark off if they've gone.{!base.size ? " Paste your sheet on My open leads first." : ""}</span>
           : only === "top"
@@ -3066,8 +3107,11 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
             good lead), its size for the desk and why now. Contacted ones drop off and the next moves up; each says why it ranks there.</span>
           : <span className="muted">{all.length} new prospects you marked, best rated first, each with why it's a good lead and a write-up from its own records. Rate them 1–3 with the stars;
             the owner check searches every good lead first each morning.</span>}
+        {scope === "targeted" && <button className="btn-sm export" onClick={exportCopilot} disabled={!list.length}>Export for Copilot ({list.length})</button>}
         <button className="btn-sm export" onClick={exportList} disabled={!list.length}>Export Excel ({list.length})</button>
       </div>
+      {targetNote && <p className="muted" role="status">{targetNote}</p>}
+      {scope === "targeted" && list.length > 0 && <details className="sendout-settings"><summary>The Copilot instructions</summary><pre className="call-email">{COPILOT_PROMPT(list.length)}</pre></details>}
       {scope === "base" && <details className="sendout-settings" open={!base.size}>
         <summary>{base.size ? `Update from a new export (${base.size} on your sheet now)` : "Paste your open leads sheet to start"}</summary>
         <textarea className="input" rows={4} value={paste.text} aria-label="Your open leads"
@@ -3093,6 +3137,8 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
                   <a className="co" href={companyPath(n)} onClick={(e) => open(e, n)}>{r.company_name}</a>
                   <RatingStars value={x.rating} onChange={(k) => setRating(n, k)} name={r.company_name} />
                   {scope === "notbase" && outNow(n) && <span className="chip">On this week's send-out</span>}
+                  <button className={`btn-sm${targets[n] ? " on" : ""}`} aria-pressed={Boolean(targets[n])} onClick={() => toggleTarget(n)}
+                    title={targets[n] ? "Targeted — click to take it off Targeted" : "Move it to Targeted"}>{targets[n] ? "✓ Targeted" : "Target"}</button>
                 </span>
                 <span className="daily-sub">{[x.mark.label, x.mark.at ? `marked ${String(x.mark.at).slice(0, 10)}` : "", industryOf(r),
                   r.turnover_gbp ? money(r.turnover_gbp) : "no turnover filed", fxSizeLabel(r), `score ${score100(r.lead_score)}`, contacted[n] ? "contacted" : ""].filter(Boolean).join(" · ")}</span>
@@ -3127,14 +3173,28 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
 
 // The call script and the no-gift intro email for one company (Zac, 7 Dec 2026: his script and his gift email, "we
 // haven't sent a gift to these people — quite broad"), filled from its records, each with Copy. Nothing is sent.
-function CallKit({ r, note = "" }) {
-  const [copied, setCopied] = useState("");
-  // the name: from his note on the company, else the finance contact or the register's people (as the send-out reads it)
-  const first = contactFor(r, note).first || firstName(r);
-  const script = phoneScript(r, { first });
+// The intro email for one company with its contact's name: from his note on the company, else the finance contact or
+// the register's people (as the send-out reads it). {first, last, source, subject, text}
+function introFor(r, note = "") {
+  const c = contactFor(r, note);
+  const first = c.first || firstName(r);
   const filled = fillTemplate("intro", r, {});
   const named = (t) => (first ? t.replaceAll("[First name]", first) : t);
-  const email = { ...filled, subject: named(filled.subject), text: named(filled.text) };
+  return { first, last: c.first ? c.last : "", source: c.source || (first ? "the finance contact on its record" : ""), subject: named(filled.subject), text: named(filled.text) };
+}
+// What he pastes into Copilot with the exported sheet: drafts only, every one his to check and send (Priority 15)
+const COPILOT_PROMPT = (n) => `I've attached a spreadsheet of ${n} companies I want to email. For each row that has an email address:
+1. Create a new Outlook email draft to the address in the "Email address" column.
+2. Use the "Subject" column as the subject line.
+3. Use the "Email" column as the body, exactly as written — keep each line on its own line and don't add blank lines or extra wording.
+4. Add my usual email signature below it.
+Don't send anything: leave every email in my Drafts folder so I can check each one and send it myself.
+When you're done, list any rows you skipped because they had no email address.`;
+function CallKit({ r, note = "" }) {
+  const [copied, setCopied] = useState("");
+  const email = introFor(r, note);
+  const first = email.first;
+  const script = phoneScript(r, { first });
   const copy = async (k, text) => { try { await navigator.clipboard.writeText(text); setCopied(k); setTimeout(() => setCopied(""), 1500); } catch { /* select by hand */ } };
   const own = ownership(r);
   return (
@@ -3931,7 +3991,7 @@ function MyLists({ which, rows, lists, notes = {}, onOpen, onContact, onEmail })
 // instead of a row of tabs; "" is the Accounts list itself. Call today and Outreach went — Today and Pipeline cover them.
 const TAB_SECTIONS = [
   ["today", "Today", ["daily", "today"]],
-  ["good", "Good leads", ["goodleads", "base", "notbase", "research", "sendout", "sent"]],
+  ["good", "Good leads", ["goodleads", "base", "notbase", "targeted", "research", "sendout", "sent"]],
   ["pipeline", "Pipeline", ["list-call", "list-email", "list-post", "contacted", "email"]],
   ["leads", "Leads", ["", "cohorts", "fit", "now", "hits", "losses", "new", "fresh", "hidden", "emerging", "filings", "shy", "foreign", "uk", "simple"]],
   ["sources", "Sources", ["money", "alerts", "jobs", "search"]],
