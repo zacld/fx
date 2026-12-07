@@ -2974,16 +2974,28 @@ function RatingStars({ value = 0, onChange, name = "" }) {
 // sheet I sent you"): "" every good lead; "base" the open leads on the sheet he pasted from his base, ranked, leaving out
 // this week's send-out and its group's companies; "notbase" good leads not on that sheet.
 const BASE_BEST = 30;   // My open leads: the best 30 first, then the rest
+// a company's name without its legal and group words: "WHITFIELD GROUP HOLDINGS LIMITED" → "WHITFIELD" (one word is kept
+// only when it's at least 5 letters, so "ACME" alone doesn't tie unrelated companies)
+const nameStem = (name = "") => {
+  const words = String(name || "").toUpperCase().replace(/\(.*?\)/g, " ").replace(/[^A-Z0-9& ]/g, " ").split(/\s+/)
+    .filter((w) => w && !/^(LIMITED|LTD|PLC|LLP|HOLDINGS?|GROUP|TOPCO|BIDCO|MIDCO|UK|THE|INTERNATIONAL|TRADING|COMPANY|CO)$/.test(w));
+  const stem = words.slice(0, 2).join(" ");
+  return words.length > 1 || stem.length >= 5 ? stem : "";
+};
 function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent = new Map(), saveNote, setRating, onOpen,
   scope = "", base = new Set(), baseAt = "", setBase = () => {}, password = "", setChecks = () => {}, setVerdicts = () => {}, sendoutNow = [] }) {
   // "top" (the best 20, ranked), "" (all), a mark kind, "rated3" / "unrated"; on My open leads "best" (the best 30) / "rest"
   const [only, setOnly] = useState(scope === "base" ? "best" : scope ? "" : "top");
   const [copied, setCopied] = useState("");
   const byNumber = useMemo(() => new Map(rows.map((r) => [r.company_number, r])), [rows]);
-  // this week's send-out, and every company in the same group as one on it
+  // this week's send-out, and every company in the same group as one on it — by the register's group (a company the
+  // finder's list doesn't hold is its own group) or, where the register doesn't link them, the same name before
+  // "Holdings / Group / Ltd" ("Whitfield Group Holdings" and "Whitfield Group Ltd")
   const outNow = useMemo(() => {
-    const nums = new Set(sendoutNow), groups = new Set(sendoutNow.map((n) => groupKey(byNumber.get(n) || {})).filter(Boolean));
-    return (n) => nums.has(n) || groups.has(groupKey(byNumber.get(n) || {}));
+    const row = (n) => byNumber.get(n) || { company_number: n };
+    const nums = new Set(sendoutNow), groups = new Set(sendoutNow.map((n) => groupKey(row(n))).filter(Boolean));
+    const names = new Set(sendoutNow.map((n) => nameStem(byNumber.get(n)?.company_name)).filter(Boolean));
+    return (n) => nums.has(n) || groups.has(groupKey(row(n))) || names.has(nameStem(byNumber.get(n)?.company_name));
   }, [sendoutNow, byNumber]);
   const inScope = (n) => (scope === "base" ? base.has(n) && !outNow(n) : scope === "notbase" ? !base.has(n) : true);
   // a company already sent a gift is on Sent out, not here; every good lead (his base), ranked best first by the Top 20's points

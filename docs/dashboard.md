@@ -438,7 +438,10 @@
   sheet's company numbers, `{numbers, at}`. `{base_set: [numbers]}` replaces it whole, `?view=base` reads it, and nothing
   else from the export is kept.
   - **My open leads**: his good leads on that sheet, ranked by the Top 20's points. This week's send-out, and any company
-    in the same group (`groupKey`), is left off; gifted ones are on Sent out as everywhere.
+    in the same group, is left off; gifted ones are on Sent out as everywhere. "Same group" is the register's group
+    (`groupKey`; a send-out company the finder's list doesn't hold counts as its own group), or the same name once the
+    legal and group words are dropped ("Whitfield Group Holdings" and "Whitfield Group Ltd", which the register may not
+    link).
   - **Not on your sheet**: good leads the sheet doesn't have, so he can add them to his base or take the mark off. Ones on
     this week's send-out are labelled.
   - My open leads opens on **Best 30**, the top 30 of that ranking, with **The rest** beside it, numbered on from 31
