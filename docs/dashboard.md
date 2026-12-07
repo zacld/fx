@@ -433,6 +433,18 @@
   finance contact +5. A contacted one drops off and the next moves up; Excel with rank, points and why. Rule-based; the
   weights are logged here to be recalibrated against what he calls. The white Daily pages' gain / loss colours are darker
   steps of the same blue / red (6.3:1 / 5.8:1 on white).
+- **A call script and a no-gift intro email on every good lead** (7 Dec 2026). Zac sent the email he sends after a gift
+  and his own call script: "we haven't sent a gift to these people … quite broad".
+  - Each Good leads card, My open leads included, has **Call script** and **Intro email (no gift)**, each with Copy.
+  - The script (`callsheet.js` `phoneScript`) is his, tidied: open, permission, why I'm calling, ask, close. "Why I'm
+    calling" is filled from the company's records: its growth (10%+), its FX loss (£10k+), its bank, and a parent abroad
+    with the "is FX done here or by the parent?" question. A hook with nothing behind it is left out. "Spoken to my
+    colleague before" stays a [bracket], because the CRM isn't read.
+  - The email is a new template, `intro`, now the first email on the cold route (`STEP_TEMPLATES.cold[1]`).
+    Zac: "on the rest, customised". It carries one line from the company's own accounts: its growth (10%+), else its FX
+    loss (£10k+), else nothing. The rest stays broad.
+  - Both take the contact's first name the way the send-out does: his note, else the finance contact or the register's
+    people. That gives a name for 97 of the 100 on his sheet. Nothing is sent.
 - **Good leads → My open leads and Not on your sheet** (7 Dec 2026, later). Zac: "I want this list as well so it's
   clearer, also make a tab which is in good leads but not on the sheet I sent you". The store's `base` key holds his
   sheet's company numbers, `{numbers, at}`. `{base_set: [numbers]}` replaces it whole, `?view=base` reads it, and nothing

@@ -20,12 +20,21 @@ describe("Email templates for the sequence", () => {
     expect(e.text).toMatch(/\[GBP\/currency\]/);
   });
   it("starts each route's email steps with the right template, and keeps no names from the originals", () => {
-    expect([stepTemplate("post", 1), stepTemplate("post", 3), stepTemplate("email", 1), stepTemplate("call", 8)]).toEqual(["choc1", "choc2", "generic", "fxdesk"]);
+    expect([stepTemplate("post", 1), stepTemplate("post", 3), stepTemplate("email", 1), stepTemplate("call", 8)]).toEqual(["choc1", "choc2", "intro", "fxdesk"]);
     expect(stepTemplate("email", 18)).toBe("");
     for (const [k, t] of Object.entries(TEMPLATES)) {
       const text = t.text({ first: "[First name]", company: "[Company]", growth: "", swing: "x" });
       expect(text, k).not.toMatch(/Matthew|Simon|Aaron|Amanda|Steve|Bri-Stor|Inventus|First Point/);
     }
     expect(Object.keys(STEP_TEMPLATES)).toEqual(["post", "cold"]);
+  });
+  it("customises the no-gift intro with one line from its own accounts: growth, else an FX loss, else nothing", () => {
+    const grown = fillTemplate("intro", { company_name: "ACME TRADING LIMITED", turnover_growth: "+31%", fx_gain_loss_gbp: -90000 }, {});
+    expect(grown.text).toMatch(/Congratulations on the 31% growth in your latest accounts/);
+    expect(grown.text).not.toMatch(/FX loss/);
+    expect(fillTemplate("intro", { company_name: "ACME LTD", fx_gain_loss_gbp: -90000 }, {}).text).toMatch(/show an FX loss of £90k/);
+    const plain = fillTemplate("intro", { company_name: "ACME LTD" }, {}).text;
+    expect(plain).not.toMatch(/Congratulations|FX loss/);
+    expect(plain).not.toMatch(/\n\n\n/);   // no gap left where the line would be
   });
 });
