@@ -28,13 +28,16 @@ describe("Email templates for the sequence", () => {
     }
     expect(Object.keys(STEP_TEMPLATES)).toEqual(["post", "cold"]);
   });
-  it("customises the no-gift intro with one line from its own accounts: growth, else an FX loss, else nothing", () => {
+  it("keeps the no-gift intro broad: a growth line only, never the FX loss; owned abroad asks where FX is decided", () => {
     const grown = fillTemplate("intro", { company_name: "ACME TRADING LIMITED", turnover_growth: "+31%", fx_gain_loss_gbp: -90000 }, {});
     expect(grown.text).toMatch(/Congratulations on the 31% growth in your latest accounts/);
     expect(grown.text).not.toMatch(/FX loss/);
-    expect(fillTemplate("intro", { company_name: "ACME LTD", fx_gain_loss_gbp: -90000 }, {}).text).toMatch(/show an FX loss of £90k/);
+    expect(fillTemplate("intro", { company_name: "ACME LTD", fx_gain_loss_gbp: -90000 }, {}).text).not.toMatch(/FX loss|Congratulations/);
     const plain = fillTemplate("intro", { company_name: "ACME LTD" }, {}).text;
-    expect(plain).not.toMatch(/Congratulations|FX loss/);
-    expect(plain).not.toMatch(/\n\n\n/);   // no gap left where the line would be
+    expect(plain).not.toMatch(/\n\n\n/);   // no gap left where a line would be
+    const owned = fillTemplate("intro", { company_name: "ACME UK LIMITED", ultimate_parent: "Acme GmbH", ultimate_parent_country: "Germany" }, {}).text;
+    expect(owned).toMatch(/part of a group based in Germany, out of interest — are your FX decisions made here in the UK, or by the group\?/);
+    expect(owned).not.toMatch(/\n\n\n/);
+    expect(plain).not.toMatch(/FX decisions/);
   });
 });

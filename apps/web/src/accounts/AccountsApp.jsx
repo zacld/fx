@@ -3135,8 +3135,10 @@ function CallKit({ r, note = "" }) {
   const filled = fillTemplate("intro", r, {});
   const email = { ...filled, text: first ? filled.text.replace("[First name]", first) : filled.text };
   const copy = async (k, text) => { try { await navigator.clipboard.writeText(text); setCopied(k); setTimeout(() => setCopied(""), 1500); } catch { /* select by hand */ } };
+  const own = ownership(r);
   return (
     <div className="call-kit">
+      {own.status === "foreign" && <p className="sendout-flag call-kit-flag">⚑ Owned abroad{own.owner ? ` by ${own.owner}` : ""}{own.country ? ` (${own.country})` : ""} — find out where FX is decided: here in the UK, or by the group?</p>}
       <details className="sendout-message"><summary>Call script</summary>
         <ul className="call-sheet">{script.map((l) => <li key={l.label}><b>{l.label}:</b> {l.text}</li>)}</ul>
         <button className="btn-sm" onClick={() => copy("script", scriptText(script))}>{copied === "script" ? "Copied" : "Copy script"}</button>
@@ -4902,7 +4904,7 @@ a{color:var(--accent)}
 .sendout-week{display:inline-flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13px;color:var(--text-2)}
 .sendout-settings{margin:0 0 12px;font-size:13px}.sendout-settings summary{cursor:pointer;color:var(--text-2)}
 .sendout-checked{display:block;font-size:12px;margin:2px 0 4px}.sendout-address{padding:8px 0}.sendout-address .wide{display:flex;gap:8px;flex-wrap:wrap}
-.call-kit{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0}.call-kit details{flex:1 1 280px}
+.call-kit{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0}.call-kit details{flex:1 1 280px}.call-kit-flag{flex:1 1 100%;margin:0}
 .call-email{white-space:pre-wrap;font:13px/1.5 'Inter',sans-serif;margin:6px 0;color:var(--text)}
 .sendout-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 12px;margin:10px 0 4px}
 .sendout-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}.sendout-grid .wide{grid-column:1/-1}
