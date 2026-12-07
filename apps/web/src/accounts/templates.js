@@ -11,16 +11,19 @@ const SIGN = "Best wishes,\nZac";
 export const TEMPLATES = {
   // the first email where no gift went (Zac, 7 Dec 2026: "we haven't sent a gift to these people — quite broad"), from
   // his gift email without the gift
-  intro: { name: "Intro — no gift, broad", text: (v) => `Hi ${v.first},
-
-I hope you're well. I've taken some time to understand a little more about ${v.company}, and I wanted to reach out to introduce myself and Investec Bank, explain where we might be relevant, and learn a little more about the business beyond what I can see from the accounts.
-${v.hook ? `\n${v.hook}\n` : ""}
-We work with UK businesses on their foreign exchange and treasury — from day-to-day currency payments to protecting margins when the market moves, and it's been a volatile year.
-${v.abroad ? `\n${v.abroad}\n` : ""}
-Would you have 15 minutes over the next couple of weeks for a quick introduction?
-
-Best regards,
-Zac` },
+  // his own wording (7 Dec 2026, from an email he sent: "we want the emails like this, the format was off for the other
+  // ones"): one line a sentence, no blank lines, a "Quick question" subject. Owned abroad adds the line asking where FX is
+  // decided (he asked for it the same day); nothing else from the records.
+  intro: { name: "Intro — no gift, broad", subject: (v) => `Quick question, ${v.first}`, text: (v) => [
+    `Hi ${v.first},`,
+    "I hope you're well.",
+    `I've taken some time to understand a little more about ${v.company} and wanted to reach out to introduce myself and Investec Bank.`,
+    "We work with businesses across their wider banking and treasury requirements, and I was keen to understand a little more about how things are managed day to day, and whether there are areas where we could add value.",
+    v.abroad,
+    "Would you have 15 minutes over the next couple of weeks for a quick introduction?",
+    "Best,",
+    "Zac",
+  ].filter(Boolean).join("\n") },
   choc1: { name: "Chocolates 1 — they've landed", text: (v) => `Hi ${v.first},
 
 Hopefully, the chocolates I sent to the office arrived? I like the idea of making a good first impression, and I thought some treats to share with the team would be a step in the right direction.
@@ -105,17 +108,13 @@ export function templateValues(r = {}, moves = {}) {
   const window = m && (m["3m"] !== undefined ? ["3m", "3 months"] : m["1m"] !== undefined ? ["1m", "month"] : null);
   const swing = window ? `${window[0] === "3m" ? "over recent months" : "over the last month"} (GBP/${cur} has moved ${Math.abs(m[window[0]]).toFixed(1)}% over the past ${window[1]})`
     : "over the last year ([GBP/currency] has moved [x]% over the past [period])";
-  // one line from its own accounts for the intro email (Zac, 7 Dec 2026: "on the rest, customised" — then "remove the FX
-  // loss line, just keep it broad"): its growth only
-  const hook = g >= 10 ? `Congratulations on the ${Math.round(g)}% growth in your latest accounts — no small feat, and I imagine it brings more foreign exchange with it.` : "";
   // owned abroad: ask where FX is decided (Zac, 7 Dec 2026: "put it in the email, like is the FX decisions done here")
   const own = ownership(r);
-  const abroad = own.status === "foreign" ? `As ${company || "the business"} is part of a group${own.country ? ` based in ${own.country}` : ""}, out of interest — are your FX decisions made here in the UK, or by the group?` : "";
+  const abroad = own.status === "foreign" ? `As ${company || "the business"} is part of a group${own.country ? ` based in ${own.country}` : ""}, out of interest, are your FX decisions made here in the UK or by the group?` : "";
   return {
-    first: first || "[First name]", company: company || "[Company]", growth: g > 0 ? `+${g}% on last year` : "", swing, hook, abroad,
+    first: first || "[First name]", company: company || "[Company]", growth: g > 0 ? `+${g}% on last year` : "", swing, abroad,
     sources: [first ? "first name: the finance contact on the list" : "first name: not confirmed — fill in",
       g > 0 ? `growth: turnover ${r.turnover_growth} in the accounts` : "growth: none shown — sentence without it",
-      hook ? "intro line: growth in its latest accounts" : "intro line: no growth of 10%+ — left out",
       abroad ? `FX question: owned abroad (${own.country || "parent abroad"}) — asks where FX is decided` : "",
       window ? `currency move: GBP/${cur} on the ECB rates (market page)` : "currency move: no own currency in the records — fill in"],
   };
@@ -125,5 +124,5 @@ export function fillTemplate(key, r, moves) {
   const t = TEMPLATES[key];
   if (!t) return null;
   const v = templateValues(r, moves);
-  return { name: t.name, text: t.text(v), sources: v.sources };
+  return { name: t.name, subject: t.subject ? t.subject(v) : "", text: t.text(v), sources: v.sources.filter(Boolean) };
 }

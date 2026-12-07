@@ -28,16 +28,15 @@ describe("Email templates for the sequence", () => {
     }
     expect(Object.keys(STEP_TEMPLATES)).toEqual(["post", "cold"]);
   });
-  it("keeps the no-gift intro broad: a growth line only, never the FX loss; owned abroad asks where FX is decided", () => {
-    const grown = fillTemplate("intro", { company_name: "ACME TRADING LIMITED", turnover_growth: "+31%", fx_gain_loss_gbp: -90000 }, {});
-    expect(grown.text).toMatch(/Congratulations on the 31% growth in your latest accounts/);
-    expect(grown.text).not.toMatch(/FX loss/);
-    expect(fillTemplate("intro", { company_name: "ACME LTD", fx_gain_loss_gbp: -90000 }, {}).text).not.toMatch(/FX loss|Congratulations/);
-    const plain = fillTemplate("intro", { company_name: "ACME LTD" }, {}).text;
-    expect(plain).not.toMatch(/\n\n\n/);   // no gap left where a line would be
+  it("writes the no-gift intro his way: one line a sentence, a Quick question subject, owned abroad asks where FX is decided", () => {
+    const plain = fillTemplate("intro", { company_name: "ACME TRADING LIMITED", turnover_growth: "+31%", fx_gain_loss_gbp: -90000 }, {});
+    expect(plain.subject).toBe("Quick question, [First name]");
+    expect(plain.text.split("\n")).toEqual(["Hi [First name],", "I hope you're well.",
+      "I've taken some time to understand a little more about Acme Trading and wanted to reach out to introduce myself and Investec Bank.",
+      expect.stringMatching(/^We work with businesses across their wider banking and treasury requirements/),
+      "Would you have 15 minutes over the next couple of weeks for a quick introduction?", "Best,", "Zac"]);
+    expect(plain.text).not.toMatch(/\n\n|FX loss|Congratulations/);
     const owned = fillTemplate("intro", { company_name: "ACME UK LIMITED", ultimate_parent: "Acme GmbH", ultimate_parent_country: "Germany" }, {}).text;
-    expect(owned).toMatch(/part of a group based in Germany, out of interest — are your FX decisions made here in the UK, or by the group\?/);
-    expect(owned).not.toMatch(/\n\n\n/);
-    expect(plain).not.toMatch(/FX decisions/);
+    expect(owned).toMatch(/\nAs Acme UK is part of a group based in Germany, out of interest, are your FX decisions made here in the UK or by the group\?\nWould you have 15 minutes/);
   });
 });

@@ -3133,7 +3133,8 @@ function CallKit({ r, note = "" }) {
   const first = contactFor(r, note).first || firstName(r);
   const script = phoneScript(r, { first });
   const filled = fillTemplate("intro", r, {});
-  const email = { ...filled, text: first ? filled.text.replace("[First name]", first) : filled.text };
+  const named = (t) => (first ? t.replaceAll("[First name]", first) : t);
+  const email = { ...filled, subject: named(filled.subject), text: named(filled.text) };
   const copy = async (k, text) => { try { await navigator.clipboard.writeText(text); setCopied(k); setTimeout(() => setCopied(""), 1500); } catch { /* select by hand */ } };
   const own = ownership(r);
   return (
@@ -3144,6 +3145,8 @@ function CallKit({ r, note = "" }) {
         <button className="btn-sm" onClick={() => copy("script", scriptText(script))}>{copied === "script" ? "Copied" : "Copy script"}</button>
       </details>
       <details className="sendout-message"><summary>Intro email (no gift)</summary>
+        {email.subject && <p className="call-email"><b>Subject:</b> {email.subject}{" "}
+          <button className="btn-xs" onClick={() => copy("subject", email.subject)}>{copied === "subject" ? "Copied" : "Copy"}</button></p>}
         <pre className="call-email">{email.text}</pre>
         <button className="btn-sm" onClick={() => copy("email", email.text)}>{copied === "email" ? "Copied" : "Copy email"}</button>
         {/\[[^\]]+\]/.test(email.text) && <span className="muted"> Fill in the [brackets] before sending.</span>}
