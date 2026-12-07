@@ -443,7 +443,9 @@
   - The email is a new template, `intro`, now the first email on the cold route (`STEP_TEMPLATES.cold[1]`).
     Zac: "on the rest, customised", then "remove the FX loss line, just keep it broad … if you see owned abroad, put it
     as a notification, like find out where FX is decided, and put it in the email". It carries one line from the
-    company's own accounts, its growth (10%+), and never the FX loss. For a company owned abroad, it also asks "are your
+    company's own accounts, its growth (10%+), and never the FX loss. Later the same day Zac sent an email he'd written
+    ("we want the emails like this, the format was off for the other ones"), and the intro became his wording exactly:
+    one line a sentence with no blank lines, the subject "Quick question, [first name]", "Best, Zac", and no growth line. For a company owned abroad, it also asks "are your
     FX decisions made here in the UK, or by the group?", and the card shows a flag: "Owned abroad — find out where FX is
     decided". 34 of the 100 on his sheet are owned abroad.
   - Both take the contact's first name the way the send-out does: his note, else the finance contact or the register's
