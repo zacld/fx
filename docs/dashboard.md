@@ -441,6 +441,8 @@
     in the same group (`groupKey`), is left off; gifted ones are on Sent out as everywhere.
   - **Not on your sheet**: good leads the sheet doesn't have, so he can add them to his base or take the mark off. Ones on
     this week's send-out are labelled.
+  - My open leads opens on **Best 30**, the top 30 of that ranking, with **The rest** beside it, numbered on from 31
+    (Zac: "a button which picks the best 30, then under that a tab which says the rest").
   - My open leads has a paste box for the next export. It saves the matched company numbers. Any company on the sheet
     that isn't yet a good lead becomes one, with an Open or Skip mark over it cleared: he says every lead on it is a good
     lead.

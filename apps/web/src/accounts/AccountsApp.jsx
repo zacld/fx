@@ -2973,9 +2973,11 @@ function RatingStars({ value = 0, onChange, name = "" }) {
 // scope (7 Dec 2026, Zac: "I want this list as well so it's clearer, also make a tab which is in good leads but not on the
 // sheet I sent you"): "" every good lead; "base" the open leads on the sheet he pasted from his base, ranked, leaving out
 // this week's send-out and its group's companies; "notbase" good leads not on that sheet.
+const BASE_BEST = 30;   // My open leads: the best 30 first, then the rest
 function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent = new Map(), saveNote, setRating, onOpen,
   scope = "", base = new Set(), baseAt = "", setBase = () => {}, password = "", setChecks = () => {}, setVerdicts = () => {}, sendoutNow = [] }) {
-  const [only, setOnly] = useState(scope ? "" : "top");   // "top" (the best 20, ranked), "" (all), a mark kind, or "rated3" / "unrated"
+  // "top" (the best 20, ranked), "" (all), a mark kind, "rated3" / "unrated"; on My open leads "best" (the best 30) / "rest"
+  const [only, setOnly] = useState(scope === "base" ? "best" : scope ? "" : "top");
   const [copied, setCopied] = useState("");
   const byNumber = useMemo(() => new Map(rows.map((r) => [r.company_number, r])), [rows]);
   // this week's send-out, and every company in the same group as one on it
@@ -3009,7 +3011,10 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
   };
   const top = useMemo(() => topGoodLeads(all, { contacted }), [all, contacted]);
   const counts = useMemo(() => all.reduce((c, x) => ({ ...c, [x.mark.kind]: (c[x.mark.kind] || 0) + 1 }), {}), [all]);
-  const list = only === "top" ? top
+  // My open leads (Zac, 7 Dec 2026: "a button which picks the best 30, then under that a tab which says the rest"): the
+  // same ranking split at 30, the rest numbered on from 31
+  const offset = only === "rest" ? BASE_BEST : 0;
+  const list = only === "top" ? top : only === "best" ? all.slice(0, BASE_BEST) : only === "rest" ? all.slice(BASE_BEST)
     : all.filter((x) => !only || (only === "unrated" ? !x.rating : only.startsWith("rated") ? x.rating >= Number(only.slice(5)) : x.mark.kind === only));
   const open = (e, n) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey) { e.preventDefault(); onOpen(n); } };
   const briefText = (x, b) => [`${x.r.company_name} (${x.r.company_number})${x.rating ? ` ${stars(x.rating)}` : ""}`,
@@ -3020,7 +3025,7 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
   };
   const exportList = () => downloadSheet(list.map((x, i) => {
     const b = leadBrief(x.r), own = ownership(x.r);
-    return { ...(x.top ? { rank: i + 1, rank_points: x.top.score, why_ranked: topGoodLine(x.top) } : {}),
+    return { ...(x.top ? { rank: i + 1 + offset, rank_points: x.top.score, why_ranked: topGoodLine(x.top) } : {}),
       rating: x.rating || "", mark: x.mark.label, marked_on: String(x.mark.at).slice(0, 10), company_name: x.r.company_name, company_number: x.r.company_number,
       industry: industryOf(x.r), turnover_gbp: x.r.turnover_gbp || "", lead_score: score100(x.r.lead_score), website: siteOf(x.r) || "",
       owner: own.owner || "", owner_status: OWNERSHIP_LABEL[own.status], owner_country: own.country || "", why_good: whyGood(x.r).text, brief: b.text,
@@ -3032,7 +3037,8 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
     lead_score: "Score", owner_status: "Owned", owner_country: "Owner's country", why_good: "Why it's a good lead", key_findings: "Key findings" },
   ["rank", "rank_points", "rating", "turnover_gbp", "lead_score"]),
   `${only === "top" ? `top-${TOP_GOOD.n}-good-leads` : "good-leads"}-${new Date().toISOString().slice(0, 10)}.xlsx`, only === "top" ? `Top ${TOP_GOOD.n}` : "Good leads");
-  const filters = [["top", `Top ${TOP_GOOD.n}`, top.length], ["", "All", all.length], ...Object.entries(GOOD_MARKS).filter(([k]) => counts[k]).map(([k, label]) => [k, label, counts[k]]),
+  const filters = scope === "base" ? [["best", `Best ${BASE_BEST}`, Math.min(all.length, BASE_BEST)], ["rest", "The rest", Math.max(0, all.length - BASE_BEST)], ["", "All", all.length]]
+    : [["top", `Top ${TOP_GOOD.n}`, top.length], ["", "All", all.length], ...Object.entries(GOOD_MARKS).filter(([k]) => counts[k]).map(([k, label]) => [k, label, counts[k]]),
     ["rated3", "★★★ only", all.filter((x) => x.rating === 3).length], ["rated2", "★★ and up", all.filter((x) => x.rating >= 2).length],
     ["unrated", "Not rated yet", all.filter((x) => !x.rating).length]];
   return (
@@ -3040,7 +3046,7 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
       <div className="daily-head">
         {scope === "base"
           ? <span className="muted">The open leads on the sheet from your base{baseAt ? ` (pasted ${filedWhen(String(baseAt).slice(0, 10))})` : ""}, ranked best first by the same points as
-            the Top {TOP_GOOD.n}. This week's send-out, and any company in the same group, is left off; ones already gifted are on Sent out.</span>
+            the Top {TOP_GOOD.n}: your best {BASE_BEST} first, then the rest. This week's send-out, and any company in the same group, is left off; ones already gifted are on Sent out.</span>
           : scope === "notbase" ? <span className="muted">Good leads that aren't on the sheet from your base{baseAt ? ` (pasted ${filedWhen(String(baseAt).slice(0, 10))})` : ""}: add
             them to your base, or take the Good lead mark off if they've gone.{!base.size ? " Paste your sheet on My open leads first." : ""}</span>
           : only === "top"
@@ -3069,7 +3075,7 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
           const r = x.r, n = r.company_number, b = leadBrief(r), why = whyGood(r), site = siteOf(r);
           return (
             <li className="daily-row good-row" key={n}>
-              <span className="daily-n">{i + 1}</span>
+              <span className="daily-n">{i + 1 + offset}</span>
               <div className="daily-main">
                 <span className="good-top">
                   <a className="co" href={companyPath(n)} onClick={(e) => open(e, n)}>{r.company_name}</a>
@@ -3078,7 +3084,7 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
                 </span>
                 <span className="daily-sub">{[x.mark.label, x.mark.at ? `marked ${String(x.mark.at).slice(0, 10)}` : "", industryOf(r),
                   r.turnover_gbp ? money(r.turnover_gbp) : "no turnover filed", fxSizeLabel(r), `score ${score100(r.lead_score)}`, contacted[n] ? "contacted" : ""].filter(Boolean).join(" · ")}</span>
-                {x.top && <p className="good-rank"><b>Why it's #{i + 1}:</b> {x.top.parts.map(([w, p], k) => (
+                {x.top && <p className="good-rank"><b>Why it's #{i + 1 + offset}:</b> {x.top.parts.map(([w, p], k) => (
                   <span key={w}>{k ? " · " : ""}{w}{"\u00a0"}<span className={p > 0 ? "rank-p" : "rank-p neg"}>{p > 0 ? "+" : "−"}{Math.abs(p)}</span></span>))}</p>}
                 {why.text && <p className="good-why"><b>Why it's a good lead:</b> {why.text}</p>}
                 <p className={why.text ? "good-brief good-about" : "good-brief"}>{why.text ? b.about : b.text}</p>
