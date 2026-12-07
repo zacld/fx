@@ -993,6 +993,12 @@ export function topGoodScore(x, rules = TOP_GOOD) {
   if (presentedContact(r)) add(`Finance contact: ${r.finance_contact}`, rules.contact);
   return { score: parts.reduce((n, [, p]) => n + p, 0), parts };
 }
+// Every good lead, ranked best first by the Top 20's own points (Zac, 7 Dec 2026: his good leads are the open leads in
+// his base — one place, ranked): his stars, then the score, who owns it, its size and why now. Nothing left out.
+export function rankGoodLeads(list = [], rules = TOP_GOOD) {
+  return list.map((x) => ({ ...x, top: topGoodScore(x, rules) }))
+    .sort((a, b) => b.top.score - a.top.score || b.rating - a.rating || (b.r.lead_score || 0) - (a.r.lead_score || 0));
+}
 export function topGoodLeads(list = [], { contacted = {} } = {}, rules = TOP_GOOD) {
   return list.filter((x) => x.r?.company_number && !contacted[x.r.company_number] && !isOut(x.r))
     .map((x) => ({ ...x, top: topGoodScore(x, rules) }))
@@ -1216,7 +1222,7 @@ export function searchLeads(rows = [], query = "", { notes = {}, max = 12 } = {}
 }
 // How he has marked a lead, in his words: "Good lead ★★ · Call list", "Open lead", "Not marked" …
 const REVIEW_LABEL = { open: "Open lead", mine: "Added to mine", abroad: "Owned abroad", skip: "Skipped (no FD)", research: "Research harder" };
-const LIST_LABEL = { open: "Open leads", call: "Call list", email: "Email list", post: "Mail list" };
+const LIST_LABEL = { call: "Call list", email: "Email list", post: "Mail list" };
 export function markLabel(n, { contacted = {}, checks = {}, verdicts = {}, lists = {} } = {}) {
   const v = verdicts[n];
   const bits = [contacted[n] ? "Contacted" : "",
