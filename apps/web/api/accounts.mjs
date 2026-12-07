@@ -27,8 +27,8 @@ export const VERDICTS_KEY = "verdicts";     // {company_number: {verdict: "good"
 // "Too small" kept for the marks before ("not enough revenue").
 export const VERDICT_REASONS = ["Not enough FX", "Too small", "Too big", "No real FX", "Wrong sector", "FX run abroad", "Other"];
 export const RATING = [1, 2, 3];   // how good a good lead is (3 the best): `rating` on its verdict
-export const LISTS_KEY = "lists";           // {company_number: {list: "call" | "post" | "email", at, missing?}} — Zac's own lists
-export const LISTS = ["call", "post", "email"];   // call list, chocolate / mailing list, email list
+export const LISTS_KEY = "lists";           // {company_number: {list: "open" | "call" | "post" | "email", at, missing?}} — Zac's own lists
+export const LISTS = ["open", "call", "post", "email"];   // his open leads to work (7 Dec 2026), call list, chocolate / mailing list, email list
 export const CHECKS_KEY = "checks";         // {company_number: {crm: iso, review, review_at}} — the "CRM checked" tick and
                                              // the Simplified dash's review: open lead / added to mine / owned abroad
 // "open": something already ongoing with the company on our side (his own click after his CRM check, nothing copied from

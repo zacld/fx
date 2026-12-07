@@ -1216,7 +1216,7 @@ export function searchLeads(rows = [], query = "", { notes = {}, max = 12 } = {}
 }
 // How he has marked a lead, in his words: "Good lead ★★ · Call list", "Open lead", "Not marked" …
 const REVIEW_LABEL = { open: "Open lead", mine: "Added to mine", abroad: "Owned abroad", skip: "Skipped (no FD)", research: "Research harder" };
-const LIST_LABEL = { call: "Call list", email: "Email list", post: "Mail list" };
+const LIST_LABEL = { open: "Open leads", call: "Call list", email: "Email list", post: "Mail list" };
 export function markLabel(n, { contacted = {}, checks = {}, verdicts = {}, lists = {} } = {}) {
   const v = verdicts[n];
   const bits = [contacted[n] ? "Contacted" : "",
