@@ -9,6 +9,18 @@ import { ownCurrency } from "./format.js";
 const SIGN = "Best wishes,\nZac";
 
 export const TEMPLATES = {
+  // the first email where no gift went (Zac, 7 Dec 2026: "we haven't sent a gift to these people — quite broad"), from
+  // his gift email without the gift
+  intro: { name: "Intro — no gift, broad", text: (v) => `Hi ${v.first},
+
+I hope you're well. I've taken some time to understand a little more about ${v.company}, and I wanted to reach out to introduce myself and Investec Bank, explain where we might be relevant, and learn a little more about the business beyond what I can see from the accounts.
+
+We work with UK businesses on their foreign exchange and treasury — from day-to-day currency payments to protecting margins when the market moves, and it's been a volatile year.
+
+Would you have 15 minutes over the next couple of weeks for a quick introduction?
+
+Best regards,
+Zac` },
   choc1: { name: "Chocolates 1 — they've landed", text: (v) => `Hi ${v.first},
 
 Hopefully, the chocolates I sent to the office arrived? I like the idea of making a good first impression, and I thought some treats to share with the team would be a step in the right direction.
@@ -79,7 +91,7 @@ ${SIGN}` },
 // Steps not listed have no template yet (case study, money, Investec, break-up) — Zac picks one or writes his own.
 export const STEP_TEMPLATES = {
   post: { 1: "choc1", 3: "choc2", 5: "generic", 8: "fxdesk", 12: "personal" },
-  cold: { 1: "generic", 3: "personal", 8: "fxdesk" },
+  cold: { 1: "intro", 3: "personal", 5: "generic", 8: "fxdesk" },
 };
 export const stepTemplate = (which, step) => STEP_TEMPLATES[which === "post" ? "post" : "cold"][step] || "";
 

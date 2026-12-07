@@ -20,7 +20,7 @@ describe("Email templates for the sequence", () => {
     expect(e.text).toMatch(/\[GBP\/currency\]/);
   });
   it("starts each route's email steps with the right template, and keeps no names from the originals", () => {
-    expect([stepTemplate("post", 1), stepTemplate("post", 3), stepTemplate("email", 1), stepTemplate("call", 8)]).toEqual(["choc1", "choc2", "generic", "fxdesk"]);
+    expect([stepTemplate("post", 1), stepTemplate("post", 3), stepTemplate("email", 1), stepTemplate("call", 8)]).toEqual(["choc1", "choc2", "intro", "fxdesk"]);
     expect(stepTemplate("email", 18)).toBe("");
     for (const [k, t] of Object.entries(TEMPLATES)) {
       const text = t.text({ first: "[First name]", company: "[Company]", growth: "", swing: "x" });

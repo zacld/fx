@@ -86,3 +86,36 @@ export function callSheet(r = {}, { note = "" } = {}) {
   add("Your note", note);
   return out;
 }
+
+// The call script (Zac, 7 Dec 2026, his own script tidied): what he says, in order, with the "why I'm calling" lines
+// filled from the company's own records — its growth, its FX loss, its bank, a parent abroad — and the rest left as
+// [brackets] for him. A hook with nothing behind it in the records is left out; nothing is guessed. [{label, text}].
+const bankName = (r) => {
+  const b = (r.incumbent_bank || r.main_bank || "").split(":")[0].trim();
+  return b && b === b.toUpperCase() && b.length > 4 ? b[0] + b.slice(1).toLowerCase() : b;
+};
+export function phoneScript(r = {}, { first = "" } = {}) {
+  const name = first || "[Name]";
+  const own = ownership(r);
+  const g = growthPct(r), loss = Number(r.fx_gain_loss_gbp) < 0 ? -Number(r.fx_gain_loss_gbp) : 0;
+  const bank = bankName(r);
+  const hooks = [];
+  if (Number.isFinite(g) && Math.round(g) >= 10) {
+    hooks.push(`I had a look through your accounts — congratulations on the ${Math.round(g)}% growth, no small feat. I imagine that comes with more foreign exchange requirements.`);
+  }
+  if (loss >= 10000) {
+    hooks.push(`I noticed in your latest accounts you took an FX loss of ${money(loss)}. The market's been really volatile, and preventing exactly that is what we pride ourselves on at Investec.`);
+  }
+  if (own.status === "foreign") {
+    hooks.push(`I can see the group's owned by ${own.owner || "a parent"}${own.country ? ` in ${own.country}` : ""}${bank ? ` and you bank with ${bank} here` : ""} — I wanted to check: is FX done here in the UK, or by the parent?`);
+  } else if (bank) hooks.push(`I saw you bank with ${bank}.`);
+  hooks.push("[If they've spoken to us before:] I think you spoke to my colleague [name] a couple of months ago.");
+  return [
+    { label: "Open", text: `Good afternoon, am I speaking with ${name}? Hi ${name}, it's Zac from Investec's Treasury Solutions desk — how are you, keeping well?` },
+    { label: "Permission", text: "I appreciate I've caught you out of the blue — have you got two minutes so I can explain why I'm calling?" },
+    { label: "Why I'm calling", text: hooks.join(" ") },
+    { label: "Ask", text: `Are you using a UK bank for FX at the moment? Is it mainly spot${bank ? ` with ${bank}` : ""}, going as and when, or have you got hedging strategies in place?` },
+    { label: "Close", text: "I don't want to dive into too much detail over the phone, but it'd be great to get 15 minutes in the diary, introduce you to my colleague and talk through what I've picked up — your current treasury arrangements, how you're managing FX exposure and surplus cash — and share some insight into what we're seeing in the market. How are you looking later this week?" },
+  ];
+}
+export const scriptText = (lines) => lines.map((l) => `${l.label}: ${l.text}`).join("\n\n");

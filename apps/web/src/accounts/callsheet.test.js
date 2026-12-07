@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { callSheet } from "./callsheet.js";
+import { callSheet, phoneScript, scriptText } from "./callsheet.js";
 
 // Zac, 1 Dec 2026: "bullet points I can read while / before I call — what type of company, FX exposure, why we are calling"
 describe("the call sheet on each Call list card", () => {
@@ -39,5 +39,25 @@ describe("the call sheet on each Call list card", () => {
     const s = callSheet({ company_number: "X3", company_name: "GAMMA LIMITED" }).map((l) => l.label);
     expect(s).toEqual(["The company", "Ask for", "Watch"]);   // no FX, no questions about it; "Watch": no turnover filed
     expect(callSheet({ company_number: "X3" }).find((l) => l.label === "Watch").text).toMatch(/^No turnover filed/);
+  });
+});
+
+// Zac, 7 Dec 2026: his own call script, filled from the records (made-up companies: the repo is public)
+describe("the call script", () => {
+  it("fills why I'm calling from the records: growth, FX loss, bank, a parent abroad", () => {
+    const r = { company_name: "ACME TRADING LIMITED", turnover_growth: "+61%", fx_gain_loss_gbp: -250000, main_bank: "BARCLAYS",
+      ultimate_parent: "Acme GmbH", ultimate_parent_country: "Germany" };
+    const lines = Object.fromEntries(phoneScript(r, { first: "Sam" }).map((l) => [l.label, l.text]));
+    expect(lines.Open).toMatch(/^Good afternoon, am I speaking with Sam\? Hi Sam, it's Zac/);
+    expect(lines["Why I'm calling"]).toMatch(/congratulations on the 61% growth/);
+    expect(lines["Why I'm calling"]).toMatch(/FX loss of £250k/);
+    expect(lines["Why I'm calling"]).toMatch(/owned by Acme GmbH in Germany and you bank with Barclays here .* is FX done here in the UK, or by the parent\?/);
+    expect(lines.Ask).toMatch(/mainly spot with Barclays/);
+    expect(scriptText(phoneScript(r))).toMatch(/^Open: Good afternoon, am I speaking with \[Name\]\?/);
+  });
+  it("leaves out a hook with nothing behind it, and never guesses", () => {
+    const lines = Object.fromEntries(phoneScript({ company_name: "BETA LTD", turnover_growth: "+4%" }).map((l) => [l.label, l.text]));
+    expect(lines["Why I'm calling"]).not.toMatch(/growth|FX loss|bank with/);
+    expect(lines.Ask).toMatch(/mainly spot, going as and when/);
   });
 });

@@ -1,7 +1,7 @@
 import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { FILINGS_SECTION, learningRows } from "./ranking.js";
 import ProspectCohorts from "./ProspectCohorts.jsx";
-import { callSheet } from "./callsheet.js";
+import { callSheet, phoneScript, scriptText } from "./callsheet.js";
 import { groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, whyHere, RATINGS, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
 import { FX_SIGNAL_WEIGHTS, OGL_CREDIT, fxInsight, fxSignals, fxSignalScore } from "./fxsignals.js";
 import { glance } from "./glance.js";
@@ -3112,6 +3112,7 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
                   <a href={ownership(r).searches[0][1]} target="_blank" rel="noreferrer">Who owns it? ↗</a>
                   <button className="linkish" onClick={() => copy(x, b)}>{copied === n ? "Copied" : "Copy brief"}</button>
                 </span>
+                <CallKit r={r} note={notes[n]?.text || ""} />
                 <LineNote note={notes[n]} onSave={(text) => saveNote(n, text)} r={r} />
               </div>
             </li>
@@ -3120,6 +3121,31 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
       </ol>
       {!list.length && <div className="empty">{all.length ? (only === "top" ? "Every good lead has been contacted — see Contacted, or All." : "None with that filter.")
         : "No good leads yet — mark one ✓ on Today's list and rate it 1–3."}</div>}
+    </div>
+  );
+}
+
+// The call script and the no-gift intro email for one company (Zac, 7 Dec 2026: his script and his gift email, "we
+// haven't sent a gift to these people — quite broad"), filled from its records, each with Copy. Nothing is sent.
+function CallKit({ r, note = "" }) {
+  const [copied, setCopied] = useState("");
+  // the name: from his note on the company, else the finance contact or the register's people (as the send-out reads it)
+  const first = contactFor(r, note).first || firstName(r);
+  const script = phoneScript(r, { first });
+  const filled = fillTemplate("intro", r, {});
+  const email = { ...filled, text: first ? filled.text.replace("[First name]", first) : filled.text };
+  const copy = async (k, text) => { try { await navigator.clipboard.writeText(text); setCopied(k); setTimeout(() => setCopied(""), 1500); } catch { /* select by hand */ } };
+  return (
+    <div className="call-kit">
+      <details className="sendout-message"><summary>Call script</summary>
+        <ul className="call-sheet">{script.map((l) => <li key={l.label}><b>{l.label}:</b> {l.text}</li>)}</ul>
+        <button className="btn-sm" onClick={() => copy("script", scriptText(script))}>{copied === "script" ? "Copied" : "Copy script"}</button>
+      </details>
+      <details className="sendout-message"><summary>Intro email (no gift)</summary>
+        <pre className="call-email">{email.text}</pre>
+        <button className="btn-sm" onClick={() => copy("email", email.text)}>{copied === "email" ? "Copied" : "Copy email"}</button>
+        {/\[[^\]]+\]/.test(email.text) && <span className="muted"> Fill in the [brackets] before sending.</span>}
+      </details>
     </div>
   );
 }
@@ -4876,6 +4902,8 @@ a{color:var(--accent)}
 .sendout-week{display:inline-flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13px;color:var(--text-2)}
 .sendout-settings{margin:0 0 12px;font-size:13px}.sendout-settings summary{cursor:pointer;color:var(--text-2)}
 .sendout-checked{display:block;font-size:12px;margin:2px 0 4px}.sendout-address{padding:8px 0}.sendout-address .wide{display:flex;gap:8px;flex-wrap:wrap}
+.call-kit{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0}.call-kit details{flex:1 1 280px}
+.call-email{white-space:pre-wrap;font:13px/1.5 'Inter',sans-serif;margin:6px 0;color:var(--text)}
 .sendout-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 12px;margin:10px 0 4px}
 .sendout-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}.sendout-grid .wide{grid-column:1/-1}
 .sendout-grid textarea,.sendout-message textarea{width:100%;resize:vertical;font:13px/1.45 'Inter',sans-serif}
