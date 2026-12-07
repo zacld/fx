@@ -2,7 +2,7 @@ import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, u
 import { FILINGS_SECTION, learningRows } from "./ranking.js";
 import ProspectCohorts from "./ProspectCohorts.jsx";
 import { callSheet } from "./callsheet.js";
-import { rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, whyHere, RATINGS, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
+import { groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, whyHere, RATINGS, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
 import { FX_SIGNAL_WEIGHTS, OGL_CREDIT, fxInsight, fxSignals, fxSignalScore } from "./fxsignals.js";
 import { glance } from "./glance.js";
 import { pitchFor, pitchLine } from "./pitch.js";
@@ -138,6 +138,15 @@ function Accounts({ data, password }) {
     return () => { live = false; };
   }, [password]);
   const sent = useMemo(() => sentOut(sendoutBatches || []), [sendoutBatches]);
+  // his base: the open leads he owns, from the export he pastes on Good leads → My open leads (company numbers only)
+  const [base, setBase] = useState({ numbers: [], at: "" });
+  useEffect(() => {
+    let live = true;
+    fetch(`${API}?view=base`, { headers: { authorization: `Bearer ${password}` }, cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null)).then((body) => { if (live && body?.base) setBase(body.base); }).catch(() => {});
+    return () => { live = false; };
+  }, [password]);
+  const baseSet = useMemo(() => new Set(base.numbers || []), [base]);
   useEffect(() => {
     let live = true;
     fetch(`${API}?view=ranked`, { headers: { authorization: `Bearer ${password}` }, cache: "no-store" })
@@ -614,6 +623,16 @@ function Accounts({ data, password }) {
                   onClick={() => set({ section: "", view: "goodleads" })}>
             Good leads <span className="tab-n">{goodCount}</span>
           </button>
+          <button role="tab" hidden={!inTabs("base")} style={{ order: tabOrder(tabSection, "base") }} aria-selected={filters.view === "base"} className={`tab${filters.view === "base" ? " on" : ""}`}
+                  title="The open leads on the sheet you pasted from your base, ranked best first — none on this week's send-out"
+                  onClick={() => set({ section: "", view: "base" })}>
+            My open leads <span className="tab-n">{baseSet.size}</span>
+          </button>
+          <button role="tab" hidden={!inTabs("notbase")} style={{ order: tabOrder(tabSection, "notbase") }} aria-selected={filters.view === "notbase"} className={`tab${filters.view === "notbase" ? " on" : ""}`}
+                  title="Good leads that aren't on the sheet from your base — add them, or they've gone"
+                  onClick={() => set({ section: "", view: "notbase" })}>
+            Not on your sheet
+          </button>
           <button role="tab" hidden={!inTabs("sendout")} style={{ order: tabOrder(tabSection, "sendout") }} aria-selected={filters.view === "sendout"} className={`tab${filters.view === "sendout" ? " on" : ""}`}
                   title={`Every Wednesday from 6pm: ${SENDOUT.n} of your good leads for the gift send-out, with their registered office in the Cedar sheet's columns`}
                   onClick={() => set({ section: "", view: "sendout" })}>
@@ -752,7 +771,10 @@ function Accounts({ data, password }) {
        : filters.view === "wrapped" ? <YourDay rows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} notes={notes}
                                               onOpen={openCompany} onBack={() => set({ section: "", view: "daily" })}
                                               startReport={finishing} onReportClosed={() => setFinishing(false)} />
-       : filters.view === "goodleads" ? <GoodLeads rows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} notes={notes} sent={sent}
+       : filters.view === "goodleads" || filters.view === "base" || filters.view === "notbase" ? <GoodLeads key={filters.view} scope={filters.view === "goodleads" ? "" : filters.view}
+                                              base={baseSet} baseAt={base.at} setBase={setBase} password={password} setChecks={setChecks} setVerdicts={setVerdicts}
+                                              sendoutNow={(sendoutBatches || []).find((b) => b.week === sendoutWeek())?.companies || []}
+                                              rows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} notes={notes} sent={sent}
                                               saveNote={saveNote} setRating={setRating} onOpen={openCompany} />
        : filters.view === "sendout" ? <SendOut rows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} notes={notes} password={password}
                                               batches={sendoutBatches} setBatches={setSendoutBatches} loadError={sendoutError} sent={sent}
@@ -2948,15 +2970,51 @@ function RatingStars({ value = 0, onChange, name = "" }) {
 // Zac, 24 Nov 2026) and written up from its own records (leadBrief: who it is, then the key findings with
 // where each came from), who owns it (the accounts, the LEI register, Companies House and the daily owner search, which
 // checks every good lead first), its rating, his note and the links. Copy brief puts it on the clipboard; Excel exports all.
-function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent = new Map(), saveNote, setRating, onOpen }) {
-  const [only, setOnly] = useState("top");   // "top" (the best 20, ranked), "" (all), a mark kind, or "rated3" / "unrated"
+// scope (7 Dec 2026, Zac: "I want this list as well so it's clearer, also make a tab which is in good leads but not on the
+// sheet I sent you"): "" every good lead; "base" the open leads on the sheet he pasted from his base, ranked, leaving out
+// this week's send-out and its group's companies; "notbase" good leads not on that sheet.
+const BASE_BEST = 30;   // My open leads: the best 30 first, then the rest
+function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent = new Map(), saveNote, setRating, onOpen,
+  scope = "", base = new Set(), baseAt = "", setBase = () => {}, password = "", setChecks = () => {}, setVerdicts = () => {}, sendoutNow = [] }) {
+  // "top" (the best 20, ranked), "" (all), a mark kind, "rated3" / "unrated"; on My open leads "best" (the best 30) / "rest"
+  const [only, setOnly] = useState(scope === "base" ? "best" : scope ? "" : "top");
   const [copied, setCopied] = useState("");
-  // a company already sent a gift is on Sent out, not here
-  // every good lead (his base), ranked best first by the Top 20's points
-  const all = useMemo(() => rankGoodLeads(goodLeadsList(rows, { checks, verdicts, lists }).filter((x) => !sent.has(x.r.company_number))), [rows, checks, verdicts, lists, sent]);
+  const byNumber = useMemo(() => new Map(rows.map((r) => [r.company_number, r])), [rows]);
+  // this week's send-out, and every company in the same group as one on it
+  const outNow = useMemo(() => {
+    const nums = new Set(sendoutNow), groups = new Set(sendoutNow.map((n) => groupKey(byNumber.get(n) || {})).filter(Boolean));
+    return (n) => nums.has(n) || groups.has(groupKey(byNumber.get(n) || {}));
+  }, [sendoutNow, byNumber]);
+  const inScope = (n) => (scope === "base" ? base.has(n) && !outNow(n) : scope === "notbase" ? !base.has(n) : true);
+  // a company already sent a gift is on Sent out, not here; every good lead (his base), ranked best first by the Top 20's points
+  const all = useMemo(() => rankGoodLeads(goodLeadsList(rows, { checks, verdicts, lists })
+    .filter((x) => !sent.has(x.r.company_number) && inScope(x.r.company_number))), [rows, checks, verdicts, lists, sent, base, outNow, scope]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // the sheet from his base, pasted: names or numbers, one a line, or the export's rows. Saved as company numbers; any on
+  // it not yet a good lead becomes one (he: every lead on it is a good lead), an Open / Skip mark over it cleared.
+  const [paste, setPaste] = useState({ text: "", note: "", saving: false });
+  const pasted = useMemo(() => (scope === "base" && paste.text.trim() ? matchCompanies(paste.text, rows) : null), [scope, paste.text, rows]);
+  const saveBase = async () => {
+    const numbers = [...new Set(pasted.matched.map((m) => m.row.company_number))];
+    setPaste((p) => ({ ...p, saving: true, note: "" }));
+    const send = (body) => fetch(API, { method: "POST", headers: { authorization: `Bearer ${password}`, "content-type": "application/json" }, body: JSON.stringify(body) })
+      .then(async (res) => (res.ok ? res.json() : Promise.reject(new Error((await res.json().catch(() => ({})))?.error || "Couldn't save"))));
+    try {
+      const got = await send({ base_set: numbers });
+      setBase(got.base);
+      const marks = { checks, verdicts, lists };
+      const notGood = numbers.filter((n) => markClass(n, marks) !== "good");
+      for (const n of notGood.filter((x) => ["open", "skip", "abroad"].includes(checks[x]?.review))) setChecks((await send({ company_number: n, review: null })).checks);
+      if (notGood.length) { const m = await send({ marks: notGood.map((company_number) => ({ company_number, verdict: "good" })) }); setChecks(m.checks); setVerdicts(m.verdicts); }
+      setPaste({ text: "", saving: false, note: `${numbers.length} on your sheet saved${notGood.length ? ` · ${notGood.length} marked Good lead` : ""}`
+        + `${pasted.unmatched.length ? ` · ${pasted.unmatched.length} line${pasted.unmatched.length === 1 ? "" : "s"} not found among our leads` : ""}.` });
+    } catch (e) { setPaste((p) => ({ ...p, saving: false, note: `${e.message} — try again.` })); }
+  };
   const top = useMemo(() => topGoodLeads(all, { contacted }), [all, contacted]);
   const counts = useMemo(() => all.reduce((c, x) => ({ ...c, [x.mark.kind]: (c[x.mark.kind] || 0) + 1 }), {}), [all]);
-  const list = only === "top" ? top
+  // My open leads (Zac, 7 Dec 2026: "a button which picks the best 30, then under that a tab which says the rest"): the
+  // same ranking split at 30, the rest numbered on from 31
+  const offset = only === "rest" ? BASE_BEST : 0;
+  const list = only === "top" ? top : only === "best" ? all.slice(0, BASE_BEST) : only === "rest" ? all.slice(BASE_BEST)
     : all.filter((x) => !only || (only === "unrated" ? !x.rating : only.startsWith("rated") ? x.rating >= Number(only.slice(5)) : x.mark.kind === only));
   const open = (e, n) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey) { e.preventDefault(); onOpen(n); } };
   const briefText = (x, b) => [`${x.r.company_name} (${x.r.company_number})${x.rating ? ` ${stars(x.rating)}` : ""}`,
@@ -2967,7 +3025,7 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
   };
   const exportList = () => downloadSheet(list.map((x, i) => {
     const b = leadBrief(x.r), own = ownership(x.r);
-    return { ...(x.top ? { rank: i + 1, rank_points: x.top.score, why_ranked: topGoodLine(x.top) } : {}),
+    return { ...(x.top ? { rank: i + 1 + offset, rank_points: x.top.score, why_ranked: topGoodLine(x.top) } : {}),
       rating: x.rating || "", mark: x.mark.label, marked_on: String(x.mark.at).slice(0, 10), company_name: x.r.company_name, company_number: x.r.company_number,
       industry: industryOf(x.r), turnover_gbp: x.r.turnover_gbp || "", lead_score: score100(x.r.lead_score), website: siteOf(x.r) || "",
       owner: own.owner || "", owner_status: OWNERSHIP_LABEL[own.status], owner_country: own.country || "", why_good: whyGood(x.r).text, brief: b.text,
@@ -2979,19 +3037,35 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
     lead_score: "Score", owner_status: "Owned", owner_country: "Owner's country", why_good: "Why it's a good lead", key_findings: "Key findings" },
   ["rank", "rank_points", "rating", "turnover_gbp", "lead_score"]),
   `${only === "top" ? `top-${TOP_GOOD.n}-good-leads` : "good-leads"}-${new Date().toISOString().slice(0, 10)}.xlsx`, only === "top" ? `Top ${TOP_GOOD.n}` : "Good leads");
-  const filters = [["top", `Top ${TOP_GOOD.n}`, top.length], ["", "All", all.length], ...Object.entries(GOOD_MARKS).filter(([k]) => counts[k]).map(([k, label]) => [k, label, counts[k]]),
+  const filters = scope === "base" ? [["best", `Best ${BASE_BEST}`, Math.min(all.length, BASE_BEST)], ["rest", "The rest", Math.max(0, all.length - BASE_BEST)], ["", "All", all.length]]
+    : [["top", `Top ${TOP_GOOD.n}`, top.length], ["", "All", all.length], ...Object.entries(GOOD_MARKS).filter(([k]) => counts[k]).map(([k, label]) => [k, label, counts[k]]),
     ["rated3", "★★★ only", all.filter((x) => x.rating === 3).length], ["rated2", "★★ and up", all.filter((x) => x.rating >= 2).length],
     ["unrated", "Not rated yet", all.filter((x) => !x.rating).length]];
   return (
     <div className="list daily goodleads">
       <div className="daily-head">
-        {only === "top"
+        {scope === "base"
+          ? <span className="muted">The open leads on the sheet from your base{baseAt ? ` (pasted ${filedWhen(String(baseAt).slice(0, 10))})` : ""}, ranked best first by the same points as
+            the Top {TOP_GOOD.n}: your best {BASE_BEST} first, then the rest. This week's send-out, and any company in the same group, is left off; ones already gifted are on Sent out.</span>
+          : scope === "notbase" ? <span className="muted">Good leads that aren't on the sheet from your base{baseAt ? ` (pasted ${filedWhen(String(baseAt).slice(0, 10))})` : ""}: add
+            them to your base, or take the Good lead mark off if they've gone.{!base.size ? " Paste your sheet on My open leads first." : ""}</span>
+          : only === "top"
           ? <span className="muted">Your {top.length} best good leads to work now, ranked: your stars, the score, who owns it and where FX is decided (the owner check searches every
             good lead), its size for the desk and why now. Contacted ones drop off and the next moves up; each says why it ranks there.</span>
           : <span className="muted">{all.length} new prospects you marked, best rated first, each with why it's a good lead and a write-up from its own records. Rate them 1–3 with the stars;
             the owner check searches every good lead first each morning.</span>}
         <button className="btn-sm export" onClick={exportList} disabled={!list.length}>Export Excel ({list.length})</button>
       </div>
+      {scope === "base" && <details className="sendout-settings" open={!base.size}>
+        <summary>{base.size ? `Update from a new export (${base.size} on your sheet now)` : "Paste your open leads sheet to start"}</summary>
+        <textarea className="input" rows={4} value={paste.text} aria-label="Your open leads"
+          placeholder="Paste the export's rows, or the company names or numbers — one a line. Only the company numbers are kept."
+          onChange={(e) => setPaste({ text: e.target.value, note: "", saving: false })} />
+        {pasted && <p className="muted">{new Set(pasted.matched.map((m) => m.row.company_number)).size} found among our leads{pasted.unmatched.length ? ` · ${pasted.unmatched.length} not found` : ""}</p>}
+        <button className="btn-sm" disabled={!pasted?.matched.length || paste.saving} onClick={saveBase}>
+          {paste.saving ? "Saving…" : `Replace your sheet with these ${pasted ? new Set(pasted.matched.map((m) => m.row.company_number)).size : 0}`}</button>
+      </details>}
+      {paste.note && <p className="muted" role="status">{paste.note}</p>}
       <div className="seg good-filter" role="group" aria-label="Show">
         {filters.filter(([, , n]) => n || !only).map(([k, label, n]) => (
           <button key={k || "all"} className={only === k ? "on" : ""} aria-pressed={only === k} onClick={() => setOnly(k)}>{label} <span className="tab-n">{n}</span></button>))}
@@ -3001,15 +3075,16 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
           const r = x.r, n = r.company_number, b = leadBrief(r), why = whyGood(r), site = siteOf(r);
           return (
             <li className="daily-row good-row" key={n}>
-              <span className="daily-n">{i + 1}</span>
+              <span className="daily-n">{i + 1 + offset}</span>
               <div className="daily-main">
                 <span className="good-top">
                   <a className="co" href={companyPath(n)} onClick={(e) => open(e, n)}>{r.company_name}</a>
                   <RatingStars value={x.rating} onChange={(k) => setRating(n, k)} name={r.company_name} />
+                  {scope === "notbase" && outNow(n) && <span className="chip">On this week's send-out</span>}
                 </span>
                 <span className="daily-sub">{[x.mark.label, x.mark.at ? `marked ${String(x.mark.at).slice(0, 10)}` : "", industryOf(r),
                   r.turnover_gbp ? money(r.turnover_gbp) : "no turnover filed", fxSizeLabel(r), `score ${score100(r.lead_score)}`, contacted[n] ? "contacted" : ""].filter(Boolean).join(" · ")}</span>
-                {x.top && <p className="good-rank"><b>Why it's #{i + 1}:</b> {x.top.parts.map(([w, p], k) => (
+                {x.top && <p className="good-rank"><b>Why it's #{i + 1 + offset}:</b> {x.top.parts.map(([w, p], k) => (
                   <span key={w}>{k ? " · " : ""}{w}{"\u00a0"}<span className={p > 0 ? "rank-p" : "rank-p neg"}>{p > 0 ? "+" : "−"}{Math.abs(p)}</span></span>))}</p>}
                 {why.text && <p className="good-why"><b>Why it's a good lead:</b> {why.text}</p>}
                 <p className={why.text ? "good-brief good-about" : "good-brief"}>{why.text ? b.about : b.text}</p>
@@ -3813,7 +3888,7 @@ function MyLists({ which, rows, lists, notes = {}, onOpen, onContact, onEmail })
 // instead of a row of tabs; "" is the Accounts list itself. Call today and Outreach went — Today and Pipeline cover them.
 const TAB_SECTIONS = [
   ["today", "Today", ["daily", "today"]],
-  ["good", "Good leads", ["goodleads", "research", "sendout", "sent"]],
+  ["good", "Good leads", ["goodleads", "base", "notbase", "research", "sendout", "sent"]],
   ["pipeline", "Pipeline", ["list-call", "list-email", "list-post", "contacted", "email"]],
   ["leads", "Leads", ["", "cohorts", "fit", "now", "hits", "losses", "new", "fresh", "hidden", "emerging", "filings", "shy", "foreign", "uk", "simple"]],
   ["sources", "Sources", ["money", "alerts", "jobs", "search"]],

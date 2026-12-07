@@ -433,6 +433,19 @@
   finance contact +5. A contacted one drops off and the next moves up; Excel with rank, points and why. Rule-based; the
   weights are logged here to be recalibrated against what he calls. The white Daily pages' gain / loss colours are darker
   steps of the same blue / red (6.3:1 / 5.8:1 on white).
+- **Good leads → My open leads and Not on your sheet** (7 Dec 2026, later). Zac: "I want this list as well so it's
+  clearer, also make a tab which is in good leads but not on the sheet I sent you". The store's `base` key holds his
+  sheet's company numbers, `{numbers, at}`. `{base_set: [numbers]}` replaces it whole, `?view=base` reads it, and nothing
+  else from the export is kept.
+  - **My open leads**: his good leads on that sheet, ranked by the Top 20's points. This week's send-out, and any company
+    in the same group (`groupKey`), is left off; gifted ones are on Sent out as everywhere.
+  - **Not on your sheet**: good leads the sheet doesn't have, so he can add them to his base or take the mark off. Ones on
+    this week's send-out are labelled.
+  - My open leads opens on **Best 30**, the top 30 of that ranking, with **The rest** beside it, numbered on from 31
+    (Zac: "a button which picks the best 30, then under that a tab which says the rest").
+  - My open leads has a paste box for the next export. It saves the matched company numbers. Any company on the sheet
+    that isn't yet a good lead becomes one, with an Open or Skip mark over it cleared: he says every lead on it is a good
+    lead.
 - **Good leads = his base, ranked in full; no separate Open leads list** (7 Dec 2026). Zac sent his open leads to rank
   and list. A Pipeline → Open leads list went up that morning, then came out: "every single lead that's on the list I sent
   you is obviously gonna be on good leads, because the good lead section is the ones that I've added in my base". He

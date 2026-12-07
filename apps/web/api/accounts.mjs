@@ -165,6 +165,11 @@ export const DEALS_KEY = "deals";   // {made_at, items}: purchases from the owne
 export const MOMENTS_KEY = "moments";
 // The Niche search (Zac, 21 Nov 2026: "focus on finding niche companies"): the page asks, the Niche search workflow
 // answers (tools/niche_search.py) — two items so neither writer overwrites the other.
+// Which of his leads are in his base — the open leads he owns (Zac, 7 Dec 2026: "the good lead section is the ones that I've
+// added in my base"): {numbers: [company numbers], at}, from the export he pastes on Good leads → My open leads. Company
+// numbers only: no names, statuses or record ids from the export. Replaced whole by each paste.
+export const BASE_KEY = "base";
+export const BASE_MAX = 2000;
 // Prospect cohorts he saved (src/accounts/cohorts.js): {cohorts: [{id, name, all, exclude, min_turnover, saved_at}]} —
 // written only by the page; signal ids only, no company names.
 export const COHORTS_KEY = "cohorts";
@@ -624,6 +629,15 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
       await blobs.setJSON(SEARCHES_KEY, { searches });
       return reply({ searches }, 200);
     }
+    if ("base_set" in body) {
+      const list = body.base_set;
+      if (!Array.isArray(list) || list.length > BASE_MAX || !list.every((n) => typeof n === "string" && COMPANY_NUMBER.test(n))) {
+        return reply({ error: `send {base_set: [company numbers, at most ${BASE_MAX}]}` }, 400);
+      }
+      const base = { numbers: [...new Set(list.map((n) => n.toUpperCase()))], at: new Date().toISOString() };
+      await blobs.setJSON(BASE_KEY, base);
+      return reply({ base }, 200);
+    }
     if ("cohort_save" in body || "cohort_remove" in body) {
       const stored = (await blobs.get(COHORTS_KEY, { type: "json" })) || {};
       const result = applyCohorts(stored.cohorts || [], body);
@@ -774,6 +788,9 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
     const [asked, results, alike] = await Promise.all([SEARCHES_KEY, SEARCH_RESULTS_KEY, LOOKALIKES_KEY].map((k) => blobs.get(k, { type: "json" })));
     return reply({ searches: asked?.searches || [], results: results?.results || {}, results_made_at: results?.made_at || "",
                    lookalikes: alike || { items: [] } }, 200);
+  }
+  if (params.get("view") === "base") {
+    return reply({ base: (await blobs.get(BASE_KEY, { type: "json" })) || { numbers: [], at: "" } }, 200);
   }
   if (params.get("view") === "cohorts") {
     return reply({ cohorts: ((await blobs.get(COHORTS_KEY, { type: "json" })) || {}).cohorts || [] }, 200);
