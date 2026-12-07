@@ -231,6 +231,23 @@ describe("/api/accounts", () => {
     expect((await view()).batches[0].companies).toEqual(["07654321"]);
   });
 
+  it("keeps the good leads he targets, one press on and one off", async () => {
+    const s = memory();
+    const opts = { password: "s3cret", store: s, delay: 0 };
+    const post = (body) => handle(new Request("https://x/api/accounts", { method: "POST", headers: { authorization: "Bearer s3cret" }, body: JSON.stringify(body) }), opts);
+    const view = async () => (await (await handle(new Request("https://x/api/accounts?view=targets", { headers: { authorization: "Bearer s3cret" } }), opts)).json()).targets;
+    expect(await view()).toEqual({});
+    await post({ target: { company: "01234567", on: true } });
+    const first = (await view())["01234567"];
+    expect(first).toBeTruthy();
+    await post({ target: { company: "01234567", on: true } });   // pressed again while on: keeps when it was targeted
+    expect((await view())["01234567"]).toBe(first);
+    await post({ target: { company: "01234567", on: false } });
+    expect(await view()).toEqual({});
+    expect((await post({ target: { company: "nope", on: true } })).status).toBe(400);
+    expect((await post({ target: { company: "01234567" } })).status).toBe(400);
+  });
+
   it("keeps the sheet from his base as company numbers only, replaced whole by each paste", async () => {
     const s = memory();
     const opts = { password: "s3cret", store: s, delay: 0 };
