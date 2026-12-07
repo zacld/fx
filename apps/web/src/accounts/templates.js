@@ -4,7 +4,7 @@
 // support stays a [placeholder]. Names in the originals (prospects, colleagues) are not kept. Nothing is sent.
 
 import { firstName, naturalCompany } from "./email.js";
-import { ownCurrency } from "./format.js";
+import { money, ownCurrency } from "./format.js";
 
 const SIGN = "Best wishes,\nZac";
 
@@ -14,7 +14,7 @@ export const TEMPLATES = {
   intro: { name: "Intro — no gift, broad", text: (v) => `Hi ${v.first},
 
 I hope you're well. I've taken some time to understand a little more about ${v.company}, and I wanted to reach out to introduce myself and Investec Bank, explain where we might be relevant, and learn a little more about the business beyond what I can see from the accounts.
-
+${v.hook ? `\n${v.hook}\n` : ""}
 We work with UK businesses on their foreign exchange and treasury — from day-to-day currency payments to protecting margins when the market moves, and it's been a volatile year.
 
 Would you have 15 minutes over the next couple of weeks for a quick introduction?
@@ -105,10 +105,15 @@ export function templateValues(r = {}, moves = {}) {
   const window = m && (m["3m"] !== undefined ? ["3m", "3 months"] : m["1m"] !== undefined ? ["1m", "month"] : null);
   const swing = window ? `${window[0] === "3m" ? "over recent months" : "over the last month"} (GBP/${cur} has moved ${Math.abs(m[window[0]]).toFixed(1)}% over the past ${window[1]})`
     : "over the last year ([GBP/currency] has moved [x]% over the past [period])";
+  // one line from its own accounts for the intro email (Zac, 7 Dec 2026: "on the rest, customised"): its growth, else its FX loss
+  const loss = Number(r.fx_gain_loss_gbp) < 0 ? -Number(r.fx_gain_loss_gbp) : 0;
+  const hook = g >= 10 ? `Congratulations on the ${Math.round(g)}% growth in your latest accounts — no small feat, and I imagine it brings more foreign exchange with it.`
+    : loss >= 10000 ? `I noticed your latest accounts show an FX loss of ${money(loss)}; with the market as volatile as it's been, that's exactly the kind of thing we help businesses get ahead of.` : "";
   return {
-    first: first || "[First name]", company: company || "[Company]", growth: g > 0 ? `+${g}% on last year` : "", swing,
+    first: first || "[First name]", company: company || "[Company]", growth: g > 0 ? `+${g}% on last year` : "", swing, hook,
     sources: [first ? "first name: the finance contact on the list" : "first name: not confirmed — fill in",
       g > 0 ? `growth: turnover ${r.turnover_growth} in the accounts` : "growth: none shown — sentence without it",
+      hook ? `intro line: ${g >= 10 ? "growth" : "FX loss"} in its latest accounts` : "intro line: none in the records — left out",
       window ? `currency move: GBP/${cur} on the ECB rates (market page)` : "currency move: no own currency in the records — fill in"],
   };
 }

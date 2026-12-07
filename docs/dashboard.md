@@ -441,6 +441,8 @@
     with the "is FX done here or by the parent?" question. A hook with nothing behind it is left out. "Spoken to my
     colleague before" stays a [bracket], because the CRM isn't read.
   - The email is a new template, `intro`, now the first email on the cold route (`STEP_TEMPLATES.cold[1]`).
+    Zac: "on the rest, customised". It carries one line from the company's own accounts: its growth (10%+), else its FX
+    loss (£10k+), else nothing. The rest stays broad.
   - Both take the contact's first name the way the send-out does: his note, else the finance contact or the register's
     people. That gives a name for 97 of the 100 on his sheet. Nothing is sent.
 - **Good leads → My open leads and Not on your sheet** (7 Dec 2026, later). Zac: "I want this list as well so it's
