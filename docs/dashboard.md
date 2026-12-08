@@ -452,6 +452,16 @@
   - Top 20 / ranking points: four stars +40 (3: +30, 2: +20, 1: +10, unchanged).
     - Points of contact: email + 2–3 phones +10; email + 1 phone or 2–3 phones +6; email only or 1 phone +3; none −5.
     - More ways in, an easier call. To be recalibrated against what he calls.
+- **On a send-out list means off every other list** (8 Dec 2026). Zac: "any on send-out lists, remove off the others; we
+  have clarified this before".
+  - `onSendout` (AccountsApp, `coveredBy`) covers companies gifted already (Sent out) or on this week's send-out, plus
+    every company in the same group or with the same name before "Holdings / Group / Ltd".
+  - Those companies are left off every Good leads view (All, Top 20, Extra good, My open leads, Not on your sheet,
+    Targeted) and his Call, Email and Mail lists. Each list says which it left off.
+  - Before this, Good leads dropped only the exact gifted company, and the lists dropped none.
+  - Follow-ups (Contacted) keeps them: chasing a gift is what that list is for.
+  - At the time, it hid 63 good leads: 60 gifted or on the send-out, plus 3 group companies of ones on the send-out.
+  - Jacobs & Turner (gifted 26 Nov) was taken off the Call list by hand.
 - **Just an email, exported at the end of the day** (8 Dec 2026). Zac, after the Power Automate attempt and two agents
   talking to each other proved too much: "it's just too much hassle — if I found companies that would be good for just
   an email, then just export that list at the end of the day".
