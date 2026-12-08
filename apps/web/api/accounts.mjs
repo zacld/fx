@@ -18,6 +18,7 @@ import { validSequence } from "../src/accounts/sequence.js";
 import { applyContact, invalidChange } from "../src/accounts/followups.js";
 import { markDiff, marksLive, outreachPage, readMarks, writeMarks } from "./db.mjs";
 import { OUTREACH, outreachWhy } from "../src/accounts/format.js";
+import { moments } from "./moments.mjs";
 
 export const STORE = "fx-accounts";
 export const KEY = "latest";
@@ -855,6 +856,14 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
                    signals: signalsByCompany([...(alerts?.items || []), ...dealSignals(deals?.items || []), ...(moments?.items || [])]) }, 200);
   }
   // The New money tab: purchases from the ownership register, plus the news of PE deals and funding rounds.
+  // Today's moments to call (8 Dec 2026), for the Today page's Moments (Excel) — the same rows as the feed's ?view=moments
+  if (params.get("view") === "moments") {
+    const [alerts, deals, feed] = await Promise.all([ALERTS_KEY, DEALS_KEY, FEED_KEY].map((k) => blobs.get(k, { type: "json" })));
+    const { contacted, verdict: verdicts, check: checks } = await (await openMarks(blobs, db)).all();
+    const days = Math.min(Math.max(Number(params.get("days")) || 1, 1), 31);
+    return reply({ made_at: alerts?.made_at || "", days, rows: moments({ alerts: alerts?.items || [], deals: deals?.items || [], feed: feed?.rows || [],
+      marks: { contacted, verdicts, checks }, days, all: params.get("all") === "1" }) }, 200);
+  }
   if (params.get("view") === "deals") {
     const [deals, alerts] = await Promise.all([DEALS_KEY, ALERTS_KEY].map((k) => blobs.get(k, { type: "json" })));
     return reply({ made_at: deals?.made_at || "", window_days: deals?.window_days || 0, items: deals?.items || [],

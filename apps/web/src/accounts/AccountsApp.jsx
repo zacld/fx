@@ -2112,6 +2112,36 @@ const advertisesAs = (e) => e.employer && e.company_name && e.employer.toUpperCa
 // whose description names it -> every company whose HMRC records carry them, matched to Companies House; sized ones not
 // on the lists go to the finder). Below, lookalikes: sized companies trading the same goods as the leads Zac marked good.
 const SEARCH_EXPORT = ["company_name", "company_number", "accounts_category", "industry", "flow", "months", "share", "codes", "on_list", "filed_fx_score", "postcode"];
+// Moments (Excel) (Zac, 8 Dec 2026: "the easier way is if I just export an Excel sheet then run it through the two agents"):
+// the day's moments to call — new FD, bought out, funding, bank switch, hiring an FD … — best first, the ones he has
+// handled left out, as a sheet for his Copilot agents (the same rows as the feed's ?view=moments). Mondays default to 3 days.
+const MOMENT_SHEET = ["at", "moment", "company_name", "company_number", "headline", "source_url", "status", "lead_score", "niche", "industry",
+  "turnover_gbp", "website", "dashboard_url", "companies_house_url"];
+function MomentsExport({ password }) {
+  const [days, setDays] = useState(() => (new Date().getDay() === 1 ? 3 : 1));
+  const [note, setNote] = useState("");
+  const get = async () => {
+    setNote("Getting the moments…");
+    const res = await fetch(`${API}?view=moments&days=${days}`, { headers: { authorization: `Bearer ${password}` }, cache: "no-store" }).catch(() => null);
+    const body = res?.ok ? await res.json().catch(() => null) : null;
+    if (!body) { setNote("Couldn't get the moments — try again."); return; }
+    if (!body.rows.length) { setNote(`No new moments in the last ${days === 1 ? "day" : `${days} days`}.`); return; }
+    downloadSheet(body.rows, columnsFor(MOMENT_SHEET, { at: "Date", moment: "Moment", company_name: "Company", company_number: "Companies House number",
+      headline: "What happened", source_url: "Source", status: "Status", lead_score: "Lead score", turnover_gbp: "Turnover (£)", dashboard_url: "On the dashboard",
+      companies_house_url: "Companies House" }, ["lead_score", "turnover_gbp"]), `fx-moments-${new Date().toISOString().slice(0, 10)}.xlsx`, "Moments");
+    setNote(`${body.rows.length} moments saved.`);
+  };
+  return (
+    <span className="moments-export">
+      <select className="contact-points" value={days} onChange={(e) => setDays(Number(e.target.value))} aria-label="Moments from">
+        <option value={1}>Today</option><option value={3}>Last 3 days</option><option value={7}>Last 7 days</option>
+      </select>
+      <button className="btn-sm" onClick={get} title="The moments to call — new FD, bought out, funding, bank switch, hiring an FD — as an Excel sheet for your agents">Moments (Excel)</button>
+      {note && <span className="muted" role="status">{note}</span>}
+    </span>
+  );
+}
+
 // Today's niche (8 Dec 2026): the Niche search for TODAYS_NICHE's codes, for the block at the top of Today's list.
 function useTodaysNiche(password) {
   const [data, setData] = useState(null);
@@ -2614,6 +2644,7 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
           A mark takes the company off and the next one moves up. {onWrap && <button className="linkish" onClick={onWrap}>Your day so far →</button>}</span>
         <span className="daily-key">{TODAYS_MARKS.map(([k, sym, label]) => (
           <span key={k}><span className={`dot-btn dot-${k} dot-key`} aria-hidden="true">{sym}</span>{label}</span>))}</span>
+        <MomentsExport password={password} />
         {onFinish && <button className="btn-sm wrap-primary" onClick={onFinish} title="Compile today's report and a document of the good leads to paste into Notion">Finish day</button>}
       </div>
       {last && <div className="daily-undo" role="status">{last.name}: {labelOf(last.key, last.rating)}. <button className="linkish" onClick={undo}>Undo</button></div>}
@@ -5057,6 +5088,7 @@ a{color:var(--accent)}
 .report-stars{color:#a87b00;letter-spacing:1px}
 .rate-ask{align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .rate-btn:disabled{opacity:.35;cursor:not-allowed}
+.moments-export{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
 .contact-points{font-size:12.5px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text)}
 .contact-points.unset{color:var(--muted)}
 .rate-q{font-size:13px;color:var(--text-2);margin-right:2px}
