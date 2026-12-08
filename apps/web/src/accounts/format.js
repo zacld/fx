@@ -925,7 +925,10 @@ export const TODAYS_LIST = 25;
 // company). The scanner learns from them that way (markClass).
 export const TODAYS_MARKS = [
   ["good", "✓", "Good lead"], ["research", "?", "Good lead, no contact info: research harder"], ["small", "✕", "Not enough FX (under £5m a year)"],
-  ["open", "●", "Open lead (already open)"], ["call", "☎", "Call list"], ["abroad", "✈\uFE0E", "Owned abroad"], ["skip", "»", "Skip (no FD found)"],
+  ["open", "●", "Open lead (already open)"], ["call", "☎", "Call list"],
+  // just an email (8 Dec 2026, Zac: "if I found companies that would be good for just an email, then just export that list at
+  // the end of the day"): on the Email list, exported for Copilot from there
+  ["email", "✉", "Email list (just an email)"], ["abroad", "✈\uFE0E", "Owned abroad"], ["skip", "»", "Skip (no FD found)"],
 ];
 // The Research harder list (Zac, 23 Nov 2026: "good lead but no contact info and add it to a research harder section"):
 // marked "research" (a good lead in the feedback loop), not put on a list since, not out; newest mark first.
