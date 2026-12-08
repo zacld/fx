@@ -2294,9 +2294,10 @@ export const foreignOwned = (r) => ownership(r).status === "foreign";
 export const elsewhere = (r) => ukNamed(r) || foreignOwned(r);
 export const ownership = (r) => ownershipOf(withParent(r), groupOf(r), knownLei[r.company_number] || null, knownOwnerSearch[r.company_number] || null);
 
-// Today's niche (8 Dec 2026): the Today page's block — see TodaysNiche in AccountsApp.jsx.
+// Today's niche (8 Dec 2026): the block at the top of Today's list (TodaysList, useTodaysNiche in AccountsApp.jsx).
 export const TODAYS_NICHE = { name: "Marine robotics & subsea technology", search: "901480, 901490, 901580, 890520, 890590, 890690, 900630",
-  what: "sonar and marine navigation kit, hydrographic instruments, subsea platforms, underwater vehicles and cameras", shown: 15 };
+  note: "Customs records show sonar and marine navigation kit, hydrographic instruments, subsea platforms, underwater vehicles or cameras — paid in dollars, euros and kroner. Ask how they fix the sterling on subsea contracts and kit.",
+  shown: 15 };
 const NICHE_SIZE_ORDER = { group: 0, full: 1, medium: 2 };
 export function nicheTraders(result, listed, n = TODAYS_NICHE.shown) {
   const rows = (result?.rows || []).filter((r) => r.accounts_category in NICHE_SIZE_ORDER);
@@ -2304,3 +2305,15 @@ export function nicheTraders(result, listed, n = TODAYS_NICHE.shown) {
     .sort((a, b) => (b.isNew - a.isNew) || (NICHE_SIZE_ORDER[a.accounts_category] - NICHE_SIZE_ORDER[b.accounts_category]) || (b.months - a.months) || (b.share - a.share))
     .slice(0, n);
 }
+// The block: the leads on the lists in the niche or trading its kit, then the sized traders not on the lists yet (New),
+// each left out once marked — the same as the rest of Today's list.
+export function nicheBlock(rows, { contacted = {}, checks = {}, verdicts = {}, lists = {} } = {}, result, listed, niche = TODAYS_NICHE) {
+  const marked = (n) => contacted[n] || checks[n]?.review || verdicts[n]?.verdict || lists[n];
+  const trading = new Set((result?.rows || []).map((r) => r.company_number));
+  const leads = rows.filter((r) => !r.dropped && !isOut(r) && !marked(r.company_number) && (r.fx_niche === niche.name || trading.has(r.company_number)))
+    .sort((a, b) => (b.lead_score || 0) - (a.lead_score || 0)).slice(0, niche.shown);
+  const fresh = nicheTraders(result, listed, Infinity).filter((r) => r.isNew && !marked(r.company_number)).slice(0, niche.shown);
+  return { leads, fresh };
+}
+const FLOW_WORDS = { import: "Imports", export: "Exports", "import and export": "Imports and exports" };
+export const nicheTradeLine = (r) => `${FLOW_WORDS[r.flow] || "Trades"} the kit — ${r.share}% of everything it declares to customs; trading ${r.months} of the last 12 months`;
