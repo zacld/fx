@@ -336,12 +336,12 @@ describe("/api/accounts", () => {
     expect((await (await post({ company_number: "01234567", verdict: null })).json()).verdicts).toEqual({});
   });
 
-  it("rates a good lead 1–3: with the verdict, or on its own for a listed lead, without moving when it was judged", async () => {
+  it("rates a good lead 1–4: with the verdict, or on its own for a listed lead, without moving when it was judged", async () => {
     const s = memory();
     s.blobs.latest = { rows: [{ company_number: "01234567", company_name: "A LTD" }, { company_number: "07654321", company_name: "B LTD" }] };
     const opts = { password: "s3cret", store: s, delay: 0 };
     const post = (body) => handle(new Request("https://x/api/accounts", { method: "POST", headers: { authorization: "Bearer s3cret" }, body: JSON.stringify(body) }), opts);
-    expect((await post({ company_number: "01234567", verdict: "good", rating: 4 })).status).toBe(400);
+    expect((await post({ company_number: "01234567", verdict: "good", rating: 5 })).status).toBe(400);
     expect((await post({ company_number: "01234567", verdict: "good", rating: "3" })).status).toBe(400);
     const first = (await (await post({ company_number: "01234567", verdict: "good", rating: 2 })).json()).verdicts["01234567"];
     expect(first).toMatchObject({ verdict: "good", rating: 2 });
@@ -357,6 +357,23 @@ describe("/api/accounts", () => {
     expect((await post({ company_number: "07654321", rating: 0 })).status).toBe(400);
     expect((await post({ marks: [{ company_number: "07654321", verdict: "good", rating: 3 }] })).status).toBe(200);
     expect(s.blobs.verdicts["07654321"]).toMatchObject({ verdict: "good", rating: 3 });
+  });
+
+  it("keeps a good lead's points of contact (the kinds only) with its verdict, or changed on their own", async () => {
+    const s = memory();
+    s.blobs.latest = { rows: [{ company_number: "01234567", company_name: "A LTD" }] };
+    const opts = { password: "s3cret", store: s, delay: 0 };
+    const post = (body) => handle(new Request("https://x/api/accounts", { method: "POST", headers: { authorization: "Bearer s3cret" }, body: JSON.stringify(body) }), opts);
+    expect((await post({ company_number: "01234567", verdict: "good", rating: 4, contacts: "sam@acme.example" })).status).toBe(400);
+    const first = (await (await post({ company_number: "01234567", verdict: "good", rating: 4, contacts: "email_phones" })).json()).verdicts["01234567"];
+    expect(first).toMatchObject({ verdict: "good", rating: 4, contacts: "email_phones" });
+    const kept = (await (await post({ company_number: "01234567", verdict: "good", rating: 3 })).json()).verdicts["01234567"];
+    expect([kept.rating, kept.contacts, kept.at]).toEqual([3, "email_phones", first.at]);
+    const changed = (await (await post({ company_number: "01234567", contacts: "email" })).json()).verdicts["01234567"];
+    expect(changed).toMatchObject({ verdict: "good", rating: 3, contacts: "email" });
+    expect((await (await post({ company_number: "01234567", contacts: null })).json()).verdicts["01234567"].contacts).toBeUndefined();
+    expect((await post({ company_number: "01234567", contacts: "lots" })).status).toBe(400);
+    expect((await (await post({ company_number: "01234567", verdict: "not_fit", contacts: "email" })).json()).verdicts["01234567"].contacts).toBeUndefined();
   });
 
   it("keeps Zac's call / chocolate-mailing / email lists, one list a company", async () => {

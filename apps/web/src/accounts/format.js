@@ -945,7 +945,7 @@ export function goodMarkOf(n, { checks = {}, verdicts = {} } = {}) {
 export function goodLeadsList(rows = [], marks = {}) {
   const seen = new Set();
   return rows.filter((r) => r.company_number && !seen.has(r.company_number) && seen.add(r.company_number) && markClass(r.company_number, marks) === "good")
-    .map((r) => ({ r, mark: goodMarkOf(r.company_number, marks), rating: ratingOf(marks.verdicts, r.company_number) }))
+    .map((r) => ({ r, mark: goodMarkOf(r.company_number, marks), rating: ratingOf(marks.verdicts, r.company_number), contacts: contactPointsOf(marks.verdicts, r.company_number) }))
     .sort((a, b) => b.rating - a.rating || String(b.mark.at).localeCompare(String(a.mark.at)) || (b.r.lead_score || 0) - (a.r.lead_score || 0));
 }
 // The top 20 good leads (Zac, 25 Nov 2026: "we also want it to rank top 20 best leads"): his new prospects not contacted
@@ -955,7 +955,9 @@ export function goodLeadsList(rows = [], marks = {}) {
 // another timely reason) and a named finance contact. Rule-based, no AI; the weights are logged here to be recalibrated
 // against what he calls.
 export const TOP_GOOD = {
-  n: 20, rating: { 3: 30, 2: 20, 1: 10 }, unrated: { good: 10, mine: 10, research: 5 }, scoreWeight: 0.4,
+  n: 20, rating: { 4: 40, 3: 30, 2: 20, 1: 10 }, unrated: { good: 10, mine: 10, research: 5 }, scoreWeight: 0.4,
+  // his points of contact (8 Dec 2026): more ways in, an easier call
+  contacts: { email_phones: 10, email_phone: 6, phones: 6, phone: 3, email: 3, none: -5 },
   // decidesHere 5 until 1 Dec 2026: owned abroad but run from the UK is this week's niche (20 of his 31 good leads on 30 Nov)
   ukOwned: 15, groupRuns: -10, decidesHere: 15, ownedAbroad: -10, runAbroad: -25,
   sized: 10, small: -10, loss: 10, newFd: 10, timely: 5, nowMax: 20, contact: 5,
@@ -966,6 +968,7 @@ export function topGoodScore(x, rules = TOP_GOOD) {
   if (x.rating) add(`Your rating ${stars(x.rating)}`, rules.rating[x.rating] || 0);
   else add(x.mark?.kind === "research" ? "Good lead, no contact found yet (not rated)" : `${x.mark?.label || "Good lead"} (not rated)`,
     rules.unrated[x.mark?.kind] ?? rules.unrated.good);
+  if (x.contacts) add(`Points of contact: ${contactPointsLabel(x.contacts).toLowerCase()}`, rules.contacts?.[x.contacts] || 0);
   const s100 = Number(score100(r.lead_score)) || 0;
   add(`Score ${s100} of 100`, s100 * rules.scoreWeight);
   const own = ownership(r), seat = financeSeat(r);
@@ -2122,10 +2125,23 @@ export function keyPoints(r, pitch = "") {
 }
 
 // How good a good lead is (Zac, 23 Nov 2026: "when you click the green add to lead button, it will offer me a 1-3 button
-// so I can rank how good it is"): saved on his verdict as `rating`; 3 is the best. [rating, stars, label]
-export const RATINGS = [[1, "★", "Worth a call"], [2, "★★", "Good"], [3, "★★★", "One of the best"]];
-export const ratingOf = (verdicts, n) => { const x = Number(verdicts?.[n]?.rating); return x >= 1 && x <= 3 ? x : 0; };
-export const stars = (rating) => (rating ? "★".repeat(rating) + "☆".repeat(3 - rating) : "");
+// so I can rank how good it is"): saved on his verdict as `rating`. A fourth star, Extra good, from 8 Dec 2026 (Zac:
+// "another section which is 4 stars extra good"). [rating, stars, label]
+export const RATINGS = [[1, "★", "Worth a call"], [2, "★★", "Good"], [3, "★★★", "One of the best"], [4, "★★★★", "Extra good"]];
+export const MAX_RATING = 4;
+export const EXTRA_GOOD = 4;
+export const ratingOf = (verdicts, n) => { const x = Number(verdicts?.[n]?.rating); return x >= 1 && x <= MAX_RATING ? x : 0; };
+export const stars = (rating) => (rating ? "★".repeat(rating) + "☆".repeat(MAX_RATING - rating) : "");
+
+// How many ways in he has to a good lead (Zac, 8 Dec 2026: "every time we click good lead we fill in how many points of
+// contact it has like a drop down, ie email + 2-3 phone numbers or just email and 1 phone number"): saved on his verdict
+// as `contacts`, picked as he marks it. Only which kinds he found — never the email or the numbers (they stay in Cognism).
+export const CONTACT_POINTS = [
+  ["email_phones", "Email + 2–3 phone numbers"], ["email_phone", "Email + 1 phone number"], ["email", "Email only"],
+  ["phones", "2–3 phone numbers, no email"], ["phone", "1 phone number, no email"], ["none", "None found yet"],
+];
+export const contactPointsOf = (verdicts, n) => (CONTACT_POINTS.some(([k]) => k === verdicts?.[n]?.contacts) ? verdicts[n].contacts : "");
+export const contactPointsLabel = (key) => CONTACT_POINTS.find(([k]) => k === key)?.[1] || "";
 
 // A good lead written up (Zac, 23 Nov 2026: "on the good lead section we will take the lead and write a description, use
 // key findings that we found in the company, ie the facts say new finance director"): the key findings from its own

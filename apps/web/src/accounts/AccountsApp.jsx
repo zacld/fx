@@ -2,7 +2,7 @@ import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, u
 import { FILINGS_SECTION, learningRows } from "./ranking.js";
 import ProspectCohorts from "./ProspectCohorts.jsx";
 import { callSheet, phoneScript, scriptText } from "./callsheet.js";
-import { groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, TODAYS_NICHE, nicheBlock, nicheTradeLine, whyHere, RATINGS, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
+import { groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, TODAYS_NICHE, nicheBlock, nicheTradeLine, whyHere, RATINGS, MAX_RATING, EXTRA_GOOD, CONTACT_POINTS, contactPointsOf, contactPointsLabel, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
 import { FX_SIGNAL_WEIGHTS, OGL_CREDIT, fxInsight, fxSignals, fxSignalScore } from "./fxsignals.js";
 import { glance } from "./glance.js";
 import { pitchFor, pitchLine } from "./pitch.js";
@@ -436,20 +436,22 @@ function Accounts({ data, password }) {
 
   // Zac's review of a lead (Good lead / Not a fit + reason): shown at once, undone if the save fails. Not a fit drops it
   // from every list like "qualified Out"; the daily ranking measures each source and niche against these.
-  // A Good lead can carry a rating, 1–3 (Zac, 23 Nov 2026: "a 1-3 button so I can rank how good it is"); the same verdict
+  // A Good lead can carry a rating, 1–4 (the fourth star, Extra good, from 8 Dec 2026) (Zac, 23 Nov 2026: "a 1-3 button so I can rank how good it is"); the same verdict
   // again keeps the time it was judged (as the API does), so Your day doesn't move it.
-  const setVerdict = useCallback(async (number, verdict, reason = "", rating = 0) => {
+  // Every Good lead also carries his points of contact (8 Dec 2026), picked as he marks it.
+  const setVerdict = useCallback(async (number, verdict, reason = "", rating = 0, contacts = "") => {
     setSaveError("");
     const before = verdicts;
     setVerdicts((v) => {
       const next = { ...v }, was = v[number] || {}, now = new Date().toISOString();
       const same = was.verdict === verdict && (was.reason || "") === (reason || "");
       const keep = verdict === "good" ? (rating || was.rating) : 0;
-      if (verdict) next[number] = { verdict, ...(reason ? { reason } : {}), ...(keep ? { rating: keep, rated_at: rating ? now : was.rated_at } : {}), at: same && was.at ? was.at : now };
+      const points = verdict === "good" ? (contacts || was.contacts) : "";
+      if (verdict) next[number] = { verdict, ...(reason ? { reason } : {}), ...(keep ? { rating: keep, rated_at: rating ? now : was.rated_at } : {}), ...(points ? { contacts: points } : {}), at: same && was.at ? was.at : now };
       else delete next[number];
       return next;
     });
-    try { await save(number, { verdict: verdict || null, ...(reason ? { reason } : {}), ...(rating ? { rating } : {}) }); } catch (e) {
+    try { await save(number, { verdict: verdict || null, ...(reason ? { reason } : {}), ...(rating ? { rating } : {}), ...(contacts ? { contacts } : {}) }); } catch (e) {
       setVerdicts(before);
       setSaveError(`Couldn't save the verdict (${e.message}).`);
     }
@@ -468,6 +470,22 @@ function Accounts({ data, password }) {
     try { await save(number, { rating: rating || null }); } catch (e) {
       setVerdicts(before);
       setSaveError(`Couldn't save the rating (${e.message}).`);
+    }
+  }, [save, verdicts]);
+  // a good lead's points of contact changed on its own (its card or its page)
+  const setContacts = useCallback(async (number, contacts) => {
+    setSaveError("");
+    const before = verdicts;
+    setVerdicts((v) => {
+      const was = { ...(v[number] || {}) };
+      if (contacts) was.contacts = contacts; else delete was.contacts;
+      const next = { ...v };
+      if (Object.keys(was).length) next[number] = was; else delete next[number];
+      return next;
+    });
+    try { await save(number, { contacts: contacts || null }); } catch (e) {
+      setVerdicts(before);
+      setSaveError(`Couldn't save the points of contact (${e.message}).`);
     }
   }, [save, verdicts]);
   const setList = useCallback(async (number, list, missing = false) => {
@@ -494,7 +512,7 @@ function Accounts({ data, password }) {
     }
   }, [save, lists]);
   const todayDue = useMemo(() => { const q = todayQueue(allRows, lists, { perDay: 0 }); return q.calls.length + q.emails.length + q.linkedin.length; }, [allRows, lists]);
-  const verdictCtx = useMemo(() => ({ verdicts, setVerdict, setRating, lists, setList, setSequence, moves }), [verdicts, setVerdict, setRating, lists, setList, setSequence, moves]);
+  const verdictCtx = useMemo(() => ({ verdicts, setVerdict, setRating, setContacts, lists, setList, setSequence, moves }), [verdicts, setVerdict, setRating, setContacts, lists, setList, setSequence, moves]);
 
   const saveNote = useCallback(async (number, text) => {
     setSaveError("");
@@ -627,7 +645,7 @@ function Accounts({ data, password }) {
             Alerts
           </button>
           <button role="tab" hidden={!inTabs("goodleads")} style={{ order: tabOrder(tabSection, "goodleads") }} aria-selected={filters.view === "goodleads"} className={`tab${filters.view === "goodleads" ? " on" : ""}`}
-                  title="Every new prospect you marked, rated 1–3, each written up from its own records"
+                  title="Every new prospect you marked, rated 1–4, each written up from its own records"
                   onClick={() => set({ section: "", view: "goodleads" })}>
             Good leads <span className="tab-n">{goodCount}</span>
           </button>
@@ -645,6 +663,11 @@ function Accounts({ data, password }) {
                   title="The good leads you pressed Target on — export them for Copilot to draft the emails"
                   onClick={() => set({ section: "", view: "targeted" })}>
             Targeted <span className="tab-n">{Object.keys(targets).length}</span>
+          </button>
+          <button role="tab" hidden={!inTabs("extragood")} style={{ order: tabOrder(tabSection, "extragood") }} aria-selected={filters.view === "extragood"} className={`tab${filters.view === "extragood" ? " on" : ""}`}
+                  title="The good leads you rated four stars — extra good"
+                  onClick={() => set({ section: "", view: "extragood" })}>
+            Extra good ★★★★ <span className="tab-n">{Object.values(verdicts).filter((v) => Number(v?.rating) === EXTRA_GOOD).length}</span>
           </button>
           <button role="tab" hidden={!inTabs("sendout")} style={{ order: tabOrder(tabSection, "sendout") }} aria-selected={filters.view === "sendout"} className={`tab${filters.view === "sendout" ? " on" : ""}`}
                   title={`Every Wednesday from 6pm: ${SENDOUT.n} of your good leads for the gift send-out, with their registered office in the Cedar sheet's columns`}
@@ -784,12 +807,12 @@ function Accounts({ data, password }) {
        : filters.view === "wrapped" ? <YourDay rows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} notes={notes}
                                               onOpen={openCompany} onBack={() => set({ section: "", view: "daily" })}
                                               startReport={finishing} onReportClosed={() => setFinishing(false)} />
-       : ["goodleads", "base", "notbase", "targeted"].includes(filters.view) ? <GoodLeads key={filters.view} scope={filters.view === "goodleads" ? "" : filters.view}
+       : ["goodleads", "extragood", "base", "notbase", "targeted"].includes(filters.view) ? <GoodLeads key={filters.view} scope={filters.view === "goodleads" ? "" : filters.view}
                                               targets={targets} setTargets={setTargets}
                                               base={baseSet} baseAt={base.at} setBase={setBase} password={password} setChecks={setChecks} setVerdicts={setVerdicts}
                                               sendoutNow={(sendoutBatches || []).find((b) => b.week === sendoutWeek())?.companies || []}
                                               rows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} notes={notes} sent={sent}
-                                              saveNote={saveNote} setRating={setRating} onOpen={openCompany} />
+                                              saveNote={saveNote} setRating={setRating} setContacts={setContacts} onOpen={openCompany} />
        : filters.view === "sendout" ? <SendOut rows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} notes={notes} password={password}
                                               batches={sendoutBatches} setBatches={setSendoutBatches} loadError={sendoutError} sent={sent}
                                               addresses={sendoutAddresses} setAddresses={setSendoutAddresses}
@@ -2485,7 +2508,8 @@ function LeadFacts({ r }) {
 function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, checks, verdicts, lists, onOpen, setVerdict, setReview, setList, notes = {}, saveNote, onWrap, onFinish }) {
   const [shown, setShown] = useState(TODAYS_LIST);
   const [last, setLast] = useState(null);   // the last mark, to undo: {number, name, key, rating?}
-  const [rating, setRatingFor] = useState("");   // the company whose ✓ asked "how good?" (1–3)
+  const [rating, setRatingFor] = useState("");   // the company whose ✓ asked "how good?" (1–4) and its points of contact
+  const [points, setPoints] = useState("");
   const all = useMemo(() => todaysList(rows, { contacted, checks, verdicts, lists }), [rows, contacted, checks, verdicts, lists]);
   const done = markedToday({ checks, verdicts, lists });
   // Ranked (one list, best first) or Blocks of 20 (TEST_BLOCKS: one block a kind of lead, to see which kind works best)
@@ -2503,9 +2527,9 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
   const labelOf = (key, k = 0) => `${TODAYS_MARKS.find(([x]) => x === key)[2]}${k ? ` ${stars(k)}` : ""}`;
   const mark = (r, key, k = 0) => {
     const n = r.company_number;
-    if (key === "good" && !k) { setRatingFor(n); return; }   // ✓ first asks how good it is
+    if (key === "good" && !k) { setRatingFor(n); setPoints(""); return; }   // ✓ first asks its points of contact and how good it is
     setRatingFor("");
-    if (key === "good") setVerdict(n, "good", "", k);
+    if (key === "good") setVerdict(n, "good", "", k, points);
     else if (key === "small") setVerdict(n, "not_fit", "Not enough FX");   // the desk's measure: £5m+ FX a year (25 Nov 2026)
     else if (key === "call") setList(n, "call");
     else setReview(n, key);   // research / open / abroad / skip
@@ -2519,6 +2543,21 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
     setLast(null);
   };
   const open = (e, n) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey) { e.preventDefault(); onOpen(n); } };
+  // the four mark buttons; ✓ turns them into its points of contact (a must, 8 Dec 2026) and how good it is, 1–4
+  const markBtns = (r) => (rating === r.company_number
+    ? <span className="daily-btns rate-ask" role="group" aria-label={`Points of contact and how good is ${r.company_name}?`}>
+        <ContactPoints value={points} onChange={(k) => setPoints(k || "")} name={r.company_name} placeholder="Points of contact first…" />
+        <span className="rate-q">How good?</span>
+        {RATINGS.map(([k, st, label]) => (
+          <button key={k} className="rate-btn" disabled={!points} title={points ? `${k} — ${label}` : "Pick its points of contact first"}
+                  aria-label={`${k} of ${MAX_RATING}, ${label}: ${r.company_name}`} onClick={() => mark(r, "good", k)}>
+            <b>{k}</b><span aria-hidden="true">{st}</span></button>))}
+        <button className="linkish" onClick={() => setRatingFor("")}>cancel</button>
+      </span>
+    : <span className="daily-btns" role="group" aria-label={`Mark ${r.company_name}`}>
+        {TODAYS_MARKS.map(([k, sym, label]) => (
+          <button key={k} className={`dot-btn dot-${k}`} title={k === "good" ? `${label} — then its points of contact and a rating 1–4` : label} aria-label={`${label}: ${r.company_name}`} onClick={() => mark(r, k)}>{sym}</button>))}
+      </span>);
   const niche = useTodaysNiche(password);
   const listedNums = useMemo(() => new Set(allRows.filter((r) => !r.dropped).map((r) => r.company_number)), [allRows]);
   const nb = useMemo(() => nicheBlock(allRows, { contacted, checks, verdicts, lists }, niche.result, listedNums), [allRows, contacted, checks, verdicts, lists, niche.result, listedNums]);
@@ -2540,10 +2579,7 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
               </span>
               <LineNote note={notes[r.company_number]} onSave={(text) => saveNote(r.company_number, text)} r={r} />
             </div>
-            <span className="daily-btns" role="group" aria-label={`Mark ${r.company_name}`}>
-              {TODAYS_MARKS.map(([k, sym, label]) => (
-                <button key={k} className={`dot-btn dot-${k}`} title={k === "good" ? `${label} — then rate it 1–3` : label} aria-label={`${label}: ${r.company_name}`} onClick={() => mark(r, k)}>{sym}</button>))}
-            </span>
+            {markBtns(r)}
           </li>
   );
   const row = (r, i) => (
@@ -2564,18 +2600,7 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
               </span>
               <LineNote note={notes[r.company_number]} onSave={(text) => saveNote(r.company_number, text)} r={r} />
             </div>
-            {rating === r.company_number
-              ? <span className="daily-btns rate-ask" role="group" aria-label={`How good is ${r.company_name}?`}>
-                  <span className="rate-q">How good?</span>
-                  {RATINGS.map(([k, st, label]) => (
-                    <button key={k} className="rate-btn" title={`${k} — ${label}`} aria-label={`${k} of 3, ${label}: ${r.company_name}`} onClick={() => mark(r, "good", k)}>
-                      <b>{k}</b><span aria-hidden="true">{st}</span></button>))}
-                  <button className="linkish" onClick={() => setRatingFor("")}>cancel</button>
-                </span>
-              : <span className="daily-btns" role="group" aria-label={`Mark ${r.company_name}`}>
-                  {TODAYS_MARKS.map(([k, sym, label]) => (
-                    <button key={k} className={`dot-btn dot-${k}`} title={k === "good" ? `${label} — then rate it 1–3` : label} aria-label={`${label}: ${r.company_name}`} onClick={() => mark(r, k)}>{sym}</button>))}
-                </span>}
+            {markBtns(r)}
           </li>
   );
   return (
@@ -2714,7 +2739,7 @@ function YourDay({ rows, contacted, checks, verdicts, lists, notes = {}, onOpen,
   const excelDoc = () => downloadSheet(rep.keepers.map((it) => ({ mark: it.mark, rating: it.rating || "", company_name: it.name, company_number: it.number, industry: it.industry,
     turnover_gbp: it.turnover, lead_score: score100(it.lead_score), website: it.website, why_good: it.why, brief: it.brief, key_findings: it.findings.join(" | "), note: it.note, marked_at: it.at,
     companies_house: it.url })),
-  columnsFor(REPORT_COLUMNS, { rating: "Rating (1–3)", company_name: "Company", company_number: "Companies House number", turnover_gbp: "Turnover (£)", lead_score: "Score",
+  columnsFor(REPORT_COLUMNS, { rating: "Rating (1–4)", company_name: "Company", company_number: "Companies House number", turnover_gbp: "Turnover (£)", lead_score: "Score",
     why_good: "Why it's a good lead", key_findings: "Key findings", marked_at: "Marked at", companies_house: "Companies House" }, ["rating", "turnover_gbp", "lead_score"]), `fx-good-leads-${day}.xlsx`, "Good leads");
   const isToday = day === today;
   const PCT = (x) => `${w.looked ? Math.round((100 * x) / w.looked) : 0}%`;
@@ -2774,7 +2799,7 @@ function YourDay({ rows, contacted, checks, verdicts, lists, notes = {}, onOpen,
             <Fragment key={sec.key}>
               <h2>{sec.title} ({sec.items.length})</h2>
               <ul>{sec.items.map((it) => (
-                <li key={it.number}><strong>{it.name}</strong>{it.rating ? <span className="report-stars" aria-label={`rated ${it.rating} of 3`}> {stars(it.rating)}</span> : null} — <a href={it.url} target="_blank" rel="noreferrer">{it.number}</a>
+                <li key={it.number}><strong>{it.name}</strong>{it.rating ? <span className="report-stars" aria-label={`rated ${it.rating} of ${MAX_RATING}`}> {stars(it.rating)}</span> : null} — <a href={it.url} target="_blank" rel="noreferrer">{it.number}</a>
                   {it.website && <> · <a href={siteHref(it.website)} target="_blank" rel="noreferrer">website</a></>}{it.meta && ` · ${it.meta}`}
                   {(it.why || it.brief || it.note) && <ul>{it.why && <li><b>Why it's a good lead:</b> {it.why}</li>}{(it.why ? it.about : it.brief) && <li>{it.why ? it.about : it.brief}</li>}{it.note && <li>Note: {it.note}</li>}</ul>}</li>))}</ul>
             </Fragment>))}
@@ -3024,14 +3049,24 @@ function ResearchHarder({ rows, contacted, checks, lists, onOpen, setVerdict, se
   );
 }
 
-// How good a good lead is, 1–3 (3 the best): three stars, the one clicked sets it, the lit one clicked again clears it.
+// How good a good lead is, 1–4 (4 extra good): four stars, the one clicked sets it, the lit one clicked again clears it.
 function RatingStars({ value = 0, onChange, name = "" }) {
   return (
-    <span className="stars" role="group" aria-label={`How good is ${name || "it"}? ${value ? `${value} of 3` : "not rated"}`}>
+    <span className="stars" role="group" aria-label={`How good is ${name || "it"}? ${value ? `${value} of ${MAX_RATING}` : "not rated"}`}>
       {RATINGS.map(([k, , label]) => (
         <button key={k} className={`star${k <= value ? " on" : ""}`} title={`${k} — ${label}${k === value ? " (click to clear)" : ""}`}
-                aria-label={`${k} of 3, ${label}`} aria-pressed={k === value} onClick={() => onChange(k === value ? null : k)}>★</button>))}
+                aria-label={`${k} of ${MAX_RATING}, ${label}`} aria-pressed={k === value} onClick={() => onChange(k === value ? null : k)}>★</button>))}
     </span>
+  );
+}
+// A good lead's points of contact (8 Dec 2026): which kinds he has — email, phone numbers — never the details themselves.
+function ContactPoints({ value = "", onChange, name = "", placeholder = "Points of contact…" }) {
+  return (
+    <select className={`contact-points${value ? "" : " unset"}`} value={value} aria-label={`Points of contact for ${name || "it"}`} title="Points of contact you have"
+            onChange={(e) => onChange(e.target.value || null)}>
+      <option value="">{placeholder}</option>
+      {CONTACT_POINTS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+    </select>
   );
 }
 
@@ -3054,7 +3089,7 @@ const nameStem = (name = "") => {
   const stem = words.slice(0, 2).join(" ");
   return words.length > 1 || stem.length >= 5 ? stem : "";
 };
-function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent = new Map(), saveNote, setRating, onOpen,
+function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent = new Map(), saveNote, setRating, setContacts = () => {}, onOpen,
   scope = "", base = new Set(), baseAt = "", setBase = () => {}, password = "", setChecks = () => {}, setVerdicts = () => {}, sendoutNow = [],
   targets = {}, setTargets = () => {} }) {
   // "top" (the best 20, ranked), "" (all), a mark kind, "rated3" / "unrated"; on My open leads "best" (the best 30) / "rest"
@@ -3071,7 +3106,8 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
     return (n) => nums.has(n) || groups.has(groupKey(row(n))) || names.has(nameStem(byNumber.get(n)?.company_name));
   }, [sendoutNow, byNumber]);
   // a targeted company moves to Targeted, off My open leads and Not on your sheet
-  const inScope = (n) => (scope === "targeted" ? Boolean(targets[n]) : scope === "base" ? base.has(n) && !outNow(n) && !targets[n]
+  // Extra good (8 Dec 2026, Zac: "another section which is 4 stars extra good"): the four-star ones, wherever else they are
+  const inScope = (n) => (scope === "extragood" ? ratingOf(verdicts, n) === EXTRA_GOOD : scope === "targeted" ? Boolean(targets[n]) : scope === "base" ? base.has(n) && !outNow(n) && !targets[n]
     : scope === "notbase" ? !base.has(n) && !targets[n] : true);
   // a company already sent a gift is on Sent out, not here; every good lead (his base), ranked best first by the Top 20's points
   const all = useMemo(() => rankGoodLeads(goodLeadsList(rows, { checks, verdicts, lists })
@@ -3124,7 +3160,7 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
   // same ranking split at 30, the rest numbered on from 31
   const offset = only === "rest" ? BASE_BEST : 0;
   const list = only === "top" ? top : only === "best" ? all.slice(0, BASE_BEST) : only === "rest" ? all.slice(BASE_BEST)
-    : all.filter((x) => !only || (only === "unrated" ? !x.rating : only.startsWith("rated") ? x.rating >= Number(only.slice(5)) : x.mark.kind === only));
+    : all.filter((x) => !only || (only === "unrated" ? !x.rating : only === "rated4" ? x.rating === 4 : only.startsWith("rated") ? x.rating >= Number(only.slice(5)) : x.mark.kind === only));
   const open = (e, n) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey) { e.preventDefault(); onOpen(n); } };
   const briefText = (x, b) => [`${x.r.company_name} (${x.r.company_number})${x.rating ? ` ${stars(x.rating)}` : ""}`,
     whyGood(x.r).text ? `Why it's a good lead: ${whyGood(x.r).text}` : null, whyGood(x.r).text ? b.about : b.text, "",
@@ -3135,20 +3171,20 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
   const exportList = () => downloadSheet(list.map((x, i) => {
     const b = leadBrief(x.r), own = ownership(x.r);
     return { ...(x.top ? { rank: i + 1 + offset, rank_points: x.top.score, why_ranked: topGoodLine(x.top) } : {}),
-      rating: x.rating || "", mark: x.mark.label, marked_on: String(x.mark.at).slice(0, 10), company_name: x.r.company_name, company_number: x.r.company_number,
+      rating: x.rating || "", contacts: contactPointsLabel(x.contacts), mark: x.mark.label, marked_on: String(x.mark.at).slice(0, 10), company_name: x.r.company_name, company_number: x.r.company_number,
       industry: industryOf(x.r), turnover_gbp: x.r.turnover_gbp || "", lead_score: score100(x.r.lead_score), website: siteOf(x.r) || "",
       owner: own.owner || "", owner_status: OWNERSHIP_LABEL[own.status], owner_country: own.country || "", why_good: whyGood(x.r).text, brief: b.text,
       key_findings: b.facts.map((f) => `${f.label}: ${f.text}`).join(" | "), note: notes[x.r.company_number]?.text || "",
       contacted: contacted[x.r.company_number] ? "Yes" : "", companies_house_url: chCompanyUrl(x.r.company_number) };
-  }), columnsFor([...(only === "top" ? ["rank", "rank_points", "why_ranked"] : []), "rating", "mark", "marked_on", "company_name", "company_number", "industry",
+  }), columnsFor([...(only === "top" ? ["rank", "rank_points", "why_ranked"] : []), "rating", "contacts", "mark", "marked_on", "company_name", "company_number", "industry",
     "turnover_gbp", "lead_score", "website", "owner", "owner_status", "owner_country", "why_good", "brief", "key_findings", "note", "contacted", "companies_house_url"],
-  { rank: "Rank", rank_points: "Rank points", why_ranked: "Why it ranks there", rating: "Rating (1–3)", marked_on: "Marked on", turnover_gbp: "Turnover (£)",
+  { rank: "Rank", rank_points: "Rank points", why_ranked: "Why it ranks there", rating: "Rating (1–4)", contacts: "Points of contact", marked_on: "Marked on", turnover_gbp: "Turnover (£)",
     lead_score: "Score", owner_status: "Owned", owner_country: "Owner's country", why_good: "Why it's a good lead", key_findings: "Key findings" },
   ["rank", "rank_points", "rating", "turnover_gbp", "lead_score"]),
   `${only === "top" ? `top-${TOP_GOOD.n}-good-leads` : "good-leads"}-${new Date().toISOString().slice(0, 10)}.xlsx`, only === "top" ? `Top ${TOP_GOOD.n}` : "Good leads");
   const filters = scope === "base" ? [["best", `Best ${BASE_BEST}`, Math.min(all.length, BASE_BEST)], ["rest", "The rest", Math.max(0, all.length - BASE_BEST)], ["", "All", all.length]]
     : [["top", `Top ${TOP_GOOD.n}`, top.length], ["", "All", all.length], ...Object.entries(GOOD_MARKS).filter(([k]) => counts[k]).map(([k, label]) => [k, label, counts[k]]),
-    ["rated3", "★★★ only", all.filter((x) => x.rating === 3).length], ["rated2", "★★ and up", all.filter((x) => x.rating >= 2).length],
+    ["rated4", "★★★★ only", all.filter((x) => x.rating === 4).length], ["rated3", "★★★ and up", all.filter((x) => x.rating >= 3).length], ["rated2", "★★ and up", all.filter((x) => x.rating >= 2).length],
     ["unrated", "Not rated yet", all.filter((x) => !x.rating).length]];
   return (
     <div className="list daily goodleads">
@@ -3156,6 +3192,8 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
         {scope === "base"
           ? <span className="muted">The open leads on the sheet from your base{baseAt ? ` (pasted ${filedWhen(String(baseAt).slice(0, 10))})` : ""}, ranked best first by the same points as
             the Top {TOP_GOOD.n}: your best {BASE_BEST} first, then the rest. This week's send-out, and any company in the same group, is left off; ones already gifted are on Sent out.</span>
+          : scope === "extragood" ? <span className="muted">The good leads you rated four stars — extra good — ranked by the same points as the Top {TOP_GOOD.n}.
+            Give a lead its fourth star on its card or on Today's list; take it off and it goes back to the rest.</span>
           : scope === "targeted" ? <span className="muted">The good leads you're targeting, ranked. Export for Copilot saves the sheet (company, name, subject, email) and
             copies the instructions: fill in the Email address column from Cognism, attach the sheet to Copilot and paste. Copilot leaves them as drafts for you to check and send.</span>
           : scope === "notbase" ? <span className="muted">Good leads that aren't on the sheet from your base{baseAt ? ` (pasted ${filedWhen(String(baseAt).slice(0, 10))})` : ""}: add
@@ -3163,7 +3201,7 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
           : only === "top"
           ? <span className="muted">Your {top.length} best good leads to work now, ranked: your stars, the score, who owns it and where FX is decided (the owner check searches every
             good lead), its size for the desk and why now. Contacted ones drop off and the next moves up; each says why it ranks there.</span>
-          : <span className="muted">{all.length} new prospects you marked, best rated first, each with why it's a good lead and a write-up from its own records. Rate them 1–3 with the stars;
+          : <span className="muted">{all.length} new prospects you marked, best rated first, each with why it's a good lead and a write-up from its own records. Rate them 1–4 with the stars (4 is extra good);
             the owner check searches every good lead first each morning.</span>}
         {scope === "targeted" && <button className="btn-sm export" onClick={exportCopilot} disabled={!list.length}>Export for Copilot ({list.length})</button>}
         <button className="btn-sm export" onClick={exportList} disabled={!list.length}>Export Excel ({list.length})</button>
@@ -3194,6 +3232,7 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
                 <span className="good-top">
                   <a className="co" href={companyPath(n)} onClick={(e) => open(e, n)}>{r.company_name}</a>
                   <RatingStars value={x.rating} onChange={(k) => setRating(n, k)} name={r.company_name} />
+                  <ContactPoints value={x.contacts} onChange={(k) => setContacts(n, k)} name={r.company_name} />
                   {scope === "notbase" && outNow(n) && <span className="chip">On this week's send-out</span>}
                   <button className={`btn-sm${targets[n] ? " on" : ""}`} aria-pressed={Boolean(targets[n])} onClick={() => toggleTarget(n)}
                     title={targets[n] ? "Targeted — click to take it off Targeted" : "Move it to Targeted"}>{targets[n] ? "✓ Targeted" : "Target"}</button>
@@ -3224,7 +3263,7 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
         })}
       </ol>
       {!list.length && <div className="empty">{all.length ? (only === "top" ? "Every good lead has been contacted — see Contacted, or All." : "None with that filter.")
-        : "No good leads yet — mark one ✓ on Today's list and rate it 1–3."}</div>}
+        : scope === "extragood" ? "No extra good leads yet — give a good lead its fourth star." : "No good leads yet — mark one ✓ on Today's list and rate it 1–4."}</div>}
     </div>
   );
 }
@@ -4049,7 +4088,7 @@ function MyLists({ which, rows, lists, notes = {}, onOpen, onContact, onEmail })
 // instead of a row of tabs; "" is the Accounts list itself. Call today and Outreach went — Today and Pipeline cover them.
 const TAB_SECTIONS = [
   ["today", "Today", ["daily", "today"]],
-  ["good", "Good leads", ["goodleads", "base", "notbase", "targeted", "research", "sendout", "sent"]],
+  ["good", "Good leads", ["goodleads", "extragood", "base", "notbase", "targeted", "research", "sendout", "sent"]],
   ["pipeline", "Pipeline", ["list-call", "list-email", "list-post", "contacted", "email"]],
   ["leads", "Leads", ["", "cohorts", "fit", "now", "hits", "losses", "new", "fresh", "hidden", "emerging", "filings", "shy", "foreign", "uk", "simple"]],
   ["sources", "Sources", ["money", "alerts", "jobs", "search"]],
@@ -4086,7 +4125,7 @@ function VerdictButtons({ number }) {
   return <><ListButtons number={number} /><VerdictOnly number={number} /></>;
 }
 function VerdictOnly({ number }) {
-  const { verdicts, setVerdict, setRating } = useContext(VerdictContext);
+  const { verdicts, setVerdict, setRating, setContacts } = useContext(VerdictContext);
   const [asking, setAsking] = useState(false);
   const v = verdicts[number];
   if (v?.verdict) {
@@ -4094,6 +4133,7 @@ function VerdictOnly({ number }) {
       <span className={`verdict verdict-${v.verdict}`}>
         {v.verdict === "good" ? "Good lead" : `Not a fit${v.reason ? `: ${v.reason}` : ""}`}
         {v.verdict === "good" && <RatingStars value={ratingOf(verdicts, number)} onChange={(k) => setRating(number, k)} name="this lead" />}
+        {v.verdict === "good" && <ContactPoints value={contactPointsOf(verdicts, number)} onChange={(k) => setContacts(number, k)} name="this lead" />}
         <button className="btn-link" onClick={() => setVerdict(number, null)} title="Clear your verdict">undo</button>
       </span>
     );
@@ -5002,7 +5042,10 @@ a{color:var(--accent)}
 .daily-more{margin-top:12px}
 .daily-why{font-size:13px;color:var(--text);font-weight:500;line-height:1.35}
 .report-stars{color:#a87b00;letter-spacing:1px}
-.rate-ask{align-items:center;gap:6px}
+.rate-ask{align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.rate-btn:disabled{opacity:.35;cursor:not-allowed}
+.contact-points{font-size:12.5px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text)}
+.contact-points.unset{color:var(--muted)}
 .rate-q{font-size:13px;color:var(--text-2);margin-right:2px}
 .rate-btn{--c:#188038;min-width:44px;height:36px;padding:0 8px;border-radius:18px;border:2px solid var(--c);background:transparent;color:var(--c);cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;gap:1px}
 .rate-btn b{font:700 14px/1 'Inter',sans-serif}.rate-btn span{font-size:9px;letter-spacing:-1px}

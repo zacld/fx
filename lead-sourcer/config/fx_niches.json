@@ -1144,6 +1144,16 @@
       "found_by": "Zac asked for it (8 Dec 2026)"
     },
     {
+      "id": "football-clubs",
+      "name": "Football clubs",
+      "sic_codes": ["93120"],
+      "currency_pairs": ["EUR/GBP", "USD/GBP"],
+      "exposure_reason": "Professional clubs buy and sell players with European clubs in euros, paid in instalments over two to four years; many have overseas (often American) owners funding in dollars, overseas tours, and European prize money paid in euros.",
+      "call_angle": "Transfer fees to and from European clubs are paid in euros over several years — how do you fix the sterling on those instalments, and on the owners' dollar funding?",
+      "size_fit": "£20m-£300m",
+      "found_by": "Zac asked for it (8 Dec 2026)"
+    },
+    {
       "id": "goods-aircraft-parts",
       "name": "Aircraft parts & aviation suppliers",
       "sic_codes": [],

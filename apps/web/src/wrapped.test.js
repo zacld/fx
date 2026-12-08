@@ -139,7 +139,7 @@ describe("Your day (a Wrapped of the day)", () => {
     expect(it2.why).toContain("Turnover £30.0m, up 54% on the year before — its currency needs grow with it.");
     expect(it2.about).toBe("Bolt Machines is a machinery manufacturer with £30.0m turnover (up 54% on the year before).");
     const md = reportMarkdown(rep);
-    expect(md).toContain("- **BOLT MACHINES LTD** ★★★ — [00000002]");
+    expect(md).toContain("- **BOLT MACHINES LTD** ★★★☆ — [00000002]");
     expect(md).toContain("    - **Why it's a good lead:** It lost £96k on currency");
     expect(md).toContain("    - Bolt Machines is a machinery manufacturer with £30.0m turnover (up 54% on the year before).\n");
     expect(reportHtml(rep)).toContain("<strong>BOLT MACHINES LTD</strong> ★★★");

@@ -2253,7 +2253,7 @@ class TestHttpFrontEnds(unittest.TestCase):
              mock.patch.object(main, "run_pipeline", return_value=[row]) as run:
             status, body = _request(base + "/niches")
             self.assertEqual(status, 200)
-            self.assertEqual(len(body["niches"]), 138)
+            self.assertEqual(len(body["niches"]), 139)
 
             status, body = _request(base + "/run", {"niches": ["no-such-niche"]})
             self.assertEqual(status, 400)
@@ -2277,7 +2277,7 @@ class TestHttpFrontEnds(unittest.TestCase):
         with mock.patch.object(main, "run_pipeline", return_value=[]) as run:
             status, body = _request(base + "/api/run")
             self.assertEqual(status, 200)
-            self.assertEqual(len(body["niches"]), 138)
+            self.assertEqual(len(body["niches"]), 139)
 
             status, body = _request(base + "/api/run", {"min_turnover": 20_000_000})
             self.assertEqual(status, 400)
@@ -3895,6 +3895,7 @@ class TestMarineRoboticsNiche(unittest.TestCase):
             ns = json.load(f)["niches"]
         sonar = {"import_codes": Counter({"90148000": 6}), "export_codes": Counter({"89069010": 4})}
         self.assertEqual(niches.company_niche(sonar, ["74909"], ns)["id"], "goods-marine-robotics-subsea")
+        self.assertEqual(niches.company_niche(None, ["93120"], ns)["id"], "football-clubs")
         boats = {"import_codes": Counter({"89039110": 9}), "export_codes": Counter()}
         self.assertEqual(niches.company_niche(boats, ["30120"], ns)["id"], "goods-boats-yachts")
 
