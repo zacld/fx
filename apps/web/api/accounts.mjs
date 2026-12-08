@@ -30,7 +30,7 @@ export const VERDICT_REASONS = ["Not enough FX", "Too small", "Too big", "No rea
 export const RATING = [1, 2, 3, 4];   // how good a good lead is (4 extra good, 8 Dec 2026): `rating` on its verdict
 // how many ways in he has to a good lead (Zac, 8 Dec 2026: "every time we click good lead we fill in how many points of
 // contact it has"): `contacts` on its verdict — a count of the kinds he found, never the email or the numbers themselves
-export const CONTACT_POINTS = ["email_phones", "email_phone", "email", "phones", "phone", "none"];
+export const CONTACT_POINTS = ["email_mobile_office", "email_mobile", "email_office", "email", "phone", "none", "email_phones", "email_phone", "phones"];
 export const LISTS_KEY = "lists";           // {company_number: {list: "call" | "post" | "email", at, missing?}} — Zac's own lists
 export const LISTS = ["call", "post", "email"];   // call list, chocolate / mailing list, email list (an "open" list, 7 Dec 2026, went the same day: his open leads are his good leads)
 export const CHECKS_KEY = "checks";         // {company_number: {crm: iso, review, review_at}} — the "CRM checked" tick and

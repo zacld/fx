@@ -452,6 +452,21 @@
   - Top 20 / ranking points: four stars +40 (3: +30, 2: +20, 1: +10, unchanged).
     - Points of contact: email + 2–3 phones +10; email + 1 phone or 2–3 phones +6; email only or 1 phone +3; none −5.
     - More ways in, an easier call. To be recalibrated against what he calls.
+- **Contact coverage: his four labels** (8 Dec 2026). Zac put a "Contact Coverage Summary" on Notion (his CRM list grouped by
+  the contact details each lead has) and said "change the dash to reflect this".
+  - Points of contact now offers his labels (`CONTACT_POINTS`):
+    - 🟢 Direct: email + mobile, and email + mobile + office;
+    - 🟡 Switchboard: email + office / landline;
+    - 🟠 Email outreach only;
+    - 🔴 Phone outreach only;
+    - None found yet.
+  - The first set's keys (email + 2–3 / 1 phone numbers, phones only) still read, rank and show; they just aren't
+    offered any more.
+  - Good leads has a contact filter row: Direct / Switchboard / Email only / Phone only / None / Not set, with counts, on
+    top of whichever view is open.
+  - Ranking points: Direct +10, or +12 with an office line too; Switchboard +6; Phone only +4; Email only +3; none −5.
+  - The 46 of his 56 businesses that are on the dashboard were set from his page: the label only, never a name, email or
+    number (as with his open-leads sheet: company numbers only).
 - **Rugby clubs as a second Today's niche** (8 Dec 2026). Zac: "put it on today as a today's niche".
   - `TODAYS_NICHES` in `format.js` is now a list, and Today shows one block for each, newest first: rugby clubs, then
     subsea.

@@ -2,7 +2,7 @@ import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, u
 import { FILINGS_SECTION, learningRows } from "./ranking.js";
 import ProspectCohorts from "./ProspectCohorts.jsx";
 import { callSheet, phoneScript, scriptText } from "./callsheet.js";
-import { groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, TODAYS_NICHES, nicheBlock, nicheTradeLine, whyHere, RATINGS, MAX_RATING, EXTRA_GOOD, CONTACT_POINTS, contactPointsOf, contactPointsLabel, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
+import { groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, TODAYS_NICHES, nicheBlock, nicheTradeLine, whyHere, RATINGS, MAX_RATING, EXTRA_GOOD, CONTACT_POINTS, CONTACT_GROUPS_OF_LEADS, contactGroupOf, contactPointsOf, contactPointsLabel, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
 import { FX_SIGNAL_WEIGHTS, OGL_CREDIT, fxInsight, fxSignals, fxSignalScore } from "./fxsignals.js";
 import { glance } from "./glance.js";
 import { pitchFor, pitchLine } from "./pitch.js";
@@ -3110,6 +3110,7 @@ function ContactPoints({ value = "", onChange, name = "", placeholder = "Points 
             onChange={(e) => onChange(e.target.value || null)}>
       <option value="">{placeholder}</option>
       {CONTACT_POINTS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+      {value && !CONTACT_POINTS.some(([k]) => k === value) && <option value={value}>{contactPointsLabel(value)}</option>}
     </select>
   );
 }
@@ -3138,6 +3139,8 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
   targets = {}, setTargets = () => {} }) {
   // "top" (the best 20, ranked), "" (all), a mark kind, "rated3" / "unrated"; on My open leads "best" (the best 30) / "rest"
   const [only, setOnly] = useState(scope === "base" ? "best" : scope ? "" : "top");
+  // his contact coverage (8 Dec 2026): Direct / Switchboard / Email only / Phone only / not set — on top of the view
+  const [reach, setReach] = useState("");
   const [copied, setCopied] = useState("");
   const byNumber = useMemo(() => new Map(rows.map((r) => [r.company_number, r])), [rows]);
   // this week's send-out, and every company in the same group as one on it — by the register's group (a company the
@@ -3203,8 +3206,10 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
   // My open leads (Zac, 7 Dec 2026: "a button which picks the best 30, then under that a tab which says the rest"): the
   // same ranking split at 30, the rest numbered on from 31
   const offset = only === "rest" ? BASE_BEST : 0;
-  const list = only === "top" ? top : only === "best" ? all.slice(0, BASE_BEST) : only === "rest" ? all.slice(BASE_BEST)
+  const viewed = only === "top" ? top : only === "best" ? all.slice(0, BASE_BEST) : only === "rest" ? all.slice(BASE_BEST)
     : all.filter((x) => !only || (only === "unrated" ? !x.rating : only === "rated4" ? x.rating === 4 : only.startsWith("rated") ? x.rating >= Number(only.slice(5)) : x.mark.kind === only));
+  const reachOf = (x) => contactGroupOf(x.contacts) || "unset";
+  const list = reach ? viewed.filter((x) => reachOf(x) === reach) : viewed;
   const open = (e, n) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey) { e.preventDefault(); onOpen(n); } };
   const briefText = (x, b) => [`${x.r.company_name} (${x.r.company_number})${x.rating ? ` ${stars(x.rating)}` : ""}`,
     whyGood(x.r).text ? `Why it's a good lead: ${whyGood(x.r).text}` : null, whyGood(x.r).text ? b.about : b.text, "",
@@ -3265,6 +3270,12 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
       <div className="seg good-filter" role="group" aria-label="Show">
         {filters.filter(([, , n]) => n || !only).map(([k, label, n]) => (
           <button key={k || "all"} className={only === k ? "on" : ""} aria-pressed={only === k} onClick={() => setOnly(k)}>{label} <span className="tab-n">{n}</span></button>))}
+      </div>
+      <div className="seg good-filter" role="group" aria-label="Contact coverage">
+        {[["", "Any contact"], ...CONTACT_GROUPS_OF_LEADS, ["none", "None found yet"], ["unset", "Not set"]].map(([k, label]) => {
+          const n = k ? viewed.filter((x) => reachOf(x) === k).length : viewed.length;
+          return (n > 0 || !k || reach === k) && <button key={k || "any"} className={reach === k ? "on" : ""} aria-pressed={reach === k} onClick={() => setReach(k)}>{label} <span className="tab-n">{n}</span></button>;
+        })}
       </div>
       <ol className="daily-rows">
         {list.map((x, i) => {

@@ -1253,7 +1253,7 @@ describe("the top 20 good leads (Zac, 25 Nov 2026: \"rank top 20 best leads\")",
     const gamma = top.find((x) => x.r.company_number === "03");
     expect(gamma.contacts).toBe("email_phones");
     expect(topGoodLine(gamma.top)).toContain("Your rating ★★★★ +40");
-    expect(topGoodLine(gamma.top)).toContain("Points of contact: email + 2–3 phone numbers +10");
+    expect(topGoodLine(gamma.top)).toContain("Contact: Email + 2–3 phone numbers +10");
   });
   it("ranks every good lead by the same points, leaving none out (his open leads are his good leads)", () => {
     const all = rankGoodLeads(list());
@@ -1351,7 +1351,18 @@ describe("points of contact on a good lead", () => {
   it("reads only the kinds he picked, never details", () => {
     expect(contactPointsOf({ "1": { verdict: "good", contacts: "email_phone" } }, "1")).toBe("email_phone");
     expect(contactPointsOf({ "1": { verdict: "good", contacts: "0207 000 0000" } }, "1")).toBe("");
-    expect(contactPointsLabel("email")).toBe("Email only");
-    expect(CONTACT_POINTS.map(([k]) => k)).toEqual(["email_phones", "email_phone", "email", "phones", "phone", "none"]);
+    expect(contactPointsLabel("email")).toBe("🟠 Email outreach only");
+    expect(contactPointsLabel("email_phone")).toBe("Email + 1 phone number");   // the first set still reads
+    expect(CONTACT_POINTS.map(([k]) => k)).toEqual(["email_mobile_office", "email_mobile", "email_office", "email", "phone", "none"]);
+  });
+});
+
+describe("contact coverage labels (8 Dec 2026)", () => {
+  it("groups each kind into Direct / Switchboard / Email only / Phone only", async () => {
+    const { contactGroupOf, topGoodScore } = await import("./format.js");
+    expect(["email_mobile", "email_office", "email", "phone", "email_phones", "none"].map(contactGroupOf))
+      .toEqual(["direct", "switchboard", "email", "phone", "direct", "none"]);
+    const s = topGoodScore({ r: { lead_score: 0 }, rating: 2, contacts: "email_mobile", mark: { kind: "good" } });
+    expect(s.parts.find(([w]) => w.startsWith("Contact"))).toEqual(["Contact: Direct — email + mobile", 10]);
   });
 });
