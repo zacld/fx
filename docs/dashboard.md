@@ -444,6 +444,7 @@
     with no email, 1 phone number with no email, None found yet.
     - Pressing ✓ on Today's list, the niche block included, now asks for it first; the 1–4 buttons stay greyed out
       until it's picked.
+    - The company page's Good lead button asks for it first too: the mark is saved once it's picked.
     - It also sits next to the stars on every Good leads card and on the company page, to change later.
     - It is saved on the verdict as `contacts`: a key from `CONTACT_POINTS`, never an email or a number (those stay in
       Cognism). It is set with the verdict (`contacts`) or on its own (`{company_number, contacts}`).

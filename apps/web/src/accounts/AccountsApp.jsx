@@ -4127,6 +4127,7 @@ function VerdictButtons({ number }) {
 function VerdictOnly({ number }) {
   const { verdicts, setVerdict, setRating, setContacts } = useContext(VerdictContext);
   const [asking, setAsking] = useState(false);
+  const [askingGood, setAskingGood] = useState(false);   // Good lead asks its points of contact first, as on Today's list
   const v = verdicts[number];
   if (v?.verdict) {
     return (
@@ -4135,6 +4136,14 @@ function VerdictOnly({ number }) {
         {v.verdict === "good" && <RatingStars value={ratingOf(verdicts, number)} onChange={(k) => setRating(number, k)} name="this lead" />}
         {v.verdict === "good" && <ContactPoints value={contactPointsOf(verdicts, number)} onChange={(k) => setContacts(number, k)} name="this lead" />}
         <button className="btn-link" onClick={() => setVerdict(number, null)} title="Clear your verdict">undo</button>
+      </span>
+    );
+  }
+  if (askingGood) {
+    return (
+      <span className="verdict">
+        <ContactPoints value="" onChange={(k) => { if (!k) return; setAskingGood(false); setVerdict(number, "good", "", 0, k); }} name="this lead" placeholder="Points of contact first…" />
+        <button className="btn-link" onClick={() => setAskingGood(false)}>cancel</button>
       </span>
     );
   }
@@ -4150,7 +4159,7 @@ function VerdictOnly({ number }) {
   }
   return (
     <span className="verdict">
-      <button className="btn-sm" onClick={() => setVerdict(number, "good")} title="A lead worth calling — counts towards measuring which sources and niches work">Good lead</button>
+      <button className="btn-sm" onClick={() => setAskingGood(true)} title="A lead worth calling — pick its points of contact, then rate it">Good lead</button>
       <button className="btn-sm" onClick={() => setAsking(true)} title="Not a fit — drops it from the lists; pick why">Not a fit</button>
     </span>
   );
