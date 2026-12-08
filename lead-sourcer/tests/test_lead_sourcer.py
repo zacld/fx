@@ -2253,7 +2253,7 @@ class TestHttpFrontEnds(unittest.TestCase):
              mock.patch.object(main, "run_pipeline", return_value=[row]) as run:
             status, body = _request(base + "/niches")
             self.assertEqual(status, 200)
-            self.assertEqual(len(body["niches"]), 137)
+            self.assertEqual(len(body["niches"]), 138)
 
             status, body = _request(base + "/run", {"niches": ["no-such-niche"]})
             self.assertEqual(status, 400)
@@ -2277,7 +2277,7 @@ class TestHttpFrontEnds(unittest.TestCase):
         with mock.patch.object(main, "run_pipeline", return_value=[]) as run:
             status, body = _request(base + "/api/run")
             self.assertEqual(status, 200)
-            self.assertEqual(len(body["niches"]), 137)
+            self.assertEqual(len(body["niches"]), 138)
 
             status, body = _request(base + "/api/run", {"min_turnover": 20_000_000})
             self.assertEqual(status, 400)
@@ -3883,6 +3883,21 @@ class TestGroups(unittest.TestCase):
         self.assertEqual(st["sisters"], ["00000012"])
         top = owners.structure_of("00000010", parents, children, names)   # the top UK parent: no chain up, the group below
         self.assertEqual((top["up"], top["abroad"], len(top["subs"])), ([], [["ACME AG", "Germany"]], 5))
+
+class TestMarineRoboticsNiche(unittest.TestCase):
+    """config/fx_niches.json: subsea kit in a company's customs records puts it in Marine robotics & subsea (8 Dec 2026)."""
+
+    def test_sonar_and_subsea_traders_land_in_the_niche(self):
+        import json
+        from collections import Counter
+        from sourcer import niches
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config", "fx_niches.json"), encoding="utf-8") as f:
+            ns = json.load(f)["niches"]
+        sonar = {"import_codes": Counter({"90148000": 6}), "export_codes": Counter({"89069010": 4})}
+        self.assertEqual(niches.company_niche(sonar, ["74909"], ns)["id"], "goods-marine-robotics-subsea")
+        boats = {"import_codes": Counter({"89039110": 9}), "export_codes": Counter()}
+        self.assertEqual(niches.company_niche(boats, ["30120"], ns)["id"], "goods-boats-yachts")
+
 
 class TestHardToBroker(unittest.TestCase):
     """sourcer/niches.broker_shy: sectors payment firms often decline — never weapons, gambling, crypto, cannabis, adult."""

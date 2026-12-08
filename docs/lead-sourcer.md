@@ -9,6 +9,24 @@ what's built working, but build nothing more for reading companies' accounts, cu
 New work goes into **finding the right companies and the moment to call them**: new sources of FX-heavy companies
 (uncontacted niches), triggers (new FD, refinancing, expansion abroad, hiring), and getting those to Zac fast.
 
+**A new niche: marine robotics & subsea technology** (8 Dec 2026). Zac: "I want to add a new niche to search for today,
+Marine Robotics and Subsea Technology". `goods-marine-robotics-subsea` in `config/fx_niches.json` (and the
+call-list-generator copy) is a goods niche, both flows. Its customs codes:
+- 901480/901490: marine navigation, sonar and echo-sounding kit, and its parts;
+- 901580: hydrographic and oceanographic instruments;
+- 890520/890590: floating or submersible platforms and structures;
+- 890690: other vessels, where underwater vehicles fall;
+- 900630: underwater cameras.
+
+Its SIC code is 30110 (ships and floating structures) only. The other subsea sector codes stay out:
+- 09100 already belongs to oil & gas services;
+- 26511 and 72190 are mostly not subsea, and a code would label every company carrying it.
+
+The codes are 6-digit subheadings, not 4-digit headings, so aircraft instruments, land surveying and warships stay out.
+Pairs: USD, EUR, NOK (Norway's subsea market). For today, the same codes went in as a Niche search on the page. The hourly
+Niche search lists the traders. The nightly finder picks the niche up from tonight. The weekly measurement scores it once
+it has 15 sized companies; until then it sits mid-order as unmeasured.
+
 **More of the best niche: the LEI finds actually read, sister companies first** (30 Nov 2026, night). Zac chose more
 leads like his best ones — owned abroad, run from the UK — after that niche ran dry in a day (7 of 139 full matches left
 unmarked). Two findings and two fixes:
