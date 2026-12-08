@@ -1135,7 +1135,7 @@
       "id": "goods-marine-robotics-subsea",
       "name": "Marine robotics & subsea technology",
       "sic_codes": ["30110"],
-      "hmrc_codes": ["901480", "901490", "901580", "890520", "890590", "890690", "900630"],
+      "hmrc_codes": ["901480", "901490", "90158040", "890520", "890590", "890690", "900630"],
       "flow": "both",
       "currency_pairs": ["USD/GBP", "EUR/GBP", "NOK/GBP"],
       "exposure_reason": "Customs records show sonar and marine navigation kit, hydrographic and oceanographic instruments, subsea platforms, underwater vehicles or cameras moving in or out — offshore energy, cable and defence work is contracted in dollars, euros and Norwegian kroner, against UK engineering costs.",
