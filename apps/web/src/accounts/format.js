@@ -2293,3 +2293,14 @@ export const foreignOwned = (r) => ownership(r).status === "foreign";
 // in a tab of its own, out of every other list
 export const elsewhere = (r) => ukNamed(r) || foreignOwned(r);
 export const ownership = (r) => ownershipOf(withParent(r), groupOf(r), knownLei[r.company_number] || null, knownOwnerSearch[r.company_number] || null);
+
+// Today's niche (8 Dec 2026): the Today page's block — see TodaysNiche in AccountsApp.jsx.
+export const TODAYS_NICHE = { name: "Marine robotics & subsea technology", search: "901480, 901490, 901580, 890520, 890590, 890690, 900630",
+  what: "sonar and marine navigation kit, hydrographic instruments, subsea platforms, underwater vehicles and cameras", shown: 15 };
+const NICHE_SIZE_ORDER = { group: 0, full: 1, medium: 2 };
+export function nicheTraders(result, listed, n = TODAYS_NICHE.shown) {
+  const rows = (result?.rows || []).filter((r) => r.accounts_category in NICHE_SIZE_ORDER);
+  return rows.map((r) => ({ ...r, isNew: !listed.has(r.company_number) }))
+    .sort((a, b) => (b.isNew - a.isNew) || (NICHE_SIZE_ORDER[a.accounts_category] - NICHE_SIZE_ORDER[b.accounts_category]) || (b.months - a.months) || (b.share - a.share))
+    .slice(0, n);
+}

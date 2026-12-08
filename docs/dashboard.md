@@ -433,6 +433,19 @@
   finance contact +5. A contacted one drops off and the next moves up; Excel with rank, points and why. Rule-based; the
   weights are logged here to be recalibrated against what he calls. The white Daily pages' gain / loss colours are darker
   steps of the same blue / red (6.3:1 / 5.8:1 on white).
+- **Today's niche on the Today page** (8 Dec 2026). After the marine robotics & subsea niche went in (docs/lead-sourcer.md),
+  Zac said: "Add a section on today".
+  - Today now opens with **Today's niche: Marine robotics & subsea technology**, above Today's list (the Today tab only).
+  - **On your leads**: the leads the finder has filed under the niche, by lead score. It starts empty and fills from
+    tonight's finder.
+  - **Trading the kit**: the sized companies whose customs records carry the niche's codes. These come from the Niche
+    search for those codes. New ones (not on the lists) come first, then group, full and medium accounts, then months
+    trading; 15 are shown.
+    - A listed company opens its page; a new one opens Companies House.
+    - A link goes to all of them on Sources → Niche search.
+    - With no search yet, one button asks for it.
+  - The niche is one constant, `TODAYS_NICHE` in `format.js`: its name, its codes as a search, and a line on what they
+    are. Change it to point the section at another niche.
 - **Target, and Export for Copilot** (7 Dec 2026). Zac: "a button on each of the cards saying target which will move it to a
   targeted section, and also a button at the top which will export the company names, contact info, i.e. the email, and
   instructions to send these for Copilot".

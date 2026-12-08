@@ -1132,6 +1132,18 @@
       "size_fit": "£20m-£300m"
     },
     {
+      "id": "goods-marine-robotics-subsea",
+      "name": "Marine robotics & subsea technology",
+      "sic_codes": ["30110"],
+      "hmrc_codes": ["901480", "901490", "901580", "890520", "890590", "890690", "900630"],
+      "flow": "both",
+      "currency_pairs": ["USD/GBP", "EUR/GBP", "NOK/GBP"],
+      "exposure_reason": "Customs records show sonar and marine navigation kit, hydrographic and oceanographic instruments, subsea platforms, underwater vehicles or cameras moving in or out — offshore energy, cable and defence work is contracted in dollars, euros and Norwegian kroner, against UK engineering costs.",
+      "call_angle": "Subsea contracts and kit are priced in dollars, euros or kroner, often with milestone payments months apart — how do you fix the sterling on those?",
+      "size_fit": "£10m-£300m",
+      "found_by": "Zac asked for it (8 Dec 2026)"
+    },
+    {
       "id": "goods-aircraft-parts",
       "name": "Aircraft parts & aviation suppliers",
       "sic_codes": [],

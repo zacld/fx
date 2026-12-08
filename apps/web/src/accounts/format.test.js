@@ -1291,3 +1291,20 @@ describe("When the accounts were filed, as shown (a monthly-archive filing knows
     expect(whyGood(month).reasons[0]).toMatch(/^It lost £370k on currency in the accounts it filed in Sept 2026/);
   });
 });
+
+describe("today's niche", () => {
+  it("lists the sized traders, new ones first, then group > full > medium, then the longest trading", async () => {
+    const { nicheTraders, TODAYS_NICHE } = await import("./format.js");
+    const result = { rows: [
+      { company_number: "00000001", company_name: "ACME SUBSEA LIMITED", accounts_category: "medium", months: 12, share: 40 },
+      { company_number: "00000002", company_name: "ACME SONAR LIMITED", accounts_category: "group", months: 6, share: 20 },
+      { company_number: "00000003", company_name: "ACME MARINE LIMITED", accounts_category: "full", months: 12, share: 90 },
+      { company_number: "00000004", company_name: "ACME TINY LIMITED", accounts_category: "micro-entity", months: 12, share: 99 },
+    ] };
+    const got = nicheTraders(result, new Set(["00000002"]));
+    expect(got.map((r) => r.company_number)).toEqual(["00000003", "00000001", "00000002"]);
+    expect(got.map((r) => r.isNew)).toEqual([true, true, false]);
+    expect(nicheTraders(null, new Set())).toEqual([]);
+    expect(TODAYS_NICHE.search.split(", ")).toContain("901480");
+  });
+});
