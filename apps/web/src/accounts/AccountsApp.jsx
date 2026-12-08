@@ -2,7 +2,7 @@ import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, u
 import { FILINGS_SECTION, learningRows } from "./ranking.js";
 import ProspectCohorts from "./ProspectCohorts.jsx";
 import { callSheet, phoneScript, scriptText } from "./callsheet.js";
-import { groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, TODAYS_NICHE, nicheBlock, nicheTradeLine, whyHere, RATINGS, MAX_RATING, EXTRA_GOOD, CONTACT_POINTS, contactPointsOf, contactPointsLabel, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
+import { groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, TODAYS_NICHES, nicheBlock, nicheTradeLine, whyHere, RATINGS, MAX_RATING, EXTRA_GOOD, CONTACT_POINTS, contactPointsOf, contactPointsLabel, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
 import { FX_SIGNAL_WEIGHTS, OGL_CREDIT, fxInsight, fxSignals, fxSignalScore } from "./fxsignals.js";
 import { glance } from "./glance.js";
 import { pitchFor, pitchLine } from "./pitch.js";
@@ -2142,25 +2142,30 @@ function MomentsExport({ password }) {
   );
 }
 
-// Today's niche (8 Dec 2026): the Niche search for TODAYS_NICHE's codes, for the block at the top of Today's list.
-function useTodaysNiche(password) {
+// Today's niches (8 Dec 2026): the Niche searches for their customs codes (a niche with `search`), for the blocks at the
+// top of Today's list. resultFor(niche): {search, result} — the result only once it answers the latest asking.
+function useTodaysNiches(password) {
   const [data, setData] = useState(null);
-  const [asking, setAsking] = useState(false);
+  const [asking, setAsking] = useState("");
   const auth = { authorization: `Bearer ${password}` };
   useEffect(() => {
     if (!password) return;
     fetch(`${API}?view=search`, { headers: auth, cache: "no-store" }).then((res) => (res.ok ? res.json() : null)).then((b) => b && setData(b)).catch(() => {});
   }, [password]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const search = (data?.searches || []).find((x) => x.text.toLowerCase() === TODAYS_NICHE.search.toLowerCase());
-  const result = search && data.results?.[search.id];
-  const ask = async () => {
-    setAsking(true);
-    const res = await fetch(API, { method: "POST", headers: { ...auth, "content-type": "application/json" }, body: JSON.stringify({ niche_search: TODAYS_NICHE.search }) }).catch(() => null);
+  const resultFor = (niche) => {
+    if (!niche.search) return { search: null, result: null };
+    const search = (data?.searches || []).find((x) => x.text.toLowerCase() === niche.search.toLowerCase());
+    const result = search && data.results?.[search.id];
+    return { search, result: result && result.asked_at === search.asked_at ? result : null };
+  };
+  const ask = async (niche) => {
+    setAsking(niche.name);
+    const res = await fetch(API, { method: "POST", headers: { ...auth, "content-type": "application/json" }, body: JSON.stringify({ niche_search: niche.search }) }).catch(() => null);
     const got = res?.ok && (await res.json().catch(() => null));
     if (got) setData((d) => ({ ...(d || {}), searches: got.searches }));
-    setAsking(false);
+    setAsking("");
   };
-  return { loaded: Boolean(data), search, result: result && result.asked_at === search.asked_at ? result : null, ask, asking };
+  return { loaded: Boolean(data), data, resultFor, ask, asking };
 }
 
 function NicheSearch({ password, listed, onOpen }) {
@@ -2592,9 +2597,11 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
         {TODAYS_MARKS.map(([k, sym, label]) => (
           <button key={k} className={`dot-btn dot-${k}`} title={k === "good" ? `${label} — then its points of contact and a rating 1–4` : label} aria-label={`${label}: ${r.company_name}`} onClick={() => mark(r, k)}>{sym}</button>))}
       </span>);
-  const niche = useTodaysNiche(password);
+  const niches = useTodaysNiches(password);
   const listedNums = useMemo(() => new Set(allRows.filter((r) => !r.dropped).map((r) => r.company_number)), [allRows]);
-  const nb = useMemo(() => nicheBlock(allRows, { contacted, checks, verdicts, lists }, niche.result, listedNums), [allRows, contacted, checks, verdicts, lists, niche.result, listedNums]);
+  const blocks4 = useMemo(() => TODAYS_NICHES.map((n) => { const s = niches.resultFor(n);
+    return { niche: n, ...s, nb: nicheBlock(allRows, { contacted, checks, verdicts, lists }, s.result, listedNums, n) }; }),
+  [allRows, contacted, checks, verdicts, lists, listedNums, niches.data]);   // eslint-disable-line react-hooks/exhaustive-deps
   // a company the customs records show trading the kit but not on the lists yet: the same row, from what the search knows
   const traderRow = (r, i) => (
           <li className="daily-row" key={r.company_number}>
@@ -2648,16 +2655,18 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
         {onFinish && <button className="btn-sm wrap-primary" onClick={onFinish} title="Compile today's report and a document of the good leads to paste into Notion">Finish day</button>}
       </div>
       {last && <div className="daily-undo" role="status">{last.name}: {labelOf(last.key, last.rating)}. <button className="linkish" onClick={undo}>Undo</button></div>}
-      <section className="daily-block">
-        <h3 className="block-h">Today's niche: {TODAYS_NICHE.name} <span className="tab-n">{nb.leads.length + nb.fresh.length}</span></h3>
-        <p className="muted block-note">{TODAYS_NICHE.note}
-          {niche.result && <> · {niche.result.counts.sized} sized companies trade the kit, {niche.result.counts.new_sized} not on the lists · <button className="linkish" onClick={onSearchTab}>all {niche.result.counts.companies} on Niche search →</button></>}</p>
+      {blocks4.map(({ niche, search, result, nb }) => (
+      <section className="daily-block" key={niche.name}>
+        <h3 className="block-h">Today's niche: {niche.name} <span className="tab-n">{nb.leads.length + nb.fresh.length}</span></h3>
+        <p className="muted block-note">{niche.note}
+          {result && <> · {result.counts.sized} sized companies trade the kit, {result.counts.new_sized} not on the lists · <button className="linkish" onClick={onSearchTab}>all {result.counts.companies} on Niche search →</button></>}</p>
         {(nb.leads.length > 0 || nb.fresh.length > 0) && <ol className="daily-rows">{nb.leads.map((r, i) => row(r, i))}{nb.fresh.map((r, i) => traderRow(r, nb.leads.length + i))}</ol>}
-        {!niche.loaded ? <div className="empty">Loading…</div>
-          : !niche.search ? <div className="empty">Not searched yet. <button className="btn-sm" disabled={niche.asking} onClick={niche.ask}>{niche.asking ? "Asking…" : "Search the customs records"}</button></div>
-          : !niche.result ? <div className="empty">Searching the customs records — the companies trading the kit arrive with the next Niche search run (hourly).</div>
+        {!niche.search ? (!nb.leads.length && <div className="empty">{niche.empty || "Nothing left to mark in this niche today."}</div>)
+          : !niches.loaded ? <div className="empty">Loading…</div>
+          : !search ? <div className="empty">Not searched yet. <button className="btn-sm" disabled={niches.asking === niche.name} onClick={() => niches.ask(niche)}>{niches.asking === niche.name ? "Asking…" : "Search the customs records"}</button></div>
+          : !result ? <div className="empty">Searching the customs records — the companies trading the kit arrive with the next Niche search run (hourly).</div>
           : !nb.leads.length && !nb.fresh.length && <div className="empty">Nothing left to mark in this niche today.</div>}
-      </section>
+      </section>))}
       <div className="seg daily-mode" role="group" aria-label="How to show the list">
         <button className={mode === "ranked" ? "on" : ""} onClick={() => pickMode("ranked")}>Ranked</button>
         <button className={mode === "blocks" ? "on" : ""} onClick={() => pickMode("blocks")} title="The best 20 of each kind of lead — new FD, job adverts, top of their niche … — to test which kind turns into good leads">Blocks of {TEST_BLOCKS.per}</button>

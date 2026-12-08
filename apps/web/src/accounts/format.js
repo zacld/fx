@@ -2311,9 +2311,19 @@ export const elsewhere = (r) => ukNamed(r) || foreignOwned(r);
 export const ownership = (r) => ownershipOf(withParent(r), groupOf(r), knownLei[r.company_number] || null, knownOwnerSearch[r.company_number] || null);
 
 // Today's niche (8 Dec 2026): the block at the top of Today's list (TodaysList, useTodaysNiche in AccountsApp.jsx).
+// Several at once (8 Dec 2026, Zac: "put it on today as a today's niche" — rugby clubs, beside subsea): each its own block,
+// newest first. A niche with `search` (customs codes) also lists the traders its Niche search found; one with `nameWords`
+// takes the leads whose company name says so (rugby clubs share football's sector code) as well as those the finder filed
+// under it.
 export const TODAYS_NICHE = { name: "Marine robotics & subsea technology", search: "901480, 901490, 90158040, 890520, 890590, 890690, 900630",
   note: "Customs records show sonar and marine navigation kit, hydrographic instruments, subsea platforms, underwater vehicles or cameras — paid in dollars, euros and kroner. Ask how they fix the sterling on subsea contracts and kit.",
   shown: 15 };
+export const TODAYS_NICHES = [
+  { name: "Rugby clubs", nameWords: ["rugby", "rfc", "rufc", "rlfc"], shown: 15,
+    note: "Professional rugby clubs: overseas signings and coaches, tours and European fixtures, and owners or investors funding from abroad in euros or dollars. Ask who looks after the currency side.",
+    empty: "No rugby club left to mark yet — the nightly finder files rugby clubs from tonight's run." },
+  TODAYS_NICHE,
+];
 const NICHE_SIZE_ORDER = { group: 0, full: 1, medium: 2 };
 export function nicheTraders(result, listed, n = TODAYS_NICHE.shown) {
   const rows = (result?.rows || []).filter((r) => r.accounts_category in NICHE_SIZE_ORDER);
@@ -2326,7 +2336,9 @@ export function nicheTraders(result, listed, n = TODAYS_NICHE.shown) {
 export function nicheBlock(rows, { contacted = {}, checks = {}, verdicts = {}, lists = {} } = {}, result, listed, niche = TODAYS_NICHE) {
   const marked = (n) => contacted[n] || checks[n]?.review || verdicts[n]?.verdict || lists[n];
   const trading = new Set((result?.rows || []).map((r) => r.company_number));
-  const leads = rows.filter((r) => !r.dropped && !isOut(r) && !marked(r.company_number) && (r.fx_niche === niche.name || trading.has(r.company_number)))
+  const named = niche.nameWords?.length ? new RegExp(`\\b(?:${niche.nameWords.join("|")})\\b`, "i") : null;
+  const leads = rows.filter((r) => !r.dropped && !isOut(r) && !marked(r.company_number)
+      && (r.fx_niche === niche.name || trading.has(r.company_number) || (named && named.test(r.company_name || ""))))
     .sort((a, b) => (b.lead_score || 0) - (a.lead_score || 0)).slice(0, niche.shown);
   const fresh = nicheTraders(result, listed, Infinity).filter((r) => r.isNew && !marked(r.company_number)).slice(0, niche.shown);
   return { leads, fresh };
