@@ -2570,14 +2570,14 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
     setRatingFor("");
     if (key === "good") setVerdict(n, "good", "", k, points);
     else if (key === "small") setVerdict(n, "not_fit", "Not enough FX");   // the desk's measure: £5m+ FX a year (25 Nov 2026)
-    else if (key === "call") setList(n, "call");
+    else if (key === "call" || key === "email") setList(n, key);
     else setReview(n, key);   // research / open / abroad / skip
     setLast({ number: n, name: r.company_name, key, rating: k });
   };
   const undo = () => {
     if (!last) return;
     if (last.key === "good" || last.key === "small") setVerdict(last.number, null);
-    else if (last.key === "call") setList(last.number, null);
+    else if (last.key === "call" || last.key === "email") setList(last.number, null);
     else setReview(last.number, last.key);   // the same review again clears it
     setLast(null);
   };
@@ -3103,6 +3103,13 @@ function RatingStars({ value = 0, onChange, name = "" }) {
     </span>
   );
 }
+// Just an email (8 Dec 2026): puts the company on the Email list (Pipeline), or takes it off — exported for Copilot there
+function EmailListButton({ number }) {
+  const { lists = {}, setList } = useContext(VerdictContext);
+  const on = lists[number]?.list === "email";
+  return <button className={`btn-sm${on ? " on" : ""}`} aria-pressed={on} onClick={() => setList(number, on ? null : "email")}
+    title={on ? "On your Email list — click to take it off" : "Just an email: put it on your Email list, exported for Copilot at the end of the day"}>{on ? "✓ Email list" : "✉ Email list"}</button>;
+}
 // A good lead's points of contact (8 Dec 2026): which kinds he has — email, phone numbers — never the details themselves.
 function ContactPoints({ value = "", onChange, name = "", placeholder = "Points of contact…" }) {
   return (
@@ -3173,16 +3180,7 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
   // email, and instructions to send these for Copilot"): the sheet of company, name, subject and email, and the
   // instructions copied to paste in with it. Copilot drafts; he checks and sends each one (no email address is stored
   // here — the column is for the address from Cognism).
-  const exportCopilot = async () => {
-    const out = list.map((x) => { const e = introFor(x.r, notes[x.r.company_number]?.text || "");
-      return { company_name: x.r.company_name, company_number: x.r.company_number, first_name: e.first, last_name: e.last, name_from: e.source,
-        email_address: "", subject: e.subject, email: e.text }; });
-    downloadSheet(out, columnsFor(["company_name", "company_number", "first_name", "last_name", "name_from", "email_address", "subject", "email"],
-      { company_name: "Company", company_number: "Companies House number", first_name: "First name", last_name: "Last name", name_from: "Name from",
-        email_address: "Email address", subject: "Subject", email: "Email" }, []), `copilot-emails-${new Date().toISOString().slice(0, 10)}.xlsx`, "Emails");
-    try { await navigator.clipboard.writeText(COPILOT_PROMPT(out.length)); setTargetNote(`Sheet saved with ${out.length} emails, and the Copilot instructions are copied — fill in the Email address column from Cognism, attach the sheet to Copilot and paste.`); }
-    catch { setTargetNote(`Sheet saved with ${out.length} emails. Copy the instructions below into Copilot with the sheet.`); }
-  };
+  const exportCopilot = async () => setTargetNote(await copilotSheet(list.map((x) => x.r), notes));
   const [paste, setPaste] = useState({ text: "", note: "", saving: false });
   const pasted = useMemo(() => (scope === "base" && paste.text.trim() ? matchCompanies(paste.text, rows) : null), [scope, paste.text, rows]);
   const saveBase = async () => {
@@ -3291,6 +3289,7 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
                   {scope === "notbase" && outNow(n) && <span className="chip">On this week's send-out</span>}
                   <button className={`btn-sm${targets[n] ? " on" : ""}`} aria-pressed={Boolean(targets[n])} onClick={() => toggleTarget(n)}
                     title={targets[n] ? "Targeted — click to take it off Targeted" : "Move it to Targeted"}>{targets[n] ? "✓ Targeted" : "Target"}</button>
+                  <EmailListButton number={n} />
                 </span>
                 <span className="daily-sub">{[x.mark.label, x.mark.at ? `marked ${String(x.mark.at).slice(0, 10)}` : "", industryOf(r),
                   r.turnover_gbp ? money(r.turnover_gbp) : "no turnover filed", fxSizeLabel(r), `score ${score100(r.lead_score)}`, contacted[n] ? "contacted" : ""].filter(Boolean).join(" · ")}</span>
@@ -3333,6 +3332,18 @@ function introFor(r, note = "") {
   const filled = fillTemplate("intro", r, {});
   const named = (t) => (first ? t.replaceAll("[First name]", first) : t);
   return { first, last: c.first ? c.last : "", source: c.source || (first ? "the finance contact on its record" : ""), subject: named(filled.subject), text: named(filled.text) };
+}
+// The Copilot sheet (company, name, subject, email — the intro template, as on the cards) and its instructions copied; the
+// note to show. Shared by Targeted and the Email list's end-of-day export. No email address is stored here.
+async function copilotSheet(rows, notes = {}, file = "copilot-emails") {
+  const out = rows.map((r) => { const e = introFor(r, notes[r.company_number]?.text || "");
+    return { company_name: r.company_name, company_number: r.company_number, first_name: e.first, last_name: e.last, name_from: e.source,
+      email_address: "", subject: e.subject, email: e.text }; });
+  downloadSheet(out, columnsFor(["company_name", "company_number", "first_name", "last_name", "name_from", "email_address", "subject", "email"],
+    { company_name: "Company", company_number: "Companies House number", first_name: "First name", last_name: "Last name", name_from: "Name from",
+      email_address: "Email address", subject: "Subject", email: "Email" }, []), `${file}-${new Date().toISOString().slice(0, 10)}.xlsx`, "Emails");
+  try { await navigator.clipboard.writeText(COPILOT_PROMPT(out.length)); return `Sheet saved with ${out.length} emails, and the Copilot instructions are copied — fill in the Email address column from Cognism, attach the sheet to Copilot and paste.`; }
+  catch { return `Sheet saved with ${out.length} emails. The Copilot instructions are on the Targeted tab.`; }
 }
 // What he pastes into Copilot with the exported sheet: drafts only, every one his to check and send (Priority 15)
 const COPILOT_PROMPT = (n) => `I've attached a spreadsheet of ${n} companies I want to email. For each row that has an email address:
@@ -4053,6 +4064,7 @@ function MyLists({ which, rows, lists, notes = {}, onOpen, onContact, onEmail })
   const byNumber = useMemo(() => Object.fromEntries(rows.map((r) => [r.company_number, r])), [rows]);
   const { setList, verdicts = {} } = useContext(VerdictContext);
   const [missingOnly, setMissingOnly] = useState(false);
+  const [copilotNote, setCopilotNote] = useState("");
   // also marked Good lead (30 Nov 2026): kept when his note says worth a call, flagged as a probable double otherwise
   const alsoGood = useMemo(() => alsoGoodLeads(lists, verdicts, notes, which), [lists, verdicts, notes, which]);
   const [goodOnly, setGoodOnly] = useState(false);
@@ -4089,7 +4101,17 @@ function MyLists({ which, rows, lists, notes = {}, onOpen, onContact, onEmail })
         {alsoN > 0 && <button className={`btn-sm${goodOnly ? " on" : ""}`} aria-pressed={goodOnly} onClick={() => setGoodOnly(!goodOnly)}
                 title="On this list and also marked Good lead">Also good leads ({alsoN})</button>}
         <button className="btn-sm export" onClick={exportList} disabled={!list.length}>Export Excel ({list.length})</button>
+        {which === "email" && (() => {
+          const day = new Date().toLocaleDateString("en-CA");
+          const added = list.filter((r) => r.added_at && new Date(r.added_at).toLocaleDateString("en-CA") === day);
+          return <>
+            <button className="btn-sm wrap-primary" disabled={!added.length} onClick={async () => setCopilotNote(await copilotSheet(added, notes, "todays-emails"))}
+              title="Everything you put on the Email list today, as the Copilot sheet (company, name, subject, email) with the instructions copied">Today's emails for Copilot ({added.length})</button>
+            <button className="btn-sm" disabled={!list.length} onClick={async () => setCopilotNote(await copilotSheet(list, notes, "email-list"))}>All for Copilot ({list.length})</button>
+          </>;
+        })()}
       </div>
+      {copilotNote && <p className="muted" role="status">{copilotNote}</p>}
       {alsoN > 0 && <p className="panel-p muted">{alsoN} on this list {alsoN === 1 ? "is" : "are"} also marked Good lead: {keepN} your note says {keepN === 1 ? "is" : "are"} worth a call (meant to be on both){alsoN - keepN ? `, ${alsoN - keepN} without — probably a double: keep one or take it off this list` : ""}.</p>}
       {list.map((r, i) => (
         <article className="card loss-card" key={r.company_number}>
@@ -5096,7 +5118,7 @@ a{color:var(--accent)}
 .daily-btns{flex:0 0 auto;display:flex;gap:8px}
 .dot-btn{--c:#6f6e69;width:36px;height:36px;border-radius:50%;border:2px solid var(--c);background:transparent;color:var(--c);font:700 16px/1 'Inter',sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
 .dot-btn:hover,.dot-btn:focus-visible{background:var(--c);color:var(--bg);outline:none}
-.dot-good{--c:#188038}.dot-small{--c:#c5221f}.dot-open{--c:#b06000}.dot-call{--c:#1a5fb4}.dot-abroad{--c:#8430ce}.dot-skip{--c:#6f6e69}
+.dot-good{--c:#188038}.dot-email{--c:#00796b}.dot-small{--c:#c5221f}.dot-open{--c:#b06000}.dot-call{--c:#1a5fb4}.dot-abroad{--c:#8430ce}.dot-skip{--c:#6f6e69}
 .dot-research{--c:#a87b00}.dot-back{--c:#6f6e69}
 .daily-note{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-size:13px;margin-top:2px}
 .daily-note-text{color:var(--text-2);white-space:pre-wrap;overflow-wrap:anywhere;border-left:2px solid var(--line);padding-left:8px}
@@ -5177,7 +5199,7 @@ body .empty{color:var(--muted)}
 body .panel-h,body .panel-p.muted{color:var(--muted)}body .panel-p{color:var(--text-2)}
 body .rate-btn{--c:#188038}body .star{color:#80868b}body .star.on,body .star:hover,body .star:focus-visible{color:#a87b00}
 body .dot-good{--c:#188038}body .dot-research{--c:#a87b00}body .dot-small{--c:#c5221f}
-body .dot-open{--c:#e8710a}body .dot-call{--c:#1a73e8}body .dot-abroad{--c:#9334e6}
+body .dot-open{--c:#e8710a}body .dot-call{--c:#1a73e8}body .dot-email{--c:#00897b}body .dot-abroad{--c:#9334e6}
 body .dot-skip,body .dot-back{--c:#5f6368}
 body .daily-row:hover{background:#fafaf8}
 .daily-name{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}

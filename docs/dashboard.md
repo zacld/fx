@@ -452,6 +452,16 @@
   - Top 20 / ranking points: four stars +40 (3: +30, 2: +20, 1: +10, unchanged).
     - Points of contact: email + 2–3 phones +10; email + 1 phone or 2–3 phones +6; email only or 1 phone +3; none −5.
     - More ways in, an easier call. To be recalibrated against what he calls.
+- **Just an email, exported at the end of the day** (8 Dec 2026). Zac, after the Power Automate attempt and two agents
+  talking to each other proved too much: "it's just too much hassle — if I found companies that would be good for just
+  an email, then just export that list at the end of the day".
+  - Today's list has a fifth mark, **✉ Email list (just an email)** (`TODAYS_MARKS`). It puts the company on the Email
+    list (Pipeline) and takes it off Today's list; Undo takes it back off.
+  - Every Good leads card has **✉ Email list**, a toggle.
+  - **Pipeline → Email list** has **Today's emails for Copilot**: everything put on it today, as the same Copilot sheet as
+    Targeted. That sheet has company, name, an empty Email address column for Cognism, subject and the intro email, and
+    the instructions are copied too. **All for Copilot** does the whole list.
+  - `copilotSheet` is shared by both. Copilot drafts; he checks and sends (Priority 15).
 - **Contact coverage: his four labels** (8 Dec 2026). Zac put a "Contact Coverage Summary" on Notion (his CRM list grouped by
   the contact details each lead has) and said "change the dash to reflect this".
   - Points of contact now offers his labels (`CONTACT_POINTS`):
