@@ -957,7 +957,7 @@ export function goodLeadsList(rows = [], marks = {}) {
 export const TOP_GOOD = {
   n: 20, rating: { 4: 40, 3: 30, 2: 20, 1: 10 }, unrated: { good: 10, mine: 10, research: 5 }, scoreWeight: 0.4,
   // his points of contact (8 Dec 2026): more ways in, an easier call
-  contacts: { email_phones: 10, email_phone: 6, phones: 6, phone: 3, email: 3, none: -5 },
+  contacts: { email_mobile_office: 12, email_mobile: 10, email_office: 6, phone: 4, email: 3, none: -5, email_phones: 10, email_phone: 6, phones: 6 },
   // decidesHere 5 until 1 Dec 2026: owned abroad but run from the UK is this week's niche (20 of his 31 good leads on 30 Nov)
   ukOwned: 15, groupRuns: -10, decidesHere: 15, ownedAbroad: -10, runAbroad: -25,
   sized: 10, small: -10, loss: 10, newFd: 10, timely: 5, nowMax: 20, contact: 5,
@@ -968,7 +968,7 @@ export function topGoodScore(x, rules = TOP_GOOD) {
   if (x.rating) add(`Your rating ${stars(x.rating)}`, rules.rating[x.rating] || 0);
   else add(x.mark?.kind === "research" ? "Good lead, no contact found yet (not rated)" : `${x.mark?.label || "Good lead"} (not rated)`,
     rules.unrated[x.mark?.kind] ?? rules.unrated.good);
-  if (x.contacts) add(`Points of contact: ${contactPointsLabel(x.contacts).toLowerCase()}`, rules.contacts?.[x.contacts] || 0);
+  if (x.contacts) add(`Contact: ${contactPointsLabel(x.contacts).replace(/^[🟢🟡🟠🔴]\s*/u, "")}`, rules.contacts?.[x.contacts] || 0);
   const s100 = Number(score100(r.lead_score)) || 0;
   add(`Score ${s100} of 100`, s100 * rules.scoreWeight);
   const own = ownership(r), seat = financeSeat(r);
@@ -2136,12 +2136,22 @@ export const stars = (rating) => (rating ? "★".repeat(rating) + "☆".repeat(M
 // How many ways in he has to a good lead (Zac, 8 Dec 2026: "every time we click good lead we fill in how many points of
 // contact it has like a drop down, ie email + 2-3 phone numbers or just email and 1 phone number"): saved on his verdict
 // as `contacts`, picked as he marks it. Only which kinds he found — never the email or the numbers (they stay in Cognism).
+// His four labels from 8 Dec 2026 (Notion, "Contact Coverage Summary": "for your prospecting, I'd use these four labels"):
+// 🟢 Direct contact (email + mobile), 🟡 Switchboard (email + office / landline), 🟠 Email outreach only, 🔴 Phone
+// outreach only — plus email + mobile + office, and none yet. The first set's keys (email + 2–3 / 1 phone numbers, phones
+// only) still read and rank, but aren't offered. [key, label, colour]
 export const CONTACT_POINTS = [
-  ["email_phones", "Email + 2–3 phone numbers"], ["email_phone", "Email + 1 phone number"], ["email", "Email only"],
-  ["phones", "2–3 phone numbers, no email"], ["phone", "1 phone number, no email"], ["none", "None found yet"],
+  ["email_mobile_office", "🟢 Direct — email + mobile + office", "direct"], ["email_mobile", "🟢 Direct — email + mobile", "direct"],
+  ["email_office", "🟡 Switchboard — email + office / landline", "switchboard"], ["email", "🟠 Email outreach only", "email"],
+  ["phone", "🔴 Phone outreach only", "phone"], ["none", "None found yet", "none"],
 ];
-export const contactPointsOf = (verdicts, n) => (CONTACT_POINTS.some(([k]) => k === verdicts?.[n]?.contacts) ? verdicts[n].contacts : "");
-export const contactPointsLabel = (key) => CONTACT_POINTS.find(([k]) => k === key)?.[1] || "";
+const OLD_CONTACT_POINTS = [["email_phones", "Email + 2–3 phone numbers", "direct"], ["email_phone", "Email + 1 phone number", "switchboard"],
+  ["phones", "2–3 phone numbers, no email", "phone"]];
+const ALL_CONTACT_POINTS = [...CONTACT_POINTS, ...OLD_CONTACT_POINTS];
+export const CONTACT_GROUPS_OF_LEADS = [["direct", "🟢 Direct"], ["switchboard", "🟡 Switchboard"], ["email", "🟠 Email only"], ["phone", "🔴 Phone only"]];
+export const contactPointsOf = (verdicts, n) => (ALL_CONTACT_POINTS.some(([k]) => k === verdicts?.[n]?.contacts) ? verdicts[n].contacts : "");
+export const contactPointsLabel = (key) => ALL_CONTACT_POINTS.find(([k]) => k === key)?.[1] || "";
+export const contactGroupOf = (key) => ALL_CONTACT_POINTS.find(([k]) => k === key)?.[2] || "";
 
 // A good lead written up (Zac, 23 Nov 2026: "on the good lead section we will take the lead and write a description, use
 // key findings that we found in the company, ie the facts say new finance director"): the key findings from its own
