@@ -25,7 +25,9 @@ no other niche used.
 Marine Robotics and Subsea Technology". `goods-marine-robotics-subsea` in `config/fx_niches.json` (and the
 call-list-generator copy) is a goods niche, both flows. Its customs codes:
 - 901480/901490: marine navigation, sonar and echo-sounding kit, and its parts;
-- 901580: hydrographic and oceanographic instruments;
+- 90158040: hydrographic and topographic survey instruments. It was 901580 until the first search the same day: that
+  subheading's meteorological / geophysical (90158020) and "other" (90158080) codes brought in plant hire (GPS machine
+  control) and wind-farm companies;
 - 890520/890590: floating or submersible platforms and structures;
 - 890690: other vessels, where underwater vehicles fall;
 - 900630: underwater cameras.

@@ -2311,7 +2311,7 @@ export const elsewhere = (r) => ukNamed(r) || foreignOwned(r);
 export const ownership = (r) => ownershipOf(withParent(r), groupOf(r), knownLei[r.company_number] || null, knownOwnerSearch[r.company_number] || null);
 
 // Today's niche (8 Dec 2026): the block at the top of Today's list (TodaysList, useTodaysNiche in AccountsApp.jsx).
-export const TODAYS_NICHE = { name: "Marine robotics & subsea technology", search: "901480, 901490, 901580, 890520, 890590, 890690, 900630",
+export const TODAYS_NICHE = { name: "Marine robotics & subsea technology", search: "901480, 901490, 90158040, 890520, 890590, 890690, 900630",
   note: "Customs records show sonar and marine navigation kit, hydrographic instruments, subsea platforms, underwater vehicles or cameras — paid in dollars, euros and kroner. Ask how they fix the sterling on subsea contracts and kit.",
   shown: 15 };
 const NICHE_SIZE_ORDER = { group: 0, full: 1, medium: 2 };
