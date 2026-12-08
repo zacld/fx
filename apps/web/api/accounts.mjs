@@ -26,7 +26,10 @@ export const VERDICTS_KEY = "verdicts";     // {company_number: {verdict: "good"
 // "Not enough FX" (Zac, 25 Nov 2026: the desk sizes a lead by £5m+ FX a year, not turnover) for the red ✕ from then on;
 // "Too small" kept for the marks before ("not enough revenue").
 export const VERDICT_REASONS = ["Not enough FX", "Too small", "Too big", "No real FX", "Wrong sector", "FX run abroad", "Other"];
-export const RATING = [1, 2, 3];   // how good a good lead is (3 the best): `rating` on its verdict
+export const RATING = [1, 2, 3, 4];   // how good a good lead is (4 extra good, 8 Dec 2026): `rating` on its verdict
+// how many ways in he has to a good lead (Zac, 8 Dec 2026: "every time we click good lead we fill in how many points of
+// contact it has"): `contacts` on its verdict — a count of the kinds he found, never the email or the numbers themselves
+export const CONTACT_POINTS = ["email_phones", "email_phone", "email", "phones", "phone", "none"];
 export const LISTS_KEY = "lists";           // {company_number: {list: "call" | "post" | "email", at, missing?}} — Zac's own lists
 export const LISTS = ["call", "post", "email"];   // call list, chocolate / mailing list, email list (an "open" list, 7 Dec 2026, went the same day: his open leads are his good leads)
 export const CHECKS_KEY = "checks";         // {company_number: {crm: iso, review, review_at}} — the "CRM checked" tick and
@@ -708,11 +711,12 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
       });
       return reply({ lists }, 200);
     }
-    if ("verdict" in body) {   // Zac's review of a lead: good (rated 1–3) / not a fit (with a reason) / cleared — never a bank record
-      const ok = body.verdict === null || (body.verdict === "good" && (body.rating == null || RATING.includes(body.rating))) ||
+    if ("verdict" in body) {   // Zac's review of a lead: good (rated 1–4, with its points of contact) / not a fit (with a reason) / cleared — never a bank record
+      const ok = body.verdict === null || (body.verdict === "good" && (body.rating == null || RATING.includes(body.rating))
+          && (body.contacts == null || CONTACT_POINTS.includes(body.contacts))) ||
         (body.verdict === "not_fit" && (!body.reason || VERDICT_REASONS.includes(body.reason)));
       if (!COMPANY_NUMBER.test(number || "") || !ok) {
-        return reply({ error: `send {company_number, verdict: "good" | "not_fit" | null, rating?: 1 | 2 | 3, reason?: ${VERDICT_REASONS.join(" | ")}}` }, 400);
+        return reply({ error: `send {company_number, verdict: "good" | "not_fit" | null, rating?: 1 | 2 | 3 | 4, contacts?: ${CONTACT_POINTS.join(" | ")}, reason?: ${VERDICT_REASONS.join(" | ")}}` }, 400);
       }
       const verdicts = await (await openMarks(blobs, db)).change("verdict", (verdicts) => {
         const was = verdicts[number] || {};
@@ -721,22 +725,35 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
           // the same verdict again (a rating added or changed) keeps the time it was judged, so Your day doesn't move it
           const same = was.verdict === body.verdict && (was.reason || "") === (body.reason || "");
           const rating = body.verdict === "good" ? (body.rating ?? was.rating) : undefined;
+          const contacts = body.verdict === "good" ? (body.contacts ?? was.contacts) : undefined;
           verdicts[number] = { verdict: body.verdict, ...(body.reason ? { reason: body.reason } : {}), ...(rating ? { rating, rated_at: body.rating ? now : was.rated_at } : {}),
-            at: same && was.at ? was.at : now };
+            ...(contacts ? { contacts } : {}), at: same && was.at ? was.at : now };
         } else delete verdicts[number];
         return verdicts;
       });
       return reply({ verdicts }, 200);
     }
-    if ("rating" in body) {   // how good a good lead is, 1–3 (3 the best), or null to clear — on a lead put on a list or marked
+    if ("rating" in body) {   // how good a good lead is, 1–4 (4 extra good), or null to clear — on a lead put on a list or marked
       // Research harder / Added to mine too: kept beside its verdict (none for those), so it isn't counted as a new mark
       if (!COMPANY_NUMBER.test(number || "") || !(body.rating === null || RATING.includes(body.rating))) {
-        return reply({ error: "send {company_number, rating: 1 | 2 | 3 | null}" }, 400);
+        return reply({ error: "send {company_number, rating: 1 | 2 | 3 | 4 | null}" }, 400);
       }
       const verdicts = await (await openMarks(blobs, db)).change("verdict", (verdicts) => {
         const was = { ...(verdicts[number] || {}) };
         if (body.rating) Object.assign(was, { rating: body.rating, rated_at: new Date().toISOString() });
         else { delete was.rating; delete was.rated_at; }
+        if (Object.keys(was).length) verdicts[number] = was; else delete verdicts[number];
+        return verdicts;
+      });
+      return reply({ verdicts }, 200);
+    }
+    if ("contacts" in body) {   // a good lead's points of contact on their own (changed later on its card), or null to clear
+      if (!COMPANY_NUMBER.test(number || "") || !(body.contacts === null || CONTACT_POINTS.includes(body.contacts))) {
+        return reply({ error: `send {company_number, contacts: ${CONTACT_POINTS.join(" | ")} | null}` }, 400);
+      }
+      const verdicts = await (await openMarks(blobs, db)).change("verdict", (verdicts) => {
+        const was = { ...(verdicts[number] || {}) };
+        if (body.contacts) was.contacts = body.contacts; else delete was.contacts;
         if (Object.keys(was).length) verdicts[number] = was; else delete verdicts[number];
         return verdicts;
       });

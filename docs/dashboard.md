@@ -433,6 +433,25 @@
   finance contact +5. A contacted one drops off and the next moves up; Excel with rank, points and why. Rule-based; the
   weights are logged here to be recalibrated against what he calls. The white Daily pages' gain / loss colours are darker
   steps of the same blue / red (6.3:1 / 5.8:1 on white).
+- **A fourth star (Extra good) and points of contact on every good lead** (8 Dec 2026). Zac: "when its a good leed we want
+  to add another section which is 4 starts extra good and evrey time we click good leed we fill in how many points of
+  contact it has like a drop down, ie email + 2-3 phone numbers or just email and 1 phone number".
+  - Ratings now run 1–4; four stars is **Extra good** (`RATINGS`, `MAX_RATING` in `format.js`, `RATING` in the API).
+    Stars show four places (★★☆☆). Old ratings keep their number.
+  - **Good leads → Extra good ★★★★**: a tab of the four-star leads, ranked by the Top 20's points. The All view has a
+    "★★★★ only" filter, and "★★★ and up" now includes them.
+  - **Points of contact** is a dropdown: Email + 2–3 phone numbers, Email + 1 phone number, Email only, 2–3 phone numbers
+    with no email, 1 phone number with no email, None found yet.
+    - Pressing ✓ on Today's list, the niche block included, now asks for it first; the 1–4 buttons stay greyed out
+      until it's picked.
+    - The company page's Good lead button asks for it first too: the mark is saved once it's picked.
+    - It also sits next to the stars on every Good leads card and on the company page, to change later.
+    - It is saved on the verdict as `contacts`: a key from `CONTACT_POINTS`, never an email or a number (those stay in
+      Cognism). It is set with the verdict (`contacts`) or on its own (`{company_number, contacts}`).
+    - It is in the Good leads Excel as "Points of contact".
+  - Top 20 / ranking points: four stars +40 (3: +30, 2: +20, 1: +10, unchanged).
+    - Points of contact: email + 2–3 phones +10; email + 1 phone or 2–3 phones +6; email only or 1 phone +3; none −5.
+    - More ways in, an easier call. To be recalibrated against what he calls.
 - **Today's niche on the Today page** (8 Dec 2026). After the marine robotics & subsea niche went in (docs/lead-sourcer.md),
   Zac said: "Add a section on today". Then, of the first version (a plain list in a box): "Its not layed out the same as
   the other leeds". So it is now a block at the top of Today's list, above the Ranked / Blocks switch, in both modes.

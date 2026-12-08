@@ -9,6 +9,18 @@ what's built working, but build nothing more for reading companies' accounts, cu
 New work goes into **finding the right companies and the moment to call them**: new sources of FX-heavy companies
 (uncontacted niches), triggers (new FD, refinancing, expansion abroad, hiring), and getting those to Zac fast.
 
+**A new niche: football clubs** (8 Dec 2026). Zac: "I want to add a new niche football clubs". `football-clubs` in
+`config/fx_niches.json` (and the call-list-generator copy) is a sector niche: SIC 93120 (activities of sport clubs), which
+no other niche used.
+- The nightly finder takes every active company under 93120 filing full, medium or group accounts. That keeps out the
+  small clubs, and the guarantee- and charity-run ones (most golf, cricket and amateur clubs).
+- What is left is mostly professional football, with some rugby and other professional clubs among it.
+- The FX: transfer fees with European clubs in euros, paid in instalments over two to four years; overseas (often
+  American) owners funding in dollars; tours; European prize money.
+- Pairs: EUR, USD. Size £20m–£300m (Championship to League One wage bills sit there).
+- The weekly measurement scores it once it has 15 sized companies.
+- Football clubs trade no goods, so there is no customs Niche search for it, and Today's niche stays on subsea.
+
 **A new niche: marine robotics & subsea technology** (8 Dec 2026). Zac: "I want to add a new niche to search for today,
 Marine Robotics and Subsea Technology". `goods-marine-robotics-subsea` in `config/fx_niches.json` (and the
 call-list-generator copy) is a goods niche, both flows. Its customs codes:
