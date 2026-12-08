@@ -641,6 +641,14 @@
   check** (nothing marked); a button moves the company to its own list — **Open lead / Added to mine / Owned abroad** tabs
   with counts, each exported on its own; clicking the lit button sends it back to To check. **Owned abroad** also puts the
   company in the Foreign-owned tab and out of the Accounts list.
+- **Moments (Excel) on Today** (8 Dec 2026). The Power Automate import wouldn't go through at the bank (likely blocked), so
+  Zac: "the easier way is if I just export an Excel sheet then run it through the two agents".
+  - Today's list's header has **Moments (Excel)**, with Today / Last 3 days / Last 7 days (Mondays start on 3).
+  - It saves the moments as a sheet: date, moment, company, number, what happened, source, status, lead score, niche,
+    industry, turnover, website, and the dashboard and Companies House links.
+  - It reads `?view=moments` behind the Accounts password: the same rows as the feed's moments view. `moments` and
+    `statusOf` now live in `api/moments.mjs`, shared by both.
+  - He runs the sheet through his own Copilot agents; nothing is sent from here.
 - **Moments for a morning workflow** (8 Dec 2026). Zac, building a Copilot Studio workflow: "I want to create a workflow
   when my dash will send over leads like a new FD or recently bought out or anything we deem".
   - The feed has a second view: `GET /api/feed?key=…&view=moments[&days=1..31][&all=1][&format=csv]` (`moments` in

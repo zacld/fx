@@ -591,3 +591,18 @@ describe("List slimmed: long text in detail items", () => {
     expect((await res.json()).details.all_directors).toBe("Jo Bloggs");
   });
 });
+
+describe("/api/accounts?view=moments (Today's Moments (Excel))", () => {
+  it("serves the day's moments behind the password, the handled ones left out", async () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const s = memory();
+    s.blobs.alerts = { items: [{ kind: "new_fd", at: `${today}T07:00:00`, company_number: "01234567", company_name: "ACME LTD", title: "New finance director appointed" },
+      { kind: "hiring_fd", at: `${today}T07:00:00`, company_number: "07654321", company_name: "BETA LTD", title: "Hiring a finance director" }] };
+    s.blobs["feed/all"] = { rows: [{ company_number: "01234567", company_name: "ACME LTD", lead_score: 70 }] };
+    s.blobs.verdicts = { "07654321": { verdict: "not_fit" } };
+    const opts = { password: "s3cret", store: s, delay: 0 };
+    expect((await handle(new Request("https://x/api/accounts?view=moments"), opts)).status).toBe(401);
+    const body = await (await handle(new Request("https://x/api/accounts?view=moments", { headers: { authorization: "Bearer s3cret" } }), opts)).json();
+    expect(body.rows.map((r) => [r.company_number, r.moment, r.lead_score])).toEqual([["01234567", "New finance director", 70]]);
+  });
+});
