@@ -1307,4 +1307,24 @@ describe("today's niche", () => {
     expect(nicheTraders(null, new Set())).toEqual([]);
     expect(TODAYS_NICHE.search.split(", ")).toContain("901480");
   });
+  it("puts the niche's leads first, then the new traders, leaving out whatever he has marked", async () => {
+    const { nicheBlock, nicheTradeLine, TODAYS_NICHE } = await import("./format.js");
+    const rows = [
+      { company_number: "00000010", company_name: "ACME ROV LIMITED", fx_niche: TODAYS_NICHE.name, lead_score: 2 },
+      { company_number: "00000011", company_name: "ACME CABLE LIMITED", fx_niche: "Clothing importers", lead_score: 9 },
+      { company_number: "00000012", company_name: "ACME HYDRO LIMITED", fx_niche: "Clothing importers", lead_score: 5 },
+      { company_number: "00000013", company_name: "ACME DONE LIMITED", fx_niche: TODAYS_NICHE.name, lead_score: 8 },
+    ];
+    const result = { rows: [
+      { company_number: "00000012", company_name: "ACME HYDRO LIMITED", accounts_category: "full", months: 12, share: 30, flow: "import" },
+      { company_number: "00000020", company_name: "ACME SONAR LIMITED", accounts_category: "medium", months: 9, share: 60, flow: "import and export" },
+      { company_number: "00000021", company_name: "ACME MARKED LIMITED", accounts_category: "full", months: 9, share: 60, flow: "export" },
+    ] };
+    const listed = new Set(rows.map((r) => r.company_number));
+    const got = nicheBlock(rows, { verdicts: { "00000013": { verdict: "good" } }, checks: { "00000021": { review: "skip" } } }, result, listed);
+    expect(got.leads.map((r) => r.company_number)).toEqual(["00000012", "00000010"]);
+    expect(got.fresh.map((r) => r.company_number)).toEqual(["00000020"]);
+    expect(nicheTradeLine(got.fresh[0])).toBe("Imports and exports the kit — 60% of everything it declares to customs; trading 9 of the last 12 months");
+    expect(nicheBlock(rows, {}, null, listed).leads.map((r) => r.company_number)).toEqual(["00000013", "00000010"]);
+  });
 });

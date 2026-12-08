@@ -2,7 +2,7 @@ import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, u
 import { FILINGS_SECTION, learningRows } from "./ranking.js";
 import ProspectCohorts from "./ProspectCohorts.jsx";
 import { callSheet, phoneScript, scriptText } from "./callsheet.js";
-import { groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, TODAYS_NICHE, nicheTraders, whyHere, RATINGS, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
+import { groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, TODAYS_NICHE, nicheBlock, nicheTradeLine, whyHere, RATINGS, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
 import { FX_SIGNAL_WEIGHTS, OGL_CREDIT, fxInsight, fxSignals, fxSignalScore } from "./fxsignals.js";
 import { glance } from "./glance.js";
 import { pitchFor, pitchLine } from "./pitch.js";
@@ -776,9 +776,7 @@ function Accounts({ data, password }) {
             <summary>Follow-ups due today <span className="tab-n">{todayDue}</span></summary>
             <Today rows={allRows} lists={lists} onOpen={openCompany} />
           </details>}
-          {filters.view === "daily" && <TodaysNiche password={password} rows={allRows} listed={listedNumbers} onOpen={openCompany}
-                                                    onSearchTab={() => set({ section: "", view: "search" })} />}
-          <TodaysList rows={rows} allRows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} onOpen={openCompany}
+          <TodaysList password={password} onSearchTab={() => set({ section: "", view: "search" })} rows={rows} allRows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} onOpen={openCompany}
                       setVerdict={setVerdict} setReview={setReview} setList={setList} notes={notes} saveNote={saveNote}
                       onWrap={() => set({ section: "", view: "wrapped" })}
                       onFinish={() => { setFinishing(true); set({ section: "", view: "wrapped" }); }} />
@@ -2087,23 +2085,17 @@ const advertisesAs = (e) => e.employer && e.company_name && e.employer.toUpperCa
 // whose description names it -> every company whose HMRC records carry them, matched to Companies House; sized ones not
 // on the lists go to the finder). Below, lookalikes: sized companies trading the same goods as the leads Zac marked good.
 const SEARCH_EXPORT = ["company_name", "company_number", "accounts_category", "industry", "flow", "months", "share", "codes", "on_list", "filed_fx_score", "postcode"];
-// Today's niche (8 Dec 2026, Zac: "I want to add a new niche to search for today, Marine Robotics and Subsea Technology"):
-// a block on Today with the customs traders its Niche search found (biggest accounts first; the ones not on the lists
-// marked New) and the leads the finder has filed under the niche. The search is the niche's customs codes — the same
-// ones as config/fx_niches.json — asked for here when it isn't on the Niche search tab yet.
-function TodaysNiche({ password, rows, listed, onOpen, onSearchTab }) {
+// Today's niche (8 Dec 2026): the Niche search for TODAYS_NICHE's codes, for the block at the top of Today's list.
+function useTodaysNiche(password) {
   const [data, setData] = useState(null);
   const [asking, setAsking] = useState(false);
   const auth = { authorization: `Bearer ${password}` };
   useEffect(() => {
+    if (!password) return;
     fetch(`${API}?view=search`, { headers: auth, cache: "no-store" }).then((res) => (res.ok ? res.json() : null)).then((b) => b && setData(b)).catch(() => {});
   }, [password]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const search = (data?.searches || []).find((s) => s.text.toLowerCase() === TODAYS_NICHE.search.toLowerCase());
+  const search = (data?.searches || []).find((x) => x.text.toLowerCase() === TODAYS_NICHE.search.toLowerCase());
   const result = search && data.results?.[search.id];
-  const ready = result && result.asked_at === search.asked_at;
-  const traders = ready ? nicheTraders(result, listed) : [];
-  const leads = useMemo(() => rows.filter((r) => r.fx_niche === TODAYS_NICHE.name && !r.dropped)
-    .sort((a, b) => (b.lead_score || 0) - (a.lead_score || 0)).slice(0, TODAYS_NICHE.shown), [rows]);
   const ask = async () => {
     setAsking(true);
     const res = await fetch(API, { method: "POST", headers: { ...auth, "content-type": "application/json" }, body: JSON.stringify({ niche_search: TODAYS_NICHE.search }) }).catch(() => null);
@@ -2111,28 +2103,7 @@ function TodaysNiche({ password, rows, listed, onOpen, onSearchTab }) {
     if (got) setData((d) => ({ ...(d || {}), searches: got.searches }));
     setAsking(false);
   };
-  const open = (r) => (listed.has(r.company_number) ? onOpen(r.company_number) : window.open(chCompanyUrl(r.company_number), "_blank", "noopener"));
-  return (
-    <details className="due-block" open>
-      <summary>Today's niche: {TODAYS_NICHE.name} <span className="tab-n">{(ready ? result.counts.sized : 0) + leads.length}</span></summary>
-      <p className="muted">Companies whose customs records show {TODAYS_NICHE.what} — paid in dollars, euros and kroner. The question: how do you fix the sterling on subsea contracts and kit?</p>
-      {leads.length > 0 && <>
-        <h3 className="panel-h">On your leads <span className="tab-n">{leads.length}</span></h3>
-        <ul className="niche-today">{leads.map((r) => (
-          <li key={r.company_number}><button className="linkish" onClick={() => onOpen(r.company_number)}>{r.company_name}</button>
-            {r.lead_score !== undefined && <span className="chip lead-chip">Score {score100(r.lead_score)}</span>}</li>))}</ul>
-      </>}
-      <h3 className="panel-h">Trading the kit <span className="tab-n">{ready ? `${result.counts.sized} sized · ${result.counts.new_sized} new` : ""}</span></h3>
-      {!data ? <div className="empty">Loading…</div>
-        : !search ? <div className="empty">Not searched yet. <button className="btn-sm" disabled={asking} onClick={ask}>{asking ? "Asking…" : "Search the customs records"}</button></div>
-        : !ready ? <div className="empty">Searching — the results arrive with the next Niche search run (hourly).</div>
-        : !traders.length ? <div className="empty">No company filing full, medium or group accounts trades these goods yet.</div>
-        : <ul className="niche-today">{traders.map((r) => (
-            <li key={r.company_number}><button className="linkish" onClick={() => open(r)}>{r.company_name}</button>
-              {r.isNew && <span className="chip">New</span>} <span className="muted">{r.accounts_category} accounts · {r.flow} · {r.months} months · {r.share}% of its trade{r.filed_fx_score ? ` · FX proof ${r.filed_fx_score}` : ""}</span></li>))}</ul>}
-      {ready && <button className="linkish" onClick={onSearchTab}>All {result.counts.companies} on the Niche search tab →</button>}
-    </details>
-  );
+  return { loaded: Boolean(data), search, result: result && result.asked_at === search.asked_at ? result : null, ask, asking };
 }
 
 function NicheSearch({ password, listed, onOpen }) {
@@ -2511,7 +2482,7 @@ function LeadFacts({ r }) {
 
 // Today's list: the best leads not marked yet, one line each — the company, its Companies House page, a Google search
 // for it and for its finance director — and four buttons (TODAYS_MARKS); a mark takes it off and the next moves up.
-function TodaysList({ rows, allRows = rows, contacted, checks, verdicts, lists, onOpen, setVerdict, setReview, setList, notes = {}, saveNote, onWrap, onFinish }) {
+function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, checks, verdicts, lists, onOpen, setVerdict, setReview, setList, notes = {}, saveNote, onWrap, onFinish }) {
   const [shown, setShown] = useState(TODAYS_LIST);
   const [last, setLast] = useState(null);   // the last mark, to undo: {number, name, key, rating?}
   const [rating, setRatingFor] = useState("");   // the company whose ✓ asked "how good?" (1–3)
@@ -2548,6 +2519,33 @@ function TodaysList({ rows, allRows = rows, contacted, checks, verdicts, lists, 
     setLast(null);
   };
   const open = (e, n) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey) { e.preventDefault(); onOpen(n); } };
+  const niche = useTodaysNiche(password);
+  const listedNums = useMemo(() => new Set(allRows.filter((r) => !r.dropped).map((r) => r.company_number)), [allRows]);
+  const nb = useMemo(() => nicheBlock(allRows, { contacted, checks, verdicts, lists }, niche.result, listedNums), [allRows, contacted, checks, verdicts, lists, niche.result, listedNums]);
+  // a company the customs records show trading the kit but not on the lists yet: the same row, from what the search knows
+  const traderRow = (r, i) => (
+          <li className="daily-row" key={r.company_number}>
+            <span className="daily-n">{i + 1}</span>
+            <div className="daily-main">
+              <span className="daily-name">
+                <a className="co" href={chCompanyUrl(r.company_number)} target="_blank" rel="noreferrer">{r.company_name}</a>
+                <span className="chip" title="Not on the lists yet: the finder checks it next">New</span>
+              </span>
+              <span className="daily-trigger"><b>Customs records:</b> {nicheTradeLine(r)}</span>
+              <span className="daily-sub">{[industryOf({ sic_codes: r.sic_codes }), r.turnover_gbp ? money(r.turnover_gbp) : "", `${r.accounts_category} accounts`, r.filed_fx_score ? `FX proof ${r.filed_fx_score}` : ""].filter(Boolean).join(" · ")}</span>
+              <span className="daily-links">
+                <span className="daily-number" title="Companies House number">{r.company_number}</span>
+                <a href={googleCompany(r)} target="_blank" rel="noreferrer">Google it ↗</a>
+                <a href={googleFd(r)} target="_blank" rel="noreferrer">Check for FD ↗</a>
+              </span>
+              <LineNote note={notes[r.company_number]} onSave={(text) => saveNote(r.company_number, text)} r={r} />
+            </div>
+            <span className="daily-btns" role="group" aria-label={`Mark ${r.company_name}`}>
+              {TODAYS_MARKS.map(([k, sym, label]) => (
+                <button key={k} className={`dot-btn dot-${k}`} title={k === "good" ? `${label} — then rate it 1–3` : label} aria-label={`${label}: ${r.company_name}`} onClick={() => mark(r, k)}>{sym}</button>))}
+            </span>
+          </li>
+  );
   const row = (r, i) => (
           <li className="daily-row" key={r.company_number}>
             <span className="daily-n">{i + 1}</span>
@@ -2590,6 +2588,16 @@ function TodaysList({ rows, allRows = rows, contacted, checks, verdicts, lists, 
         {onFinish && <button className="btn-sm wrap-primary" onClick={onFinish} title="Compile today's report and a document of the good leads to paste into Notion">Finish day</button>}
       </div>
       {last && <div className="daily-undo" role="status">{last.name}: {labelOf(last.key, last.rating)}. <button className="linkish" onClick={undo}>Undo</button></div>}
+      <section className="daily-block">
+        <h3 className="block-h">Today's niche: {TODAYS_NICHE.name} <span className="tab-n">{nb.leads.length + nb.fresh.length}</span></h3>
+        <p className="muted block-note">{TODAYS_NICHE.note}
+          {niche.result && <> · {niche.result.counts.sized} sized companies trade the kit, {niche.result.counts.new_sized} not on the lists · <button className="linkish" onClick={onSearchTab}>all {niche.result.counts.companies} on Niche search →</button></>}</p>
+        {(nb.leads.length > 0 || nb.fresh.length > 0) && <ol className="daily-rows">{nb.leads.map((r, i) => row(r, i))}{nb.fresh.map((r, i) => traderRow(r, nb.leads.length + i))}</ol>}
+        {!niche.loaded ? <div className="empty">Loading…</div>
+          : !niche.search ? <div className="empty">Not searched yet. <button className="btn-sm" disabled={niche.asking} onClick={niche.ask}>{niche.asking ? "Asking…" : "Search the customs records"}</button></div>
+          : !niche.result ? <div className="empty">Searching the customs records — the companies trading the kit arrive with the next Niche search run (hourly).</div>
+          : !nb.leads.length && !nb.fresh.length && <div className="empty">Nothing left to mark in this niche today.</div>}
+      </section>
       <div className="seg daily-mode" role="group" aria-label="How to show the list">
         <button className={mode === "ranked" ? "on" : ""} onClick={() => pickMode("ranked")}>Ranked</button>
         <button className={mode === "blocks" ? "on" : ""} onClick={() => pickMode("blocks")} title="The best 20 of each kind of lead — new FD, job adverts, top of their niche … — to test which kind turns into good leads">Blocks of {TEST_BLOCKS.per}</button>
@@ -5046,7 +5054,6 @@ a{color:var(--accent)}
 .due-block>summary{cursor:pointer;font-weight:700;color:var(--text);font-size:14px}
 .due-block[open]>summary{margin-bottom:10px}
 .due-block>.list{padding:0}
-.niche-today{list-style:none;margin:0 0 10px;padding:0}.niche-today li{padding:5px 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
 .fresh-kinds{flex-wrap:wrap}
 .daily-view .tb{display:none}
 @media(max-width:700px){.daily-view .sections{top:0}}
