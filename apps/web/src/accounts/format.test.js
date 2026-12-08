@@ -1316,6 +1316,15 @@ describe("today's niche", () => {
     expect(nicheTraders(null, new Set())).toEqual([]);
     expect(TODAYS_NICHE.search.split(", ")).toContain("901480");
   });
+  it("takes rugby clubs by their company name as well as by the finder's niche (8 Dec 2026)", async () => {
+    const { nicheBlock, TODAYS_NICHES } = await import("./format.js");
+    const rugby = TODAYS_NICHES.find((n) => n.name === "Rugby clubs");
+    const rows = [{ company_number: "1", company_name: "ACME RUGBY CLUB LIMITED", lead_score: 3 },
+      { company_number: "2", company_name: "ACME RFC LTD", lead_score: 5 }, { company_number: "3", company_name: "ACME RUGBYWEAR LTD" },
+      { company_number: "4", company_name: "ACME SAINTS PLC", fx_niche: "Rugby clubs", lead_score: 1 }];
+    expect(nicheBlock(rows, {}, null, new Set(), rugby).leads.map((r) => r.company_number)).toEqual(["2", "1", "4"]);
+    expect(TODAYS_NICHES.map((n) => n.name)).toEqual(["Rugby clubs", "Marine robotics & subsea technology"]);
+  });
   it("puts the niche's leads first, then the new traders, leaving out whatever he has marked", async () => {
     const { nicheBlock, nicheTradeLine, TODAYS_NICHE } = await import("./format.js");
     const rows = [

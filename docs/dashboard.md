@@ -452,6 +452,13 @@
   - Top 20 / ranking points: four stars +40 (3: +30, 2: +20, 1: +10, unchanged).
     - Points of contact: email + 2–3 phones +10; email + 1 phone or 2–3 phones +6; email only or 1 phone +3; none −5.
     - More ways in, an easier call. To be recalibrated against what he calls.
+- **Rugby clubs as a second Today's niche** (8 Dec 2026). Zac: "put it on today as a today's niche".
+  - `TODAYS_NICHES` in `format.js` is now a list, and Today shows one block for each, newest first: rugby clubs, then
+    subsea.
+  - Rugby has no customs search (clubs trade no goods). Its block takes the leads whose company name says rugby / RFC /
+    RUFC / RLFC (`nameWords`), as well as those the finder files under "Rugby clubs" from tonight.
+  - Three clubs already on the lists show at once.
+  - `useTodaysNiches` reads the Niche searches once for every niche that has one.
 - **Today's niche on the Today page** (8 Dec 2026). After the marine robotics & subsea niche went in (docs/lead-sourcer.md),
   Zac said: "Add a section on today". Then, of the first version (a plain list in a box): "Its not layed out the same as
   the other leeds". So it is now a block at the top of Today's list, above the Ranked / Blocks switch, in both modes.
