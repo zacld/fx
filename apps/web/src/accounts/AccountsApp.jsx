@@ -1731,10 +1731,14 @@ function FeedButton({ password }) {
             <div className="feed-actions">
               <button className="btn-sm" onClick={() => copy(url)}>Copy URL</button>
               <button className="btn-sm" onClick={() => copy(`${url}&format=csv`)}>Copy CSV URL</button>
+              <button className="btn-sm" onClick={() => copy(`${url}&view=moments`)} title="Today's moments to call — new FD, bought out, funding, bank switch — for a morning workflow">Copy moments URL</button>
               <button className="btn-sm" onClick={rotate}>New key</button>
               <button className="btn-sm" onClick={() => setOpen(false)}>Close</button>
             </div>
           </> : <p className="muted">Loading…</p>}
+          <p className="muted"><b>Moments</b> (Copy moments URL): only today's moments to call — new finance director, bought by private equity or from abroad,
+            funding round, bank switch, a finance director advertised for — best first, the ones you've already handled left out. For a workflow on a
+            schedule each morning (after 07:00): add <code>&amp;days=3</code> on a Monday to catch the weekend.</p>
           {note && <p className="muted">{note}</p>}
           <p className="muted">Keep the URL inside your flow — it reads the whole list. Nothing from the CRM ever goes back through it.</p>
         </div>
