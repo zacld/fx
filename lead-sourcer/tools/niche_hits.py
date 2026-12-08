@@ -43,9 +43,12 @@ def measure_all(niches: list[dict], companies: list[dict], trade_by_company: dic
     sic_niches = [(n, niche_rules.niche_codes(n, catch_all)) for n in niches if n.get("sic_codes")]
     goods = [n for n in niches if n.get("hmrc_codes")]
     for number in sized_numbers:
-        sics = set(by_number[number]["sic_codes"])
-        for n, codes in sic_niches:
-            if sics & codes:   # its specific codes only: a catch-all code names no niche
+        sics, name = set(by_number[number]["sic_codes"]), by_number[number].get("company_name", "")
+        fits = [(n, codes) for n, codes in sic_niches if sics & codes and niche_rules.named(n, name)]   # specific codes only
+        # a niche named by words in its name (rugby clubs) takes the company from the plain one on the same code (football)
+        by_name = set().union(*(codes for n, codes in fits if n.get("name_words"))) if any(n.get("name_words") for n, _ in fits) else set()
+        for n, codes in fits:
+            if n.get("name_words") or not (sics & codes & by_name):
                 members[n["id"]].add(number)
         trade = trade_by_company.get(number)
         if trade and len(trade["import_months"] | trade["export_months"]) >= REGULAR_MONTHS:
@@ -115,7 +118,7 @@ def enrich_tracked(tracked: dict, registry: dict, trade_by_company: dict, niches
     for number, name in tracked.items():
         record = registry.get(number)
         sics = (record or {}).get("sic_codes") or []
-        niche = niche_rules.company_niche(trade_by_company.get(number), sics, niches, catch_all)
+        niche = niche_rules.company_niche(trade_by_company.get(number), sics, niches, catch_all, name)
         out[number] = {"niche": niche["name"] if niche else "", "niche_kind": ("goods" if niche.get("hmrc_codes") else "sector") if niche else "",
                        "sic": sics, "absurd": absurd.reason(name, record),
                        "shy": niche_rules.broker_shy(trade_by_company.get(number), sics, name, niches) or "",

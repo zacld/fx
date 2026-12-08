@@ -75,7 +75,7 @@ def fx_signs(deal: dict, record: dict, tracked: dict, traders: dict, niches: lis
     months = traders.get(n)
     if months:
         signs.append(f"imports/exports in {months} of the last 12 months (HMRC)")
-    niche = niche_rules.sector_niche(record.get("sic_codes") or [], niches, catch_all)
+    niche = niche_rules.sector_niche(record.get("sic_codes") or [], niches, catch_all, record.get("name") or deal.get("company_name", ""))
     if niche and not niche_rules.dropped(niche["id"], STATS):   # a niche the finder skips (property…) is no FX sign
         signs.append(f"FX niche: {niche['name']}")
     if deal["kind"] == "overseas_buyer":
