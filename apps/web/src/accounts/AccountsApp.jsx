@@ -205,6 +205,10 @@ function Accounts({ data, password }) {
   const allRows = useMemo(() => withLeadScores(baseRows.map((r) => (verdicts[r.company_number]?.verdict === "not_fit"
     ? { ...r, qualified: "Out", qualify_reason: `Not a fit: ${verdicts[r.company_number].reason || "your review"}` } : r)), leadCtx),
   [baseRows, leadCtx, verdicts]);
+  // on a send-out list — gifted already, or on this week's send-out — and every company in the same group (Zac, 8 Dec 2026:
+  // "any on send-out lists, remove off the others; we have clarified this before"): left off his Call / Email / Mail lists and Good leads
+  const onSendout = useMemo(() => coveredBy([...sent.keys(), ...((sendoutBatches || []).find((b) => b.week === sendoutWeek())?.companies || [])], allRows),
+    [sent, sendoutBatches, allRows]);
   // the score out of 100 is where a lead stands among all of them (format.js score100): set before anything shows one
   useMemo(() => setScoreScale(allRows.filter((r) => !r.dropped).map((r) => r.lead_score)), [allRows]);
   // Companies with "UK" in the name live in their own tab only (contacted ones stay in Contacted).
@@ -248,8 +252,8 @@ function Accounts({ data, password }) {
   useEffect(() => {
     if (sectionOf(filters.view) !== tabSection) setTabSection(sectionOf(filters.view));
   }, [filters.view]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const goodCount = useMemo(() => goodLeadsList(allRows, { checks, verdicts, lists }).filter((x) => !sent.has(x.r.company_number)).length,
-    [allRows, checks, verdicts, lists, sent]);
+  const goodCount = useMemo(() => goodLeadsList(allRows, { checks, verdicts, lists }).filter((x) => !onSendout(x.r.company_number)).length,
+    [allRows, checks, verdicts, lists, onSendout]);
   const inTabs = (view) => !["today", "leads"].includes(tabSection) && TAB_SECTIONS.find(([k]) => k === tabSection)[2].includes(view);
   // When the Alerts tab was last opened (this browser): the banner counts hot alerts newer than that.
   const [alertsSeen, setAlertsSeen] = useState(() => { try { return localStorage.getItem("fx-alerts-seen") || ""; } catch { return ""; } });
@@ -812,7 +816,7 @@ function Accounts({ data, password }) {
                                               base={baseSet} baseAt={base.at} setBase={setBase} password={password} setChecks={setChecks} setVerdicts={setVerdicts}
                                               sendoutNow={(sendoutBatches || []).find((b) => b.week === sendoutWeek())?.companies || []}
                                               rows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} notes={notes} sent={sent}
-                                              saveNote={saveNote} setRating={setRating} setContacts={setContacts} onOpen={openCompany} />
+                                              saveNote={saveNote} setRating={setRating} setContacts={setContacts} onSendout={onSendout} onOpen={openCompany} />
        : filters.view === "sendout" ? <SendOut rows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} notes={notes} password={password}
                                               batches={sendoutBatches} setBatches={setSendoutBatches} loadError={sendoutError} sent={sent}
                                               addresses={sendoutAddresses} setAddresses={setSendoutAddresses}
@@ -821,7 +825,7 @@ function Accounts({ data, password }) {
        : filters.view === "research" ? <ResearchHarder rows={allRows} contacted={contacted} checks={checks} lists={lists} onOpen={openCompany}
                                               setVerdict={setVerdict} setReview={setReview} setList={setList} notes={notes} saveNote={saveNote} />
        : filters.view === "hits" ? <HitList rows={open} onOpen={openCompany} onContact={contact} onEmail={toEmail} />
-       : filters.view?.startsWith("list-") ? <MyLists which={filters.view.slice(5)} rows={allRows} lists={lists} notes={notes} onOpen={openCompany} onContact={contact} onEmail={toEmail} />
+       : filters.view?.startsWith("list-") ? <MyLists which={filters.view.slice(5)} rows={allRows} lists={lists} onSendout={onSendout} notes={notes} onOpen={openCompany} onContact={contact} onEmail={toEmail} />
        : filters.view === "simple" ? <SimpleDash rows={[...rows, ...allRows.filter((r) => markedAbroad(r) && !elsewhere(r) && !contacted[r.company_number])]} onOpen={openCompany} contacted={contacted} checks={checks} onReview={setReview} reviews={reviews} />
        : filters.view === "fresh" ? <FitTiming mode="fresh" rows={freshRows} onOpen={openCompany} onContact={contact} onEmail={toEmail}
                                                links={<>Also: <button className="linkish" onClick={() => set({ section: "", view: "jobs" })}>Job adverts</button> · <button className="linkish" onClick={() => set({ section: "", view: "emerging" })}>Emerging leads</button> · <button className="linkish" onClick={() => set({ section: "", view: "search" })}>Niche search</button></>} />
@@ -3141,7 +3145,16 @@ const nameStem = (name = "") => {
   const stem = words.slice(0, 2).join(" ");
   return words.length > 1 || stem.length >= 5 ? stem : "";
 };
-function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent = new Map(), saveNote, setRating, setContacts = () => {}, onOpen,
+// A test for "covered by these companies": the same number, the same group on the register (a company the list doesn't hold
+// is its own group), or the same name before "Holdings / Group / Ltd".
+function coveredBy(numbers = [], rows = []) {
+  const byNumber = new Map(rows.map((r) => [r.company_number, r]));
+  const row = (n) => byNumber.get(n) || { company_number: n };
+  const nums = new Set(numbers), groups = new Set(numbers.map((n) => groupKey(row(n))).filter(Boolean));
+  const names = new Set(numbers.map((n) => nameStem(byNumber.get(n)?.company_name)).filter(Boolean));
+  return (n) => nums.has(n) || groups.has(groupKey(row(n))) || names.has(nameStem(byNumber.get(n)?.company_name));
+}
+function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent = new Map(), onSendout = (n) => sent.has(n), saveNote, setRating, setContacts = () => {}, onOpen,
   scope = "", base = new Set(), baseAt = "", setBase = () => {}, password = "", setChecks = () => {}, setVerdicts = () => {}, sendoutNow = [],
   targets = {}, setTargets = () => {} }) {
   // "top" (the best 20, ranked), "" (all), a mark kind, "rated3" / "unrated"; on My open leads "best" (the best 30) / "rest"
@@ -3165,7 +3178,7 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
     : scope === "notbase" ? !base.has(n) && !targets[n] : true);
   // a company already sent a gift is on Sent out, not here; every good lead (his base), ranked best first by the Top 20's points
   const all = useMemo(() => rankGoodLeads(goodLeadsList(rows, { checks, verdicts, lists })
-    .filter((x) => !sent.has(x.r.company_number) && inScope(x.r.company_number))), [rows, checks, verdicts, lists, sent, base, outNow, scope, targets]);   // eslint-disable-line react-hooks/exhaustive-deps
+    .filter((x) => !onSendout(x.r.company_number) && inScope(x.r.company_number))), [rows, checks, verdicts, lists, onSendout, base, outNow, scope, targets]);   // eslint-disable-line react-hooks/exhaustive-deps
   // the sheet from his base, pasted: names or numbers, one a line, or the export's rows. Saved as company numbers; any on
   // it not yet a good lead becomes one (he: every lead on it is a good lead), an Open / Skip mark over it cleared.
   const [targetNote, setTargetNote] = useState("");
@@ -4060,7 +4073,7 @@ function StepEmail({ r, which, step }) {
 // My lists: the companies Zac put on his call, chocolate / mailing and email lists, the next sequence step due first, each
 // with an export (the mailing list's carries the addressee and registered office). The Call list leads with a recent FX
 // loss, biggest first, then by lead score (Zac, 24 Nov 2026: "rank the call list by recent FX loss as the main one").
-function MyLists({ which, rows, lists, notes = {}, onOpen, onContact, onEmail }) {
+function MyLists({ which, rows, lists, notes = {}, onOpen, onContact, onEmail, onSendout = () => false }) {
   const byNumber = useMemo(() => Object.fromEntries(rows.map((r) => [r.company_number, r])), [rows]);
   const { setList, verdicts = {} } = useContext(VerdictContext);
   const [missingOnly, setMissingOnly] = useState(false);
@@ -4069,7 +4082,9 @@ function MyLists({ which, rows, lists, notes = {}, onOpen, onContact, onEmail })
   const alsoGood = useMemo(() => alsoGoodLeads(lists, verdicts, notes, which), [lists, verdicts, notes, which]);
   const [goodOnly, setGoodOnly] = useState(false);
   const alsoN = Object.keys(alsoGood).length, keepN = Object.values(alsoGood).filter((x) => x.worthCall).length;
-  const mine = Object.entries(lists).filter(([n, v]) => v.list === which && (!goodOnly || alsoGood[n]));
+  const onThis = Object.entries(lists).filter(([, v]) => v.list === which);
+  const sentOff = onThis.filter(([n]) => onSendout(n));   // gifted or on this week's send-out (or its group): off this list
+  const mine = onThis.filter(([n]) => !onSendout(n) && (!goodOnly || alsoGood[n]));
   const missingCount = mine.filter(([, v]) => v.missing).length;
   const today = new Date();
   const lossFirst = which === "call" ? byRecentLoss(today) : () => 0;
@@ -4112,6 +4127,7 @@ function MyLists({ which, rows, lists, notes = {}, onOpen, onContact, onEmail })
         })()}
       </div>
       {copilotNote && <p className="muted" role="status">{copilotNote}</p>}
+      {sentOff.length > 0 && <p className="panel-p muted">{sentOff.length} on this list {sentOff.length === 1 ? "is" : "are"} on a send-out list (gifted, on this week's send-out, or in the same group) and left off: {sentOff.map(([n]) => rows.find((r) => r.company_number === n)?.company_name || n).join(", ")}.</p>}
       {alsoN > 0 && <p className="panel-p muted">{alsoN} on this list {alsoN === 1 ? "is" : "are"} also marked Good lead: {keepN} your note says {keepN === 1 ? "is" : "are"} worth a call (meant to be on both){alsoN - keepN ? `, ${alsoN - keepN} without — probably a double: keep one or take it off this list` : ""}.</p>}
       {list.map((r, i) => (
         <article className="card loss-card" key={r.company_number}>
