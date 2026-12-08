@@ -2253,7 +2253,7 @@ class TestHttpFrontEnds(unittest.TestCase):
              mock.patch.object(main, "run_pipeline", return_value=[row]) as run:
             status, body = _request(base + "/niches")
             self.assertEqual(status, 200)
-            self.assertEqual(len(body["niches"]), 139)
+            self.assertEqual(len(body["niches"]), 140)
 
             status, body = _request(base + "/run", {"niches": ["no-such-niche"]})
             self.assertEqual(status, 400)
@@ -2277,7 +2277,7 @@ class TestHttpFrontEnds(unittest.TestCase):
         with mock.patch.object(main, "run_pipeline", return_value=[]) as run:
             status, body = _request(base + "/api/run")
             self.assertEqual(status, 200)
-            self.assertEqual(len(body["niches"]), 139)
+            self.assertEqual(len(body["niches"]), 140)
 
             status, body = _request(base + "/api/run", {"min_turnover": 20_000_000})
             self.assertEqual(status, 400)
@@ -3774,6 +3774,18 @@ class TestNiches(unittest.TestCase):
         self.assertEqual((wine["sized"], wine["strong"], wine["verdict"]), (50, 0, "drop"))
         self.assertEqual([(h["heading"], h["covered"]) for h in out["headings"]], [("0603", True)])
 
+    def test_niche_named_by_company_name_takes_its_clubs(self):
+        spec = importlib.util.spec_from_file_location("niche_hits", os.path.join(os.path.dirname(__file__), "..", "tools", "niche_hits.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        niches = [{"id": "football", "name": "Football clubs", "sic_codes": ["93120"]},
+                  {"id": "rugby", "name": "Rugby clubs", "sic_codes": ["93120"], "name_words": ["rugby", "rfc"]}]
+        companies = [{"company_number": "R1", "company_name": "ACME RUGBY CLUB LIMITED", "sic_codes": ["93120"], "accounts_category": "full"},
+                     {"company_number": "F1", "company_name": "ACME FOOTBALL CLUB LIMITED", "sic_codes": ["93120"], "accounts_category": "full"},
+                     {"company_number": "F2", "company_name": "ACME ATHLETIC LIMITED", "sic_codes": ["93120"], "accounts_category": "group"}]
+        out = m.measure_all(niches, companies, {}, {})["niches"]
+        self.assertEqual((out["rugby"]["sized"], out["football"]["sized"]), (1, 2))
+
 
 class TestAbsurdLeads(unittest.TestCase):
     """sourcer/absurd.py: leads no FX desk would call, whatever their filings show."""
@@ -3896,6 +3908,11 @@ class TestMarineRoboticsNiche(unittest.TestCase):
         sonar = {"import_codes": Counter({"90148000": 6}), "export_codes": Counter({"89069010": 4})}
         self.assertEqual(niches.company_niche(sonar, ["74909"], ns)["id"], "goods-marine-robotics-subsea")
         self.assertEqual(niches.company_niche(None, ["93120"], ns)["id"], "football-clubs")
+        # rugby clubs share football's code: named by the company's name (8 Dec 2026)
+        self.assertEqual(niches.company_niche(None, ["93120"], ns, name="ACME RUGBY CLUB LIMITED")["id"], "rugby-clubs")
+        self.assertEqual(niches.sector_niche(["93120"], ns, name="ACME RFC LIMITED")["id"], "rugby-clubs")
+        self.assertEqual(niches.sector_niche(["93120"], ns, name="ACME FOOTBALL CLUB LIMITED")["id"], "football-clubs")
+        self.assertEqual(niches.sector_niche(["93120"], ns, name="ACME RUGBYWEAR LIMITED")["id"], "football-clubs")   # whole words only
         boats = {"import_codes": Counter({"89039110": 9}), "export_codes": Counter()}
         self.assertEqual(niches.company_niche(boats, ["30120"], ns)["id"], "goods-boats-yachts")
 

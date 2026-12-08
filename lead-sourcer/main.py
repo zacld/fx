@@ -1129,7 +1129,7 @@ def run_pipeline(
         trade = trade_by_company.get(company["company_number"])
         matching_niches = [n for n in niches if set(map(str, n.get("sic_codes", []))) & set(company["sic_codes"])]
         # What its customs records show it trading beats the sector it chose for itself.
-        niche = niche_rules.goods_niche(trade, goods) or niche_rules.sector_niche(company["sic_codes"], niches, catch_all)
+        niche = niche_rules.goods_niche(trade, goods) or niche_rules.sector_niche(company["sic_codes"], niches, catch_all, company.get("company_name", ""))
         if niche and niche_rules.dropped(niche["id"], niche_stats):
             skipped_niches[niche["id"]] += 1
             niche = None

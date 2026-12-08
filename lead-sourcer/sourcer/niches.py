@@ -78,20 +78,27 @@ def niche_codes(niche: dict, catch_all: set[str]) -> set[str]:
     return set(map(str, niche.get("sic_codes") or [])) - catch_all
 
 
-def sector_niche(sics: list[str], niches: list[dict], catch_all: Optional[set[str]] = None) -> Optional[dict]:
+def named(niche: dict, name: str) -> bool:
+    """A niche with `name_words` (8 Dec 2026, rugby clubs share football's sector code) fits only a company whose name
+    holds one of them, as a whole word; a niche without them fits any name."""
+    words = niche.get("name_words") or []
+    return not words or bool(re.search(r"\b(?:" + "|".join(map(re.escape, words)) + r")\b", name or "", re.I))
+
+
+def sector_niche(sics: list[str], niches: list[dict], catch_all: Optional[set[str]] = None, name: str = "") -> Optional[dict]:
     """The SIC niche sharing the most specific codes with the company; the broad measured one only when nothing narrower
-    fits; None when only catch-all codes match."""
+    fits; None when only catch-all codes match. A niche named by words in the company's name beats one that isn't."""
     catch_all = catch_all_codes(niches) if catch_all is None else catch_all
     codes = set(sics or [])
-    fits = [n for n in niches if codes & niche_codes(n, catch_all)]
+    fits = [n for n in niches if codes & niche_codes(n, catch_all) and named(n, name)]
     if not fits:
         return None
-    return max(fits, key=lambda n: (len(n["sic_codes"]) < BROAD_NICHE_CODES, len(codes & niche_codes(n, catch_all))))
+    return max(fits, key=lambda n: (bool(n.get("name_words")), len(n["sic_codes"]) < BROAD_NICHE_CODES, len(codes & niche_codes(n, catch_all))))
 
 
-def company_niche(trade: Optional[dict], sics: list[str], niches: list[dict], catch_all: Optional[set[str]] = None) -> Optional[dict]:
+def company_niche(trade: Optional[dict], sics: list[str], niches: list[dict], catch_all: Optional[set[str]] = None, name: str = "") -> Optional[dict]:
     """What its customs records show it trading, else the sector it chose for itself."""
-    return goods_niche(trade, [n for n in niches if n.get("hmrc_codes")]) or sector_niche(sics, niches, catch_all)
+    return goods_niche(trade, [n for n in niches if n.get("hmrc_codes")]) or sector_niche(sics, niches, catch_all, name)
 
 
 def is_open(row: dict) -> bool:

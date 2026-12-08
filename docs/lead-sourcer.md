@@ -9,6 +9,19 @@ what's built working, but build nothing more for reading companies' accounts, cu
 New work goes into **finding the right companies and the moment to call them**: new sources of FX-heavy companies
 (uncontacted niches), triggers (new FD, refinancing, expansion abroad, hiring), and getting those to Zac fast.
 
+**Rugby clubs, split from football by name** (8 Dec 2026). Zac: "I'm tempted to target a specific niche, rugby clubs";
+after a warning that their FX is thinner than football's (signings in sterling, no euro transfer fees, several clubs in
+administration 2022–23), "let's do it".
+- `rugby-clubs` shares football's SIC 93120, so niches can now carry `name_words`. A niche with them fits only a company
+  whose name holds one as a whole word (`niches.named`). Here they are rugby, RFC, RUFC and RLFC.
+- When it fits, it beats the plain niche on the same code (`sector_niche` / `company_niche` take the name). The finder,
+  the deals' FX signs and the lists' niches pass it.
+- The weekly measurement (`measure_all`) gives a rugby-named club to rugby, not to football, so each niche gets its own
+  hit rate.
+- Clubs whose company names don't say rugby stay under Football clubs. Some top clubs are registered as "… Football
+  Club" or under a nickname.
+- Pairs: EUR, USD. Size £10m–£100m.
+
 **A new niche: football clubs** (8 Dec 2026). Zac: "I want to add a new niche football clubs". `football-clubs` in
 `config/fx_niches.json` (and the call-list-generator copy) is a sector niche: SIC 93120 (activities of sport clubs), which
 no other niche used.
