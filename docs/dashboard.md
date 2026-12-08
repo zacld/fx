@@ -641,6 +641,27 @@
   check** (nothing marked); a button moves the company to its own list — **Open lead / Added to mine / Owned abroad** tabs
   with counts, each exported on its own; clicking the lit button sends it back to To check. **Owned abroad** also puts the
   company in the Foreign-owned tab and out of the Accounts list.
+- **Moments for a morning workflow** (8 Dec 2026). Zac, building a Copilot Studio workflow: "I want to create a workflow
+  when my dash will send over leads like a new FD or recently bought out or anything we deem".
+  - The feed has a second view: `GET /api/feed?key=…&view=moments[&days=1..31][&all=1][&format=csv]` (`moments` in
+    `api/feed.mjs`). The Power Automate feed panel has **Copy moments URL**.
+  - Each row is one moment for one company: `MOMENT_KINDS` — a new FD (the register or the news), a finance director
+    advertised for, bought by private equity (register or news), bought from abroad, bought another company, a funding
+    round, a bank switch, PE debt, an FX-provider charge, expanding abroad (news).
+  - It reads the `alerts` and `deals` items from the last `days` (default 1). Each row carries its date, what it is, the
+    headline, the source link, and the lead's status, score, niche, industry, turnover and website from `feed/all`. It
+    links to the company page and Companies House.
+  - Order: best moment first, then the lead score. Companies he has already handled (contacted, open, added to his,
+    owned abroad, skipped, not a fit) are left out unless `all=1`. Any with a winding-up petition are always left out.
+  - Pull, not push. His workflow reads this on a schedule, rather than the dashboard calling the workflow's "When a
+    HTTP request is received" trigger.
+    - That trigger, set to "any user in my tenant", needs a sign-in token from the bank's Microsoft tenant, which the
+      dashboard can't get without the bank's IT registering an app.
+    - Set to "anyone", it would open a public way into the bank's tenant, and the dashboard would have to keep the
+      bank's endpoint.
+    - Pulling keeps data going one way, out, with the feed's own read-only key, and nothing of the bank's stored here.
+  - The flow decides what to do with the rows: a Teams post or an email to himself, a task, a draft. Nothing goes to a
+    company (Priority 15).
 - **Power Automate feed** (Zac, 21 Nov 2026: "take all of the accounts in our site and we'll check them all" — his CRM
   check runs in a Power Automate flow at the bank): GET `/api/feed?key=…` (`api/feed.mjs`, `functions/api/feed.js`) — every lead on
   the site, flat, best lead score first: the daily ranking's `feed/all` (`ranking.js` `feedRows`, saved by

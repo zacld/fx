@@ -59,3 +59,37 @@ describe("/api/feed (Power Automate)", () => {
     expect(rows[0]).toMatchObject({ source: "Accounts list", lead_score: 61, now: 10, turnover_gbp: 45000000, sic: "46370", postcode: "AB1 2CD" });
   });
 });
+
+describe("/api/feed?view=moments (his workflow's morning pick-up)", () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const old = new Date(Date.now() - 20 * 864e5).toISOString().slice(0, 10);
+  const blobs = {
+    "feed/all": { rows: [{ company_number: "01234567", company_name: "ACME LTD", lead_score: 70, niche: "Football clubs", industry: "Sport" },
+      { company_number: "02222222", company_name: "BETA LTD", lead_score: 90 }] },
+    alerts: { made_at: `${today}T07:00:00Z`, items: [
+      { kind: "hiring", at: `${today}T07:00:00`, company_number: "01234567", title: "Hiring" },
+      { kind: "hiring_fd", at: `${today}T07:00:00`, company_number: "02222222", title: "Hiring a finance director: CFO", url: "https://jobs.example/1" },
+      { kind: "new_fd", at: `${today}T06:00:00`, company_number: "01234567", title: "New finance director appointed" },
+      { kind: "new_fd", at: `${old}T06:00:00`, company_number: "03333333", title: "Old news" },
+      { kind: "news_fd", at: `${today}T07:00:00`, company_number: "04444444", company_name: "GONE LTD", title: "In the news: new finance director" },
+      { kind: "petition", at: `${today}T07:00:00`, company_number: "04444444", title: "Winding-up petition" },
+      { kind: "new_fd", at: `${today}T07:00:00`, company_number: "05555555", title: "New finance director appointed" }] },
+    deals: { items: [{ kind: "pe_buyout", date: today, company_number: "06666666", company_name: "DELTA LTD", detail: "Bought by Acme Capital LLP" }] },
+    verdicts: { "05555555": { verdict: "not_fit" } },
+  };
+  const store = memory(blobs);
+  it("lists today's moments to call, best first, leaving out the handled, the petitioned and the old", async () => {
+    const key = await keyOf(store);
+    const body = await (await handle(feedGet(`?key=${key}&view=moments`), { password: "s3cret", store, delay: 0 })).json();
+    expect(body.rows.map((r) => [r.company_number, r.moment])).toEqual([
+      ["01234567", "New finance director"], ["06666666", "Bought by private equity"], ["02222222", "Hiring a finance director"]]);
+    expect(body.rows[0]).toMatchObject({ company_name: "ACME LTD", niche: "Football clubs", status: "To check", dashboard_url: "https://fx-dashboard-a2y.pages.dev/accounts/01234567" });
+    expect(body.rows[2].source_url).toBe("https://jobs.example/1");
+    const all = await (await handle(feedGet(`?key=${key}&view=moments&days=31&all=1`), { password: "s3cret", store, delay: 0 })).json();
+    expect(all.rows.map((r) => r.company_number)).toEqual(expect.arrayContaining(["03333333", "05555555"]));
+    expect(all.rows.map((r) => r.company_number)).not.toContain("04444444");
+    expect((await handle(feedGet(`?key=wrong&view=moments`), { password: "s3cret", store, delay: 0 })).status).toBe(401);
+    const csv = await (await handle(feedGet(`?key=${key}&view=moments&format=csv`), { password: "s3cret", store, delay: 0 })).text();
+    expect(csv.split("\r\n")[0]).toBe("at,kind,moment,headline,source_url,company_number,company_name,status,lead_score,niche,industry,turnover_gbp,website,dashboard_url,companies_house_url");
+  });
+});
