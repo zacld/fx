@@ -840,3 +840,12 @@ Zac: "the dashboard is so so so messy". Nothing was taken away. What every card 
 - **Pipeline (call list):** a card shows Why we're calling, FX exposure, Ask and your note. The company, who decides FX, ask for, offer and watch lines are on a click. "Can't find info" moved into the card's foot row.
 
 Next, if Zac wants it: one status per company in place of the overlapping lists. That would cut the Good leads and Pipeline tabs down to a few.
+
+## The tidy, pass 2: fewer sub-sections (9 Dec 2026)
+
+Zac, after pass 1: "it's the sub categories like good leads, today, leads etc". Each tab now has one row of choices:
+
+- **Today:** one row of picks: each of today's niches, each block (owned abroad, top of their niche, new FD, job adverts, UK hub, recent FX loss, deals & PE, like your good leads) and "All, ranked". One block shows at a time, not nine stacked down the page. The pick is remembered for the day. A block with nothing left isn't offered. "How each block is doing" moved to the foot, closed.
+- **Good leads:** the tabs are Good leads, My open leads, Send-out and Sent out. Extra good, Targeted, Not on your sheet and Research harder are on one picker beside Good leads.
+- **Leads:** the size sections (Core / Above / Below / From FX filings) are a "Size" picker beside "Show". The finance-contact row is a picker in the filter row. The nine tick-boxes are behind "More filters", which says how many are changed.
+- **Pipeline:** a list with nothing on it (Mail list today) hides its tab.
