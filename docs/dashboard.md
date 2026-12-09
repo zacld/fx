@@ -829,3 +829,14 @@ their success rates". Written independently from the idea. Sellbird is AGPL-3.0,
 The first version (PR #190) read fields the leads rarely have. "UK financial control" matched 89% of leads, because
 any UK-owned company counted. Foreign-owned, new FD and PE found a fraction of what the rest of the page finds, and job
 adverts weren't read at all. It also had no record or saving. This version fixes those.
+
+## The tidy, pass 1 (9 Dec 2026)
+
+Zac: "the dashboard is so so so messy". Nothing was taken away. What every card and page shows by default got shorter, and the rest is one click away:
+
+- **Header:** the run status, the hot-alerts banner and the seven counts show on Leads and Sources only. The run status is one line ("Data: every run up to date", or which run needs a look), with the detail on a click.
+- **Today:** the eight-button key sits behind "What the buttons mean". A card shows its three strongest reasons, with the rest on "+N more". A Today's-niche block with nothing left to mark isn't shown. "How each block is doing" starts closed.
+- **Good leads:** the view and contact filters are two dropdowns on one line, not two rows of buttons. A card shows the company, stars, contacts, the sub-line and "Why it's a good lead". "Why it's #N", the write-up, the facts and the call kit are behind one toggle. The Extra good, Targeted and Research harder tabs hide while they're empty.
+- **Pipeline (call list):** a card shows Why we're calling, FX exposure, Ask and your note. The company, who decides FX, ask for, offer and watch lines are on a click. "Can't find info" moved into the card's foot row.
+
+Next, if Zac wants it: one status per company in place of the overlapping lists. That would cut the Good leads and Pipeline tabs down to a few.

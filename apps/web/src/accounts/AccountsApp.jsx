@@ -609,8 +609,9 @@ function Accounts({ data, password }) {
   return (
     <VerdictContext.Provider value={verdictCtx}>
     <main>
-      {/* Today's list starts straight at the sections (Zac, 23 Nov 2026: "when on this page remove the banner at top") */}
-      {!["daily", "today", "wrapped", "goodleads", "sendout", "research"].includes(filters.view) && <>
+      {/* Today's list starts straight at the sections (Zac, 23 Nov 2026: "when on this page remove the banner at top"); since
+          9 Dec 2026 ("the dashboard is so so so messy") the run status, alerts and counts show on Leads and Sources only */}
+      {["leads", "sources"].includes(tabSection) && <>
       <StatusStrip status={data.status} />
       <AlertBanner summary={signals.alerts_summary} seen={alertsSeen} onOpen={() => set({ section: "", view: "alerts" })} />
       <div className="stats">
@@ -663,12 +664,12 @@ function Accounts({ data, password }) {
                   onClick={() => set({ section: "", view: "notbase" })}>
             Not on your sheet
           </button>
-          <button role="tab" hidden={!inTabs("targeted")} style={{ order: tabOrder(tabSection, "targeted") }} aria-selected={filters.view === "targeted"} className={`tab${filters.view === "targeted" ? " on" : ""}`}
+          <button role="tab" hidden={!inTabs("targeted") || (!Object.keys(targets).length && filters.view !== "targeted")} style={{ order: tabOrder(tabSection, "targeted") }} aria-selected={filters.view === "targeted"} className={`tab${filters.view === "targeted" ? " on" : ""}`}
                   title="The good leads you pressed Target on — export them for Copilot to draft the emails"
                   onClick={() => set({ section: "", view: "targeted" })}>
             Targeted <span className="tab-n">{Object.keys(targets).length}</span>
           </button>
-          <button role="tab" hidden={!inTabs("extragood")} style={{ order: tabOrder(tabSection, "extragood") }} aria-selected={filters.view === "extragood"} className={`tab${filters.view === "extragood" ? " on" : ""}`}
+          <button role="tab" hidden={!inTabs("extragood") || (!Object.values(verdicts).some((v) => Number(v?.rating) === EXTRA_GOOD) && filters.view !== "extragood")} style={{ order: tabOrder(tabSection, "extragood") }} aria-selected={filters.view === "extragood"} className={`tab${filters.view === "extragood" ? " on" : ""}`}
                   title="The good leads you rated four stars — extra good"
                   onClick={() => set({ section: "", view: "extragood" })}>
             Extra good ★★★★ <span className="tab-n">{Object.values(verdicts).filter((v) => Number(v?.rating) === EXTRA_GOOD).length}</span>
@@ -690,7 +691,7 @@ function Accounts({ data, password }) {
               {name} <span className="tab-n">{Object.values(lists).filter((v) => v.list === key).length}</span>
             </button>
           ))}
-          <button role="tab" hidden={!inTabs("research")} style={{ order: tabOrder(tabSection, "research") }} aria-selected={filters.view === "research"} className={`tab${filters.view === "research" ? " on" : ""}`}
+          <button role="tab" hidden={!inTabs("research") || (!researchList(allRows, { checks, lists, contacted }).length && filters.view !== "research")} style={{ order: tabOrder(tabSection, "research") }} aria-selected={filters.view === "research"} className={`tab${filters.view === "research" ? " on" : ""}`}
                   title="Good leads with no contact info yet — marked ? on Today's list"
                   onClick={() => set({ section: "", view: "research" })}>
             Research harder <span className="tab-n">{researchList(allRows, { checks, lists, contacted }).length}</span>
@@ -2533,12 +2534,16 @@ function CardTrigger({ r }) {
   );
 }
 
+const FACTS_SHOWN = 3;   // the strongest reasons on the card; the rest on "+N more" (9 Dec 2026, the tidy)
 function LeadFacts({ r }) {
+  const [all, setAll] = useState(false);
   const facts = leadFacts(r);
   if (!facts.length) return null;
+  const shown = all ? facts : facts.slice(0, FACTS_SHOWN);
   return (
     <span className="lead-facts" aria-label="Why it ranks here">
-      {facts.map((f) => (
+      {facts.length > FACTS_SHOWN && <button className="linkish fact-more" onClick={() => setAll(!all)}>{all ? "less" : `+${facts.length - FACTS_SHOWN} more`}</button>}
+      {shown.map((f) => (
         <span key={f.why} className={`fact-chip fact-${f.kind}`} title={f.why}>
           {f.text}<b>{f.points > 0 ? "+" : "−"}{Math.abs(f.points)}</b>
         </span>))}
@@ -2651,15 +2656,16 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
   return (
     <div className="list daily">
       <div className="daily-head">
-        <span className="muted">The best-ranked leads you haven't marked yet — {all.length.toLocaleString()} waiting{done ? `, ${done} marked today` : ""}.
-          A mark takes the company off and the next one moves up. {onWrap && <button className="linkish" onClick={onWrap}>Your day so far →</button>}</span>
+        <span className="muted">{all.length.toLocaleString()} waiting{done ? ` · ${done} marked today` : ""} — a mark takes the company off.
+          {onWrap && <> <button className="linkish" onClick={onWrap}>Your day so far →</button></>}</span>
+        <details className="daily-key-box"><summary>What the buttons mean</summary>
         <span className="daily-key">{TODAYS_MARKS.map(([k, sym, label]) => (
-          <span key={k}><span className={`dot-btn dot-${k} dot-key`} aria-hidden="true">{sym}</span>{label}</span>))}</span>
+          <span key={k}><span className={`dot-btn dot-${k} dot-key`} aria-hidden="true">{sym}</span>{label}</span>))}</span></details>
         <MomentsExport password={password} />
         {onFinish && <button className="btn-sm wrap-primary" onClick={onFinish} title="Compile today's report and a document of the good leads to paste into Notion">Finish day</button>}
       </div>
       {last && <div className="daily-undo" role="status">{last.name}: {labelOf(last.key, last.rating)}. <button className="linkish" onClick={undo}>Undo</button></div>}
-      {blocks4.map(({ niche, search, result, nb }) => (
+      {blocks4.filter(({ niche, search, result, nb }) => nb.leads.length || nb.fresh.length || (niche.search && (!niches.loaded || !search || !result))).map(({ niche, search, result, nb }) => (
       <section className="daily-block" key={niche.name}>
         <h3 className="block-h">Today's niche: {niche.name} <span className="tab-n">{nb.leads.length + nb.fresh.length}</span></h3>
         <p className="muted block-note">{niche.note}
@@ -2676,7 +2682,7 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
         <button className={mode === "blocks" ? "on" : ""} onClick={() => pickMode("blocks")} title="The best 20 of each kind of lead — new FD, job adverts, top of their niche … — to test which kind turns into good leads">Blocks of {TEST_BLOCKS.per}</button>
       </div>
       {mode === "blocks" && <>
-        <details className="block-results" open>
+        <details className="block-results">
           <summary>How each block is doing</summary>
           <div className="seg" role="group" aria-label="Marked since">
             {[["today", "Today"], ["week", "Last 7 days"], ["all", "All time"]].map(([k, l]) => <button key={k} className={since === k ? "on" : ""} onClick={() => setSince(k)}>{l}</button>)}
@@ -3259,10 +3265,8 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
           : scope === "notbase" ? <span className="muted">Good leads that aren't on the sheet from your base{baseAt ? ` (pasted ${filedWhen(String(baseAt).slice(0, 10))})` : ""}: add
             them to your base, or take the Good lead mark off if they've gone.{!base.size ? " Paste your sheet on My open leads first." : ""}</span>
           : only === "top"
-          ? <span className="muted">Your {top.length} best good leads to work now, ranked: your stars, the score, who owns it and where FX is decided (the owner check searches every
-            good lead), its size for the desk and why now. Contacted ones drop off and the next moves up; each says why it ranks there.</span>
-          : <span className="muted">{all.length} new prospects you marked, best rated first, each with why it's a good lead and a write-up from its own records. Rate them 1–4 with the stars (4 is extra good);
-            the owner check searches every good lead first each morning.</span>}
+          ? <span className="muted">Your {top.length} best good leads to work now — contacted ones drop off and the next moves up.</span>
+          : <span className="muted">{all.length} good leads you marked, best first. Rate them 1–4 with the stars (4 is extra good).</span>}
         {scope === "targeted" && <button className="btn-sm export" onClick={exportCopilot} disabled={!list.length}>Export for Copilot ({list.length})</button>}
         <button className="btn-sm export" onClick={exportList} disabled={!list.length}>Export Excel ({list.length})</button>
       </div>
@@ -3278,15 +3282,19 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
           {paste.saving ? "Saving…" : `Replace your sheet with these ${pasted ? new Set(pasted.matched.map((m) => m.row.company_number)).size : 0}`}</button>
       </details>}
       {paste.note && <p className="muted" role="status">{paste.note}</p>}
-      <div className="seg good-filter" role="group" aria-label="Show">
-        {filters.filter(([, , n]) => n || !only).map(([k, label, n]) => (
-          <button key={k || "all"} className={only === k ? "on" : ""} aria-pressed={only === k} onClick={() => setOnly(k)}>{label} <span className="tab-n">{n}</span></button>))}
-      </div>
-      <div className="seg good-filter" role="group" aria-label="Contact coverage">
-        {[["", "Any contact"], ...CONTACT_GROUPS_OF_LEADS, ["none", "None found yet"], ["unset", "Not set"]].map(([k, label]) => {
-          const n = k ? viewed.filter((x) => reachOf(x) === k).length : viewed.length;
-          return (n > 0 || !k || reach === k) && <button key={k || "any"} className={reach === k ? "on" : ""} aria-pressed={reach === k} onClick={() => setReach(k)}>{label} <span className="tab-n">{n}</span></button>;
-        })}
+      {/* one row of two pickers, not two rows of buttons (9 Dec 2026, the tidy) */}
+      <div className="good-filter">
+        <label className="show-pick">Show
+          <select className="input" value={only} onChange={(e) => setOnly(e.target.value)} aria-label="Show">
+            {filters.filter(([k, , n]) => n || !k || only === k).map(([k, label, n]) => <option key={k || "all"} value={k}>{label} ({n})</option>)}
+          </select></label>
+        <label className="show-pick">Contact
+          <select className="input" value={reach} onChange={(e) => setReach(e.target.value)} aria-label="Contact coverage">
+            {[["", "Any"], ...CONTACT_GROUPS_OF_LEADS, ["none", "None found yet"], ["unset", "Not set"]].map(([k, label]) => {
+              const n = k ? viewed.filter((x) => reachOf(x) === k).length : viewed.length;
+              return (n > 0 || !k || reach === k) && <option key={k || "any"} value={k}>{label} ({n})</option>;
+            })}
+          </select></label>
       </div>
       <ol className="daily-rows">
         {list.map((x, i) => {
@@ -3306,14 +3314,19 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
                 </span>
                 <span className="daily-sub">{[x.mark.label, x.mark.at ? `marked ${String(x.mark.at).slice(0, 10)}` : "", industryOf(r),
                   r.turnover_gbp ? money(r.turnover_gbp) : "no turnover filed", fxSizeLabel(r), `score ${score100(r.lead_score)}`, contacted[n] ? "contacted" : ""].filter(Boolean).join(" · ")}</span>
+                {why.text && <p className="good-why"><b>Why it's a good lead:</b> {why.text}</p>}
+                {/* the write-up, its facts and the call kit on a click: the card is the company and why (9 Dec 2026, the tidy) */}
+                <details className="good-more">
+                  <summary>{x.top ? `Why it's #${i + 1 + offset}, the` : "The"} write-up, {b.facts.length} facts and the call kit</summary>
                 {x.top && <p className="good-rank"><b>Why it's #{i + 1 + offset}:</b> {x.top.parts.map(([w, p], k) => (
                   <span key={w}>{k ? " · " : ""}{w}{"\u00a0"}<span className={p > 0 ? "rank-p" : "rank-p neg"}>{p > 0 ? "+" : "−"}{Math.abs(p)}</span></span>))}</p>}
-                {why.text && <p className="good-why"><b>Why it's a good lead:</b> {why.text}</p>}
                 <p className={why.text ? "good-brief good-about" : "good-brief"}>{why.text ? b.about : b.text}</p>
                 <ul className="good-facts">
                   {b.facts.map((f) => (
                     <li key={f.label}><span className="good-label">{f.label}</span> {f.url ? <a href={f.url} target="_blank" rel="noreferrer">{f.text} ↗</a> : f.text}</li>))}
                 </ul>
+                <CallKit r={r} note={notes[n]?.text || ""} />
+                </details>
                 <span className="daily-links">
                   <span className="daily-number" title="Companies House number">{n}</span>
                   {site && <a href={siteHref(site)} target="_blank" rel="noreferrer">Website ↗</a>}
@@ -3322,7 +3335,6 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
                   <a href={ownership(r).searches[0][1]} target="_blank" rel="noreferrer">Who owns it? ↗</a>
                   <button className="linkish" onClick={() => copy(x, b)}>{copied === n ? "Copied" : "Copy brief"}</button>
                 </span>
-                <CallKit r={r} note={notes[n]?.text || ""} />
                 <LineNote note={notes[n]} onSave={(text) => saveNote(n, text)} r={r} />
               </div>
             </li>
@@ -4162,18 +4174,24 @@ function MyLists({ which, rows, lists, notes = {}, onOpen, onContact, onEmail, o
           </div>
           {which === "post" && <p className="panel-p"><b>{letterAddressee(r)}</b>{r.registered_address ? ` · ${r.registered_address}${r.postcode ? `, ${r.postcode}` : ""}` : " · address: see Companies House"}</p>}
           {which === "call"
-            ? <ul className="call-sheet" aria-label={`Call notes: ${r.company_name}`}>
-                {callSheet(r, { note: notes[r.company_number]?.text || "" }).map((l) => <li key={l.label}><b>{l.label}:</b> {l.text}</li>)}
-              </ul>
+            ? (() => {   // the lines to call on shown, the rest on a click (9 Dec 2026, the tidy)
+                const lines = callSheet(r, { note: notes[r.company_number]?.text || "" });
+                const up = lines.filter((l) => CALL_LINES_SHOWN.includes(l.label)), rest = lines.filter((l) => !CALL_LINES_SHOWN.includes(l.label));
+                return <>
+                  <ul className="call-sheet" aria-label={`Call notes: ${r.company_name}`}>
+                    {up.map((l) => <li key={l.label}><b>{l.label}:</b> {l.text}</li>)}
+                  </ul>
+                  {rest.length > 0 && <details className="good-more"><summary>{rest.map((l) => l.label).join(" · ")}</summary>
+                    <ul className="call-sheet">{rest.map((l) => <li key={l.label}><b>{l.label}:</b> {l.text}</li>)}</ul></details>}
+                </>;
+              })()
             : pitchLine(r) && <p className="panel-p"><b>Pitch:</b> {pitchLine(r)}</p>}
           <LeadScore r={r} />
           {!r.missing && <SequencePanel r={r} which={which} />}
-          <p className="panel-p">
+          <div className="card-foot">
             <button className="btn-sm" onClick={() => setList(r.company_number, which, !r.missing)}
                     title={r.missing ? "Found it — back to Ready" : `Couldn't find ${need} — park it under Can't find info`}>
               {r.missing ? "Found it — move to Ready" : "Can't find info"}</button>
-          </p>
-          <div className="card-foot">
             <a className="more-btn" href={companyPath(r.company_number)} onClick={(e) => { e.preventDefault(); onOpen(r.company_number); }}>Open company page →</a>
             <EmailButton r={r} onEmail={onEmail} />
             <span className="loss-contacted"><ContactedButton number={r.company_number} name={r.company_name} mark={null} onContact={onContact} /></span>
@@ -4212,6 +4230,7 @@ const LEAD_VIEWS = [
 ];
 // a tab's place in its section (flex order): the order TAB_SECTIONS lists them
 const tabOrder = (section, view) => { const i = TAB_SECTIONS.find(([k]) => k === section)?.[2].indexOf(view); return i >= 0 ? i : 99; };
+const CALL_LINES_SHOWN = ["Why we're calling", "FX exposure", "Ask", "Your note"];   // the call card's lines shown; the rest on a click
 const LIST_NAMES = { call: "Call list", email: "Email list", post: "Mail list" };   // post: the chocolate / letter mailing
 function ListButtons({ number }) {
   const { lists, setList } = useContext(VerdictContext);
@@ -4546,15 +4565,21 @@ function StatusStrip({ status }) {
   const lines = statusLines(status);
   if (lines.every((l) => l.level === "unknown")) return null;
   const searches = searchAllowance(status);
+  const off = lines.filter((l) => !["ok", "unknown"].includes(l.level));
+  // one line, the detail on a click (9 Dec 2026, the tidy): green when every run is fine, else what needs a look
   return (
-    <div className="status-strip">
+    <details className="status-strip">
+      <summary className={`st st-${off.some((l) => l.level === "failed") ? "failed" : off.length ? "stale" : "ok"}`}>
+        <span className="st-dot" />{off.length ? `Data: ${off.map((l) => l.label).join(", ")} need${off.length === 1 ? "s" : ""} a look` : "Data: every run up to date"}</summary>
+      <div className="status-lines">
       {lines.map((l) => (
         <span key={l.job} className={`st st-${l.level}`} title={l.note || ""}>
           <span className="st-dot" />{l.label}: {l.run && l.level !== "ok" ? <a href={l.run} target="_blank" rel="noreferrer">{l.text}</a> : l.text}
         </span>
       ))}
       {searches && <span className="st st-info" title="Web searches used to confirm finance contacts">Searches left this month: {searches}</span>}
-    </div>
+      </div>
+    </details>
   );
 }
 
@@ -5008,8 +5033,11 @@ a.co:hover{color:#188038}
 .when{margin-top:8px;font-size:12px;color:rgba(0,0,0,0.51)}
 .fact{margin-top:8px;font-size:12.5px;color:rgba(0,0,0,0.83);padding-left:10px;border-left:2px solid rgba(251,191,36,.6)}
 .email-go{color:#4338ca}
-.status-strip{display:flex;flex-wrap:wrap;gap:6px 18px;padding:8px 40px;font-size:12px;color:rgba(0,0,0,0.69);border-bottom:1px solid rgba(0,0,0,0.12)}
+.status-strip{padding:6px 40px;font-size:12px;color:rgba(0,0,0,0.69);border-bottom:1px solid rgba(0,0,0,0.12)}
 .status-strip a{color:inherit;text-decoration:underline}
+.status-strip summary{cursor:pointer;list-style:none;display:inline-flex}.status-strip summary::-webkit-details-marker{display:none}
+.status-strip summary::after{content:" ▸";margin-left:4px}.status-strip[open] summary::after{content:" ▾"}
+.status-lines{display:flex;flex-wrap:wrap;gap:6px 18px;padding-top:6px}
 .st{display:inline-flex;align-items:center;gap:6px}
 .st-dot{width:7px;height:7px;border-radius:50%;background:rgba(0,0,0,0.21)}
 .st-ok .st-dot{background:#10B981}
@@ -5130,7 +5158,9 @@ a{color:var(--accent)}
 .linkish:hover{text-decoration:underline}
 .tab[hidden]{display:none}
 .daily-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:4px 0 12px}
-.daily-key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--text-2)}
+.daily-key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--text-2);padding-top:6px}
+.daily-key-box{font-size:12px;color:var(--text-2)}.daily-key-box summary{cursor:pointer}
+.fact-more{order:9;font-size:12px}
 .daily-key>span{display:inline-flex;align-items:center;gap:6px}
 .daily-undo{margin:0 0 10px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-size:13px}
 .daily-rows{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
@@ -5169,7 +5199,8 @@ a{color:var(--accent)}
 .stars{display:inline-flex;gap:0;margin-left:6px;vertical-align:middle}
 .star{background:none;border:0;padding:2px 3px;font-size:17px;line-height:1;color:var(--muted);cursor:pointer;min-width:26px;min-height:28px}
 .star.on{color:#a87b00}.star:hover,.star:focus-visible{color:#a87b00;outline:none}
-.good-filter{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.good-filter{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 10px}
+.good-more{margin:2px 0 6px}.good-more>summary{cursor:pointer;font-size:13px;color:var(--accent);margin-bottom:6px}
 .good-top{display:flex;align-items:center;flex-wrap:wrap;gap:2px 4px}
 .good-brief{margin:6px 0 4px;font-size:14px;line-height:1.5;color:var(--text);max-width:78ch}
 .good-why{margin:6px 0 4px;font-size:14px;line-height:1.5;color:var(--text);max-width:78ch}.good-why b{font-weight:650}
