@@ -9,6 +9,27 @@ what's built working, but build nothing more for reading companies' accounts, cu
 New work goes into **finding the right companies and the moment to call them**: new sources of FX-heavy companies
 (uncontacted niches), triggers (new FD, refinancing, expansion abroad, hiring), and getting those to Zac fast.
 
+**Three technical-kit niches from a review of his marks** (9 Dec 2026). Zac: "been doing some lead sourcing — let's review
+the recent results so we can pull up some more niches".
+- What the marks showed (616 marked since 25 Nov; good 84, already open 335, out 115, skipped 82):
+  - Over half of what he judges is already open at the bank.
+  - Consumer-goods importers are 80%+ already open: olive oil and deli, fasteners, cosmetics, wine, spirits.
+  - Technical B2B kit converts best and is less worked: medical and dental devices (50% good), marine robotics and
+    subsea (40%), premium fabrics (33%), precision engineering (33%), mobile and electronic component distributors
+    (25%).
+- So three goods niches, chosen from the weekly measurement's uncovered customs headings ("a mix", he said, of the four
+  offered):
+  - `goods-machine-tool-parts`: 8466, plus 8207 tooling. Heading 8466 measured 15% FX proof, score 11.7. EUR, CHF,
+    JPY, USD.
+  - `goods-industrial-valves`: 8481. 42 strong of 415 sized, score 8.9. EUR, USD.
+  - `goods-cctv-broadcast-cameras`: 8525. Score 8.7. USD, EUR, JPY.
+- Then, from his marks since the evening before, a fourth niche, `goods-sensors-measuring-instruments`.
+  - His three good leads were all sensor and instrument makers, found by the subsea search: a marine navigation maker,
+    an inertial sensor maker and an environmental-measurement maker.
+  - Codes: 9026 (flow / level / pressure, score 7.5), 9030 and 9031 (test and measuring), and 90158020 (meteorological /
+    geophysical, the code dropped from the subsea niche because it also caught wind farms; here it's wanted).
+- The same codes were queued as Niche searches for the day.
+
 **Rugby clubs, split from football by name** (8 Dec 2026). Zac: "I'm tempted to target a specific niche, rugby clubs";
 after a warning that their FX is thinner than football's (signings in sterling, no euro transfer fees, several clubs in
 administration 2022–23), "let's do it".

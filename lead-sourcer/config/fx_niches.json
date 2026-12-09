@@ -1165,6 +1165,54 @@
       "found_by": "Zac asked for it (8 Dec 2026): named by its company name, as it shares football's sector code"
     },
     {
+      "id": "goods-machine-tool-parts",
+      "name": "Machine-tool parts & tooling",
+      "sic_codes": [],
+      "hmrc_codes": ["8466", "8207"],
+      "flow": "both",
+      "currency_pairs": ["EUR/GBP", "CHF/GBP", "JPY/GBP", "USD/GBP"],
+      "exposure_reason": "Customs records show machine-tool parts, toolholders, cutting and drilling tools moving in or out — German, Swiss, Italian and Japanese makers invoice in euros, francs and yen.",
+      "call_angle": "Tooling and machine parts come in from Germany, Switzerland and Japan — how do you fix the rate on those orders against sterling prices to your customers?",
+      "size_fit": "£10m-£300m",
+      "found_by": "Zac's marks review (9 Dec 2026): technical B2B kit converts best; heading 8466 measured 15% FX proof"
+    },
+    {
+      "id": "goods-industrial-valves",
+      "name": "Industrial valves & flow control",
+      "sic_codes": [],
+      "hmrc_codes": ["8481"],
+      "flow": "both",
+      "currency_pairs": ["EUR/GBP", "USD/GBP"],
+      "exposure_reason": "Customs records show valves, taps and flow-control kit moving in or out — Italian and German valve makers in euros, US and Asian kit in dollars, sold into oil & gas, water and process plant.",
+      "call_angle": "Valves come in from Italy and Germany in euros, often for long project contracts priced in sterling — how do you protect the margin between the order and the delivery?",
+      "size_fit": "£10m-£300m",
+      "found_by": "Zac's marks review (9 Dec 2026): heading 8481 measured 42 strong of 415 sized"
+    },
+    {
+      "id": "goods-cctv-broadcast-cameras",
+      "name": "CCTV, broadcast & security cameras",
+      "sic_codes": [],
+      "hmrc_codes": ["8525"],
+      "flow": "both",
+      "currency_pairs": ["USD/GBP", "EUR/GBP", "JPY/GBP"],
+      "exposure_reason": "Customs records show cameras and transmission kit moving in or out — CCTV and broadcast equipment from Asian and US makers priced in dollars and yen, sold to UK integrators and broadcasters.",
+      "call_angle": "Camera and broadcast kit is bought in dollars and sold on in sterling — how do you handle the dollar side on big installation projects?",
+      "size_fit": "£10m-£300m",
+      "found_by": "Zac's marks review (9 Dec 2026): heading 8525 measured 8.7"
+    },
+    {
+      "id": "goods-sensors-measuring-instruments",
+      "name": "Sensors, measuring & test instruments",
+      "sic_codes": [],
+      "hmrc_codes": ["9026", "9030", "9031", "90158020"],
+      "flow": "both",
+      "currency_pairs": ["USD/GBP", "EUR/GBP", "NOK/GBP"],
+      "exposure_reason": "Customs records show flow, level and pressure instruments, test and measuring equipment or meteorological and geophysical sensors moving in or out — specialist makers selling abroad in dollars and euros and buying components the same way.",
+      "call_angle": "Most of your instruments go abroad on dollar and euro orders, often months before you're paid — how do you fix the sterling on those?",
+      "size_fit": "£10m-£300m",
+      "found_by": "Zac's marks (9 Dec 2026): his good leads from the subsea search were all sensor and instrument makers"
+    },
+    {
       "id": "goods-aircraft-parts",
       "name": "Aircraft parts & aviation suppliers",
       "sic_codes": [],
