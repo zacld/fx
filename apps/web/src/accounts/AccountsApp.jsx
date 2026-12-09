@@ -3406,6 +3406,7 @@ const SENDOUT_SETTINGS = "sendout-settings";
 const readStored = (kind, key, fallback) => { try { return JSON.parse(window[kind].getItem(key)) ?? fallback; } catch { return fallback; } };
 const writeStored = (kind, key, value) => { try { window[kind].setItem(key, JSON.stringify(value)); } catch { /* not kept */ } };
 const weekLabel = (week) => new Date(`${week}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const SENDOUT_MORE_MAX = 60;   // a week's send-out with "Add 30 more" (api SENDOUT_COMPANIES_MAX)
 function SendOut({ rows, contacted, checks, verdicts, lists, notes = {}, password, batches, setBatches, addresses = {}, setAddresses = () => {}, loadError = "", sent = new Map(), sharedOf = {}, ready, onOpen }) {
   const [error, setError] = useState(loadError);
   const [shown, setShown] = useState("");
@@ -3565,6 +3566,12 @@ function SendOut({ rows, contacted, checks, verdicts, lists, notes = {}, passwor
               if (!batch.sent_at && !window.confirm(`Mark these ${listed.length} as sent? They move to Sent out and the list can't change after.`)) return;
               post({ sendout_sent: { week: batch.week, sent: !batch.sent_at } });
             }}>{batch.sent_at ? "Not sent yet" : "Mark gifts sent"}</button>
+            {!batch.sent_at && batch.companies.length + SENDOUT.n <= SENDOUT_MORE_MAX && <button className="btn-sm" onClick={() => {
+              const next = sendoutPick(rows, marks, { contacted, batches, keep: batch.companies, n: batch.companies.length + SENDOUT.n, shared: sharedOf, addresses })
+                .filter((n) => !batch.companies.includes(n));
+              if (!next.length) { setError("No more good leads to add — mark more leads good on Today's list."); return; }
+              post({ sendout_more: { week: batch.week, companies: next } });
+            }} title={`The next ${SENDOUT.n} best good leads, with the same checks as the first`}>Add {SENDOUT.n} more</button>}
           </p>
           {hidden > 0 && <p className="muted" role="status">{hidden} already sent before (on Sent out) {hidden === 1 ? "is" : "are"} left off this list and the Cedar sheet
             {batch.sent_at ? "." : " — being replaced with your next best."}</p>}
@@ -3615,10 +3622,14 @@ function SentOut({ rows, batches, setBatches, sent, password, loadError = "", on
     for (const [n, x] of sent) (by[x.week] = by[x.week] || []).push({ n, how: x.how });
     return Object.entries(by).sort((a, b) => b[0].localeCompare(a[0]));
   }, [sent]);
-  const putBack = async (week, company) => {
+  // Remove from Sent out (Zac, 9 Dec 2026: "a button where I can remove leads off my sent out list"): a hand-sent one comes
+  // off its hand list, one from a week marked sent comes out of that week — either way back on Good leads and the picks
+  const putBack = async (week, company, how = "hand") => {
     setError("");
+    const name = companyLabel(byNumber.get(company)?.company_name || company);
+    if (!window.confirm(`Take ${name} off Sent out? It goes back on Good leads and can be picked for a send-out again.`)) return;
     const res = await fetch(API, { method: "POST", headers: { authorization: `Bearer ${password}`, "content-type": "application/json" },
-      body: JSON.stringify({ sendout_unhand: { week, company } }) }).catch(() => null);
+      body: JSON.stringify(how === "hand" ? { sendout_unhand: { week, company } } : { sendout_unsend: { week, company } }) }).catch(() => null);
     const got = res && (await res.json().catch(() => null));
     if (!res?.ok) { setError(got?.error || "Couldn't save — try again."); return; }
     setBatches((got.batches || []).map(sendoutBatch));
@@ -3660,7 +3671,7 @@ function SentOut({ rows, batches, setBatches, sent, password, loadError = "", on
       </details>
       <div className="daily-head">
         <span className="muted">{sent.size} companies already sent a gift. They're off Good leads and never picked for a send-out again. Add more with
-          "Add a send-out you did by hand" on Send-out; one logged by mistake goes back with Not sent.</span>
+          "Add a send-out you did by hand" on Send-out; one logged by mistake comes off with Remove from Sent out.</span>
       </div>
       {error && <div className="save-error" role="alert">{error}</div>}
       {!batches ? <p className="empty">{error ? "" : "Loading…"}</p> : !weeks.length ? <p className="empty">Nothing sent yet.</p> : weeks.map(([week, items]) => (
@@ -3675,8 +3686,8 @@ function SentOut({ rows, batches, setBatches, sent, password, loadError = "", on
                     <a className="co" href={companyPath(n)} onClick={(e) => open(e, n)}>{companyLabel(r?.company_name || `Company ${n}`)}</a>
                     <span className="muted"> · {n} · {how === "hand" ? "sent by hand" : "from the Send-out tab"}</span>
                   </div>
-                  {how === "hand" && <button className="btn-sm" title="Logged by mistake: back on Good leads and the send-out picks"
-                    onClick={() => putBack(week, n)}>Not sent</button>}
+                  <button className="btn-sm" title="Take it off Sent out: back on Good leads and the send-out picks"
+                    onClick={() => putBack(week, n, how)}>Remove from Sent out</button>
                 </li>
               );
             })}

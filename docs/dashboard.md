@@ -452,6 +452,15 @@
   - Top 20 / ranking points: four stars +40 (3: +30, 2: +20, 1: +10, unchanged).
     - Points of contact: email + 2–3 phones +10; email + 1 phone or 2–3 phones +6; email only or 1 phone +3; none −5.
     - More ways in, an easier call. To be recalibrated against what he calls.
+- **Remove from Sent out, and Add 30 more** (9 Dec 2026). Zac: "I want a button where I can remove leads off my sent out
+  list. Also add 30 more good leads to the send-out".
+  - Every row on **Sent out** has **Remove from Sent out**, with a confirm. A hand-sent gift comes off its hand list
+    (`sendout_unhand`, which was the "Not sent" button, hand-sent rows only). One from a week marked sent comes out of
+    that week (`sendout_unsend`, new). Either way it's back on Good leads and the send-out picks.
+  - **Send-out** has **Add 30 more** on an unsent week. It's the next best 30 by the same `sendoutPick`, with the same
+    checks: not gifted, not in a gifted group, address and FX seat. They're saved with `sendout_more`.
+  - A week holds at most 60 (`SENDOUT_WEEK_MAX`). The weekly pick itself stays 30 (`SENDOUT_COMPANIES_MAX`).
+  - This week's (2 Dec) went to 60 the same day.
 - **On a send-out list means off every other list** (8 Dec 2026). Zac: "any on send-out lists, remove off the others; we
   have clarified this before".
   - `onSendout` (AccountsApp, `coveredBy`) covers companies gifted already (Sent out) or on this week's send-out, plus
