@@ -23,7 +23,11 @@ the recent results so we can pull up some more niches".
     JPY, USD.
   - `goods-industrial-valves`: 8481. 42 strong of 415 sized, score 8.9. EUR, USD.
   - `goods-cctv-broadcast-cameras`: 8525. Score 8.7. USD, EUR, JPY.
-- Process and flow instrumentation (9026, score 7.5) was offered and is left for later.
+- Then, from his marks since the evening before, a fourth niche, `goods-sensors-measuring-instruments`.
+  - His three good leads were all sensor and instrument makers, found by the subsea search: a marine navigation maker,
+    an inertial sensor maker and an environmental-measurement maker.
+  - Codes: 9026 (flow / level / pressure, score 7.5), 9030 and 9031 (test and measuring), and 90158020 (meteorological /
+    geophysical, the code dropped from the subsea niche because it also caught wind farms; here it's wanted).
 - The same codes were queued as Niche searches for the day.
 
 **Rugby clubs, split from football by name** (8 Dec 2026). Zac: "I'm tempted to target a specific niche, rugby clubs";

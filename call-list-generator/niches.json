@@ -1201,6 +1201,18 @@
       "found_by": "Zac's marks review (9 Dec 2026): heading 8525 measured 8.7"
     },
     {
+      "id": "goods-sensors-measuring-instruments",
+      "name": "Sensors, measuring & test instruments",
+      "sic_codes": [],
+      "hmrc_codes": ["9026", "9030", "9031", "90158020"],
+      "flow": "both",
+      "currency_pairs": ["USD/GBP", "EUR/GBP", "NOK/GBP"],
+      "exposure_reason": "Customs records show flow, level and pressure instruments, test and measuring equipment or meteorological and geophysical sensors moving in or out — specialist makers selling abroad in dollars and euros and buying components the same way.",
+      "call_angle": "Most of your instruments go abroad on dollar and euro orders, often months before you're paid — how do you fix the sterling on those?",
+      "size_fit": "£10m-£300m",
+      "found_by": "Zac's marks (9 Dec 2026): his good leads from the subsea search were all sensor and instrument makers"
+    },
+    {
       "id": "goods-aircraft-parts",
       "name": "Aircraft parts & aviation suppliers",
       "sic_codes": [],
