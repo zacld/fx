@@ -3567,8 +3567,10 @@ function SendOut({ rows, contacted, checks, verdicts, lists, notes = {}, passwor
               post({ sendout_sent: { week: batch.week, sent: !batch.sent_at } });
             }}>{batch.sent_at ? "Not sent yet" : "Mark gifts sent"}</button>
             {!batch.sent_at && batch.companies.length + SENDOUT.n <= SENDOUT_MORE_MAX && <button className="btn-sm" onClick={() => {
-              const next = sendoutPick(rows, marks, { contacted, batches, keep: batch.companies, n: batch.companies.length + SENDOUT.n, shared: sharedOf, addresses })
-                .filter((n) => !batch.companies.includes(n));
+              // the same group or name as one already on it or gifted (coveredBy) stays off, as everywhere else
+              const covered = coveredBy([...batch.companies, ...sent.keys()], rows);
+              const next = sendoutPick(rows, marks, { contacted, batches, keep: batch.companies, n: batch.companies.length + SENDOUT.n + 10, shared: sharedOf, addresses })
+                .filter((n) => !covered(n)).slice(0, SENDOUT.n);
               if (!next.length) { setError("No more good leads to add — mark more leads good on Today's list."); return; }
               post({ sendout_more: { week: batch.week, companies: next } });
             }} title={`The next ${SENDOUT.n} best good leads, with the same checks as the first`}>Add {SENDOUT.n} more</button>}
