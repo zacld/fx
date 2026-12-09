@@ -649,7 +649,7 @@ function Accounts({ data, password }) {
                   onClick={() => set({ section: "", view: "alerts" })}>
             Alerts
           </button>
-          <button role="tab" hidden={!inTabs("goodleads")} style={{ order: tabOrder(tabSection, "goodleads") }} aria-selected={filters.view === "goodleads"} className={`tab${filters.view === "goodleads" ? " on" : ""}`}
+          <button role="tab" hidden={!inTabs("goodleads")} style={{ order: tabOrder(tabSection, "goodleads") }} aria-selected={GOOD_KINDS.some(([k]) => k === filters.view)} className={`tab${GOOD_KINDS.some(([k]) => k === filters.view) ? " on" : ""}`}
                   title="Every new prospect you marked, rated 1–4, each written up from its own records"
                   onClick={() => set({ section: "", view: "goodleads" })}>
             Good leads <span className="tab-n">{goodCount}</span>
@@ -659,17 +659,17 @@ function Accounts({ data, password }) {
                   onClick={() => set({ section: "", view: "base" })}>
             My open leads <span className="tab-n">{baseSet.size}</span>
           </button>
-          <button role="tab" hidden={!inTabs("notbase")} style={{ order: tabOrder(tabSection, "notbase") }} aria-selected={filters.view === "notbase"} className={`tab${filters.view === "notbase" ? " on" : ""}`}
+          <button role="tab" hidden style={{ order: tabOrder(tabSection, "notbase") }} aria-selected={filters.view === "notbase"} className={`tab${filters.view === "notbase" ? " on" : ""}`}
                   title="Good leads that aren't on the sheet from your base — add them, or they've gone"
                   onClick={() => set({ section: "", view: "notbase" })}>
             Not on your sheet
           </button>
-          <button role="tab" hidden={!inTabs("targeted") || (!Object.keys(targets).length && filters.view !== "targeted")} style={{ order: tabOrder(tabSection, "targeted") }} aria-selected={filters.view === "targeted"} className={`tab${filters.view === "targeted" ? " on" : ""}`}
+          <button role="tab" hidden style={{ order: tabOrder(tabSection, "targeted") }} aria-selected={filters.view === "targeted"} className={`tab${filters.view === "targeted" ? " on" : ""}`}
                   title="The good leads you pressed Target on — export them for Copilot to draft the emails"
                   onClick={() => set({ section: "", view: "targeted" })}>
             Targeted <span className="tab-n">{Object.keys(targets).length}</span>
           </button>
-          <button role="tab" hidden={!inTabs("extragood") || (!Object.values(verdicts).some((v) => Number(v?.rating) === EXTRA_GOOD) && filters.view !== "extragood")} style={{ order: tabOrder(tabSection, "extragood") }} aria-selected={filters.view === "extragood"} className={`tab${filters.view === "extragood" ? " on" : ""}`}
+          <button role="tab" hidden style={{ order: tabOrder(tabSection, "extragood") }} aria-selected={filters.view === "extragood"} className={`tab${filters.view === "extragood" ? " on" : ""}`}
                   title="The good leads you rated four stars — extra good"
                   onClick={() => set({ section: "", view: "extragood" })}>
             Extra good ★★★★ <span className="tab-n">{Object.values(verdicts).filter((v) => Number(v?.rating) === EXTRA_GOOD).length}</span>
@@ -685,13 +685,13 @@ function Accounts({ data, password }) {
             Sent out <span className="tab-n">{sent.size}</span>
           </button>
           {Object.entries(LIST_NAMES).map(([key, name]) => (
-            <button key={key} role="tab" hidden={!inTabs(`list-${key}`)} style={{ order: tabOrder(tabSection, `list-${key}`) }} aria-selected={filters.view === `list-${key}`} className={`tab${filters.view === `list-${key}` ? " on" : ""}`}
+            <button key={key} role="tab" hidden={!inTabs(`list-${key}`) || (!Object.values(lists).some((v) => v.list === key) && filters.view !== `list-${key}`)} style={{ order: tabOrder(tabSection, `list-${key}`) }} aria-selected={filters.view === `list-${key}`} className={`tab${filters.view === `list-${key}` ? " on" : ""}`}
                     title={`Your ${name.toLowerCase()} — sent here from any card's “+ ${name}” button`}
                     onClick={() => set({ section: "", view: `list-${key}` })}>
               {name} <span className="tab-n">{Object.values(lists).filter((v) => v.list === key).length}</span>
             </button>
           ))}
-          <button role="tab" hidden={!inTabs("research") || (!researchList(allRows, { checks, lists, contacted }).length && filters.view !== "research")} style={{ order: tabOrder(tabSection, "research") }} aria-selected={filters.view === "research"} className={`tab${filters.view === "research" ? " on" : ""}`}
+          <button role="tab" hidden style={{ order: tabOrder(tabSection, "research") }} aria-selected={filters.view === "research"} className={`tab${filters.view === "research" ? " on" : ""}`}
                   title="Good leads with no contact info yet — marked ? on Today's list"
                   onClick={() => set({ section: "", view: "research" })}>
             Research harder <span className="tab-n">{researchList(allRows, { checks, lists, contacted }).length}</span>
@@ -701,15 +701,24 @@ function Accounts({ data, password }) {
                   onClick={() => set({ section: "", view: "money" })}>
             New money
           </button>
-          {["", ...(data.sections || []), ...(ranked.rows?.length ? [FILINGS_SECTION] : [])].map((s) => {
-            const on = !filters.view && filters.section === s;
-            return (
-              <button key={s || "all"} role="tab" hidden={tabSection !== "leads" || filters.view !== ""} aria-selected={on} className={`tab${on ? " on" : ""}`}
-                      onClick={() => set({ section: s, view: "" })}>
-                {s || "Every section"} <span className="tab-n">{s ? open.filter((r) => r.section === s).length : open.length}</span>
-              </button>
-            );
-          })}
+          {/* Good leads' kinds on one picker, not five more tabs (9 Dec 2026: "it's the sub categories") */}
+          {GOOD_KINDS.some(([k]) => k === filters.view) && (
+            <label className="show-pick" style={{ order: 1 }}>
+              <select className="input" value={filters.view} onChange={(e) => set({ section: "", view: e.target.value })} aria-label="Which good leads">
+                {GOOD_KINDS.map(([k, label]) => {
+                  const n = k === "extragood" ? Object.values(verdicts).filter((v) => Number(v?.rating) === EXTRA_GOOD).length : k === "targeted" ? Object.keys(targets).length
+                    : k === "research" ? researchList(allRows, { checks, lists, contacted }).length : k === "goodleads" ? goodCount : null;
+                  return <option key={k} value={k}>{label}{n !== null ? ` (${n})` : ""}</option>;
+                })}
+              </select>
+            </label>)}
+          {tabSection === "leads" && filters.view === "" && (
+            <label className="show-pick">Size
+              <select className="input" value={filters.section} onChange={(e) => set({ section: e.target.value, view: "" })} aria-label="Section">
+                {["", ...(data.sections || []), ...(ranked.rows?.length ? [FILINGS_SECTION] : [])].map((x) => (
+                  <option key={x || "all"} value={x}>{x || "Every section"} ({(x ? open.filter((r) => r.section === x).length : open.length).toLocaleString("en-GB")})</option>))}
+              </select>
+            </label>)}
           <button role="tab" hidden={!inTabs("contacted")} style={{ order: tabOrder(tabSection, "contacted") }} aria-selected={filters.view === "contacted"} className={`tab contacted-tab${filters.view === "contacted" ? " on" : ""}`}
                   onClick={() => set({ section: "", view: "contacted" })}>
             Contacted <span className="tab-n">{contactedCount}</span>
@@ -737,18 +746,12 @@ function Accounts({ data, password }) {
           </button>
         </div>
         {!["daily", "wrapped", "goodleads", "sendout", "research", "cohorts", "fresh", "filings", "email", "losses", "alerts", "niches", "search", "emerging", "jobs", "scoreboard", "hits", "money", "shy", "fit", "now", "uk", "foreign", "today", "new", "hidden", "simple"].includes(filters.view) && !filters.view?.startsWith("list-") && <>
-        <div className="groups" role="group" aria-label="Finance contact">
-          <span className="groups-l">Finance contact</span>
-          {["", ...CONTACT_GROUPS].map((g) => (
-            <button key={g || "any"} aria-pressed={filters.contact === g} className={`grp${filters.contact === g ? " on" : ""}`}
-                    title={GROUP_NOTE[g] || "Everyone"} onClick={() => set({ contact: g })}>
-              {g || "All"} <span className="tab-n">{groupCounts[g]}</span>
-            </button>
-          ))}
-        </div>
         <div className="filters">
           <input className="input search" placeholder="Search company, person, niche, bank…" value={filters.query}
                  onChange={(e) => set({ query: e.target.value })} aria-label="Search" />
+          <select className="input" value={filters.contact} onChange={(e) => set({ contact: e.target.value })} aria-label="Finance contact" title={GROUP_NOTE[filters.contact] || "Everyone"}>
+            {["", ...CONTACT_GROUPS].map((g) => <option key={g || "any"} value={g}>{g ? `Finance contact: ${g}` : "Any finance contact"} ({groupCounts[g]})</option>)}
+          </select>
           <select className="input" value={filters.pair} onChange={(e) => set({ pair: e.target.value })} aria-label="Currency pair">
             <option value="">Any currency</option>
             {pairs.map((p) => <option key={p} value={p}>{p}</option>)}
@@ -774,6 +777,9 @@ function Accounts({ data, password }) {
           <select className="input" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort" disabled={filters.view === "contacted"}>
             {Object.entries(SORTS).map(([k, { label }]) => <option key={k} value={k}>Sort: {label}</option>)}
           </select>
+          <details className="more-filters">
+            <summary>More filters{(() => { const n = ["newOnly", "fxLossOnly", "fdOnly", "triggersOnly", "lookalikeOnly", "peOnly", "opsOnly", "newFdOnly", "showOut"].filter((k) => filters[k]).length + (filters.oneGroup ? 0 : 1);
+              return n ? ` (${n} changed)` : ""; })()}</summary>
           <label className="check"><input type="checkbox" checked={filters.newOnly} onChange={(e) => set({ newOnly: e.target.checked })} /> New</label>
           <label className="check"><input type="checkbox" checked={filters.fxLossOnly} onChange={(e) => set({ fxLossOnly: e.target.checked })} /> Recent FX loss</label>
           <label className="check"><input type="checkbox" checked={filters.fdOnly} onChange={(e) => set({ fdOnly: e.target.checked })} /> FD named</label>
@@ -784,6 +790,7 @@ function Accounts({ data, password }) {
           <label className="check" title="A new finance director: appointed (accounts, alerts, news) or being hired (job adverts)"><input type="checkbox" checked={filters.newFdOnly} onChange={(e) => set({ newFdOnly: e.target.checked })} /> New FD</label>
           <label className="check"><input type="checkbox" checked={filters.showOut} onChange={(e) => set({ showOut: e.target.checked })} /> Show qualified out ({rows.filter(isOut).length})</label>
           <label className="check" title="Companies in the same group (one top UK parent) shown once, as the group's best lead"><input type="checkbox" checked={filters.oneGroup} onChange={(e) => set({ oneGroup: e.target.checked })} /> One per group</label>
+          </details>
           <div className="seg" role="group" aria-label="Layout">
             {[["sheet", "Sheet"], ["cards", "Cards"]].map(([v, label]) => (
               <button key={v} aria-pressed={layout === v} className={layout === v ? "on" : ""} onClick={() => pickLayout(v)}>{label}</button>
@@ -2564,14 +2571,15 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
   // Blocks every morning (Zac, 29 Nov 2026: "get the list ready tomorrow with 20 from each … recurring" — he chose the
   // blocks of each kind): a switch to Ranked holds for the rest of that day only.
   const today = new Date().toISOString().slice(0, 10);
-  const [mode, setMode] = useState(() => {
-    try { const s = JSON.parse(localStorage.getItem("fx-today-mode-day") || "{}"); return s.day === today && s.mode ? s.mode : "blocks"; } catch { return "blocks"; }
+  // the block picked on the row (remembered for the day); "" is the first with leads in it
+  const [picked, setPicked] = useState(() => {
+    try { const s = JSON.parse(localStorage.getItem("fx-today-pick-day") || "{}"); return s.day === today ? s.pick || "" : ""; } catch { return ""; }
   });
-  const pickMode = (m) => { setMode(m); try { localStorage.setItem("fx-today-mode-day", JSON.stringify({ mode: m, day: today })); } catch { /* storage off */ } };
-  const blocks = useMemo(() => (mode === "blocks" ? todaysBlocks(rows, { contacted, checks, verdicts, lists }, undefined, { abroadRows: allRows }) : []), [mode, rows, allRows, contacted, checks, verdicts, lists]);
+  const choose = (k) => { setPicked(k); try { localStorage.setItem("fx-today-pick-day", JSON.stringify({ pick: k, day: today })); } catch { /* storage off */ } };
+  const blocks = useMemo(() => todaysBlocks(rows, { contacted, checks, verdicts, lists }, undefined, { abroadRows: allRows }), [rows, allRows, contacted, checks, verdicts, lists]);
   const [since, setSince] = useState("today");
   const sinceDay = since === "today" ? new Date().toISOString().slice(0, 10) : since === "week" ? new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10) : "";
-  const results = useMemo(() => (mode === "blocks" ? blockResults(allRows, { checks, verdicts, lists }, sinceDay) : []), [mode, allRows, checks, verdicts, lists, sinceDay]);   // every lead: the owned-abroad blocks' too
+  const results = useMemo(() => blockResults(allRows, { checks, verdicts, lists }, sinceDay), [allRows, checks, verdicts, lists, sinceDay]);   // every lead: the owned-abroad blocks' too
   const labelOf = (key, k = 0) => `${TODAYS_MARKS.find(([x]) => x === key)[2]}${k ? ` ${stars(k)}` : ""}`;
   const mark = (r, key, k = 0) => {
     const n = r.company_number;
@@ -2611,6 +2619,13 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
   const blocks4 = useMemo(() => TODAYS_NICHES.map((n) => { const s = niches.resultFor(n);
     return { niche: n, ...s, nb: nicheBlock(allRows, { contacted, checks, verdicts, lists }, s.result, listedNums, n) }; }),
   [allRows, contacted, checks, verdicts, lists, listedNums, niches.data]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const picks = [
+    ...blocks4.filter(({ niche, search, result, nb }) => nb.leads.length || nb.fresh.length || (niche.search && (!niches.loaded || !search || !result)))
+      .map((b) => ({ key: `niche:${b.niche.name}`, short: b.niche.name, n: b.nb.leads.length + b.nb.fresh.length, note: `Today's niche: ${b.niche.name}`, niche: b })),
+    ...blocks.filter((b) => b.rows.length).map((b) => ({ key: b.key, short: b.label.replace(/^This week(?:'s niche)?: (.)/, (m, c) => c.toUpperCase()), n: b.rows.length, note: b.note, block: b })),
+    { key: "ranked", short: "All, ranked", n: all.length, note: "Every lead you haven't marked, best first" },
+  ];
+  const pickNow = picks.find((p) => p.key === picked) || picks.find((p) => p.n) || picks[picks.length - 1];
   // a company the customs records show trading the kit but not on the lists yet: the same row, from what the search knows
   const traderRow = (r, i) => (
           <li className="daily-row" key={r.company_number}>
@@ -2665,9 +2680,15 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
         {onFinish && <button className="btn-sm wrap-primary" onClick={onFinish} title="Compile today's report and a document of the good leads to paste into Notion">Finish day</button>}
       </div>
       {last && <div className="daily-undo" role="status">{last.name}: {labelOf(last.key, last.rating)}. <button className="linkish" onClick={undo}>Undo</button></div>}
-      {blocks4.filter(({ niche, search, result, nb }) => nb.leads.length || nb.fresh.length || (niche.search && (!niches.loaded || !search || !result))).map(({ niche, search, result, nb }) => (
-      <section className="daily-block" key={niche.name}>
-        <h3 className="block-h">Today's niche: {niche.name} <span className="tab-n">{nb.leads.length + nb.fresh.length}</span></h3>
+      {/* One block at a time, picked from one row (9 Dec 2026, Zac: "it's the sub categories"): today's niches, the blocks
+          of each kind, and the whole list ranked — not nine sections stacked down the page */}
+      <div className="seg today-pick" role="group" aria-label="Which leads">
+        {picks.map((p) => (
+          <button key={p.key} className={pickNow?.key === p.key ? "on" : ""} aria-pressed={pickNow?.key === p.key} onClick={() => choose(p.key)}
+                  title={p.note || ""}>{p.short} <span className="tab-n">{p.n}</span></button>))}
+      </div>
+      {pickNow?.niche && (() => { const { niche, search, result, nb } = pickNow.niche; return (
+      <section className="daily-block">
         <p className="muted block-note">{niche.note}
           {result && <> · {result.counts.sized} sized companies trade the kit, {result.counts.new_sized} not on the lists · <button className="linkish" onClick={onSearchTab}>all {result.counts.companies} on Niche search →</button></>}</p>
         {(nb.leads.length > 0 || nb.fresh.length > 0) && <ol className="daily-rows">{nb.leads.map((r, i) => row(r, i))}{nb.fresh.map((r, i) => traderRow(r, nb.leads.length + i))}</ol>}
@@ -2676,41 +2697,32 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
           : !search ? <div className="empty">Not searched yet. <button className="btn-sm" disabled={niches.asking === niche.name} onClick={() => niches.ask(niche)}>{niches.asking === niche.name ? "Asking…" : "Search the customs records"}</button></div>
           : !result ? <div className="empty">Searching the customs records — the companies trading the kit arrive with the next Niche search run (hourly).</div>
           : !nb.leads.length && !nb.fresh.length && <div className="empty">Nothing left to mark in this niche today.</div>}
-      </section>))}
-      <div className="seg daily-mode" role="group" aria-label="How to show the list">
-        <button className={mode === "ranked" ? "on" : ""} onClick={() => pickMode("ranked")}>Ranked</button>
-        <button className={mode === "blocks" ? "on" : ""} onClick={() => pickMode("blocks")} title="The best 20 of each kind of lead — new FD, job adverts, top of their niche … — to test which kind turns into good leads">Blocks of {TEST_BLOCKS.per}</button>
-      </div>
-      {mode === "blocks" && <>
-        <details className="block-results">
-          <summary>How each block is doing</summary>
-          <div className="seg" role="group" aria-label="Marked since">
-            {[["today", "Today"], ["week", "Last 7 days"], ["all", "All time"]].map(([k, l]) => <button key={k} className={since === k ? "on" : ""} onClick={() => setSince(k)}>{l}</button>)}
-          </div>
-          <table className="sheet block-table">
-            <thead><tr><th>Block</th><th>Marked</th><th title="Good lead, research harder, added to yours">New prospects</th><th title="Open lead or on a list">Already open</th><th title="Not enough FX or owned abroad">Not for us</th><th title="No FD found">Skipped</th><th title="New prospects out of those judged (skips aside)">Good %</th></tr></thead>
-            <tbody>{results.map((b) => (
-              <tr key={b.key}><td>{b.label}</td><td>{b.marked}</td><td>{b.good}</td><td>{b.taken}</td><td>{b.bad}</td><td>{b.neutral}</td><td><b>{b.rate === null ? "–" : `${b.rate}%`}</b></td></tr>))}
-            </tbody>
-          </table>
-          <p className="muted panel-p">A company counts in every block whose sign it has, read from the lead again — nothing extra is saved. Mark the blocks evenly for a fair test.</p>
-        </details>
-        {blocks.length > 0 && blocks[0].key !== "focus" && <div className="empty">This week's niche (owned abroad, run from the UK): none left unmarked today — the next finder run adds more.</div>}
-        {blocks.map((b) => (
-          <section key={b.key} className="daily-block">
-            <h3 className="block-h">{b.label} <span className="tab-n">{b.rows.length}</span></h3>
-            {b.note && <p className="muted block-note">{b.note}</p>}
-            <ol className="daily-rows">{b.rows.map((r, i) => row(r, i))}</ol>
-          </section>))}
-        {!blocks.length && <div className="empty">Nothing left to mark in any block.</div>}
-      </>}
-      {mode === "ranked" && <>
+      </section>); })()}
+      {pickNow?.block && (
+        <section className="daily-block">
+          {pickNow.block.note && <p className="muted block-note">{pickNow.block.note}</p>}
+          <ol className="daily-rows">{pickNow.block.rows.map((r, i) => row(r, i))}</ol>
+        </section>)}
+      {pickNow?.key === "ranked" && <>
       <ol className="daily-rows">
         {all.slice(0, shown).map((r, i) => row(r, i))}
       </ol>
       {all.length > shown && <button className="btn-sm daily-more" onClick={() => setShown(shown + TODAYS_LIST)}>Show {TODAYS_LIST} more</button>}
       {!all.length && <div className="empty">Nothing left to mark — every ranked lead has a mark.</div>}
       </>}
+      <details className="block-results">
+        <summary>How each block is doing</summary>
+        <div className="seg" role="group" aria-label="Marked since">
+          {[["today", "Today"], ["week", "Last 7 days"], ["all", "All time"]].map(([k, l]) => <button key={k} className={since === k ? "on" : ""} onClick={() => setSince(k)}>{l}</button>)}
+        </div>
+        <table className="sheet block-table">
+          <thead><tr><th>Block</th><th>Marked</th><th title="Good lead, research harder, added to yours">New prospects</th><th title="Open lead or on a list">Already open</th><th title="Not enough FX or owned abroad">Not for us</th><th title="No FD found">Skipped</th><th title="New prospects out of those judged (skips aside)">Good %</th></tr></thead>
+          <tbody>{results.map((b) => (
+            <tr key={b.key}><td>{b.label}</td><td>{b.marked}</td><td>{b.good}</td><td>{b.taken}</td><td>{b.bad}</td><td>{b.neutral}</td><td><b>{b.rate === null ? "–" : `${b.rate}%`}</b></td></tr>))}
+          </tbody>
+        </table>
+        <p className="muted panel-p">A company counts in every block whose sign it has, read from the lead again — nothing extra is saved. Mark the blocks evenly for a fair test.</p>
+      </details>
     </div>
   );
 }
@@ -4230,6 +4242,8 @@ const LEAD_VIEWS = [
 ];
 // a tab's place in its section (flex order): the order TAB_SECTIONS lists them
 const tabOrder = (section, view) => { const i = TAB_SECTIONS.find(([k]) => k === section)?.[2].indexOf(view); return i >= 0 ? i : 99; };
+// the kinds of good lead, on one picker under the Good leads tab
+const GOOD_KINDS = [["goodleads", "Every good lead"], ["extragood", "Extra good ★★★★"], ["targeted", "Targeted"], ["notbase", "Not on your sheet"], ["research", "Research harder"]];
 const CALL_LINES_SHOWN = ["Why we're calling", "FX exposure", "Ask", "Your note"];   // the call card's lines shown; the rest on a click
 const LIST_NAMES = { call: "Call list", email: "Email list", post: "Mail list" };   // post: the chocolate / letter mailing
 function ListButtons({ number }) {
@@ -4900,6 +4914,8 @@ select.input option{background:#ffffff}
 .tab-n{font-family:'JetBrains Mono',monospace;font-size:10px;opacity:.7;margin-left:4px}
 .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .search{flex:1 1 240px;min-width:0}
+.more-filters{font-size:13px}.more-filters>summary{cursor:pointer;color:var(--accent);white-space:nowrap}
+.more-filters[open]{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
 .check{display:flex;align-items:center;gap:6px;font-size:12px;color:rgba(0,0,0,0.69);cursor:pointer;white-space:nowrap}
 .check input{accent-color:#188038}
 .export{margin-left:auto}
@@ -5159,6 +5175,7 @@ a{color:var(--accent)}
 .tab[hidden]{display:none}
 .daily-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:4px 0 12px}
 .daily-key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--text-2);padding-top:6px}
+.today-pick{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
 .daily-key-box{font-size:12px;color:var(--text-2)}.daily-key-box summary{cursor:pointer}
 .fact-more{order:9;font-size:12px}
 .daily-key>span{display:inline-flex;align-items:center;gap:6px}
