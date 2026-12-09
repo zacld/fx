@@ -206,7 +206,8 @@ export const SEARCH_TEXT_MAX = 200;
 // first — company numbers only; the contact names typed on the page never come here (they're from Cognism).
 export const SENDOUT_KEY = "sendout";
 export const SENDOUT_BATCHES_MAX = 52;
-export const SENDOUT_COMPANIES_MAX = 30;
+export const SENDOUT_COMPANIES_MAX = 30;   // a week's pick
+export const SENDOUT_WEEK_MAX = 60;        // with "Add 30 more" on top (Zac, 9 Dec 2026)
 export const SENDOUT_ADD_MAX = 60;   // a hand-sent week pasted in
 const WEEK = /^\d{4}-\d{2}-\d{2}$/;
 // One save to the send-out batches: {sendout: {week, companies}} freezes the week's batch (the first save of a week
@@ -242,6 +243,26 @@ export function applySendout(batches = [], body = {}, at = new Date().toISOStrin
     if (!b.companies.includes(out) || b.sent_at) return { batches: list };   // a sent batch stays as it was sent
     b.companies = b.companies.flatMap((n) => (n === out ? (incoming && !b.companies.includes(incoming) ? [incoming] : []) : [n]));
     b.skipped = [...new Set([...(b.skipped || []), out])];
+    return { batches: list };
+  }
+  if ("sendout_more" in body) {
+    // {sendout_more: {week, companies}}: more of the next best on an unsent week (Zac, 9 Dec 2026: "add 30 more good
+    // leads to the send-out")
+    const { week, companies } = body.sendout_more || {};
+    const b = list.find((x) => x.week === week);
+    if (!b || !Array.isArray(companies) || !companies.length || !companies.every(ok)) return { error: "send {sendout_more: {week, companies: [company numbers]}}" };
+    if (b.sent_at) return { error: "that week is marked sent — press Not sent yet first" };
+    const add = [...new Set(companies.map((n) => n.toUpperCase()))].filter((n) => !b.companies.includes(n) && !(b.hand || []).includes(n));
+    if (b.companies.length + add.length > SENDOUT_WEEK_MAX) return { error: `at most ${SENDOUT_WEEK_MAX} a week` };
+    b.companies = [...b.companies, ...add];
+    return { batches: list };
+  }
+  if ("sendout_unsend" in body) {
+    // {sendout_unsend: {week, company}}: one in a week marked sent that didn't go — off that week, back on good leads
+    const { week, company } = body.sendout_unsend || {};
+    const b = list.find((x) => x.week === week);
+    if (!b || !ok(company)) return { error: "send {sendout_unsend: {week, company: company number}}" };
+    b.companies = b.companies.filter((n) => n !== company);
     return { batches: list };
   }
   if ("sendout_add" in body) {
@@ -670,7 +691,7 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
       await blobs.setJSON(SENDOUT_KEY, { ...stored, batches: stored.batches || [], addresses: result.addresses });
       return reply({ batches: stored.batches || [], addresses: result.addresses }, 200);
     }
-    if ("sendout" in body || "sendout_swap" in body || "sendout_sent" in body || "sendout_add" in body || "sendout_unhand" in body || "sendout_hand_exactly" in body) {
+    if (["sendout", "sendout_swap", "sendout_sent", "sendout_add", "sendout_unhand", "sendout_hand_exactly", "sendout_more", "sendout_unsend"].some((k) => k in body)) {
       const stored = (await blobs.get(SENDOUT_KEY, { type: "json" })) || {};
       const result = applySendout(stored.batches || [], body);
       if (result.error) return reply({ error: result.error }, 400);

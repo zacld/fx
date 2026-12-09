@@ -606,3 +606,21 @@ describe("/api/accounts?view=moments (Today's Moments (Excel))", () => {
     expect(body.rows.map((r) => [r.company_number, r.moment, r.lead_score])).toEqual([["01234567", "New finance director", 70]]);
   });
 });
+
+describe("/api/accounts send-out: add more, take one off Sent out (9 Dec 2026)", () => {
+  it("adds the next best to an unsent week (up to 60) and takes a company out of a week marked sent", async () => {
+    const s = memory();
+    const opts = { password: "s3cret", store: s, delay: 0 };
+    const post = (body) => handle(new Request("https://x/api/accounts", { method: "POST", headers: { authorization: "Bearer s3cret" }, body: JSON.stringify(body) }), opts);
+    const first = Array.from({ length: 30 }, (_, i) => String(10000000 + i));
+    await post({ sendout: { week: "2026-12-02", companies: first } });
+    const more = Array.from({ length: 30 }, (_, i) => String(20000000 + i));
+    const got = await (await post({ sendout_more: { week: "2026-12-02", companies: [...more, first[0]] } })).json();
+    expect(got.batches.find((b) => b.week === "2026-12-02").companies).toHaveLength(60);
+    expect((await post({ sendout_more: { week: "2026-12-02", companies: ["30000000"] } })).status).toBe(400);   // 60 at most
+    await post({ sendout_sent: { week: "2026-12-02", sent: true } });
+    expect((await post({ sendout_more: { week: "2026-12-02", companies: ["30000001"] } })).status).toBe(400);   // a sent week stays as sent
+    const off = await (await post({ sendout_unsend: { week: "2026-12-02", company: first[1] } })).json();
+    expect(off.batches.find((b) => b.week === "2026-12-02").companies).not.toContain(first[1]);
+  });
+});
