@@ -2253,7 +2253,7 @@ class TestHttpFrontEnds(unittest.TestCase):
              mock.patch.object(main, "run_pipeline", return_value=[row]) as run:
             status, body = _request(base + "/niches")
             self.assertEqual(status, 200)
-            self.assertEqual(len(body["niches"]), 140)
+            self.assertEqual(len(body["niches"]), 143)
 
             status, body = _request(base + "/run", {"niches": ["no-such-niche"]})
             self.assertEqual(status, 400)
@@ -2277,7 +2277,7 @@ class TestHttpFrontEnds(unittest.TestCase):
         with mock.patch.object(main, "run_pipeline", return_value=[]) as run:
             status, body = _request(base + "/api/run")
             self.assertEqual(status, 200)
-            self.assertEqual(len(body["niches"]), 140)
+            self.assertEqual(len(body["niches"]), 143)
 
             status, body = _request(base + "/api/run", {"min_turnover": 20_000_000})
             self.assertEqual(status, 400)
@@ -3913,6 +3913,10 @@ class TestMarineRoboticsNiche(unittest.TestCase):
         self.assertEqual(niches.sector_niche(["93120"], ns, name="ACME RFC LIMITED")["id"], "rugby-clubs")
         self.assertEqual(niches.sector_niche(["93120"], ns, name="ACME FOOTBALL CLUB LIMITED")["id"], "football-clubs")
         self.assertEqual(niches.sector_niche(["93120"], ns, name="ACME RUGBYWEAR LIMITED")["id"], "football-clubs")   # whole words only
+        valves = {"import_codes": Counter({"84818085": 8}), "export_codes": Counter()}
+        self.assertEqual(niches.company_niche(valves, ["46690"], ns)["id"], "goods-industrial-valves")
+        tooling = {"import_codes": Counter({"84669360": 5, "82075010": 4}), "export_codes": Counter()}
+        self.assertEqual(niches.company_niche(tooling, ["28410"], ns)["id"], "goods-machine-tool-parts")
         boats = {"import_codes": Counter({"89039110": 9}), "export_codes": Counter()}
         self.assertEqual(niches.company_niche(boats, ["30120"], ns)["id"], "goods-boats-yachts")
 
