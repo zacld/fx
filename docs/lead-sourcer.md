@@ -515,3 +515,11 @@ LinkedIn/social scraping, no phone lookups, no outreach.
   companies with a website, one row each — Company Name, Website, Country, Job Titles to Find, Company Number, Lead
   Score, Why FX — to upload as a company list and search people by job title, rather than contact enrichment (which
   needs a person's name, email or LinkedIn URL on each row).
+
+## Foreign parents no longer zero the untapped score (12 Dec 2026)
+
+`signals.untapped` gave −15 to any company owned by a foreign group ("FX may be run by group treasury"). That put most UK arms of foreign groups at 0 and late in the finder's order. The best lead yet was one of those arms: it turned into a meeting, keen to proceed. Zac's marks agree: a "UK" name is on 49% of the good leads owned abroad, against 29% of the already-open ones. The reason now reads "ask where FX is decided" and carries no points. The dashboard weighs where FX is decided (src/accounts/control.js, see docs/scoring.md "UK arms nobody calls").
+
+The clue reader (`sourcer/control.py`) gained two patterns, both from hand-checking candidates' accounts:
+- **Run from abroad:** the parent taking the currency itself ("invoiced in sterling", "an annual euro-sterling exchange rate is set" by the group).
+- **Decided here:** the company naming itself in its own currency policy ("<Name> UK mitigates currency risk through … forward contracts").

@@ -23,6 +23,11 @@ _CLUES = [
     ("fx_by_group", "abroad", r"\b(?:foreign (?:exchange|currency)|currency|exchange rate)\b[^.]{0,120}\b(?:managed|monitored|hedged|undertaken)\b[^.]{0,40}"
                               r"\b(?:centrally|at group level|by the (?:ultimate )?(?:parent|group)|on a group basis|by group treasury)"),
     ("fx_by_group", "abroad", r"\b(?:group|parent(?: company)?)'?s? (?:central )?treasury (?:function|department|team)\b"),
+    # the parent takes the currency itself (12 Dec 2026, a spot check of the accounts of UK arms: "managed at group level
+    # where an annual euro-sterling exchange rate is set … the company then being invoiced in sterling") — nothing to hedge here
+    ("fx_by_group", "abroad", r"\b(?:invoiced|billed|charged) (?:by (?:the|its) (?:parent|group)[^.]{0,40})?in (?:sterling|pounds sterling|GBP)\b"
+                              r"|\bexchange rate (?:is |was )?(?:set|fixed|agreed)\b[^.]{0,60}\b(?:by the group|at group level|by the parent|with the parent)"
+                              r"|\b(?:annual|budget) (?:euro|dollar)?-?(?:sterling )?exchange rate is set\b"),
     ("cash_pool", "abroad", r"\b(?:group|notional|zero[- ]balancing)?\s*cash[- ]pool(?:ing)?\b"),
     ("parent_support", "abroad", r"\b(?:letter of (?:financial )?support|(?:continued|ongoing) (?:financial )?support)\b[^.]{0,80}\b(?:parent|ultimate|group|holding)\b"
                                  r"|\b(?:parent|ultimate parent|holding company)\b[^.]{0,60}\b(?:confirmed|agreed|undertaken)\b[^.]{0,40}\bsupport\b"),
@@ -38,6 +43,10 @@ _CLUES = [
     # isn't — that's the group's); its bankers named in the company information; a UK management board.
     ("own_fx_policy", "uk", r"\b(?:the company|we)(?:'s)?\b[^.]{0,30}\b(?:achieves?|manages?|mitigates?|monitors?|hedges?|reduces?|"
                             r"minimi[sz]es?|seeks? to|uses?)\b[^.]{0,100}\b(?:foreign (?:exchange|currency)|currenc(?:y|ies)|exchange rates?)\b"),
+    # … or naming itself (12 Dec 2026: the best lead yet wrote "<Name> UK mitigates currency risk through the use of foreign
+    # exchange forward contracts" — its own name, capitalised, ending UK / Limited / Ltd, not "the group")
+    ("own_fx_policy", "uk", r"(?-i:\b(?:[A-Z][A-Za-z&.'-]+ ){1,3}(?:UK|\(UK\)|U\.K\.|Ltd|Limited))\b[^.]{0,20}\b(?:manages?|mitigates?|hedges?|"
+                            r"monitors?|reduces?|minimi[sz]es?|uses?)\b[^.]{0,100}\b(?:foreign (?:exchange|currency)|currenc(?:y|ies)|exchange rates?)\b"),
     ("uk_bankers", "uk", r"\bBankers\s*:?\s+(?:HSBC|Barclays|Lloyds|NatWest|National Westminster|Santander|Bank of Scotland|"
                          r"Royal Bank of Scotland|Clydesdale|Yorkshire Bank|Virgin Money|Handelsbanken|Metro Bank|Coutts|Allica|"
                          r"Investec|Close Brothers|Shawbrook|Arbuthnot|Cynergy|Aldermore|Co-operative Bank|Nationwide)"),

@@ -1029,7 +1029,10 @@ class TestSignals(unittest.TestCase):
         self.assertEqual((score, level), (85, "High"))
         self.assertIn("no hedging disclosed in accounts", reasons)
         foreign = [{"kind": "corporate", "name": "X GMBH", "country": "Germany", "nationality": ""}]
-        self.assertEqual(signals.untapped(foreign, False, None, "")[0], 0)  # group treasury: likely already served
+        self.assertEqual(signals.untapped(foreign, False, None, "")[0], 0)
+        # a foreign group's UK arm isn't marked down (12 Dec 2026): the same as a company with no owners on record
+        self.assertEqual(signals.untapped(foreign, False, {"hedging_disclosed": False}, "1989-06-01", today=date(2026, 10, 19))[0], 35)
+        self.assertIn("foreign parent company — ask where FX is decided", signals.untapped(foreign, False, None, "")[2])
 
     def test_one_month_is_proof_not_regularity(self):
         trade = {"import_months": {"202608"}, "export_months": set(), "import_codes": Counter({"22042138": 1}),

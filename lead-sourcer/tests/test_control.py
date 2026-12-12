@@ -21,6 +21,16 @@ class TestControlClues(unittest.TestCase):
         for k in ("group_treasury", "cash_pool", "owed_to_parent", "parent_support"):
             self.assertIn(("abroad", k), kinds)
 
+    def test_parent_takes_the_currency(self):
+        # a UK arm invoiced in sterling at a rate the group sets carries no FX of its own (12 Dec 2026 spot check)
+        text = ("Foreign exchange risk. The company is exposed to exchange rate fluctuations on purchases from its parent company. "
+                "This is managed at group level where an annual euro-sterling exchange rate is set at the start of each year with "
+                "the company then being invoiced in sterling.")
+        self.assertIn(("abroad", "fx_by_group"), self.kinds(text))
+        # its own hedging, in its own words — even under its own name — is the UK's
+        self.assertEqual(self.kinds("Acme Machines UK mitigates currency risk through the use of forward contracts."), [("uk", "own_fx_policy")])
+        self.assertEqual(self.kinds("the acme group uk mitigates currency risk through forwards."), [])   # not a name: lower case
+
     def test_decided_here(self):
         text = "During the year the company renewed its revolving credit facility with HSBC UK Bank plc for a further three years."
         self.assertEqual(self.kinds(text), [("uk", "own_rcf")])

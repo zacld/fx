@@ -142,3 +142,52 @@ describe("runFromUk — this week's niche: owned abroad, run from the UK (Zac, 2
     expect([uk.strict, uk.partly, uk.owner]).toEqual([false, false, null]);
   });
 });
+
+import { ukArmFit } from "./control.js";
+import { todaysBlocks, cardTrigger, askFor, googleFd, likeGoodLeads } from "./format.js";
+// A foreign group's UK sales arm (made-up names): buys from its Italian parent in euros, carries the FX itself, no FD
+const ARM = {
+  company_number: "09000001", company_name: "ACME MACCHINE UK LIMITED", owners: "Acme Macchine S.p.A. (corporate, Italy)",
+  trade_countries: "from IT 31%, DE 12%; to FR 12%", import_currencies: "EUR 67%, USD 22%", sic_codes: "46140",
+  fx_gain_loss_gbp: "-346000", fx_today: "Uses forward contracts", turnover_gbp: "46000000", board_line: "1 of 2 directors live in the UK", filed_fx_score: "45",
+};
+describe("UK arms nobody calls (12 Dec 2026)", () => {
+  it("scores a foreign group's UK arm that carries its own FX, each point with its reason", () => {
+    const a = ukArmFit(ARM);
+    expect(a.fit).toBe(true);
+    expect(a.why.map(([w]) => w)).toEqual(expect.arrayContaining(["Buys from Italy (31% of its imports)", "Pays mostly in EUR (67% of imports)",
+      "FX loss in its own accounts (£346k)", "“UK” in its name — the arm other banks pass by"]));
+    expect(a.score).toBe(25 + 15 + 10 + 20 + 5 + 10 + 10 + 5 + 5);
+  });
+  it("isn't one when the group runs its money, a group bank holds its charges, it's huge or UK-owned", () => {
+    expect(ukArmFit({ ...ARM, control_clues: "abroad|cash_pool|Cash pooling with the group" }).fit).toBe(false);
+    expect(ukArmFit({ ...ARM, incumbent_bank: "DEUTSCHE BANK AG" }).fit).toBe(false);
+    expect(ukArmFit({ ...ARM, turnover_gbp: "400000000" }).fit).toBe(false);
+    expect(ukArmFit({ ...ARM, owners: "J Smith (individual, England)" }).fit).toBe(false);
+    expect(ukArmFit({ ...ARM, pe_backed: "yes" }).fit).toBe(false);
+  });
+  it("asks for the finance controller, searches for one, and leads Today's list in its own block", () => {
+    expect(askFor(ARM)).toBe("Ask for the Financial Controller");
+    expect(googleFd(ARM)).toContain("financial+controller");
+    expect(cardTrigger(ARM)).toMatchObject({ key: "ukarm", label: "UK arm nobody calls", focus: true });
+    const other = { ...ARM, company_number: "09000002", company_name: "BETA FOODS LIMITED", owners: "B Jones (individual, England)" };
+    const scored = [ARM, other].map((r) => ({ ...r, lead_fit: 90, lead_score: 50 }));
+    const blocks = todaysBlocks([scored[1]], {}, 20, { abroadRows: scored });
+    expect(blocks.find((b) => b.key === "ukarm").rows.map((r) => r.company_number)).toEqual(["09000001"]);
+  });
+  it("drops the “UK”-name penalty for one, and ranks it higher", () => {
+    const parts = (r) => leadScore(r).parts.map(([w]) => w);
+    expect(parts(ARM).some((w) => /^UK arm nobody calls/.test(w))).toBe(true);
+    expect(parts(ARM).some((w) => /^Name ends in UK/.test(w))).toBe(false);
+  });
+});
+
+describe("meetings teach the lookalikes first (12 Dec 2026)", () => {
+  it("a lead like a company he booked a meeting with says so", () => {
+    const met = { ...ARM };
+    const like = { ...ARM, company_number: "09000003", company_name: "ACME TECNICA UK LIMITED" };
+    const out = likeGoodLeads([met, like], {}, {}, {}, { "09000001": "2026-12-10" });
+    expect(out["09000003"]).toMatchObject({ like: "09000001", meeting: true });
+    expect(likeGoodLeads([met, like], {}, {}, {})["09000003"]).toBeUndefined();   // no meeting, no good lead: nothing to learn from
+  });
+});
