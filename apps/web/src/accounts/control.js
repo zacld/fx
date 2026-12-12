@@ -21,9 +21,11 @@ const CLUE_TEXT = {
   group_treasury: ["Treasury is run centrally by the group", -30],
   fx_by_group: ["FX is managed by the group / parent", -35],
   cash_pool: ["Part of a group cash pool", -20],
-  parent_support: ["Relies on the parent's support", -20],
+  // −20 / −10 until 12 Dec 2026: the best lead yet (a meeting, keen to proceed) is funded by its parent and says so in its
+  // going-concern note, yet hedges its own currency — parent support is in nearly every subsidiary's accounts
+  parent_support: ["Relies on the parent's support", -10],
   group_funding: ["Funded through the group's facilities", -20],
-  owed_to_parent: ["Owes money to its parent", -10],
+  owed_to_parent: ["Owes money to its parent", -5],
   own_rcf: ["Has its own revolving credit facility", 20],
   uk_treasury: ["Treasury team based in the UK", 30],
   // 29 Nov 2026, from a good lead owned abroad but run from the UK
@@ -124,6 +126,67 @@ export function runFromUk(r = {}) {
   const strict = Boolean(owner && bank && board && !groupRun);
   const partly = Boolean(owner && !strict && !groupRun && (bank || board || financeSeat(r).lean === "uk"));
   return { owner, bank, board, groupRun, strict, partly };
+}
+
+// UK arms nobody calls (Zac, 12 Dec 2026, after a meeting with one keen to proceed: "a good amount of FX, sent off to
+// their parent company, and they don't have a finance director in the UK — a finance controller — meant nobody else would
+// approach this lead … they all thought the decisions would be too complicated"). A foreign trading group's UK sales arm
+// that buys from its parent in the parent's currency and carries the FX in its own accounts. Points, each with its reason:
+//   buys from the parent's country      customs imports from the owner's country (+25 at 20%+ of imports, else +15)
+//   in the parent's currency            its main import currency is the parent's (40%+)            +15
+//   sells / distributes                 a wholesale or motor-trade sector code (45 / 46)           +10
+//   the FX is its own                   an FX loss in its own accounts +20, a gain/loss line +10
+//   it hedges itself                    its own forwards, or its accounts saying how *the company* handles currency +5
+//   desk-sized                          turnover £15m–£80m +10 (over £150m: a big group's arm, usually run by treasury — not one)
+//   "UK" in its name                    the arm other banks pass by                                 +10
+//   small mixed board                   a parent's director and a UK one: 3–4 directors +10, 2 +5
+// Weighed on 12 Dec 2026 against his marks on the 181 companies scoring 40+ (25 good, 106 already open, 18 owned abroad):
+// a "UK" name (48% of the good, 26% of the open) and an FX loss (80% v 62%) point to nobody calling; its own hedging
+// (24% v 35%), a UK bank (56% v 75%) and £80m+ (8% v 19%) to a bank already there — they prove the UK decides, so they
+// stay, lightly; a two-director board was on 61% of his "owned abroad" marks.
+//   no finance director named           the finance controller is who to ask (others give up)      +5
+//   its own UK bank                     +5
+// Not one: no foreign owner, run from abroad (financeSeat), group treasury / FX by the group / a cash pool in its
+// accounts, a foreign group bank holding its charges, private-equity owned, or qualified out. `fit` at UK_ARM.min+.
+// Checked by hand on 12 Dec 2026 against the filed accounts of the 14 best matches: a cash pool and a giant listed parent
+// were the two that misled — the cash pool is excluded when the finder has read it; a big parent shows as size.
+export const UK_ARM = { min: 50, maxTurnover: 150e6 };   // 50+: 21% of those he judged were good (60+: 19%), his marks overall 11%
+const PARENT_COUNTRY = [["Italy", "IT", "EUR"], ["Germany", "DE", "EUR"], ["France", "FR", "EUR"], ["Netherlands", "NL", "EUR"], ["Spain", "ES", "EUR"],
+  ["Belgium", "BE", "EUR"], ["Austria", "AT", "EUR"], ["Ireland", "IE", "EUR"], ["Finland", "FI", "EUR"], ["Portugal", "PT", "EUR"], ["Luxembourg", "LU", "EUR"],
+  ["Sweden", "SE", "SEK"], ["Denmark", "DK", "DKK"], ["Norway", "NO", "NOK"], ["Switzerland", "CH", "CHF"], ["Poland", "PL", "PLN"], ["Czech", "CZ", "CZK"],
+  ["United States", "US", "USD"], ["USA", "US", "USD"], ["Japan", "JP", "JPY"], ["China", "CN", "CNY"], ["Canada", "CA", "CAD"], ["Korea", "KR", "KRW"],
+  ["Taiwan", "TW", "TWD"], ["India", "IN", "INR"], ["Australia", "AU", "AUD"], ["Turkey", "TR", "TRY"]];
+const fmtM = (n) => (n >= 1e6 ? `£${(n / 1e6).toFixed(1)}m` : `£${Math.round(n / 1e3)}k`);
+export function ukArmFit(r = {}) {
+  const none = { fit: false, score: 0, why: [] };
+  const own = foreignOwner(r);
+  if (!own || r.dropped || r.pe_backed || r.qualified === "Out") return none;
+  const run = runFromUk(r);
+  if (run.groupRun || FOREIGN_BANKS.some(([rx]) => rx.test(lenders(r))) || financeSeat(r).lean === "abroad") return none;
+  const turnover = Number(r.turnover_gbp) || 0;
+  if (turnover > UK_ARM.maxTurnover) return none;
+  const [, cc, cur] = PARENT_COUNTRY.find(([name]) => String(own.country).includes(name)) || [];
+  const country = String(own.country).split(/[.\n]/)[0].trim();   // the register's text can run on ("Germany.  The …")
+  const why = [];
+  let score = 0;
+  const add = (points, text) => { score += points; why.push([text, points]); };
+  const from = /from ([^;]+)/.exec(r.trade_countries || "")?.[1] || "";
+  const share = cc && new RegExp(`\\b${cc} (\\d+)%`).exec(from);
+  if (share) add(Number(share[1]) >= 20 ? 25 : 15, `Buys from ${country} (${share[1]}% of its imports)`);
+  const ic = /^([A-Z]{3}) (\d+)%/.exec(r.import_currencies || "");
+  if (cur && ic && ic[1] === cur && Number(ic[2]) >= 40) add(15, `Pays mostly in ${cur} (${ic[2]}% of imports)`);
+  if (/\b4[56]\d{3}\b/.test(r.sic_codes || "")) add(10, "Sells or distributes the group's goods");
+  const gl = r.fx_gain_loss_gbp === undefined || r.fx_gain_loss_gbp === "" ? null : Number(r.fx_gain_loss_gbp);
+  if (gl !== null && gl < 0) add(20, `FX loss in its own accounts (${fmtM(-gl)})`);
+  else if (gl !== null) add(10, "An FX line in its own accounts");
+  if (r.fx_forwards || /^Uses/i.test(r.fx_today || "") || /\|own_fx_policy\|/.test(r.control_clues || "")) add(5, "Hedges its own currency");
+  if (turnover >= 15e6 && turnover <= 80e6) add(10, `Turnover ${fmtM(turnover)}`);
+  if (/\(U\.?K\.?\)|\bU\.?K\.?\s+(?:LIMITED|LTD|PLC)\b|\((?:GB|G\.B\.|GREAT BRITAIN)\)/i.test(r.company_name || "")) add(10, "“UK” in its name — the arm other banks pass by");
+  const b = /^(\d+) of (\d+)/.exec(r.board_line || "");
+  if (b && Number(b[1]) >= 1 && Number(b[1]) < Number(b[2]) && Number(b[2]) <= 4) add(Number(b[2]) >= 3 ? 10 : 5, `A parent's director and a UK one (${r.board_line})`);
+  if (!/financ|cfo/i.test(r.finance_contact_role || "")) add(5, "No finance director named — ask for the finance controller");
+  if (run.bank) add(5, `Its own UK bank: ${run.bank}`);
+  return { fit: score >= UK_ARM.min, score, why, owner: { ...own, country } };
 }
 
 export const SEAT_LABEL = { "uk-owned": "UK-owned", uk: "Decides in UK", abroad: "Run from abroad", unclear: "Ask where decided" };

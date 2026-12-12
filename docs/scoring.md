@@ -315,3 +315,51 @@ How every lead is scored, grouped, owned and qualified (`apps/web/src/accounts/f
   bank's CRM is kept here). Reasons not to progress: qualified Out, outside the band, no FX in the filings (serious:
   held off Call today); no turnover filed / sized by its group, owned abroad, already banks with Investec, a named FX
   provider, a figure sent to check, accounts filed 400+ days ago, other group companies on the list (shown).
+
+## UK arms nobody calls (12 Dec 2026)
+
+**Why.** The best lead yet was a foreign trading group's UK sales arm. It turned into a meeting, and they're keen to proceed. Zac: "a good amount of FX, sent off to their parent company, and they don't have a finance director in the UK — a finance controller — meant nobody else would approach this lead … they all thought the decisions would be too complicated". Our own ranking had it at about 2,300th of 10,300.
+
+**What was burying it:**
+- −10 for a "UK" name;
+- −10 for being owned abroad;
+- the nightly finder's −15 "foreign parent: FX may be run by group treasury", which put its untapped score at 0.
+
+**What Zac's marks say** about the companies owned abroad (49 good, 53 "owned abroad", 212 already open):
+- A "UK" name is on 49% of the good ones and 29% of the already-open ones. It points to an arm nobody calls.
+- An FX loss in its own accounts: 67% of good, 44% of open.
+- Its own hedging (16% v 30%) and a UK bank (51% v 62%) show where the decision is made, but they also mean a bank is often already there.
+- Our old "run from abroad" verdict didn't separate the good ones from the "owned abroad" marks (16% v 17%).
+
+**`ukArmFit` (src/accounts/control.js)** scores how closely a lead fits, with points and a reason for each. The weights are in the code comment:
+- buys from the parent's country, in the parent's currency;
+- sells or distributes the group's goods;
+- an FX loss or FX line in its own accounts;
+- hedges for itself;
+- turnover £15m–£80m;
+- a "UK" name;
+- a mixed board of a parent's director and a UK one;
+- no FD named;
+- its own UK bank.
+
+It rules a company out for:
+- group treasury, FX run by the group, or a cash pool;
+- a foreign group bank holding its charges;
+- turnover over £150m;
+- PE ownership.
+
+Scoring 50+ is "fit". Of the companies scoring 50+ that Zac had already marked, 21% were good, against 11% across all his marks.
+
+**How a fit counts:**
+- **Lead score:** +15 (`LEAD_POINTS.ukArm`), and no "UK"-name or owned-abroad penalty.
+- **Card:** says "Ask for the Financial Controller", and its search link looks for one.
+- **Today:** the first block, "UK arms nobody calls" (40 places), ordered by fit, not by lead score.
+- **Weights changed in `financeSeat`:** parent support −20 → −10 and owed to the parent −10 → −5. The best lead's own accounts say its liquidity comes through an agreement with the parent, yet it hedges for itself.
+
+**Meetings teach the lookalikes.** A contacted company marked "Meeting booked" (the existing outcome, now also a button on Good leads cards) teaches the lookalikes first. A lead like one of these scores `likeMeeting` +14, against +8 for a lead like a good lead.
+
+**Spot check of the 19 best matches' filed accounts (OCR where scanned):**
+- Most say in their own words that *the company* uses forward contracts.
+- Three were misleading: two take part in the group's cash pool, and one is invoiced in sterling at a rate the group sets.
+- The finder hadn't read those scanned accounts. The clue reader (sourcer/control.py) now also catches "invoiced in sterling" and an exchange rate set by the group, plus a company naming itself ("<Name> UK mitigates currency risk …").
+- Next: re-read the accounts of every UK-arm candidate with OCR, so these exclusions apply to all of them.

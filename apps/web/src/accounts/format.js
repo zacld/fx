@@ -1,4 +1,4 @@
-import { financeSeat, foreignOwner, runFromUk, SEAT_LABEL, ownershipOf, OWNERSHIP_LABEL } from "./control.js";
+import { financeSeat, foreignOwner, runFromUk, ukArmFit, SEAT_LABEL, ownershipOf, OWNERSHIP_LABEL } from "./control.js";
 import { naturalCompany } from "./email.js";
 // Helpers for the Accounts page: money, filters and CSV export over the
 // finder's rows (lead-sourcer/tools/to_accounts_json.py).
@@ -43,7 +43,8 @@ export const contactClues = (r) => [
   ...parts(r.finance_contact_clues),
 ];
 // Who to ask for when nobody is confirmed: the MD where the company probably has no FD, else the Finance Director.
-export const askFor = (r) => (r.no_fd_likely ? "Ask for the Managing Director" : "Ask for the Finance Director");
+// a foreign group's UK arm with no FD (ukArmFit): the finance controller runs the money (12 Dec 2026)
+export const askFor = (r) => (ukArmFit(r).fit ? "Ask for the Financial Controller" : r.no_fd_likely ? "Ask for the Managing Director" : "Ask for the Finance Director");
 
 // Who to ask for: a finance contact a search or registry stands behind (Verified/Confirmed), a likely finance lead
 // (Likely), or nobody confirmed — ask for the FD by title.
@@ -74,7 +75,7 @@ export const isNew = (r, madeAt) => Boolean(madeAt) && r.first_seen === madeAt;
 export const shortCompany = (name = "") =>
   name.replace(/[\s,.]*\b(?:public limited company|limited|ltd|plc|llp)\.?\s*$/i, "").trim();
 export const googleFd = (r) =>
-  "https://www.google.com/search?" + new URLSearchParams({ q: `${shortCompany(r.company_name)} finance director` });
+  "https://www.google.com/search?" + new URLSearchParams({ q: `${shortCompany(r.company_name)} ${ukArmFit(r).fit ? "financial controller" : "finance director"}` });
 
 // view "contacted" shows only the companies marked contacted; otherwise they are left out of the list.
 export function filterRows(rows, { section = "", query = "", contact = "", fdOnly = false, pair = "", triggersOnly = false,
@@ -666,8 +667,15 @@ function modelScore(t, g, cand) {
   for (const k of MODEL.international) if (g[k] && cand[k] === g[k]) intl += 1;
   return intl >= MODEL.minInternational ? traitScore(t, cand) : 0;
 }
-export function likeGoodLeads(rows = [], checks = {}, verdicts = {}, lists = {}) {
-  const good = goodLeads(rows, checks, verdicts, lists);
+// `meetings`: {company number: at} — the companies he booked a meeting with (contacted → Meeting booked). They teach the
+// lookalikes first (Zac, 12 Dec 2026: the best lead yet became a meeting): a lead like one of them says so and scores more
+// (LEAD_POINTS.likeMeeting), whether or not it was also marked Good lead.
+export function likeGoodLeads(rows = [], checks = {}, verdicts = {}, lists = {}, meetings = {}) {
+  const marked = goodLeads(rows, checks, verdicts, lists);
+  const met = rows.filter((r) => r.company_number && meetings[r.company_number] && !marked.some((g) => g.company_number === r.company_number))
+    .map((r) => ({ company_number: r.company_number, company_name: r.company_name, profile: leadProfile(r) }));
+  const good = [...met, ...marked];
+  const isMeeting = (n) => Boolean(meetings[n]);
   const out = {};
   if (!good.length) return out;
   const byNumber = new Map(rows.map((r) => [r.company_number, r]));
@@ -680,7 +688,9 @@ export function likeGoodLeads(rows = [], checks = {}, verdicts = {}, lists = {})
     let bi = -1, bs = 0, by = "profile";
     for (let i = 0; i < good.length; i++) {
       const sc = profileScore(pt[i], good[i].profile, p);
-      if (sc >= LIKE.min && (bi < 0 || sc > bs)) { bi = i; bs = Math.round(sc * 100) / 100; }   // as before: vs the rounded best
+      // a meeting's lookalike wins a near tie (within 0.1) over a good lead's
+      const lead = isMeeting(good[i].company_number) && !(bi >= 0 && isMeeting(good[bi].company_number)) ? 0.1 : 0;
+      if (sc >= LIKE.min && (bi < 0 || sc + lead > bs)) { bi = i; bs = Math.round(sc * 100) / 100; }   // as before: vs the rounded best
     }
     let mp = null;
     if (bi < 0) {
@@ -692,7 +702,7 @@ export function likeGoodLeads(rows = [], checks = {}, verdicts = {}, lists = {})
     }
     if (bi < 0) continue;
     const g = good[bi], m = by === "profile" ? profileMatch(g.profile, p) : modelMatch(models[bi], mp);
-    out[n] = { like: g.company_number, like_name: g.company_name, score: Math.round(m.score * 100) / 100, same: m.same, by };
+    out[n] = { like: g.company_number, like_name: g.company_name, score: Math.round(m.score * 100) / 100, same: m.same, by, ...(isMeeting(g.company_number) ? { meeting: true } : {}) };
   }
   return out;
 }
@@ -1103,6 +1113,9 @@ const partsOf = (r) => (r.lead_parts || []).map(([w]) => w);
 export const TEST_BLOCKS = {
   per: 20,
   blocks: [
+    // UK arms nobody calls (12 Dec 2026): ranked by how closely each fits (ukArmFit), not the lead score
+    ["ukarm", "UK arms nobody calls", (r) => ukArmFit(r).fit, 40,
+      "A foreign group's UK arm: buys from its parent in the parent's currency, carries the FX in its own accounts, no finance director — ask for the finance controller. Nobody else calls them"],
     // 60 from 1 Dec 2026 (Zac's day of 30 Nov: 20 of his 31 good leads were owned abroad but run from the UK)
     ["focus", "This week: owned abroad, run from the UK", (r) => runFromUk(r).strict, 60,
       "Owned abroad · its own UK bank · most directors live in the UK · no group treasury in its accounts"],
@@ -1118,8 +1131,8 @@ export const TEST_BLOCKS = {
     ["like", "Like your good leads", (r) => partsOf(r).some((w) => /^(?:Like your good lead|Same business model)/.test(w))],
   ],
 };
-const ABROAD_BLOCKS = new Set(["focus", "ukdecides"]);
-const CLAIM_ORDER = ["focus", "fd", "jobs", "hub", "ukdecides", "deals", "loss", "like", "niche"];
+const ABROAD_BLOCKS = new Set(["ukarm", "focus", "ukdecides"]);
+const CLAIM_ORDER = ["ukarm", "focus", "fd", "jobs", "hub", "ukdecides", "deals", "loss", "like", "niche"];
 // `abroadRows`: every lead, the owned-abroad and "UK"-named ones too (the page's other lists leave them to their own tabs).
 export function todaysBlocks(rows, marks = {}, per = TEST_BLOCKS.per, { abroadRows = rows } = {}) {
   const list = todaysList(rows, marks);
@@ -1131,7 +1144,9 @@ export function todaysBlocks(rows, marks = {}, per = TEST_BLOCKS.per, { abroadRo
     const [, , test, size] = TEST_BLOCKS.blocks.find(([k]) => k === key);
     // a block's own size scales with `per` (40 at the usual 20)
     const limit = size ? Math.round((size * per) / TEST_BLOCKS.per) : per;
-    picked[key] = (ABROAD_BLOCKS.has(key) ? abroadList : list).filter((r) => !used.has(r.company_number) && test(r)).slice(0, limit);
+    const pool = (ABROAD_BLOCKS.has(key) ? abroadList : list).filter((r) => !used.has(r.company_number) && test(r));
+    if (key === "ukarm") pool.sort((a, b) => ukArmFit(b).score - ukArmFit(a).score);
+    picked[key] = pool.slice(0, limit);
     for (const r of picked[key]) used.add(r.company_number);
     // this week's niche runs dry as he marks it (30 Nov 2026: 7 full matches left after one day): its empty places go to
     // the best partly-matched — each card says which it is (cardTrigger) and what's missing
@@ -1156,6 +1171,11 @@ const TRIGGER_PART = {
   like: /^(?:Like your good lead|Same business model)/, niche: /^(?:Niche: |A niche few bankers search)/,
 };
 export function cardTrigger(r = {}) {
+  const arm = ukArmFit(r);
+  if (arm.fit) {
+    return { key: "ukarm", label: "UK arm nobody calls", focus: true,
+      detail: [`owned by ${arm.owner.name} (${arm.owner.country})`, ...arm.why.slice(0, 3).map(([w]) => w.replace(/^./, (c) => c.toLowerCase()))].join(" · ") };
+  }
   const u = runFromUk(r);
   const owned = u.owner ? `owned by ${u.owner.name} (${u.owner.country})` : "";
   if (u.strict) {
@@ -1722,6 +1742,10 @@ export const LEAD_POINTS = {
   subsidiaries: 10, open: 5, ownedAbroad: -10, runAbroad: -20, decidesHere: 5,
   // Zac, 13 Nov 2026: "if a company is NAME then UK, score it lower — it's obviously got an overseas owner"
   ukArmName: -10,
+  // … but a foreign group's UK arm that carries its own FX (control.js ukArmFit) is the opposite (Zac, 12 Dec 2026, after
+  // a meeting with one keen to proceed: nobody else approaches them). His marks agreed: a "UK" name on 49% of the good
+  // leads owned abroad, 29% of the already-open ones. No "UK"-name penalty for these, and this instead:
+  ukArm: 15,
   // The feedback loop (Zac's origination ideas, 21 Nov 2026: "use previously identified successful prospects to teach
   // the scanner"): his own marks (markClass) — Good lead / Research harder / Added to mine / a list count as new
   // prospects; Open lead, Not a fit and Owned abroad as not; Skip (no FD found) not at all — give each niche and source
@@ -1735,6 +1759,7 @@ export const LEAD_POINTS = {
   hidden: 10,          // hidden from the usual database filters (hiddenFromFilters): fewer people calling them (8 until
                        // 22 Nov 2026: 38% of the leads Zac took had a sector code that hides them, v 23% of the top 300)
   quietNiche: 6,       // an emerging niche or a customs-goods trader niche: few bankers search them (his picks 20% v 7%)
+  likeMeeting: 14,     // … one he booked a meeting with (12 Dec 2026): what actually turned into a meeting counts most
   likeGood: 8,         // shares most of a good lead's profile (likeGoodLeads): industry / niche, size, FX proof, structure
   likeModel: 6,        // … or its business model in another industry (modelProfile: sales abroad, customs, subsidiaries,
                        // a UK hub / treasury role, where finance sits, FX handling) — 29 Nov 2026
@@ -1889,7 +1914,8 @@ export function leadScore(r, { today = new Date(), niches = {}, signals = {}, mo
   const lean = reviews?.lean?.niche?.[r.fx_niche] || reviews?.lean?.source?.[leadSource(r)];
   if (lean) addQuiet(lean.points, `Your checks: ${lean.share}% of ${lean.key} leads were new prospects (${lean.reviewed} judged; your usual ${lean.usual ?? "–"}%)`);
   const like = likes?.[r.company_number];
-  if (like && like.by === "model") addQuiet(rules.likeModel, `Same business model as your good lead ${like.like_name} (${like.same.slice(0, 4).join(", ")})`);
+  if (like?.meeting) addQuiet(rules.likeMeeting ?? 14, `Like ${like.like_name}, which became a meeting (${like.same.slice(0, 4).join(", ")})`);
+  else if (like && like.by === "model") addQuiet(rules.likeModel, `Same business model as your good lead ${like.like_name} (${like.same.slice(0, 4).join(", ")})`);
   else if (like) addQuiet(rules.likeGood, `Like your good lead ${like.like_name} (${like.same.slice(0, 4).join(", ")})`);
   const recent = (signals[r.company_number] || []).filter((s) => String(s.at || "").slice(0, 10) >= day(rules.signalDays));
   const fdSignal = recent.find((s) => /^(new|news)_fd$|^hiring_fd$/.test(s.kind));
@@ -1995,8 +2021,10 @@ export function leadScore(r, { today = new Date(), niches = {}, signals = {}, mo
   const topSign = (side) => seat.signs.filter((x) => (side > 0 ? x.points > 0 : x.points < 0)).sort((a, b) => Math.abs(b.points) - Math.abs(a.points))[0]?.text.split(":")[0] || "";
   if (seat.lean === "abroad") add(rules.runAbroad, `Likely run from abroad — ${topSign(-1)}`);
   else if (seat.lean === "uk" && seat.owner) add(rules.decidesHere, `Owned abroad, but decides in the UK — ${topSign(1)}`);
-  else if (seat.owner) add(rules.ownedAbroad, "Owned abroad: ask where FX is decided");
-  add(!r.run_from_abroad && ukArmName(r) ? rules.ukArmName : 0, "Name ends in UK — probably a foreign group's UK arm");
+  const arm = ukArmFit(r);
+  if (seat.lean !== "abroad" && !(seat.lean === "uk" && seat.owner) && seat.owner && !arm.fit) add(rules.ownedAbroad, "Owned abroad: ask where FX is decided");
+  if (arm.fit) add(rules.ukArm ?? 15, `UK arm nobody calls — ${arm.why[0][0]}`);
+  add(!r.run_from_abroad && ukArmName(r) && !arm.fit ? rules.ukArmName : 0, "Name ends in UK — probably a foreign group's UK arm");
   const recentLoss = loss >= rules.lossMin && Boolean(filedOn) && filedOn >= day(rules.recentDays);
   const change = newFd ? "a new FD" : buying ? "buying companies" : pe ? "a private-equity deal" : "";
   cat = "timing";

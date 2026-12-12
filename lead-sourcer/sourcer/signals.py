@@ -164,8 +164,10 @@ def untapped(
         score += 30
         reasons.append("owned by individuals, not a group (no group treasury)")
     if any(not _is_uk(o["country"]) for o in corporate if o["country"]):
-        score -= 15
-        reasons.append("foreign parent company — FX may be run by group treasury")
+        # −15 until 12 Dec 2026: a foreign group's UK arm is often one other banks pass by (Zac's best lead yet, a meeting
+        # keen to proceed, was one; his marks: a "UK" name on 49% of his good leads owned abroad, 29% of the already-open
+        # ones). Where its FX is decided is weighed on the dashboard (src/accounts/control.js), not guessed here.
+        reasons.append("foreign parent company — ask where FX is decided")
     if is_family:
         score += 20
         reasons.append("family-run")

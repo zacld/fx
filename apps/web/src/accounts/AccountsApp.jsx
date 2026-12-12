@@ -198,7 +198,9 @@ function Accounts({ data, password }) {
   const [lists, setLists] = useState(data.lists || {});   // Zac's call / chocolate-mailing / email lists
   const reviews = useMemo(() => reviewLearnings(baseRows, checks, verdicts, undefined, lists), [baseRows, checks, verdicts, lists]);
   // lookalikes by profile: the unmarked leads most like the ones Zac marked good (new prospects)
-  const likes = useMemo(() => likeGoodLeads(baseRows, checks, verdicts, lists), [baseRows, checks, verdicts, lists]);
+  // … and the ones he booked a meeting with (contacted → Meeting booked) first: what turned into a meeting teaches most
+  const meetings = useMemo(() => Object.fromEntries(Object.entries(contacted).filter(([, v]) => v?.response === "booked").map(([n, v]) => [n, v.at || true])), [contacted]);
+  const likes = useMemo(() => likeGoodLeads(baseRows, checks, verdicts, lists, meetings), [baseRows, checks, verdicts, lists, meetings]);
   const leadCtx = useMemo(() => ({ niches: nicheTiers(signals.niches), signals: signals.signals || {}, moves, madeAt: data.made_at, reviews, likes }),
                           [signals, moves, data.made_at, reviews, likes]);
   // Zac's Good lead / Not a fit verdicts: declared before the rows that read them
@@ -820,7 +822,7 @@ function Accounts({ data, password }) {
                                               onOpen={openCompany} onBack={() => set({ section: "", view: "daily" })}
                                               startReport={finishing} onReportClosed={() => setFinishing(false)} />
        : ["goodleads", "extragood", "base", "notbase", "targeted"].includes(filters.view) ? <GoodLeads key={filters.view} scope={filters.view === "goodleads" ? "" : filters.view}
-                                              targets={targets} setTargets={setTargets}
+                                              targets={targets} setTargets={setTargets} onContact={contact}
                                               base={baseSet} baseAt={base.at} setBase={setBase} password={password} setChecks={setChecks} setVerdicts={setVerdicts}
                                               sendoutNow={(sendoutBatches || []).find((b) => b.week === sendoutWeek())?.companies || []}
                                               rows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} notes={notes} sent={sent}
@@ -3174,7 +3176,7 @@ function coveredBy(numbers = [], rows = []) {
 }
 function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent = new Map(), onSendout = (n) => sent.has(n), saveNote, setRating, setContacts = () => {}, onOpen,
   scope = "", base = new Set(), baseAt = "", setBase = () => {}, password = "", setChecks = () => {}, setVerdicts = () => {}, sendoutNow = [],
-  targets = {}, setTargets = () => {} }) {
+  targets = {}, setTargets = () => {}, onContact = null }) {
   // "top" (the best 20, ranked), "" (all), a mark kind, "rated3" / "unrated"; on My open leads "best" (the best 30) / "rest"
   const [only, setOnly] = useState(scope === "base" ? "best" : scope ? "" : "top");
   // his contact coverage (8 Dec 2026): Direct / Switchboard / Email only / Phone only / not set — on top of the view
@@ -3323,6 +3325,10 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
                   <button className={`btn-sm${targets[n] ? " on" : ""}`} aria-pressed={Boolean(targets[n])} onClick={() => toggleTarget(n)}
                     title={targets[n] ? "Targeted — click to take it off Targeted" : "Move it to Targeted"}>{targets[n] ? "✓ Targeted" : "Target"}</button>
                   <EmailListButton number={n} />
+                  {onContact && <button className={`btn-sm${contacted[n]?.response === "booked" ? " on" : ""}`} aria-pressed={contacted[n]?.response === "booked"}
+                    title={contacted[n]?.response === "booked" ? "Meeting booked — click to take it off" : "You booked a meeting: the lookalikes of companies that become meetings rank higher"}
+                    onClick={() => onContact(n, contacted[n]?.response === "booked" ? { response: "" } : { ...(contacted[n] ? {} : { contacted: true }), response: "booked", company_name: r.company_name })}>
+                    {contacted[n]?.response === "booked" ? "✓ Meeting" : "Meeting"}</button>}
                 </span>
                 <span className="daily-sub">{[x.mark.label, x.mark.at ? `marked ${String(x.mark.at).slice(0, 10)}` : "", industryOf(r),
                   r.turnover_gbp ? money(r.turnover_gbp) : "no turnover filed", fxSizeLabel(r), `score ${score100(r.lead_score)}`, contacted[n] ? "contacted" : ""].filter(Boolean).join(" · ")}</span>
