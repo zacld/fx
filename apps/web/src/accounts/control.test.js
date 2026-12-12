@@ -175,6 +175,13 @@ describe("UK arms nobody calls (12 Dec 2026)", () => {
     const blocks = todaysBlocks([scored[1]], {}, 20, { abroadRows: scored });
     expect(blocks.find((b) => b.key === "ukarm").rows.map((r) => r.company_number)).toEqual(["09000001"]);
   });
+  it("keeps an arm the customs records show buying from its parent, even with no FX read from its accounts", () => {
+    const unread = { ...ARM, filed_fx_score: "", fx_gain_loss_gbp: "", fx_today: "", lead_fit: 60, lead_score: 40 };
+    expect(ukArmFit(unread).fit).toBe(true);
+    expect(todaysBlocks([], {}, 20, { abroadRows: [unread] }).find((b) => b.key === "ukarm").rows).toHaveLength(1);
+    const noCustoms = { ...unread, trade_countries: "", import_currencies: "" };
+    expect(todaysBlocks([], {}, 20, { abroadRows: [noCustoms] }).find((b) => b.key === "ukarm")).toBeUndefined();
+  });
   it("drops the “UK”-name penalty for one, and ranks it higher", () => {
     const parts = (r) => leadScore(r).parts.map(([w]) => w);
     expect(parts(ARM).some((w) => /^UK arm nobody calls/.test(w))).toBe(true);

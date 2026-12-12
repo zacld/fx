@@ -363,3 +363,5 @@ Scoring 50+ is "fit". Of the companies scoring 50+ that Zac had already marked, 
 - Three were misleading: two take part in the group's cash pool, and one is invoiced in sterling at a rate the group sets.
 - The finder hadn't read those scanned accounts. The clue reader (sourcer/control.py) now also catches "invoiced in sterling" and an exchange rate set by the group, plus a company naming itself ("<Name> UK mitigates currency risk …").
 - Next: re-read the accounts of every UK-arm candidate with OCR, so these exclusions apply to all of them.
+
+Same day: the UK-arms block also takes an arm whose accounts showed no FX on our reading, when the customs records show it buying from its parent in the parent's currency. Its scanned accounts may not have been read, but the FX is in the trade itself. The hold-off for under £20m turnover stays: none of the 20 such companies Zac judged on 30 Nov was a new prospect.
