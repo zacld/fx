@@ -1081,13 +1081,16 @@ export function leadFacts(r, max = 10) {
 }
 // `abroad`: keep the companies owned abroad or with "UK" in the name (otherwise left to their own tabs) — for this week's
 // niche, owned abroad but run from the UK; every other serious reason (too small, no FX, hold off …) still applies.
-export function todaysList(rows, { contacted = {}, checks = {}, verdicts = {}, lists = {} } = {}, { abroad = false } = {}) {
+// `arm`: the UK-arms block also sets aside "no FX in its filed accounts" for an arm the customs records show buying from its
+// parent in the parent's currency (its scanned accounts may be unread; the FX is in the trade itself)
+const armCustomsFx = (r) => { const w = ukArmFit(r).why.map(([x]) => x); return w.some((x) => x.startsWith("Buys from")) && w.some((x) => x.startsWith("Pays mostly")); };
+export function todaysList(rows, { contacted = {}, checks = {}, verdicts = {}, lists = {} } = {}, { abroad = false, arm = false } = {}) {
   const marked = (n) => contacted[n] || checks[n]?.review || verdicts[n]?.verdict || lists[n];
   const judged = new Set(rows.filter((r) => marked(r.company_number)).map(groupKey));
   const seen = new Set();
   return rows
     .filter((r) => !r.dropped && !isOut(r) && (r.lead_fit || 0) >= FIT.min && !judged.has(groupKey(r))
-      && !reasonsNotToProgress(r).some((x) => x.serious && !(abroad && x.kind === "abroad")))
+      && !reasonsNotToProgress(r).some((x) => x.serious && !(abroad && x.kind === "abroad") && !(arm && x.kind === "nofx" && armCustomsFx(r))))
     .sort((a, b) => (b.lead_score || 0) - (a.lead_score || 0) || (b.lead_fit || 0) - (a.lead_fit || 0))
     .filter((r) => { const k = groupKey(r); if (seen.has(k)) return false; seen.add(k); return true; });
 }
@@ -1137,6 +1140,7 @@ const CLAIM_ORDER = ["ukarm", "focus", "fd", "jobs", "hub", "ukdecides", "deals"
 export function todaysBlocks(rows, marks = {}, per = TEST_BLOCKS.per, { abroadRows = rows } = {}) {
   const list = todaysList(rows, marks);
   const abroadList = todaysList(abroadRows, marks, { abroad: true });   // the two owned-abroad blocks read this one
+  const armList = todaysList(abroadRows, marks, { abroad: true, arm: true });   // … and the UK arms this one
   const used = new Set();
   let toppedUp = 0;
   const picked = {};
@@ -1144,7 +1148,7 @@ export function todaysBlocks(rows, marks = {}, per = TEST_BLOCKS.per, { abroadRo
     const [, , test, size] = TEST_BLOCKS.blocks.find(([k]) => k === key);
     // a block's own size scales with `per` (40 at the usual 20)
     const limit = size ? Math.round((size * per) / TEST_BLOCKS.per) : per;
-    const pool = (ABROAD_BLOCKS.has(key) ? abroadList : list).filter((r) => !used.has(r.company_number) && test(r));
+    const pool = (key === "ukarm" ? armList : ABROAD_BLOCKS.has(key) ? abroadList : list).filter((r) => !used.has(r.company_number) && test(r));
     if (key === "ukarm") pool.sort((a, b) => ukArmFit(b).score - ukArmFit(a).score);
     picked[key] = pool.slice(0, limit);
     for (const r of picked[key]) used.add(r.company_number);
@@ -1511,7 +1515,7 @@ export function reasonsNotToProgress(r, { today = new Date(), signals = knownSig
   else if (!t && r.turnover_foreign_gbp) add("Turnover filed in another currency — the £ size is an estimate at a rough rate");
   else if (!t) add(r.size_estimate ? `No turnover filed — size is an estimate (${r.size_estimate})` : "No turnover filed — size unknown");
   else if (r.turnover_basis === "group") add(`Sized by its group${r.group_parent ? ` (${r.group_parent})` : ""} — its own size is unknown`);
-  if (!fxScore(r)) add("No FX in its filed accounts", true);
+  if (!fxScore(r)) add("No FX in its filed accounts", true, "nofx");
   if (r.run_from_abroad) add(`${r.run_from_abroad.split(" — ")[0]} — FX may be run by the parent`);
   if (r.own_bank_client) add("Already banks with Investec — check the CRM owner before contact");
   if (/^Uses an FX provider/.test(r.fx_today || "")) add(`${r.fx_today.replace(/^Uses/, "Already uses")} — a competitive pitch`);
