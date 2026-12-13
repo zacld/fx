@@ -265,3 +265,29 @@ describe("Today's 60 (13 Dec 2026)", () => {
     expect(plan.picks.some((x) => verdicts[x.r.company_number] || checks[x.r.company_number])).toBe(false);   // marked ones never come back
   });
 });
+
+import { sourceHealth, openHint } from "./format.js";
+describe("the self-check (13 Dec 2026)", () => {
+  it("calls a source dry, untested, slipping or rising from his marks", () => {
+    const loss = (i, at) => ({ company_number: `L${String(i).padStart(7, "0")}`, company_name: `LOSS ${i} LIMITED`, lead_flags: { recentLoss: true }, _at: at });
+    const rows = Array.from({ length: 60 }, (_, i) => loss(i));
+    const verdicts = {}, checks = {};
+    // 40 judged long ago, 10 good (25%); 20 judged lately, 1 good (5%): slipping
+    for (let i = 0; i < 40; i++) (i < 10 ? (verdicts[rows[i].company_number] = { verdict: "good", at: "2026-10-01" }) : (checks[rows[i].company_number] = { review: "open", review_at: "2026-10-01" }));
+    for (let i = 40; i < 60; i++) (i < 41 ? (verdicts[rows[i].company_number] = { verdict: "good", at: "2026-12-10" }) : (checks[rows[i].company_number] = { review: "open", review_at: "2026-12-10" }));
+    const h = sourceHealth(rows, { checks, verdicts }, { sources: [{ key: "loss", available: 12 }] }, new Date("2026-12-13"));
+    expect(h.find((x) => x.key === "loss").status).toBe("slipping");
+    expect(h.find((x) => x.key === "fd").status).toBe("dry");
+  });
+  it("keeps the 'probably open' hint off until it beats his base rate clearly, and needs 200 marks to try", () => {
+    expect(openHint([], {}).on).toBe(false);
+    // 300 judged, open or not at random to the signs: no lift, so off
+    const rows = Array.from({ length: 300 }, (_, i) => ({ company_number: `X${String(i).padStart(7, "0")}`, company_name: `CO ${i}`, turnover_gbp: String(20e6 + i) }));
+    const checks = {}, verdicts = {};
+    rows.forEach((r, i) => (i % 2 ? (checks[r.company_number] = { review: "open", review_at: `2026-11-${String(1 + (i % 28)).padStart(2, "0")}` })
+      : (verdicts[r.company_number] = { verdict: "good", at: `2026-11-${String(1 + (i % 28)).padStart(2, "0")}` })));
+    const o = openHint(rows, { checks, verdicts });
+    expect(o.judged).toBe(300);
+    expect(o.on).toBe(false);
+  });
+});

@@ -3,7 +3,7 @@ import { FILINGS_SECTION, learningRows } from "./ranking.js";
 import ParentAudit from "./ParentAudit.jsx";
 import ProspectCohorts from "./ProspectCohorts.jsx";
 import { callSheet, phoneScript, scriptText } from "./callsheet.js";
-import { todaysPlan, TODAY_PLAN, groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, TODAYS_NICHES, nicheBlock, nicheTradeLine, whyHere, RATINGS, MAX_RATING, EXTRA_GOOD, CONTACT_POINTS, CONTACT_GROUPS_OF_LEADS, contactGroupOf, contactPointsOf, contactPointsLabel, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
+import { todaysPlan, TODAY_PLAN, sourceHealth, openHint, OPEN_HINT, groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, TODAYS_NICHES, nicheBlock, nicheTradeLine, whyHere, RATINGS, MAX_RATING, EXTRA_GOOD, CONTACT_POINTS, CONTACT_GROUPS_OF_LEADS, contactGroupOf, contactPointsOf, contactPointsLabel, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
 import { setKnownArmClues, parentCheck } from "./control.js";
 import { FX_SIGNAL_WEIGHTS, OGL_CREDIT, fxInsight, fxSignals, fxSignalScore } from "./fxsignals.js";
 import { glance } from "./glance.js";
@@ -2565,6 +2565,20 @@ function LeadFacts({ r }) {
   );
 }
 
+// One card layout (phase 3, 13 Dec 2026): the same three short lines on every lead card — its FX, who decides it (where
+// finance sits and what kind of group owns it) and who to ask for — from the call sheet's own lines (callsheet.js).
+const KEY_LINES = [["FX exposure", "FX"], ["Who decides FX", "Decides"], ["Ask for", "Ask for"]];
+function KeyLines({ r, note = "" }) {
+  const lines = callSheet(r, { note });
+  const shown = KEY_LINES.map(([label, short]) => [short, lines.find((l) => l.label === label)?.text]).filter(([, t]) => t);
+  if (!shown.length) return null;
+  return (
+    <span className="key-lines">
+      {shown.map(([short, t]) => <span key={short} className="key-line"><b>{short}:</b> {t.length > 150 ? `${t.slice(0, 149)}…` : t}</span>)}
+    </span>
+  );
+}
+
 // Today's list: the best leads not marked yet, one line each — the company, its Companies House page, a Google search
 // for it and for its finance director — and four buttons (TODAYS_MARKS); a mark takes it off and the next moves up.
 function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, checks, verdicts, lists, onOpen, setVerdict, setReview, setList, notes = {}, saveNote, onWrap, onFinish }) {
@@ -2585,6 +2599,9 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
   const choose = (k) => { setPicked(k); try { localStorage.setItem("fx-today-pick-day-2", JSON.stringify({ pick: k, day: today })); } catch { /* storage off */ } };
   // Today's 60 (13 Dec 2026): every block as a source, places by his hit rate on each — the list he works first
   const plan = useMemo(() => todaysPlan(rows, { contacted, checks, verdicts, lists }, { abroadRows: allRows }), [rows, allRows, contacted, checks, verdicts, lists]);
+  // the self-check (phase 4): each source lately, and whether the "probably open" hint has earned its place
+  const health = useMemo(() => sourceHealth(allRows, { contacted, checks, verdicts, lists }, plan), [allRows, contacted, checks, verdicts, lists, plan]);
+  const hint = useMemo(() => openHint(allRows, { checks, verdicts, lists }), [allRows, checks, verdicts, lists]);
   const blocks = useMemo(() => todaysBlocks(rows, { contacted, checks, verdicts, lists }, undefined, { abroadRows: allRows }), [rows, allRows, contacted, checks, verdicts, lists]);
   const [since, setSince] = useState("today");
   const sinceDay = since === "today" ? new Date().toISOString().slice(0, 10) : since === "week" ? new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10) : "";
@@ -2666,7 +2683,9 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
                 {r.lead_score !== undefined && <span className="daily-score" title={`Score ${score100(r.lead_score)} out of 100: better than ${score100(r.lead_score)}% of all the leads ranked`}>{score100(r.lead_score)}</span>}
               </span>
               <CardTrigger r={r} />
-              <span className="daily-sub">{[industryOf(r), r.turnover_gbp ? `${money(r.turnover_gbp)}${r.turnover_basis === "group" ? " (group)" : ""}` : "no turnover filed", fxSizeLabel(r)].filter(Boolean).join(" · ")}</span>
+              <span className="daily-sub">{[industryOf(r), r.turnover_gbp ? `${money(r.turnover_gbp)}${r.turnover_basis === "group" ? " (group)" : ""}` : "no turnover filed", fxSizeLabel(r)].filter(Boolean).join(" · ")}
+                {hint.on && hint.predict(r) >= OPEN_HINT.threshold && <span className="chip chip-double" title="A hint from your own marks: companies like this were mostly already open. Your mark decides.">Probably open</span>}</span>
+              <KeyLines r={r} note={notes[r.company_number]?.text || ""} />
               <LeadFacts r={r} />
               <span className="daily-links">
                 <span className="daily-number" title="Companies House number">{r.company_number}</span>
@@ -2703,13 +2722,20 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
         <details className="block-results">
           <summary>How the {plan.picks.length} were chosen</summary>
           <table className="sheet block-table">
-            <thead><tr><th>Source</th><th title="Good lead, not for us or already open — skips aside">You judged</th><th>Good</th><th title="Good out of judged; a source with few marks leans to your overall rate">Good rate</th><th>Places today</th><th>Waiting</th></tr></thead>
-            <tbody>{plan.sources.map((x) => (
-              <tr key={x.key}><td>{x.label}</td><td>{x.judged}</td><td>{x.good}</td><td><b>{Math.round(x.smoothed * 100)}%</b>{x.rate !== null && Math.round(x.rate * 100) !== Math.round(x.smoothed * 100) ? ` (${Math.round(x.rate * 100)}% raw)` : ""}</td><td>{x.places}</td><td>{x.available}</td></tr>))}
+            <thead><tr><th>Source</th><th title="Good lead, not for us or already open — skips aside">You judged</th><th>Good</th><th title="Good out of judged; a source with few marks leans to your overall rate">Good rate</th><th title="The last 14 days against its own record">Lately</th><th>Places today</th><th>Waiting</th></tr></thead>
+            <tbody>{health.map((hh) => { const x = plan.sources.find((y) => y.key === hh.key);
+              return (
+              <tr key={hh.key}><td>{hh.label}</td><td>{x ? x.judged : "–"}</td><td>{x ? x.good : "–"}</td>
+                <td>{x ? <><b>{Math.round(x.smoothed * 100)}%</b>{x.rate !== null && Math.round(x.rate * 100) !== Math.round(x.smoothed * 100) ? ` (${Math.round(x.rate * 100)}% raw)` : ""}</> : hh.rate === null ? "–" : `${Math.round(hh.rate * 100)}%`}</td>
+                <td className={`health-${hh.status}`} title={hh.recentRate === null ? "" : `${Math.round(hh.recentRate * 100)}% good on the ${hh.recentJudged} you judged in the last 14 days`}>
+                  {{ ok: "Steady", rising: "↑ Rising", slipping: "↓ Slipping", dry: "Dry — none left", untested: "Untested" }[hh.status]}</td>
+                <td>{x ? x.places : 0}</td><td>{hh.available}</td></tr>); })}
             </tbody>
           </table>
           <p className="muted panel-p">Your overall rate is {Math.round(plan.overall * 100)}%. Places follow each source's rate squared, every source keeps {TODAY_PLAN.floor} so it's still tested,
             and a source with few marks counts {TODAY_PLAN.prior} at your overall rate until it has its own. It re-weighs itself as you mark.</p>
+          <p className="muted panel-p">“Probably open” hint: <b>{hint.on ? "on" : "off"}</b>{hint.tested ? <> — tested on your newest {hint.tested} marks, it was right {Math.round(hint.right * 100)}% of the
+            time against {Math.round(hint.base * 100)}% already open overall. It turns itself on when it's {Math.round(OPEN_HINT.lift * 100)} points better than that, and never moves or hides a lead.</> : " — not enough of your marks to test it yet."}</p>
         </details>
         <ol className="daily-rows">{plan.picks.map(({ r }, i) => row(r, i))}</ol>
         {!plan.picks.length && <div className="empty">Nothing left to mark today — every source is empty.</div>}
@@ -3357,6 +3383,7 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
                 </span>
                 <span className="daily-sub">{[x.mark.label, x.mark.at ? `marked ${String(x.mark.at).slice(0, 10)}` : "", industryOf(r),
                   r.turnover_gbp ? money(r.turnover_gbp) : "no turnover filed", fxSizeLabel(r), `score ${score100(r.lead_score)}`, contacted[n] ? "contacted" : ""].filter(Boolean).join(" · ")}</span>
+                <KeyLines r={r} note={notes[n]?.text || ""} />
                 {why.text && <p className="good-why"><b>Why it's a good lead:</b> {why.text}</p>}
                 {/* the write-up, its facts and the call kit on a click: the card is the company and why (9 Dec 2026, the tidy) */}
                 <details className="good-more">
@@ -5215,6 +5242,8 @@ a{color:var(--accent)}
 .daily-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:4px 0 12px}
 .daily-key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--text-2);padding-top:6px}
 .today-pick{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.key-lines{display:flex;flex-direction:column;gap:1px;margin:3px 0 2px;font-size:12.5px;color:var(--text-2);max-width:90ch}.key-line b{color:var(--text-1, inherit);font-weight:600}
+.health-rising{color:#188038;font-weight:600}.health-slipping{color:#c5221f;font-weight:600}.health-dry{color:#a87b00}
 .daily-key-box{font-size:12px;color:var(--text-2)}.daily-key-box summary{cursor:pointer}
 .fact-more{order:9;font-size:12px}
 .daily-key>span{display:inline-flex;align-items:center;gap:6px}

@@ -6,6 +6,7 @@
 import { askFor, cardTrigger, filedLabel, financeSeat, fxSizeLine, fxSizeOf, growthPct, industryOf, money, naturallyHedged,
   ownership, OWNERSHIP_LABEL, partlyHedged, presentedContact, priorFx, reasonsNotToProgress, timelyReason } from "./format.js";
 import { pitchFor } from "./pitch.js";
+import { parentCheck } from "./control.js";
 
 const cut = (t, n = 240) => (String(t).length > n ? `${String(t).slice(0, n - 1).trimEnd()}…` : String(t));
 const lower = (t) => t.replace(/\b[A-Z][a-z]\w*/g, (w) => w.toLowerCase());
@@ -58,7 +59,8 @@ export function callSheet(r = {}, { note = "" } = {}) {
   if (own.status === "foreign") {
     const signs = seat.signs.filter((s) => s.points > 0).sort((a, b) => b.points - a.points).slice(0, 2)
       .map((s, i) => { const x = s.text.split(":")[0]; return i && !/^UK\b/.test(x) ? x[0].toLowerCase() + x.slice(1) : x; });
-    add("Who decides FX", `${seat.verdict}${signs.length ? ` — ${signs.join(" · ")}` : ""}`);
+    const kind = parentCheck(r).label;   // what kind of group (13 Dec 2026): a family's, widely held, big
+    add("Who decides FX", `${seat.verdict}${signs.length ? ` — ${signs.join(" · ")}` : ""}${kind ? ` · ${kind.toLowerCase()}` : ""}`);
   } else if (own.status === "uk") add("Who decides FX", `${OWNERSHIP_LABEL.uk} — decided here`);
 
   // the bank today

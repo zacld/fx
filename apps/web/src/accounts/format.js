@@ -1,4 +1,4 @@
-import { financeSeat, foreignOwner, runFromUk, ukArmFit, SEAT_LABEL, ownershipOf, OWNERSHIP_LABEL, setKnownParentRegister } from "./control.js";
+import { financeSeat, foreignOwner, runFromUk, ukArmFit, SEAT_LABEL, ownershipOf, OWNERSHIP_LABEL, setKnownParentRegister, ukBankOwn as ukBankOwnOf } from "./control.js";
 import { naturalCompany } from "./email.js";
 // Helpers for the Accounts page: money, filters and CSV export over the
 // finder's rows (lead-sourcer/tools/to_accounts_json.py).
@@ -1295,6 +1295,7 @@ export function blockResults(rows, { checks = {}, verdicts = {}, lists = {} } = 
     return { ...c, rate: judged ? Math.round((100 * c.good) / judged) : null };
   });
 }
+// (HEALTH is declared below with the self-check; todaysPlan reads it when it runs.)
 // Today's 60 (Zac, 13 Dec 2026: "our scanner has so many dimensions which are good but not practical the way I use it —
 // how can we make all these moving parts work synchronously and autonomously"): every block of Today is a source, all
 // through the same gate (todaysList: unmarked, no sister worked, not out, nothing serious), and the day's places are shared
@@ -1303,15 +1304,21 @@ export function blockResults(rows, { checks = {}, verdicts = {}, lists = {} } = 
 // rate squared (22% earns about three times 13%'s), every source with leads keeps `floor` places so it's still tested.
 // One list, best sources' best leads first, interleaved. Nothing stored: worked out from the same data on every device.
 export const TODAY_PLAN = { total: 60, floor: 2, prior: 10 };
-export function todaysPlan(rows, marks = {}, { abroadRows = rows, total = TODAY_PLAN.total, plan = TODAY_PLAN } = {}) {
+export function todaysPlan(rows, marks = {}, { abroadRows = rows, total = TODAY_PLAN.total, plan = TODAY_PLAN, today = new Date() } = {}) {
   const results = blockResults(abroadRows, marks, "");
+  // recent form counts for half once a source has HEALTH.minRecent judged in the last HEALTH.days (the self-check's
+  // window): a source rising lately gains places the same day, one slipping gives them up
+  const recentResults = blockResults(abroadRows, marks, new Date(today.getTime() - HEALTH.days * 864e5).toISOString().slice(0, 10));
   const cls = abroadRows.map((r) => markClass(r.company_number, marks)).filter((c) => c && c !== "neutral");
   const overall = cls.length ? cls.filter((c) => c === "good").length / cls.length : 0.15;
   const blocks = todaysBlocks(rows, marks, total, { abroadRows });
   const sources = blocks.map((b) => {
     const res = results.find((x) => x.key === b.key) || { good: 0, marked: 0, neutral: 0 };
     const judged = res.marked - res.neutral;
-    const smoothed = (res.good + plan.prior * overall) / (judged + plan.prior);
+    const longRun = (res.good + plan.prior * overall) / (judged + plan.prior);
+    const rec = recentResults.find((x) => x.key === b.key) || { good: 0, marked: 0, neutral: 0 };
+    const rj = rec.marked - rec.neutral;
+    const smoothed = rj >= HEALTH.minRecent ? (longRun + (rec.good + plan.prior * longRun) / (rj + plan.prior)) / 2 : longRun;
     return { key: b.key, label: b.label, rows: b.rows, available: b.rows.length, good: res.good, judged,
       rate: judged ? res.good / judged : null, smoothed, weight: smoothed ** 2, places: Math.min(plan.floor, b.rows.length) };
   });
@@ -1335,6 +1342,69 @@ export function todaysPlan(rows, marks = {}, { abroadRows = rows, total = TODAY_
   const picks = sources.flatMap((x) => x.rows.slice(0, x.places).map((r, i) => ({ r, source: x.key, label: x.label, value: x.smoothed * (1 - i / (x.places + 1)) })))
     .sort((a, b) => b.value - a.value);
   return { picks, sources: sources.map(({ rows: _, ...x }) => x).sort((a, b) => b.places - a.places), overall };
+}
+
+// The self-check (phase 4, 13 Dec 2026: "work synchronously and autonomously"): how each source of Today's 60 is doing
+// lately against its own record — "dry" (nothing left to offer), "slipping" (its last 14 days' good rate well under its
+// all-time rate), "rising" (well over), "untested" (under 5 judged) or "ok". Worked out from his marks as he makes them.
+export const HEALTH = { days: 14, minRecent: 10, slip: 0.6, rise: 1.4, untested: 5 };
+export function sourceHealth(abroadRows, marks = {}, plan = { sources: [] }, today = new Date(), h = HEALTH) {
+  const since = new Date(today.getTime() - h.days * 864e5).toISOString().slice(0, 10);
+  const all = blockResults(abroadRows, marks, ""), recent = blockResults(abroadRows, marks, since);
+  return TEST_BLOCKS.blocks.map(([key, label]) => {
+    const a = all.find((x) => x.key === key), r = recent.find((x) => x.key === key);
+    const judged = a.marked - a.neutral, rj = r.marked - r.neutral;
+    const rate = judged ? a.good / judged : null, rrate = rj ? r.good / rj : null;
+    const available = plan.sources.find((x) => x.key === key)?.available || 0;
+    const status = !available ? "dry" : judged < h.untested ? "untested"
+      : rj >= h.minRecent && rrate < rate * h.slip ? "slipping" : rj >= h.minRecent && rrate > rate * h.rise ? "rising" : "ok";
+    return { key, label, status, rate, recentRate: rrate, recentJudged: rj, available };
+  });
+}
+// "Probably already open" — a hint that switches itself on only once it has earned it (Zac, 13 Dec 2026: "have it as
+// something in early stages: it will say probably open, then it will be confirmed by my marking"). Trained on his older
+// three quarters of judged marks (open v everything else he judged), tested on the newest quarter: a naive count over a
+// few public signs (industry, size, its own UK bank, hedging, owned abroad, "UK" name, age, source, FX loss, FX proof,
+// auditor, family-run, PE), each smoothed to the base rate. On when, at OPEN_HINT.threshold, the flagged ones were open
+// OPEN_HINT.lift more often than the newest marks overall, with OPEN_HINT.minFlagged flagged — on 13 Dec 2026 it was
+// right 56–60% against a 54% base, so it stays off. Only his own clicks train it; it never moves or hides a lead.
+export const OPEN_HINT = { threshold: 0.75, lift: 0.15, minFlagged: 30, k: 8 };
+const sizeBand = (t) => (!t ? "none" : t < 20e6 ? "<20m" : t < 50e6 ? "20-50m" : t < 100e6 ? "50-100m" : t < 300e6 ? "100-300m" : "300m+");
+function openSigns(r) {
+  return ["ind:" + industryOf(r), "size:" + sizeBand(Number(r.turnover_gbp)), "bank:" + Boolean(ukBankOwnOf(r)), "hedge:" + Boolean(r.fx_forwards || /^Uses/i.test(r.fx_today || "")),
+    "abroad:" + Boolean(foreignOwner(r)), "ukname:" + Boolean(ukArmName(r)), "old:" + Boolean(r.incorporated_on && r.incorporated_on < "1990"),
+    "src:" + leadSource(r), "loss:" + (Number(r.fx_gain_loss_gbp) < -250000 ? "big" : Number(r.fx_gain_loss_gbp) < 0 ? "some" : "none"),
+    "proof:" + (Number(r.filed_fx_score) >= 60 ? "strong" : Number(r.filed_fx_score) > 0 ? "some" : "none"), "aud:" + (r.auditor_tier || "?"),
+    "fam:" + Boolean(r.family_run), "pe:" + Boolean(r.pe_backed)];
+}
+export function openHint(rows, marks = {}, o = OPEN_HINT) {
+  const { checks = {}, verdicts = {}, lists = {} } = marks;
+  const own = (m, at) => (m && !m.bulk ? m[at] : "");
+  const when = (n) => [own(checks[n], "review_at"), own(verdicts[n], "at"), lists[n]?.at].filter(Boolean).sort().pop() || "";
+  const seen = new Set();
+  const judged = rows.filter((r) => r.company_number && !seen.has(r.company_number) && seen.add(r.company_number))
+    .map((r) => ({ r, c: markClass(r.company_number, marks), at: when(r.company_number) }))
+    .filter((x) => x.c && x.c !== "neutral" && x.at).sort((a, b) => a.at.localeCompare(b.at));
+  const off = { on: false, judged: judged.length, predict: () => 0 };
+  if (judged.length < 200) return off;
+  const fit = (set) => {
+    const base = set.filter((x) => x.c === "taken").length / set.length;
+    const stats = {};
+    for (const x of set) for (const f of openSigns(x.r)) { const s = (stats[f] ||= { n: 0, o: 0 }); s.n += 1; s.o += x.c === "taken" ? 1 : 0; }
+    const lg = (p) => Math.log(p / (1 - p));
+    return (r) => {
+      let z = lg(Math.min(Math.max(base, 0.01), 0.99));
+      for (const f of openSigns(r)) { const s = stats[f]; if (s) z += lg((s.o + o.k * base) / (s.n + o.k)) - lg(Math.min(Math.max(base, 0.01), 0.99)); }
+      return 1 / (1 + Math.exp(-z));
+    };
+  };
+  const cut = Math.floor(judged.length * 0.75), test = judged.slice(cut);
+  const trial = fit(judged.slice(0, cut));
+  const flagged = test.filter((x) => trial(x.r) >= o.threshold);
+  const base = test.filter((x) => x.c === "taken").length / test.length;
+  const right = flagged.length ? flagged.filter((x) => x.c === "taken").length / flagged.length : 0;
+  const on = flagged.length >= o.minFlagged && right - base >= o.lift;
+  return { on, judged: judged.length, tested: test.length, flagged: flagged.length, right, base, predict: on ? fit(judged) : () => 0 };
 }
 
 // A recent FX loss (the lead score's: £50k+ in accounts filed in the last 6 months — LEAD_POINTS lossMin / recentDays):
