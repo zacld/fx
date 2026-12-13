@@ -1764,6 +1764,8 @@ export function statusLines(status, now = new Date()) {
     const level = j.state === "failed" ? "failed" : lastOk === null || lastOk > maxHours ? "stale" : j.state === "partial" ? "stale" : "ok";
     const text = j.state === "failed" ? `last run failed ${ago((now - new Date(j.at)) / 36e5)}${lastOk !== null ? ` · last good ${ago(lastOk)}` : ""}`
       : j.state === "partial" && j.note === "no stream key" ? "waiting for its Companies House streaming key (CH_STREAM_KEY)"
+      // 13 Dec 2026: a rejected key read as "ran out of time — carries on next run" for a month; it's a fault to fix
+      : j.state === "partial" && /key rejected|401/i.test(j.note || "") ? "Companies House stream key rejected — no new-FD, new-owner or charge alerts until it's replaced (CH_STREAM_KEY)"
       : j.state === "partial" ? `ran out of time ${ago((now - new Date(j.at)) / 36e5)} — carries on next run`
       : `updated ${ago(lastOk ?? 0)}`;
     const blocked = searchBlocked(j);
@@ -1773,6 +1775,18 @@ export function statusLines(status, now = new Date()) {
     }
     return { job, label, level, text, run: j.run || "", note: j.note || "" };
   });
+}
+
+// The alarm on Today (13 Dec 2026, after the Companies House streams answered 401 for a month unnoticed): only what is
+// broken — a run that failed, a key rejected, or a job with no good run for twice its usual gap. [{label, text, run}]
+export function todayAlarms(status, now = new Date()) {
+  const jobs = (status && status.jobs) || {};
+  return statusLines(status, now).filter((l) => {
+    if (l.level === "failed" || /rejected/i.test(l.text)) return true;
+    const max = (STATUS_JOBS.find(([j]) => j === l.job) || [])[2];
+    const ok = jobs[l.job]?.last_ok;
+    return Boolean(max && ok && (now - new Date(ok)) / 36e5 > 2 * max);
+  }).map((l) => ({ label: l.label, text: l.text, run: l.run }));
 }
 
 // "contact searches blocked (1,296 waiting): Search1api key rejected · Serper out of credits · Tavily allowance used"

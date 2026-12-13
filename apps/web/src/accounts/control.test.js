@@ -346,3 +346,19 @@ describe("stale warnings stay off the page (13 Dec 2026)", () => {
     expect(blocked2(job, new Date("2026-11-20"))).toMatch(/^contact searches blocked/);   // in its own month it still shows
   });
 });
+
+import { todayAlarms, statusLines as lines2 } from "./format.js";
+describe("Today's alarm (13 Dec 2026)", () => {
+  const now = new Date("2026-12-13T15:30:00Z");
+  it("names a rejected stream key as the fault it is, and raises it on Today", () => {
+    const status = { jobs: { alerts: { at: "2026-12-13T15:20:00Z", state: "partial", note: "stream key rejected", last_ok: "2026-11-01T00:00:00Z", run: "https://example.test/run" },
+      finder: { at: "2026-12-13T08:48:00Z", state: "ok", last_ok: "2026-12-13T08:48:00Z" } } };
+    expect(lines2(status, now).find((l) => l.job === "alerts").text).toMatch(/stream key rejected/);
+    const alarms = todayAlarms(status, now);
+    expect(alarms.map((a) => a.label)).toEqual(["Alerts"]);
+  });
+  it("stays quiet when every run is fine", () => {
+    const fine = { jobs: Object.fromEntries(["finder", "filings", "market", "audit", "alerts"].map((j) => [j, { at: now.toISOString(), state: "ok", last_ok: now.toISOString() }])) };
+    expect(todayAlarms(fine, now)).toEqual([]);
+  });
+});
