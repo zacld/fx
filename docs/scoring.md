@@ -400,3 +400,9 @@ This measures sales fit. Only manual checks of both name and type measure accura
 The monthly review orders named candidates by a hash of month and company number, taking one per top LEI
 (or uppercase name if missing), up to 50. It can change as data loads. Session decisions stay in the view.
 The UK footprint counts loaded companies sharing an LEI after the next ranking refresh.
+
+### Parent check fixes (13 Dec 2026, after rating the parent-check commit)
+
+1. **Name matches in one group aren't ambiguous** (sourcer/gleif.py). A family's operating company and its holding company ("Acme S.p.A." and "Acme Holding S.p.A.") both match the owner's name once "Holding" is dropped. Until now that counted as ambiguous, and the parent went unfound: the very groups the UK-arms block looks for. Now several matches count as ambiguous only when they lead to different top parents. When they share one, the top parent is the answer.
+2. **Zac's hand checks are saved** (store key `parent_checks`, POST `{parent_check: {company, month, answer, parent, label}}`, `?view=parent_checks`). Each month's sample of 50 keeps his answers (both correct, wrong parent, wrong type). The panel shows the month's figure and the figure across every month, so accuracy builds up. Each answer is his own click on the scanner's public-register answer.
+3. **The panel matches the page:** styled table and lists, folded, below the alerts and counts on Sources. The summary now says what it counts: every company owned abroad or "UK"-named, not only the UK-arm candidates.

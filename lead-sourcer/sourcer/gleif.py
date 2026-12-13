@@ -222,7 +222,7 @@ def owners_and_finds(paths: dict, tracked: set[str], finds_max: int = 0, seeds: 
         key, code = group_key(name), country_code(place)
         if key and code and number in tracked:
             wanted.setdefault((key, code), []).append(number)
-    ambiguous = set()
+    matches: dict[str, list] = {}           # company number → every LEI matching its owner's name and country
     by_name: dict[str, str] = {}            # company number → the parent's LEI, found by name
     group_countries: dict[str, set] = {}    # top parent LEI → the countries of the companies it consolidates
     lei_of: dict[str, str] = {}
@@ -241,8 +241,7 @@ def owners_and_finds(paths: dict, tracked: set[str], finds_max: int = 0, seeds: 
         if wanted and row.get("entity_status", "ACTIVE").upper() in ("ACTIVE", ""):
             hit = wanted.get((group_key(row.get("name", "")), row.get("country", "").upper()))
             for number in hit or []:
-                if by_name.setdefault(number, lei) != lei:
-                    ambiguous.add(number)
+                matches.setdefault(number, []).append(lei)
                 entity[lei] = (row.get("name", ""), row.get("country", ""))
         if row.get("authority", "").upper() in COMPANIES_HOUSE:
             number = normalise_number(row.get("number", ""))
@@ -256,8 +255,14 @@ def owners_and_finds(paths: dict, tracked: set[str], finds_max: int = 0, seeds: 
             entity[lei] = (row.get("name", ""), row.get("country", ""))
     # pass 3 — reporting exceptions for our LEIs (why no ultimate parent is given), and for the top parents of our
     # companies (who owns the top: individuals, no one in control …)
-    for number in ambiguous:
-        by_name.pop(number, None)
+    # Several matches are ambiguous only when they lead to different groups (13 Dec 2026): a family's operating company
+    # and its holding company ("Acme S.p.A." and "Acme Holding S.p.A." — group_key drops "Holding") are one group, and
+    # its top is the parent. Different tops: no answer rather than another company's group.
+    for number, leis in matches.items():
+        top_set = {resolve_top(rel, l) or l for l in leis}
+        if len(top_set) == 1:
+            top = next(iter(top_set))
+            by_name[number] = top if top in leis or top in entity else leis[0]
     ours = set(lei_of.values())
     def top_of(lei: str) -> str:
         return resolve_top(rel, lei)

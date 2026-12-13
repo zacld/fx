@@ -617,8 +617,6 @@ function Accounts({ data, password }) {
           9 Dec 2026 ("the dashboard is so so so messy") the run status, alerts and counts show on Leads and Sources only */}
       {["leads", "sources"].includes(tabSection) && <>
       <StatusStrip status={data.status} />
-      {tabSection === "sources" && ranked.gleif_of && <ParentAudit rows={baseRows} register={ranked.gleif_of}
-        checks={checks} verdicts={verdicts} lists={lists} meetings={meetings} onOpen={openCompany} />}
       <AlertBanner summary={signals.alerts_summary} seen={alertsSeen} onOpen={() => set({ section: "", view: "alerts" })} />
       <div className="stats">
         {stats.map(({ n, l, s, c, view }) => {
@@ -629,6 +627,9 @@ function Accounts({ data, password }) {
             : <div className="stat" key={l}>{inner}</div>;
         })}
       </div>
+      {/* below the alerts and counts, folded (13 Dec 2026) */}
+      {tabSection === "sources" && ranked.gleif_of && <ParentAudit rows={baseRows} register={ranked.gleif_of} password={password}
+        checks={checks} verdicts={verdicts} lists={lists} meetings={meetings} onOpen={openCompany} />}
       </>}
 
       <div className="controls">
@@ -5062,6 +5063,11 @@ a.co:hover{color:#188038}
 .when{margin-top:8px;font-size:12px;color:rgba(0,0,0,0.51)}
 .fact{margin-top:8px;font-size:12.5px;color:rgba(0,0,0,0.83);padding-left:10px;border-left:2px solid rgba(251,191,36,.6)}
 .email-go{color:#4338ca}
+.parent-audit{margin:0 40px;padding:10px 0;border-bottom:1px solid var(--line, rgba(0,0,0,0.11));font-size:13px}
+.parent-audit summary{cursor:pointer}.parent-audit details{margin:8px 0 0 12px}.parent-audit p{margin:6px 0}
+.pa-table{margin:8px 0;max-width:760px}.pa-list{margin:6px 0;padding-left:20px}.pa-list li{margin:4px 0}
+.pa-line a{color:var(--accent);text-decoration:none;font-size:12px}.pa-pick{margin-left:8px;padding:2px 6px;font-size:12px}
+@media(max-width:700px){.parent-audit{margin:0 16px}}
 .status-strip{padding:6px 40px;font-size:12px;color:rgba(0,0,0,0.69);border-bottom:1px solid rgba(0,0,0,0.12)}
 .status-strip a{color:inherit;text-decoration:underline}
 .status-strip summary{cursor:pointer;list-style:none;display:inline-flex}.status-strip summary::-webkit-details-marker{display:none}

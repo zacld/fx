@@ -179,6 +179,11 @@ export const BASE_KEY = "base";
 // The good leads he's targeting now (Zac, 7 Dec 2026: "a button on each of the cards saying target which will move it to a
 // targeted section"): {number: at}. {target: {company, on}} adds or takes one off; ?view=targets reads them.
 export const TARGETS_KEY = "targets";
+// His hand checks of the parent check (Sources → Parent check, 13 Dec 2026): {months: {"YYYY-MM": {number: {answer, parent,
+// label, at}}}} — answer "right" | "parent" (wrong parent) | "type" (wrong group type). His own clicks; the parent and the
+// type are the scanner's public-register answer he judged, nothing from the bank's systems.
+export const PARENT_CHECKS_KEY = "parent_checks";
+const PARENT_ANSWERS = new Set(["right", "parent", "type"]);
 export const TARGETS_MAX = 500;
 export const BASE_MAX = 2000;
 // Prospect cohorts he saved (src/accounts/cohorts.js): {cohorts: [{id, name, all, exclude, min_turnover, saved_at}]} —
@@ -661,6 +666,21 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
       await blobs.setJSON(SEARCHES_KEY, { searches });
       return reply({ searches }, 200);
     }
+    if ("parent_check" in body) {
+      const { company, month, answer, parent = "", label = "" } = body.parent_check || {};
+      if (typeof company !== "string" || !COMPANY_NUMBER.test(company) || !/^\d{4}-\d{2}$/.test(month || "")
+        || !(answer === "" || PARENT_ANSWERS.has(answer))) {
+        return reply({ error: "send {parent_check: {company: company number, month: YYYY-MM, answer: right | parent | type | \"\"}}" }, 400);
+      }
+      const stored = (await blobs.get(PARENT_CHECKS_KEY, { type: "json" })) || {};
+      const months = { ...(stored.months || {}) };
+      const m = { ...(months[month] || {}) };
+      if (answer) m[company.toUpperCase()] = { answer, parent: String(parent).slice(0, 160), label: String(label).slice(0, 120), at: new Date().toISOString() };
+      else delete m[company.toUpperCase()];
+      months[month] = m;
+      await blobs.setJSON(PARENT_CHECKS_KEY, { months });
+      return reply({ months }, 200);
+    }
     if ("target" in body) {
       const { company, on } = body.target || {};
       if (typeof company !== "string" || !COMPANY_NUMBER.test(company) || typeof on !== "boolean") return reply({ error: "send {target: {company: company number, on: true | false}}" }, 400);
@@ -844,6 +864,9 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
     const [asked, results, alike] = await Promise.all([SEARCHES_KEY, SEARCH_RESULTS_KEY, LOOKALIKES_KEY].map((k) => blobs.get(k, { type: "json" })));
     return reply({ searches: asked?.searches || [], results: results?.results || {}, results_made_at: results?.made_at || "",
                    lookalikes: alike || { items: [] } }, 200);
+  }
+  if (params.get("view") === "parent_checks") {
+    return reply({ months: ((await blobs.get(PARENT_CHECKS_KEY, { type: "json" })) || {}).months || {} }, 200);
   }
   if (params.get("view") === "targets") {
     return reply({ targets: (await blobs.get(TARGETS_KEY, { type: "json" })) || {} }, 200);
