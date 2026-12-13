@@ -72,6 +72,24 @@ class TestGleif(unittest.TestCase):
         self.assertEqual(gleif.country_code("The Netherlands"), "NL")
         self.assertEqual(gleif.country_code("Republic of Ireland"), "IE")
 
+    def test_name_matches_in_one_group_are_not_ambiguous(self):
+        # made-up: a family's operating company and its holding company (same group key, same country) are one group;
+        # two unrelated companies with that key are not
+        d = tempfile.mkdtemp()
+        paths = {k: os.path.join(d, f"{k}.zip") for k in ("lei2", "rr", "repex")}
+        head = ('LEI,Entity.LegalName,Entity.LegalAddress.Country,Entity.RegistrationAuthority.RegistrationAuthorityID,'
+                'Entity.RegistrationAuthority.RegistrationAuthorityEntityID,Entity.EntityStatus\n')
+        zipped(paths["lei2"], head + 'H1,ACME HOLDING S.P.A.,IT,RA1,X1,ACTIVE\nO1,ACME S.P.A.,IT,RA1,X2,ACTIVE\n')
+        zipped(paths["rr"], 'Relationship.StartNode.NodeID,Relationship.EndNode.NodeID,Relationship.RelationshipType,Relationship.RelationshipStatus\n'
+                            'O1,H1,IS_ULTIMATELY_CONSOLIDATED_BY,ACTIVE\n')
+        zipped(paths["repex"], 'LEI,ExceptionCategory,ExceptionReason\nH1,ULTIMATE_ACCOUNTING_CONSOLIDATION_PARENT,NATURAL_PERSONS\n')
+        out, _ = gleif.owners_and_finds(paths, {"09000001"}, abroad={"09000001": "Acme S.p.A. (Italy)"})
+        self.assertEqual((out["09000001"]["top_name"], out["09000001"]["top_owner"]), ("ACME HOLDING S.P.A.", "individuals"))
+        zipped(paths["lei2"], head + 'H1,ACME HOLDING S.P.A.,IT,RA1,X1,ACTIVE\nO2,ACME S.P.A.,IT,RA1,X3,ACTIVE\n')
+        zipped(paths["rr"], 'Relationship.StartNode.NodeID,Relationship.EndNode.NodeID,Relationship.RelationshipType,Relationship.RelationshipStatus\n')
+        out, _ = gleif.owners_and_finds(paths, {"09000001"}, abroad={"09000001": "Acme S.p.A. (Italy)"})
+        self.assertNotIn("09000001", out)   # two unrelated groups: no answer
+
     def test_numbers(self):
         self.assertEqual(gleif.normalise_number("1234567"), "01234567")
         self.assertEqual(gleif.normalise_number("SC12345"), "SC012345")

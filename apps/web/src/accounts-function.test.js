@@ -248,6 +248,24 @@ describe("/api/accounts", () => {
     expect((await post({ target: { company: "01234567" } })).status).toBe(400);
   });
 
+  it("saves his parent-check answers by month, one a company, and clears one on Unchecked", async () => {
+    const s = memory();
+    const opts = { password: "s3cret", store: s, delay: 0 };
+    const post = (body) => handle(new Request("https://x/api/accounts", { method: "POST", headers: { authorization: "Bearer s3cret" }, body: JSON.stringify(body) }), opts);
+    const view = async () => (await (await handle(new Request("https://x/api/accounts?view=parent_checks", { headers: { authorization: "Bearer s3cret" } }), opts)).json()).months;
+    expect(await view()).toEqual({});
+    await post({ parent_check: { company: "01234567", month: "2026-12", answer: "right", parent: "Acme Macchine S.p.A.", label: "Family / person-owned group" } });
+    await post({ parent_check: { company: "07654321", month: "2026-12", answer: "type" } });
+    let months = await view();
+    expect(Object.keys(months["2026-12"])).toEqual(["01234567", "07654321"]);
+    expect(months["2026-12"]["01234567"]).toMatchObject({ answer: "right", parent: "Acme Macchine S.p.A." });
+    await post({ parent_check: { company: "07654321", month: "2026-12", answer: "" } });
+    months = await view();
+    expect(Object.keys(months["2026-12"])).toEqual(["01234567"]);
+    expect((await post({ parent_check: { company: "01234567", month: "Dec", answer: "right" } })).status).toBe(400);
+    expect((await post({ parent_check: { company: "01234567", month: "2026-12", answer: "maybe" } })).status).toBe(400);
+  });
+
   it("keeps the sheet from his base as company numbers only, replaced whole by each paste", async () => {
     const s = memory();
     const opts = { password: "s3cret", store: s, delay: 0 };
