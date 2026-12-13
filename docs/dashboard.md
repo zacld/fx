@@ -886,3 +886,29 @@ Zac: "our scanner has so many dimensions which are good but not practical the wa
   - It never moves or hides a lead; when on, it's a "Probably open" chip his mark confirms or corrects.
 
 Why not a predictor that reorders: tested on his marks, public records barely tell an already-open company from a new one (56–60% against 54%). His already-open share had fallen from 72% to 54% anyway as the ranking moved to companies other banks haven't found.
+
+### Rising niches promote themselves (13 Dec 2026)
+
+Phase 4's last part, niche auto-promotion (Zac: "yea build it"). Until now Today's niche blocks were picked by hand. `risingNiches` (format.js) now finds the niches his own marks keep calling good:
+
+**Promotion:** a niche joins Today's 60 as its own source when all of these hold:
+- he has judged 5+ of its leads, 3+ of them good;
+- its good rate, smoothed towards his usual rate by 10 pseudo-marks, is 1.5× his usual;
+- 3+ of its leads are still unmarked.
+
+The best 3 at once, capped at 8 places each, because their rates rest on a handful of marks.
+
+**Retirement:** it leaves when its last 14 days hold 6+ judged at under his usual rate. "Proven trader: …" and accounts-filed niches don't count: a niche here is a kind of company he can work through.
+
+**On the day it was built** (his usual rate 15%), three niches were promoted:
+- Mobile phone & electronics wholesalers: 7 of 17 good;
+- Sensors, measuring & test instruments: 4 of 8;
+- Italian & Portuguese premium fabric importers: 3 of 9.
+
+Together they took 22 of the 60 places.
+
+**On the page:**
+- Their companies leave the other sources, so nothing shows twice.
+- Each of their cards says why: "you've marked 7 of its 17 good (41%, your usual 15%)".
+- "How the 60 were chosen" lists them as Promoted and names any retired lately.
+- His usual rate is now one figure everywhere: good out of judged, each company once, bulk pastes left out.
