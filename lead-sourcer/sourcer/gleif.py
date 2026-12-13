@@ -156,15 +156,35 @@ def group_key(name: str) -> str:
     return key if len(key.replace(" ", "")) >= 4 else ""
 
 
-def owners_and_finds(paths: dict, tracked: set[str], finds_max: int = 0, seeds: Optional[dict] = None) -> tuple[dict, list[dict]]:
+# The parent check (Zac, 13 Dec 2026: "we need a parent checker developed a lot more"): what kind of group owns a UK arm,
+# from the same three files — how many companies its top parent consolidates and in how many countries, and who owns the
+# top: a parent with no parent of its own must say why — "natural persons" (a family's or a person's group) or "no known
+# person" (no one controls it: often a widely held, listed group). The parent of a company with no LEI of its own is found
+# by its name and country (the ownership register's owner abroad, `abroad`): most UK arms don't hold one.
+TOP_OWNER = {"NATURAL_PERSONS": "individuals", "NO_KNOWN_PERSON": "no controlling owner", "NON_PUBLIC": "not made public",
+             "NON_CONSOLIDATING": "not consolidated"}
+_COUNTRY_CODE = {v.lower(): k for k, v in COUNTRY.items()}
+_COUNTRY_CODE.update({"usa": "US", "united states of america": "US", "the netherlands": "NL", "holland": "NL", "republic of ireland": "IE",
+                      "czech republic": "CZ", "korea": "KR", "uae": "AE", "dubai": "AE", "england": "GB", "scotland": "GB", "wales": "GB"})
+
+
+def country_code(name: str) -> str:
+    """'Germany' / 'The Netherlands' / 'Republic of Ireland' → 'DE' / 'NL' / 'IE' ('' when not known)."""
+    n = re.sub(r"[^a-z ]", "", (name or "").lower()).strip()
+    return _COUNTRY_CODE.get(n) or next((c for k, c in _COUNTRY_CODE.items() if n.startswith(k + " ") or n == k), "")
+
+
+def owners_and_finds(paths: dict, tracked: set[str], finds_max: int = 0, seeds: Optional[dict] = None,
+                     abroad: Optional[dict] = None) -> tuple[dict, list[dict]]:
     """(owners of the tracked companies — see owners(); up to finds_max untracked Companies House companies with an
     active LEI whose ultimate, else direct, parent is registered outside the UK: [{company_number, company_name, lei,
     lei_status, parent, parent_country, sibling}], sister companies first, then current LEIs) — one read of the three
     files. `seeds` ({numbers, names}): the groups to find sister companies of (Zac, 30 Nov 2026: more companies like his
     good leads owned abroad and run from the UK) — the parents of the tracked companies `numbers` (their LEIs), and the
     foreign owners `names` (by group_key)."""
-    # pass 1 — relationships (small): child LEI → {direct, ultimate} parent LEI
+    # pass 1 — relationships (small): child LEI → {direct, ultimate} parent LEI; how many each top parent consolidates
     rel: dict[str, dict] = {}
+    group_n: dict[str, int] = {}
     for row in _table(paths["rr"], {"child": ("StartNode.NodeID",), "parent": ("EndNode.NodeID",),
                                     "kind": ("RelationshipType",), "status": ("RelationshipStatus",)}):
         if row.get("status", "").upper() not in ("ACTIVE", "") or not row.get("child") or not row.get("parent"):
@@ -172,10 +192,21 @@ def owners_and_finds(paths: dict, tracked: set[str], finds_max: int = 0, seeds: 
         kind = row.get("kind", "").upper()
         if "ULTIMATELY" in kind:
             rel.setdefault(row["child"], {})["ultimate"] = row["parent"]
+            group_n[row["parent"]] = group_n.get(row["parent"], 0) + 1
         elif "DIRECTLY" in kind:
             rel.setdefault(row["child"], {})["direct"] = row["parent"]
     # pass 2 — every LEI: our companies by number; names and countries of every parent; untracked UK children
     parents = {p for r in rel.values() for p in r.values()}
+    # the owners abroad to find by name ({company number: "Name (Country)"}): group key + country code → numbers
+    wanted: dict[tuple[str, str], list[str]] = {}
+    for number, owner in (abroad or {}).items():
+        m = re.match(r"^(.*?)\s*\(([^()]*)\)\s*$", owner or "")
+        name, place = (m.group(1), m.group(2)) if m else (owner or "", "")
+        key, code = group_key(name), country_code(place)
+        if key and code and number in tracked:
+            wanted.setdefault((key, code), []).append(number)
+    by_name: dict[str, str] = {}            # company number → the parent's LEI, found by name
+    group_countries: dict[str, set] = {}    # top parent LEI → the countries of the companies it consolidates
     lei_of: dict[str, str] = {}
     entity: dict[str, tuple[str, str]] = {}
     children: list[dict] = []
@@ -186,6 +217,14 @@ def owners_and_finds(paths: dict, tracked: set[str], finds_max: int = 0, seeds: 
                                       "entity_status": ("Entity.EntityStatus", "EntityStatus"),
                                       "reg_status": ("Registration.RegistrationStatus", "RegistrationStatus")}):
         lei = row.get("lei", "")
+        top = rel.get(lei, {}).get("ultimate")
+        if top and row.get("country"):
+            group_countries.setdefault(top, set()).add(row["country"].upper())
+        if wanted and row.get("entity_status", "ACTIVE").upper() in ("ACTIVE", ""):
+            hit = wanted.get((group_key(row.get("name", "")), row.get("country", "").upper()))
+            for number in hit or []:
+                by_name.setdefault(number, lei)
+                entity[lei] = (row.get("name", ""), row.get("country", ""))
         if row.get("authority", "").upper() in COMPANIES_HOUSE:
             number = normalise_number(row.get("number", ""))
             if number in tracked:
@@ -196,21 +235,44 @@ def owners_and_finds(paths: dict, tracked: set[str], finds_max: int = 0, seeds: 
                                  "lei_status": row.get("reg_status", "").upper()})
         if lei in parents:
             entity[lei] = (row.get("name", ""), row.get("country", ""))
-    # pass 3 — reporting exceptions for our LEIs (why no ultimate parent is given)
+    # pass 3 — reporting exceptions for our LEIs (why no ultimate parent is given), and for the top parents of our
+    # companies (who owns the top: individuals, no one in control …)
     ours = set(lei_of.values())
+    def top_of(lei: str) -> str:
+        return rel.get(lei, {}).get("ultimate") or lei
+    tops = {top_of(rel.get(l, {}).get("ultimate") or rel.get(l, {}).get("direct", "")) for l in ours} | {top_of(l) for l in by_name.values()}
+    tops.discard("")
+    top_why: dict[str, str] = {}
     why: dict[str, str] = {}
     for row in _table(paths["repex"], {"lei": ("LEI",), "category": ("ExceptionCategory", "Category", "Exception.Category"),
                                        "reason": ("Exception.Reason.1", "ExceptionReason", "ExceptionReason1", "Reason", "Exception.Reason", "ExceptionReasons")}):
         if row.get("lei") in ours and "ULTIMATE" in row.get("category", "").upper():
             reason = row.get("reason", "").upper()
             why[row["lei"]] = REASONS.get(reason, reason.replace("_", " ").lower())
+        if row.get("lei") in tops and "ULTIMATE" in row.get("category", "").upper():
+            top_why[row["lei"]] = row.get("reason", "").upper()
+    def group_of(top: str) -> dict:
+        """The parent check's numbers for a top parent LEI: its size, countries and who owns it."""
+        if not top:
+            return {}
+        reason = top_why.get(top, "")
+        return {"group_size": group_n.get(top, 0) + 1, "group_countries": len(group_countries.get(top, set()) | {entity.get(top, ("", ""))[1].upper()} - {""}),
+                "top_owner": TOP_OWNER.get(reason, reason.replace("_", " ").lower())}
     out = {}
     for number, lei in lei_of.items():
         r = rel.get(lei, {})
         d, u = entity.get(r.get("direct", ""), ("", "")), entity.get(r.get("ultimate", ""), ("", ""))
         out[number] = {"lei": lei, "direct": d[0], "direct_country": country_name(d[1]), "ultimate": u[0],
                        "ultimate_country": country_name(u[1]), "uk": (u[1] or d[1] or "GB").upper() in UK_CODES if (u[0] or d[0]) else None,
-                       "exception": why.get(lei, "")}
+                       "exception": why.get(lei, ""), **group_of(r.get("ultimate") or r.get("direct", ""))}
+    # no parent from its own LEI record: the owner abroad, found by name — the group it heads (or belongs to)
+    for number, plei in by_name.items():
+        if out.get(number, {}).get("ultimate") or out.get(number, {}).get("direct"):
+            continue
+        top = top_of(plei)
+        t = entity.get(top, ("", ""))
+        out[number] = {**out.get(number, {}), "parent_lei": plei, "parent_found_by": "name", "ultimate": t[0] or entity[plei][0],
+                       "ultimate_country": country_name(t[1] or entity[plei][1]), "uk": False, **group_of(top)}
     seeds = seeds or {}
     seed_leis: set[str] = set()
     for number in seeds.get("numbers") or []:

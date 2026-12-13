@@ -31,6 +31,12 @@ class TestControlClues(unittest.TestCase):
         self.assertEqual(self.kinds("Acme Machines UK mitigates currency risk through the use of forward contracts."), [("uk", "own_fx_policy")])
         self.assertEqual(self.kinds("the acme group uk mitigates currency risk through forwards."), [])   # not a name: lower case
 
+    def test_listed_parent(self):
+        text = ("The ultimate parent undertaking is Acme Hygiene NV which prepares group accounts and is incorporated in Belgium, "
+                "with its shares listed on the Euronext Brussels stock exchange.")
+        self.assertIn(("abroad", "listed_parent"), self.kinds(text))
+        self.assertEqual(self.kinds("Our customers include companies listed on the London Stock Exchange."), [])
+
     def test_decided_here(self):
         text = "During the year the company renewed its revolving credit facility with HSBC UK Bank plc for a further three years."
         self.assertEqual(self.kinds(text), [("uk", "own_rcf")])

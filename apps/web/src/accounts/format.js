@@ -1,4 +1,4 @@
-import { financeSeat, foreignOwner, runFromUk, ukArmFit, SEAT_LABEL, ownershipOf, OWNERSHIP_LABEL } from "./control.js";
+import { financeSeat, foreignOwner, runFromUk, ukArmFit, SEAT_LABEL, ownershipOf, OWNERSHIP_LABEL, setKnownParentRegister } from "./control.js";
 import { naturalCompany } from "./email.js";
 // Helpers for the Accounts page: money, filters and CSV export over the
 // finder's rows (lead-sourcer/tools/to_accounts_json.py).
@@ -1178,7 +1178,7 @@ export function cardTrigger(r = {}) {
   const arm = ukArmFit(r);
   if (arm.fit) {
     return { key: "ukarm", label: "UK arm nobody calls", focus: true,
-      detail: [`owned by ${arm.owner.name} (${arm.owner.country})`, ...arm.why.slice(0, 3).map(([w]) => w.replace(/^./, (c) => c.toLowerCase()))].join(" · ") };
+      detail: [`owned by ${arm.owner.name} (${arm.owner.country})${arm.parent.label ? ` — ${arm.parent.label.toLowerCase()}` : ""}`, ...arm.why.slice(0, 3).map(([w]) => w.replace(/^./, (c) => c.toLowerCase()))].join(" · ") };
   }
   const u = runFromUk(r);
   const owned = u.owner ? `owned by ${u.owner.name} (${u.owner.country})` : "";
@@ -2337,7 +2337,7 @@ export function whyGood(r = {}) {
 
 export { financeSeat, SEAT_LABEL, ownershipOf, OWNERSHIP_LABEL };
 let knownLei = {};
-export const setKnownLei = (map) => { knownLei = map || {}; };
+export const setKnownLei = (map) => { knownLei = map || {}; setKnownParentRegister(knownLei); };
 // the daily owner search's answers (store key `owners`, via ?view=signals): {number: {owner, kind, country, quote, url}}
 // the ultimate parent each lead's own latest accounts name (tools/parents_from_accounts.py, best leads first): used when
 // the row itself doesn't carry one yet

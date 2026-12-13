@@ -28,6 +28,7 @@ def main() -> None:
     ap.add_argument("--finds", default="")
     ap.add_argument("--seeds", default="")
     ap.add_argument("--cache", default=os.path.expanduser("~/.cache/fx-lead-sourcer/gleif"))
+    ap.add_argument("--groups", default="", help="groups.json (psc_deals --groups-out): owners abroad to find by name, for the parent check")
     a = ap.parse_args()
     tracked = set(json.load(open(a.tracked)))
     try:
@@ -38,7 +39,18 @@ def main() -> None:
                 seeds = json.load(open(a.seeds)) or {}
             except (OSError, ValueError):
                 seeds = {}
-        out, finds = gleif.owners_and_finds(paths, tracked, gleif.FINDS_MAX if a.finds else 0, seeds=seeds)
+        abroad = {}
+        if a.groups:
+            try:
+                abroad = {n: g.get("abroad") for n, g in ((json.load(open(a.groups)) or {}).get("groups") or {}).items() if isinstance(g, dict) and g.get("abroad")}
+            except (OSError, ValueError):
+                abroad = {}
+        out, finds = gleif.owners_and_finds(paths, tracked, gleif.FINDS_MAX if a.finds else 0, seeds=seeds, abroad=abroad)
+        checked = [v for v in out.values() if v.get("group_size")]
+        print(f"Parent check: {len(checked):,} companies with their group's size from the LEI register "
+              f"({sum(1 for v in out.values() if v.get('parent_found_by') == 'name'):,} parents found by name); top owned by "
+              f"individuals {sum(1 for v in checked if v.get('top_owner') == 'individuals'):,}, no controlling owner "
+              f"{sum(1 for v in checked if v.get('top_owner') == 'no controlling owner'):,}")
     except Exception as e:  # noqa: BLE001 — GLEIF's site refusing a download (403, 17 Nov 2026) skips this one source
         print(f"GLEIF: the LEI files couldn't be read today ({e}) — this source is skipped")
         gleif.save({}, a.out)

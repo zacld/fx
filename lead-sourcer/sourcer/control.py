@@ -38,6 +38,11 @@ _CLUES = [
     ("group_funding", "abroad", r"\b(?:funded|financed|facilities (?:are |is )?provided|funding (?:is )?provided)\b[^.]{0,40}\bby (?:the|its) (?:ultimate )?(?:parent|group|holding)"
                                 r"|\bparty to (?:the|a) group(?:'s)? (?:banking|borrowing|facility|facilities|financing)"),
     ("owed_to_parent", "abroad", r"\bamounts? owed to (?:the |its )?(?:immediate |ultimate )?(?:parent(?: company| undertaking)?|holding company)\b"),
+    # the group's shares on a stock exchange (13 Dec 2026, the parent check: "with its shares listed on the Euronext
+    # Brussels stock exchange", in a UK arm's note on its ultimate parent) — a listed group, which usually runs treasury
+    # centrally; a lean, not a verdict
+    ("listed_parent", "abroad", r"\b(?:ultimate|parent|holding)\b[^.]{0,160}\b(?:shares|stock|equity)?\s*(?:are |is )?(?:listed|quoted|traded)\b"
+                                r"[^.]{0,20}\bon (?:the )?[^.]{0,50}(?:stock exchange|bourse|b[öo]rse|borsa|euronext|nasdaq|nyse|six swiss)"),
     ("own_rcf", "uk", r"\b(?:the company|the group|we)\b[^.]{0,60}\b(?:has|have|holds?|entered into|agreed|renewed|extended)\b[^.]{0,60}\brevolving credit facilit(?:y|ies)\b"
                       r"|\brevolving credit facilit(?:y|ies)\b[^.]{0,60}\bwith (?:HSBC|Barclays|Lloyds|NatWest|Santander|Bank of Scotland|Royal Bank|Investec|Clydesdale|Virgin Money|Close Brothers|Shawbrook|Allica)"),
     ("uk_treasury", "uk", r"\btreasury (?:function|team|department)\b[^.]{0,60}\b(?:in|based in|located in) the (?:UK|United Kingdom)\b"),

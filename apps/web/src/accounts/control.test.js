@@ -214,3 +214,27 @@ describe("the UK arms' whole-accounts read (12 Dec 2026)", () => {
     } finally { setKnownArmClues({}); }
   });
 });
+
+import { parentCheck, setKnownParentRegister } from "./control.js";
+describe("the parent check (13 Dec 2026)", () => {
+  it("a family's small group counts for an arm; a widely held, big or listed one against, each with its source", () => {
+    const base = ukArmFit(ARM).score;
+    setKnownParentRegister({ "09000001": { top_owner: "individuals", group_size: 12, group_countries: 5, lei: 1 } });
+    try {
+      const pc = parentCheck(ARM);
+      expect(pc.kind).toBe("family");
+      expect(pc.label).toBe("Family / person-owned group, 12 companies in 5 countries");
+      expect(pc.points).toBe(10 + 5 + 5);
+      expect(ukArmFit(ARM).score).toBe(base + 20);
+    } finally { setKnownParentRegister({}); }
+    setKnownParentRegister({ "09000001": { top_owner: "no controlling owner", group_size: 640, group_countries: 70 } });
+    try {
+      expect(parentCheck(ARM)).toMatchObject({ kind: "widely held", points: -20 });
+    } finally { setKnownParentRegister({}); }
+    setKnownArmClues({ "09000001": "abroad|listed_parent|The ultimate parent's shares are listed on the Euronext Brussels stock exchange." });
+    try {
+      expect(parentCheck(ARM).signs.map(([t]) => t)).toContain("Its accounts say the group's shares are listed on a stock exchange");
+    } finally { setKnownArmClues({}); }
+    expect(parentCheck(ARM)).toMatchObject({ kind: "", points: 0, signs: [] });   // nothing known: nothing claimed
+  });
+});

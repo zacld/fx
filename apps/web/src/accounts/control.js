@@ -32,6 +32,8 @@ const CLUE_TEXT = {
   own_fx_policy: ["Handles its own currency risk, in its own words", 15],
   uk_bankers: ["Its own bankers in the UK", 10],
   uk_management: ["A UK management board", 5],
+  // 13 Dec 2026, the parent check: its group is listed (weighed again in parentCheck)
+  listed_parent: ["Its group is listed on a stock exchange — treasury is often run centrally", -5],
 };
 
 // The owner registered abroad, from the owners list ("ACME GMBH (corporate, Germany); …") or the run-from-abroad line.
@@ -45,6 +47,37 @@ export function foreignOwner(r = {}) {
   if (line) return { name: line[2].trim(), country: line[1].trim() };
   const by = /^Owned by (.+?) \(([^)]+)\)/.exec(r.owner || "");   // the FX filings research: "Owned by X GMBH (Germany)"
   return by && !UK.test(by[2]) && !/^\d/.test(by[2]) ? { name: by[1].trim(), country: by[2].trim() } : null;
+}
+
+// The parent check (Zac, 13 Dec 2026: "we need a parent checker developed a lot more"): not just who owns a UK arm but what
+// kind of group — a family's or a person's group, or one no one controls (often widely held and listed); how big, in how
+// many countries; whether the parent or the arm holds an LEI (needed to trade derivatives). From the Global LEI register
+// (sourcer/gleif.py, read nightly: the arm's own record, else its owner abroad found by name) and the accounts' own words
+// (a "listed_parent" clue). {kind, label, points, signs: [[text, points]]} — each sign names its source; a lean, not a fact.
+let knownRegister = {};
+export const setKnownParentRegister = (map) => { knownRegister = map || {}; };
+export const PARENT_CHECK = { bigGroup: 200, smallGroup: 30 };
+export function parentCheck(r = {}) {
+  const reg = knownRegister[r.company_number] || {};
+  const signs = [];
+  const add = (text, points) => signs.push([text, points]);
+  const size = Number(reg.group_size) || 0, countries = Number(reg.group_countries) || 0;
+  const listed = /(?:^| ‖ )abroad\|listed_parent\|/.test(cluesOf(r));
+  const where = (n) => `${n} compan${n === 1 ? "y" : "ies"}${countries ? ` in ${countries} countr${countries === 1 ? "y" : "ies"}` : ""}`;
+  if (reg.top_owner === "individuals") add("The top of its group is owned by individuals — a family's or a person's group (LEI register)", 10);
+  else if (reg.top_owner === "no controlling owner") add("No one controls the top of its group — often a widely held, listed group (LEI register)", -10);
+  if (listed) add("Its accounts say the group's shares are listed on a stock exchange", -10);
+  if (size >= PARENT_CHECK.bigGroup) add(`A big group: ${where(size)} (LEI register) — treasury is often central`, -10);
+  else if (size && size <= PARENT_CHECK.smallGroup) add(`A small group: ${where(size)} (LEI register)`, 5);
+  else if (size) add(`A group of ${where(size)} (LEI register)`, 0);
+  if (/parent has no LEI/.test(reg.exception || "")) add("Its parent holds no LEI — the group trades no derivatives in the parent's name", 5);
+  if (reg.lei) add("Holds its own LEI — it can trade FX forwards in its own name", 5);
+  if (Number(r.group_companies_in_list) > 1) add(`${r.group_companies_in_list} of its group's UK companies are on your list — one call for the group`, 0);
+  const points = signs.reduce((n, [, p]) => n + p, 0);
+  const kind = reg.top_owner === "individuals" ? "family" : listed || reg.top_owner === "no controlling owner" ? "widely held"
+    : size >= PARENT_CHECK.bigGroup ? "big group" : size ? "group" : "";
+  const label = { family: "Family / person-owned group", "widely held": "Widely held or listed group", "big group": "Big group", group: "Group" }[kind] || "";
+  return { kind, label: label && size ? `${label}, ${where(size)}` : label, points, signs };
 }
 
 // The UK-arm candidates' clues from the whole of their accounts (tools/arm_clues.py, 12 Dec 2026), on top of the finder's own
@@ -193,7 +226,10 @@ export function ukArmFit(r = {}) {
   if (b && Number(b[1]) >= 1 && Number(b[1]) < Number(b[2]) && Number(b[2]) <= 4) add(Number(b[2]) >= 3 ? 10 : 5, `A parent's director and a UK one (${r.board_line})`);
   if (!/financ|cfo/i.test(r.finance_contact_role || "")) add(5, "No finance director named — ask for the finance controller");
   if (run.bank) add(5, `Its own UK bank: ${run.bank}`);
-  return { fit: score >= UK_ARM.min, score, why, owner: { ...own, country } };
+  // what kind of group owns it (parentCheck, 13 Dec 2026): a family's group lets its UK arm run its money more often than a
+  // widely held, listed or very big one
+  for (const [text, points] of parentCheck(r).signs) if (points) add(points, text);
+  return { fit: score >= UK_ARM.min, score, why, owner: { ...own, country }, parent: parentCheck(r) };
 }
 
 export const SEAT_LABEL = { "uk-owned": "UK-owned", uk: "Decides in UK", abroad: "Run from abroad", unclear: "Ask where decided" };

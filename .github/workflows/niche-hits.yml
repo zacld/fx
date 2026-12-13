@@ -166,7 +166,8 @@ jobs:
           PYTHONUNBUFFERED: "1"
         run: |
           seeds=""; [ -s seed_groups.json ] && seeds="--seeds seed_groups.json"
-          python3 tools/gleif_owners.py --tracked tracked.json --out gleif.json --finds lei_finds.json $seeds
+          groups=""; [ -s groups.json ] && groups="--groups groups.json"   # owners abroad, found by name for the parent check
+          python3 tools/gleif_owners.py --tracked tracked.json --out gleif.json --finds lei_finds.json $seeds $groups
           if [ -f lei_finds.json ]; then cd ../apps/web && node scripts/alerts-store.mjs put lei_finds ../../lead-sourcer/lei_finds.json; fi
       - name: Rank every lead
         run: cd apps/web && node scripts/rank-leads.mjs ../../lead-sourcer/enrich.json ../../lead-sourcer/lead_order.json ../../lead-sourcer/groups.json ../../lead-sourcer/gleif.json ../../lead-sourcer/good_leads.json ../../lead-sourcer/arm_candidates.json

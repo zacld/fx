@@ -23,7 +23,9 @@ try {
   const all = gleifPath ? (JSON.parse(await readFile(gleifPath, "utf8")).companies || {}) : {};
   for (const [n, v] of Object.entries(all)) {
     gleifOf[n] = Object.fromEntries(Object.entries({ ultimate: v.ultimate, ultimate_country: v.ultimate_country, direct: v.direct,
-      direct_country: v.direct_country, exception: v.exception, lei: v.lei ? 1 : 0 }).filter(([, x]) => x));
+      direct_country: v.direct_country, exception: v.exception, lei: v.lei ? 1 : 0,
+      // the parent check (13 Dec 2026): its group's size and countries, who owns the top, and whether the parent was found by name
+      group_size: v.group_size, group_countries: v.group_countries, top_owner: v.top_owner, by_name: v.parent_found_by === "name" ? 1 : 0 }).filter(([, x]) => x));
   }
 } catch { /* no LEI owners this run */ }
 let groupOf = {};

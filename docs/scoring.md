@@ -365,3 +365,26 @@ Scoring 50+ is "fit". Of the companies scoring 50+ that Zac had already marked, 
 - Next: re-read the accounts of every UK-arm candidate with OCR, so these exclusions apply to all of them.
 
 Same day: the UK-arms block also takes an arm whose accounts showed no FX on our reading, when the customs records show it buying from its parent in the parent's currency. Its scanned accounts may not have been read, but the FX is in the trade itself. The hold-off for under £20m turnover stays: none of the 20 such companies Zac judged on 30 Nov was a new prospect.
+
+## The parent check (13 Dec 2026)
+
+Zac: "we need a parent checker developed a lot more". Knowing who owns a UK arm wasn't enough. What matters is what kind of group it belongs to: a family's mid-size manufacturer lets its UK arm run its own money far more often than a listed multinational does. `parentCheck` (src/accounts/control.js) reads two sources, with a reason and source for each sign:
+
+**The Global LEI register** (sourcer/gleif.py, nightly; open data):
+- **How many companies the top parent consolidates, and in how many countries.** 200+ is a big group, −10; up to 30 is a small one, +5.
+- **Who owns the top.** A parent with no parent of its own must say why:
+  - "natural persons" means a family's or a person's group, +10;
+  - "no known person" means no one controls it, often a widely held, listed group, −10.
+- **LEIs:** a parent holding no LEI scores +5 (the group trades no derivatives in the parent's name), and the arm holding its own LEI +5.
+- **Finding the parent:** most UK arms hold no LEI (of 281 candidates, 103 have one and 38 name a parent there). So the owner abroad from the ownership register (psc_deals `groups.json`) is also found by its name and country.
+
+**The accounts** (the finder, and tools/arm_clues.py on the whole of a UK arm's accounts):
+- A new `listed_parent` clue for the parent's shares "listed on the … stock exchange": −10 in the parent check, −5 in the finance-seat lean.
+
+**How it's used:**
+- The points go into `ukArmFit`.
+- The company page's ownership panel shows "Parent check: Family / person-owned group, 12 companies in 5 countries" with every sign.
+- A UK-arms card names the kind of group.
+- Nothing is claimed when nothing is known.
+
+The register's new fields (`group_size`, `group_countries`, `top_owner`, `by_name`) reach the page through `scripts/rank-leads.mjs`. To check after the first nightly run: whether the family/widely-held split separates Zac's good leads from his "owned abroad" marks.
