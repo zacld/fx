@@ -932,3 +932,17 @@ Three faults found:
 - **"Like your wins" leads Today's 60.** It's a new first source (`won` block) of the wins' lookalikes and their sister companies. A sister company is the same top UK parent, or the same foreign owner by name ("Same group as a win: … in its group became an opportunity").
   - Until it has 10 of his own marks, it counts as at least as good as his best source.
   - Simulated with one win: three lookalikes joined the 60 at the top weighting.
+
+### Keys on Today and an alarm that can't be missed (13 Dec 2026)
+
+Zac: "I want this scanner to be a 10, with day-to-day impacts at number 1". He makes about 65 marks a day.
+
+**Keys on Today** (`TodaysList`, never while typing in a box):
+- **Moving:** ↓/↑ (or j/k); the first press only shows the highlight.
+- **Marking:** 1–8 in the buttons' order. After ✓ (1), its points of contact by number (1–6, the dropdown's order), then how good, 1–4. Esc cancels. The highlight moves to the next lead after each mark.
+- **Other keys:** Enter opens the company, g Googles it, f searches for its finance director, u undoes the last mark.
+- "What the buttons mean" now numbers the buttons and lists the keys.
+
+**The alarm** (`todayAlarms`, format.js) is a red line at the top of Today, only when something is broken: a run that failed, a key rejected, or a job with no good run for twice its usual gap. It names the fault and links the run.
+
+**Status wording fix:** a partial Alerts run whose note says the stream key was rejected now reads "Companies House stream key rejected — no new-FD, new-owner or charge alerts until it's replaced (CH_STREAM_KEY)". For a month it had read "ran out of time — carries on next run", which hid the fault.

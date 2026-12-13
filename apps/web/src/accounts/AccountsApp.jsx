@@ -3,7 +3,7 @@ import { FILINGS_SECTION, learningRows } from "./ranking.js";
 import ParentAudit from "./ParentAudit.jsx";
 import ProspectCohorts from "./ProspectCohorts.jsx";
 import { callSheet, phoneScript, scriptText } from "./callsheet.js";
-import { setKnownWins, todaysPlan, TODAY_PLAN, RISING, sourceHealth, openHint, OPEN_HINT, groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, TODAYS_NICHES, nicheBlock, nicheTradeLine, whyHere, RATINGS, MAX_RATING, EXTRA_GOOD, CONTACT_POINTS, CONTACT_GROUPS_OF_LEADS, contactGroupOf, contactPointsOf, contactPointsLabel, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
+import { todayAlarms, setKnownWins, todaysPlan, TODAY_PLAN, RISING, sourceHealth, openHint, OPEN_HINT, groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, TODAYS_NICHES, nicheBlock, nicheTradeLine, whyHere, RATINGS, MAX_RATING, EXTRA_GOOD, CONTACT_POINTS, CONTACT_GROUPS_OF_LEADS, contactGroupOf, contactPointsOf, contactPointsLabel, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
 import { setKnownArmClues, parentCheck } from "./control.js";
 import { FX_SIGNAL_WEIGHTS, OGL_CREDIT, fxInsight, fxSignals, fxSignalScore } from "./fxsignals.js";
 import { glance } from "./glance.js";
@@ -820,7 +820,7 @@ function Accounts({ data, password }) {
             <summary>Follow-ups due today <span className="tab-n">{todayDue}</span></summary>
             <Today rows={allRows} lists={lists} onOpen={openCompany} />
           </details>}
-          <TodaysList password={password} onSearchTab={() => set({ section: "", view: "search" })} rows={rows} allRows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} onOpen={openCompany}
+          <TodaysList password={password} status={data.status} onSearchTab={() => set({ section: "", view: "search" })} rows={rows} allRows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} onOpen={openCompany}
                       setVerdict={setVerdict} setReview={setReview} setList={setList} notes={notes} saveNote={saveNote}
                       onWrap={() => set({ section: "", view: "wrapped" })}
                       onFinish={() => { setFinishing(true); set({ section: "", view: "wrapped" }); }} />
@@ -2583,11 +2583,18 @@ function KeyLines({ r, note = "" }) {
 
 // Today's list: the best leads not marked yet, one line each — the company, its Companies House page, a Google search
 // for it and for its finance director — and four buttons (TODAYS_MARKS); a mark takes it off and the next moves up.
-function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, checks, verdicts, lists, onOpen, setVerdict, setReview, setList, notes = {}, saveNote, onWrap, onFinish }) {
+// Keys on Today (13 Dec 2026, Zac: "day-to-day impacts at number 1" — about 65 marks a day): ↓/↑ or j/k move, 1–8 mark in
+// the buttons' order, Enter opens, g Googles it, f searches for its FD, u undoes the last mark, Esc cancels. After ✓ (1):
+// its points of contact by number (1–6, the dropdown's order), then how good, 1–4. Never while typing in a box.
+const TYPING = (el) => el && (el.isContentEditable || /^(?:INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, checks, verdicts, lists, onOpen, setVerdict, setReview, setList, notes = {}, saveNote, onWrap, onFinish, status = null }) {
   const [shown, setShown] = useState(TODAYS_LIST);
   const [last, setLast] = useState(null);   // the last mark, to undo: {number, name, key, rating?}
   const [rating, setRatingFor] = useState("");   // the company whose ✓ asked "how good?" (1–4) and its points of contact
   const [points, setPoints] = useState("");
+  const [focusNo, setFocusNo] = useState("");   // the lead the keys act on; shown once a key is used
+  const [keys, setKeys] = useState(false);
+  const alarms = useMemo(() => todayAlarms(status), [status]);
   const all = useMemo(() => todaysList(rows, { contacted, checks, verdicts, lists }), [rows, contacted, checks, verdicts, lists]);
   const done = markedToday({ checks, verdicts, lists });
   // Ranked (one list, best first) or Blocks of 20 (TEST_BLOCKS: one block a kind of lead, to see which kind works best)
@@ -2631,7 +2638,7 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
   const markBtns = (r) => (rating === r.company_number
     ? <span className="daily-btns rate-ask" role="group" aria-label={`Points of contact and how good is ${r.company_name}?`}>
         <ContactPoints value={points} onChange={(k) => setPoints(k || "")} name={r.company_name} placeholder="Points of contact first…" />
-        <span className="rate-q">How good?</span>
+        <span className="rate-q">How good?{keys && <span className="muted"> (keys: contact 1–6, then 1–4)</span>}</span>
         {RATINGS.map(([k, st, label]) => (
           <button key={k} className="rate-btn" disabled={!points} title={points ? `${k} — ${label}` : "Pick its points of contact first"}
                   aria-label={`${k} of ${MAX_RATING}, ${label}: ${r.company_name}`} onClick={() => mark(r, "good", k)}>
@@ -2655,9 +2662,45 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
     { key: "ranked", short: "All, ranked", n: all.length, note: "Every lead you haven't marked, best first" },
   ];
   const pickNow = picks.find((p) => p.key === picked) || picks.find((p) => p.n) || picks[picks.length - 1];
+  // the leads on screen, in order — what the keys move through
+  const visible = pickNow?.key === "plan" ? plan.picks.map((x) => x.r) : pickNow?.block ? pickNow.block.rows
+    : pickNow?.niche ? [...pickNow.niche.nb.leads, ...pickNow.niche.nb.fresh] : pickNow?.key === "ranked" ? all.slice(0, shown) : [];
+  const focused = visible.some((r) => r.company_number === focusNo) ? focusNo : visible[0]?.company_number || "";
+  const keyState = useRef({});
+  keyState.current = { visible, focused, rating, points, mark, undo, onOpen, keys };
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || TYPING(e.target)) return;
+      const { visible: vis, focused: f, rating: rt, points: pt, mark: mk, undo: un, onOpen: op } = keyState.current;
+      const i = vis.findIndex((r) => r.company_number === f), r = vis[i];
+      const go = (j) => { const n = vis[Math.max(0, Math.min(vis.length - 1, j))]?.company_number; if (n) { setFocusNo(n); setKeys(true);
+        setTimeout(() => document.getElementById(`today-${n}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 0); } };
+      const next = () => { const n = vis[i + 1]?.company_number || vis[i - 1]?.company_number || ""; setFocusNo(n); };
+      const k = e.key;
+      const first = !keyState.current.keys;   // the first move only shows where the keys are
+      if (k === "ArrowDown" || k === "j") { e.preventDefault(); go(first ? i : i + 1); return; }
+      if (k === "ArrowUp" || k === "k") { e.preventDefault(); go(first ? i : i - 1); return; }
+      if (!r) return;
+      setKeys(true);
+      if (k === "Escape") { setRatingFor(""); return; }
+      if (rt === r.company_number && /^[1-6]$/.test(k)) {   // after ✓: its points of contact, then how good
+        e.preventDefault();
+        if (!pt) setPoints(CONTACT_POINTS[Number(k) - 1]?.[0] || "");
+        else if (Number(k) <= MAX_RATING) { mk(r, "good", Number(k)); next(); }
+        return;
+      }
+      if (/^[1-8]$/.test(k)) { e.preventDefault(); const key = TODAYS_MARKS[Number(k) - 1]?.[0]; if (!key) return; mk(r, key); if (key !== "good") next(); return; }
+      if (k === "Enter") { e.preventDefault(); op(r.company_number); return; }
+      if (k === "g") { window.open(googleCompany(r), "_blank", "noopener"); return; }
+      if (k === "f") { window.open(googleFd(r), "_blank", "noopener"); return; }
+      if (k === "u") un();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   // a company the customs records show trading the kit but not on the lists yet: the same row, from what the search knows
   const traderRow = (r, i) => (
-          <li className="daily-row" key={r.company_number}>
+          <li className={`daily-row${keys && focused === r.company_number ? " kb-focus" : ""}`} key={r.company_number} id={`today-${r.company_number}`}>
             <span className="daily-n">{i + 1}</span>
             <div className="daily-main">
               <span className="daily-name">
@@ -2677,7 +2720,7 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
           </li>
   );
   const row = (r, i, why = null) => (
-          <li className="daily-row" key={r.company_number}>
+          <li className={`daily-row${keys && focused === r.company_number ? " kb-focus" : ""}`} key={r.company_number} id={`today-${r.company_number}`}>
             <span className="daily-n">{i + 1}</span>
             <div className="daily-main">
               <span className="daily-name">
@@ -2705,11 +2748,16 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
         <span className="muted">{all.length.toLocaleString()} waiting{done ? ` · ${done} marked today` : ""} — a mark takes the company off.
           {onWrap && <> <button className="linkish" onClick={onWrap}>Your day so far →</button></>}</span>
         <details className="daily-key-box"><summary>What the buttons mean</summary>
-        <span className="daily-key">{TODAYS_MARKS.map(([k, sym, label]) => (
-          <span key={k}><span className={`dot-btn dot-${k} dot-key`} aria-hidden="true">{sym}</span>{label}</span>))}</span></details>
+        <span className="daily-key">{TODAYS_MARKS.map(([k, sym, label], i) => (
+          <span key={k}><kbd>{i + 1}</kbd><span className={`dot-btn dot-${k} dot-key`} aria-hidden="true">{sym}</span>{label}</span>))}</span>
+        <span className="daily-key">Keys: <kbd>↓</kbd>/<kbd>↑</kbd> move · <kbd>1</kbd>–<kbd>8</kbd> mark · after ✓, contact <kbd>1</kbd>–<kbd>6</kbd> then <kbd>1</kbd>–<kbd>4</kbd> ·
+          <kbd>Enter</kbd> open · <kbd>g</kbd> Google · <kbd>f</kbd> find FD · <kbd>u</kbd> undo · <kbd>Esc</kbd> cancel</span></details>
         <MomentsExport password={password} />
         {onFinish && <button className="btn-sm wrap-primary" onClick={onFinish} title="Compile today's report and a document of the good leads to paste into Notion">Finish day</button>}
       </div>
+      {alarms.length > 0 && <div className="today-alarm" role="alert">
+        {alarms.map((a) => <div key={a.label}>⚠ <b>{a.label}:</b> {a.text}{a.run && <> · <a href={a.run} target="_blank" rel="noreferrer">the run ↗</a></>}</div>)}
+      </div>}
       {last && <div className="daily-undo" role="status">{last.name}: {labelOf(last.key, last.rating)}. <button className="linkish" onClick={undo}>Undo</button></div>}
       {/* One block at a time, picked from one row (9 Dec 2026, Zac: "it's the sub categories"): today's niches, the blocks
           of each kind, and the whole list ranked — not nine sections stacked down the page */}
@@ -5259,6 +5307,9 @@ a{color:var(--accent)}
 .today-pick{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
 .key-lines{display:flex;flex-direction:column;gap:1px;margin:3px 0 2px;font-size:12.5px;color:var(--text-2);max-width:90ch}.key-line b{color:var(--text-1, inherit);font-weight:600}
 .health-rising{color:#188038;font-weight:600}.health-slipping{color:#c5221f;font-weight:600}.health-dry{color:#a87b00}
+.kb-focus{box-shadow:inset 3px 0 0 var(--accent);background:rgba(37,99,235,.04)}
+.today-alarm{margin:6px 0 10px;padding:8px 12px;border-radius:8px;background:rgba(197,34,31,.08);color:#a3191a;font-size:13px;border:1px solid rgba(197,34,31,.25)}.today-alarm a{color:inherit}
+kbd{font:600 11px ui-monospace,monospace;padding:0 4px;border:1px solid var(--line, rgba(0,0,0,.2));border-radius:4px;margin-right:4px}
 .daily-key-box{font-size:12px;color:var(--text-2)}.daily-key-box summary{cursor:pointer}
 .fact-more{order:9;font-size:12px}
 .daily-key>span{display:inline-flex;align-items:center;gap:6px}
