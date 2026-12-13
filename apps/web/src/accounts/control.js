@@ -47,6 +47,10 @@ export function foreignOwner(r = {}) {
   return by && !UK.test(by[2]) && !/^\d/.test(by[2]) ? { name: by[1].trim(), country: by[2].trim() } : null;
 }
 
+// The UK-arm candidates' clues from the whole of their accounts (tools/arm_clues.py, 12 Dec 2026), on top of the finder's own
+let knownArmClues = {};
+export const setKnownArmClues = (map) => { knownArmClues = map || {}; };
+const cluesOf = (r) => [r.control_clues, knownArmClues[r.company_number]].filter(Boolean).join(" ‖ ");
 const lenders = (r) => [r.incumbent_bank, r.main_bank, r.banking_relationships, r.bankers].filter(Boolean).join(" ; ");
 // A UK bank it deals with in its own name — its main bank, the accounts' bankers line, or a bank holding a charge over
 // it (Investec itself doesn't count: that's an existing client). "" when none is on its record.
@@ -73,8 +77,11 @@ export function financeSeat(r = {}) {
   const roles = String(r.regional_role || "").split(" | ").filter(Boolean);
   if (/treasury/.test(r.regional_role_kind || "")) add(`Runs money here: ${roles.filter((x) => /treasury|cash|intercompany/i.test(x)).join(", ") || roles[0]}`, 20);
   if (/hub/.test(r.regional_role_kind || "")) add(`A regional role in the UK: ${roles.filter((x) => !/treasury|cash|intercompany/i.test(x)).join(", ") || roles[0]}`, 10);
-  for (const clue of String(r.control_clues || "").split(" ‖ ").filter(Boolean)) {
+  const seenKinds = new Set();
+  for (const clue of cluesOf(r).split(" ‖ ").filter(Boolean)) {
     const [, kind, quote] = clue.split("|");
+    if (seenKinds.has(kind)) continue;   // the same kind from the finder and the full read: once
+    seenKinds.add(kind);
     const [text, points] = CLUE_TEXT[kind] || [];
     if (text) add(`${text}: “${(quote || "").slice(0, 160)}”`, points);
   }
@@ -109,7 +116,7 @@ export function financeSeat(r = {}) {
 // and nothing in its accounts saying the group runs its treasury, FX or cash pool. `partly`: owned abroad, not run by
 // the group, with one of the two (or the wider lean, financeSeat, says the UK) — the block under the strict one.
 const GROUP_RUN = new Set(["group_treasury", "fx_by_group", "cash_pool"]);
-const clueKinds = (r) => String(r.control_clues || "").split(" ‖ ").filter(Boolean).map((c) => c.split("|")[1]);
+const clueKinds = (r) => cluesOf(r).split(" ‖ ").filter(Boolean).map((c) => c.split("|")[1]);
 // a bank's name as it writes it: "HSBC", "NatWest", "Barclays" (the register and the finder store them in capitals)
 const BANK_NAMES = { HSBC: "HSBC", TSB: "TSB", NATWEST: "NatWest", OAKNORTH: "OakNorth", AIB: "AIB" };
 const titleCase = (s) => s.replace(/\b\w+/g, (w) => BANK_NAMES[w.toUpperCase()] || w[0].toUpperCase() + w.slice(1).toLowerCase());
@@ -179,7 +186,7 @@ export function ukArmFit(r = {}) {
   const gl = r.fx_gain_loss_gbp === undefined || r.fx_gain_loss_gbp === "" ? null : Number(r.fx_gain_loss_gbp);
   if (gl !== null && gl < 0) add(20, `FX loss in its own accounts (${fmtM(-gl)})`);
   else if (gl !== null) add(10, "An FX line in its own accounts");
-  if (r.fx_forwards || /^Uses/i.test(r.fx_today || "") || /\|own_fx_policy\|/.test(r.control_clues || "")) add(5, "Hedges its own currency");
+  if (r.fx_forwards || /^Uses/i.test(r.fx_today || "") || /\|own_fx_policy\|/.test(cluesOf(r))) add(5, "Hedges its own currency");
   if (turnover >= 15e6 && turnover <= 80e6) add(10, `Turnover ${fmtM(turnover)}`);
   if (/\(U\.?K\.?\)|\bU\.?K\.?\s+(?:LIMITED|LTD|PLC)\b|\((?:GB|G\.B\.|GREAT BRITAIN)\)/i.test(r.company_name || "")) add(10, "“UK” in its name — the arm other banks pass by");
   const b = /^(\d+) of (\d+)/.exec(r.board_line || "");

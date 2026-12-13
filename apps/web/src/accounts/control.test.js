@@ -198,3 +198,19 @@ describe("meetings teach the lookalikes first (12 Dec 2026)", () => {
     expect(likeGoodLeads([met, like], {}, {}, {})["09000003"]).toBeUndefined();   // no meeting, no good lead: nothing to learn from
   });
 });
+
+import { setKnownArmClues } from "./control.js";
+describe("the UK arms' whole-accounts read (12 Dec 2026)", () => {
+  it("leaves out an arm whose accounts say the group runs its money, and says why", () => {
+    expect(ukArmFit(ARM).fit).toBe(true);
+    setKnownArmClues({ "09000001": "abroad|cash_pool|The company participates in the group cash pooling arrangement." });
+    try {
+      expect(ukArmFit(ARM).fit).toBe(false);
+      expect(financeSeat(ARM).signs.map((s) => s.text).join(" ")).toContain("Part of a group cash pool");
+    } finally { setKnownArmClues({}); }
+    setKnownArmClues({ "09000001": "uk|own_fx_policy|Acme Macchine UK mitigates currency risk with forward contracts." });
+    try {
+      expect(ukArmFit({ ...ARM, fx_today: "" }).why.map(([w]) => w)).toContain("Hedges its own currency");
+    } finally { setKnownArmClues({}); }
+  });
+});

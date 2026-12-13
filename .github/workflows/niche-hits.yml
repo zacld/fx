@@ -34,6 +34,7 @@ on:
       - lead-sourcer/sourcer/hmrc.py
       - lead-sourcer/sourcer/discover.py
       - lead-sourcer/tools/psc_deals.py
+      - lead-sourcer/tools/arm_clues.py
       - apps/web/scripts/rank-leads.mjs
       - apps/web/scripts/seed-groups.mjs
       - apps/web/scripts/structure-store.mjs
@@ -168,7 +169,7 @@ jobs:
           python3 tools/gleif_owners.py --tracked tracked.json --out gleif.json --finds lei_finds.json $seeds
           if [ -f lei_finds.json ]; then cd ../apps/web && node scripts/alerts-store.mjs put lei_finds ../../lead-sourcer/lei_finds.json; fi
       - name: Rank every lead
-        run: cd apps/web && node scripts/rank-leads.mjs ../../lead-sourcer/enrich.json ../../lead-sourcer/lead_order.json ../../lead-sourcer/groups.json ../../lead-sourcer/gleif.json ../../lead-sourcer/good_leads.json
+        run: cd apps/web && node scripts/rank-leads.mjs ../../lead-sourcer/enrich.json ../../lead-sourcer/lead_order.json ../../lead-sourcer/groups.json ../../lead-sourcer/gleif.json ../../lead-sourcer/good_leads.json ../../lead-sourcer/arm_candidates.json
       # The Accounts database (D1, stage 1: a mirror of the store, only what changed written): skipped with a note
       # until the Cloudflare token may use D1; never fails the run.
       # Only from main: a branch run's copy would spend the database's daily writes
@@ -196,6 +197,19 @@ jobs:
           cd apps/web && (node scripts/alerts-store.mjs get parents ../../lead-sourcer/parents_cache.json || echo '{}' > ../../lead-sourcer/parents_cache.json)
           cd ../../lead-sourcer && python3 tools/parents_from_accounts.py --tracked tracked.json --order lead_order.json --groups groups.json --cache parents_cache.json --out parents.json --max $([ "$STORE_READ_ONLY" = 1 ] && echo 10 || echo 400)
           cd ../apps/web && node scripts/alerts-store.mjs put parents ../../lead-sourcer/parents.json
+      # Where each UK-arm candidate (the dashboard's "UK arms nobody calls") has its money run, from the whole of its latest
+      # accounts — OCR for scanned ones: a group cash pool, a rate the group sets, hedges with the parent leave it out of
+      # the block (Zac, 12 Dec 2026: "why can't the scanner do this"). Best matches first, ~30 minutes a day until read.
+      - name: UK arms' accounts
+        continue-on-error: true
+        env:
+          PYTHONUNBUFFERED: "1"
+          COMPANIES_HOUSE_API_KEY: ${{ secrets.COMPANIES_HOUSE_API_KEY }}
+        run: |
+          sudo apt-get install -y -qq poppler-utils tesseract-ocr > /dev/null || echo "OCR not installed: scanned accounts skipped"
+          cd apps/web && (node scripts/alerts-store.mjs get arm_clues ../../lead-sourcer/arm_clues_cache.json || echo '{}' > ../../lead-sourcer/arm_clues_cache.json)
+          cd ../../lead-sourcer && python3 tools/arm_clues.py --candidates arm_candidates.json --cache arm_clues_cache.json --out arm_clues.json --max $([ "$STORE_READ_ONLY" = 1 ] && echo 3 || echo 80) --minutes $([ "$STORE_READ_ONLY" = 1 ] && echo 4 || echo 30)
+          cd ../apps/web && node scripts/alerts-store.mjs put arm_clues ../../lead-sourcer/arm_clues.json
       # Who really owns each lead (a PE house, a founder, the group abroad) by web search — Zac's good leads first, every
       # one of them even when its accounts name a parent (23 Nov 2026), then the best leads — the registers stop at the UK
       # holding company. "Who owns X", asked again up the chain; 100 companies a day (Zac, 16 Nov 2026); found owners kept

@@ -28,6 +28,10 @@ _CLUES = [
     ("fx_by_group", "abroad", r"\b(?:invoiced|billed|charged) (?:by (?:the|its) (?:parent|group)[^.]{0,40})?in (?:sterling|pounds sterling|GBP)\b"
                               r"|\bexchange rate (?:is |was )?(?:set|fixed|agreed)\b[^.]{0,60}\b(?:by the group|at group level|by the parent|with the parent)"
                               r"|\b(?:annual|budget) (?:euro|dollar)?-?(?:sterling )?exchange rate is set\b"),
+    # … or holds the other side of its hedges ("forward currency contracts in which the Company's ultimate parent is the
+    # counterparty", the same spot check): the group's treasury, not a bank the UK picks
+    ("fx_by_group", "abroad", r"\bforward[^.]{0,120}\b(?:the company'?s |its )?(?:ultimate |immediate )?parent(?: company| undertaking)? is the counterparty"
+                              r"|\bcounterpart(?:y|ies)\b[^.]{0,40}\b(?:is|are) (?:the|its) (?:ultimate |immediate )?(?:parent|group treasury)"),
     ("cash_pool", "abroad", r"\b(?:group|notional|zero[- ]balancing)?\s*cash[- ]pool(?:ing)?\b"),
     ("parent_support", "abroad", r"\b(?:letter of (?:financial )?support|(?:continued|ongoing) (?:financial )?support)\b[^.]{0,80}\b(?:parent|ultimate|group|holding)\b"
                                  r"|\b(?:parent|ultimate parent|holding company)\b[^.]{0,60}\b(?:confirmed|agreed|undertaken)\b[^.]{0,40}\bsupport\b"),
@@ -84,6 +88,17 @@ def text_clues(text: str) -> list[dict]:
             found[kind] = {"kind": kind, "side": side, "quote": quote}
             break
     return sorted(found.values(), key=lambda c: c["side"] != "abroad")[:MAX_CLUES]
+
+
+def merge_clues(*joined: str) -> str:
+    """Two or more control_clues strings as one: each kind once (the first seen), abroad first, MAX_CLUES at most."""
+    seen: dict[str, str] = {}
+    for one in joined:
+        for entry in (one or "").split(" ‖ "):
+            parts = entry.split("|", 2)
+            if len(parts) == 3 and parts[1] not in seen:
+                seen[parts[1]] = entry
+    return " ‖ ".join(sorted(seen.values(), key=lambda e: not e.startswith("abroad|"))[:MAX_CLUES])
 
 
 def text_evidence(text: str) -> dict:
