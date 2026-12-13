@@ -313,3 +313,36 @@ describe("rising niches (13 Dec 2026)", () => {
     expect(retired.map((x) => x.niche)).toEqual(["Made-up valve makers"]);
   });
 });
+
+import { setKnownWins, sisterOfWin, likeGoodLeads as likeGood2, cardTrigger as trig2 } from "./format.js";
+describe("his wins teach the scanner (13 Dec 2026)", () => {
+  it("an opportunity's lookalikes say so and outrank a meeting's", () => {
+    const won = { ...ARM };
+    const like = { ...ARM, company_number: "09000003", company_name: "ACME TECNICA UK LIMITED" };
+    expect(likeGood2([won, like], {}, {}, {}, { "09000001": "opportunity" })["09000003"]).toMatchObject({ like: "09000001", opportunity: true, meeting: true });
+    expect(likeGood2([won, like], {}, {}, {}, { "09000001": "booked" })["09000003"].opportunity).toBeUndefined();
+  });
+  it("a sister company of a win — same foreign owner — is flagged 'same group as a win'", () => {
+    const won = { ...ARM };
+    const sister = { ...ARM, company_number: "09000009", company_name: "ACME MACCHINE IRELAND LIMITED" };
+    const other = { ...ARM, company_number: "09000010", company_name: "OTHER UK LIMITED", owners: "Other GmbH (corporate, Germany)" };
+    setKnownWins({ "09000001": "opportunity" }, [won, sister, other]);
+    try {
+      expect(sisterOfWin(sister)).toMatchObject({ stage: "opportunity" });
+      expect(sisterOfWin(won)).toBeNull();      // the win itself isn't its own sister
+      expect(sisterOfWin(other)).toBeNull();
+      expect(trig2(sister)).toMatchObject({ key: "won", label: "Same group as a win" });
+    } finally { setKnownWins({}, []); }
+  });
+});
+
+import { searchBlocked as blocked2, searchAllowance as allowance2 } from "./format.js";
+describe("stale warnings stay off the page (13 Dec 2026)", () => {
+  it("drops a contact-search warning from a month before this one", () => {
+    const job = { search_month: "2026-11", search_waiting: 1663, search_problems: [{ name: "tavily", why: "monthly allowance of 1,000 used" }],
+      search: [{ name: "tavily", used: 1000, cap: 1000 }] };
+    expect(blocked2(job, new Date("2026-12-13"))).toBe("");
+    expect(allowance2({ jobs: { finder: job } }, new Date("2026-12-13"))).toBe("");
+    expect(blocked2(job, new Date("2026-11-20"))).toMatch(/^contact searches blocked/);   // in its own month it still shows
+  });
+});
