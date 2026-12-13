@@ -541,3 +541,10 @@ Zac: "why can't the scanner do this". The hand check of the UK-arms block (docs/
 **The finder's own scanned-accounts path** (`accounts.facts_from_latest_accounts`) now also reads those clues on every page it OCRs (merged, `control.merge_clues`). Before, it read them only on the first pages.
 
 Checked on the 20 hand-read accounts: the reader flags the four whose group runs the money (two cash pools, a group-set rate, the parent as counterparty) and still reads the best lead as UK-run.
+
+### Parent chain (13 December 2026)
+
+GLEIF now follows active consolidation links to the last reported parent, preferring ultimate links.
+A loop gives no top. Ambiguous name and country lookups are skipped to avoid attributing another
+company's group. The ranking passes top_lei and top_name to Sources for evidence and grouping.
+Group counts describe the register's consolidation links, which may omit subsidiaries without LEIs.

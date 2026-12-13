@@ -1,5 +1,6 @@
 import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { FILINGS_SECTION, learningRows } from "./ranking.js";
+import ParentAudit from "./ParentAudit.jsx";
 import ProspectCohorts from "./ProspectCohorts.jsx";
 import { callSheet, phoneScript, scriptText } from "./callsheet.js";
 import { groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, TODAYS_NICHES, nicheBlock, nicheTradeLine, whyHere, RATINGS, MAX_RATING, EXTRA_GOOD, CONTACT_POINTS, CONTACT_GROUPS_OF_LEADS, contactGroupOf, contactPointsOf, contactPointsLabel, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
@@ -616,6 +617,8 @@ function Accounts({ data, password }) {
           9 Dec 2026 ("the dashboard is so so so messy") the run status, alerts and counts show on Leads and Sources only */}
       {["leads", "sources"].includes(tabSection) && <>
       <StatusStrip status={data.status} />
+      {tabSection === "sources" && ranked.gleif_of && <ParentAudit rows={baseRows} register={ranked.gleif_of}
+        checks={checks} verdicts={verdicts} lists={lists} meetings={meetings} onOpen={openCompany} />}
       <AlertBanner summary={signals.alerts_summary} seen={alertsSeen} onOpen={() => set({ section: "", view: "alerts" })} />
       <div className="stats">
         {stats.map(({ n, l, s, c, view }) => {

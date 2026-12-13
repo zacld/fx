@@ -18,6 +18,12 @@ def zipped(path, text):
 
 
 class TestGleif(unittest.TestCase):
+    def test_direct_chain_and_cycle(self):
+        links = {"a": {"direct": "b"}, "b": {"ultimate": "c"}}
+        self.assertEqual(gleif.resolve_top(links, "a"), "c")
+        links["c"] = {"direct": "a"}
+        self.assertEqual(gleif.resolve_top(links, "a"), "")
+
     def test_owners_from_the_three_files(self):
         d = tempfile.mkdtemp()
         paths = {k: os.path.join(d, f"{k}.zip") for k in ("lei2", "rr", "repex")}
@@ -61,6 +67,8 @@ class TestGleif(unittest.TestCase):
                          ("ACME MACCHINE S.P.A.", "individuals", 2, 2))
         self.assertEqual((out["07000001"]["top_owner"], out["07000001"]["group_size"], out["07000001"]["group_countries"]),
                          ("no controlling owner", 4, 4))
+        self.assertEqual(out["07000001"]["top_lei"], "B0")
+        self.assertEqual(out["09000001"]["top_name"], "ACME MACCHINE S.P.A.")
         self.assertEqual(gleif.country_code("The Netherlands"), "NL")
         self.assertEqual(gleif.country_code("Republic of Ireland"), "IE")
 

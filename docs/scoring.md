@@ -388,3 +388,15 @@ Zac: "we need a parent checker developed a lot more". Knowing who owns a UK arm 
 - Nothing is claimed when nothing is known.
 
 The register's new fields (`group_size`, `group_countries`, `top_owner`, `by_name`) reach the page through `scripts/rank-leads.mjs`. To check after the first nightly run: whether the family/widely-held split separates Zac's good leads from his "owned abroad" marks.
+
+### Parent checks on Sources (13 December 2026)
+
+To measure whether group type separates outcomes before changing weights, Sources uses the loaded Accounts
+and filings rows once per company number. UK names and foreign ownership qualify even after rejection.
+Coverage requires a parent name and a scanner category, including generic groups. The good share divides
+good marks by good plus owned-abroad marks. Meetings overlap these outcomes. Bulk marks are excluded.
+This measures sales fit. Only manual checks of both name and type measure accuracy.
+
+The monthly review orders named candidates by a hash of month and company number, taking one per top LEI
+(or uppercase name if missing), up to 50. It can change as data loads. Session decisions stay in the view.
+The UK footprint counts loaded companies sharing an LEI after the next ranking refresh.

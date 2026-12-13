@@ -149,6 +149,19 @@ _GROUP_WORDS = {"HOLDING", "HOLDINGS", "GROUP", "CORPORATION", "CORP", "INC", "I
                 "LLC", "LP", "SE", "KG", "PTY", "PTE", "BHD", "SDN", "INTERNATIONAL", "GLOBAL", "THE", "AND"}
 
 
+def resolve_top(rel, lei):
+    """Follow active consolidation links. A loop has no usable top."""
+    seen = set()
+    while lei and lei not in seen:
+        seen.add(lei)
+        links = rel.get(lei, {})
+        parent = links.get("ultimate") or links.get("direct")
+        if not parent:
+            return lei
+        lei = parent
+    return ""
+
+
 @functools.lru_cache(maxsize=200_000)
 def group_key(name: str) -> str:
     words = [w for w in matching.normalise_name(name or "").split() if w not in _GROUP_WORDS and len(w) > 1]
@@ -192,9 +205,13 @@ def owners_and_finds(paths: dict, tracked: set[str], finds_max: int = 0, seeds: 
         kind = row.get("kind", "").upper()
         if "ULTIMATELY" in kind:
             rel.setdefault(row["child"], {})["ultimate"] = row["parent"]
-            group_n[row["parent"]] = group_n.get(row["parent"], 0) + 1
         elif "DIRECTLY" in kind:
             rel.setdefault(row["child"], {})["direct"] = row["parent"]
+    # Count each child once against the same top used for its classification.
+    for child in rel:
+        top = resolve_top(rel, child)
+        if top:
+            group_n[top] = group_n.get(top, 0) + 1
     # pass 2 — every LEI: our companies by number; names and countries of every parent; untracked UK children
     parents = {p for r in rel.values() for p in r.values()}
     # the owners abroad to find by name ({company number: "Name (Country)"}): group key + country code → numbers
@@ -205,6 +222,7 @@ def owners_and_finds(paths: dict, tracked: set[str], finds_max: int = 0, seeds: 
         key, code = group_key(name), country_code(place)
         if key and code and number in tracked:
             wanted.setdefault((key, code), []).append(number)
+    ambiguous = set()
     by_name: dict[str, str] = {}            # company number → the parent's LEI, found by name
     group_countries: dict[str, set] = {}    # top parent LEI → the countries of the companies it consolidates
     lei_of: dict[str, str] = {}
@@ -217,13 +235,14 @@ def owners_and_finds(paths: dict, tracked: set[str], finds_max: int = 0, seeds: 
                                       "entity_status": ("Entity.EntityStatus", "EntityStatus"),
                                       "reg_status": ("Registration.RegistrationStatus", "RegistrationStatus")}):
         lei = row.get("lei", "")
-        top = rel.get(lei, {}).get("ultimate")
+        top = resolve_top(rel, lei) if lei in rel else ""
         if top and row.get("country"):
             group_countries.setdefault(top, set()).add(row["country"].upper())
         if wanted and row.get("entity_status", "ACTIVE").upper() in ("ACTIVE", ""):
             hit = wanted.get((group_key(row.get("name", "")), row.get("country", "").upper()))
             for number in hit or []:
-                by_name.setdefault(number, lei)
+                if by_name.setdefault(number, lei) != lei:
+                    ambiguous.add(number)
                 entity[lei] = (row.get("name", ""), row.get("country", ""))
         if row.get("authority", "").upper() in COMPANIES_HOUSE:
             number = normalise_number(row.get("number", ""))
@@ -237,9 +256,11 @@ def owners_and_finds(paths: dict, tracked: set[str], finds_max: int = 0, seeds: 
             entity[lei] = (row.get("name", ""), row.get("country", ""))
     # pass 3 — reporting exceptions for our LEIs (why no ultimate parent is given), and for the top parents of our
     # companies (who owns the top: individuals, no one in control …)
+    for number in ambiguous:
+        by_name.pop(number, None)
     ours = set(lei_of.values())
     def top_of(lei: str) -> str:
-        return rel.get(lei, {}).get("ultimate") or lei
+        return resolve_top(rel, lei)
     tops = {top_of(rel.get(l, {}).get("ultimate") or rel.get(l, {}).get("direct", "")) for l in ours} | {top_of(l) for l in by_name.values()}
     tops.discard("")
     top_why: dict[str, str] = {}
@@ -256,7 +277,7 @@ def owners_and_finds(paths: dict, tracked: set[str], finds_max: int = 0, seeds: 
         if not top:
             return {}
         reason = top_why.get(top, "")
-        return {"group_size": group_n.get(top, 0) + 1, "group_countries": len(group_countries.get(top, set()) | {entity.get(top, ("", ""))[1].upper()} - {""}),
+        return {"top_lei": top, "top_name": entity.get(top, ("", ""))[0], "group_size": group_n.get(top, 0) + 1, "group_countries": len(group_countries.get(top, set()) | {entity.get(top, ("", ""))[1].upper()} - {""}),
                 "top_owner": TOP_OWNER.get(reason, reason.replace("_", " ").lower())}
     out = {}
     for number, lei in lei_of.items():
@@ -264,12 +285,14 @@ def owners_and_finds(paths: dict, tracked: set[str], finds_max: int = 0, seeds: 
         d, u = entity.get(r.get("direct", ""), ("", "")), entity.get(r.get("ultimate", ""), ("", ""))
         out[number] = {"lei": lei, "direct": d[0], "direct_country": country_name(d[1]), "ultimate": u[0],
                        "ultimate_country": country_name(u[1]), "uk": (u[1] or d[1] or "GB").upper() in UK_CODES if (u[0] or d[0]) else None,
-                       "exception": why.get(lei, ""), **group_of(r.get("ultimate") or r.get("direct", ""))}
+                       "exception": why.get(lei, ""), **group_of(top_of(r.get("ultimate") or r.get("direct", "")))}
     # no parent from its own LEI record: the owner abroad, found by name — the group it heads (or belongs to)
     for number, plei in by_name.items():
         if out.get(number, {}).get("ultimate") or out.get(number, {}).get("direct"):
             continue
         top = top_of(plei)
+        if not top:
+            continue
         t = entity.get(top, ("", ""))
         out[number] = {**out.get(number, {}), "parent_lei": plei, "parent_found_by": "name", "ultimate": t[0] or entity[plei][0],
                        "ultimate_country": country_name(t[1] or entity[plei][1]), "uk": False, **group_of(top)}
