@@ -868,3 +868,21 @@ Zac: "our scanner has so many dimensions which are good but not practical the wa
 - phase 2, an "already open" predictor learned from his "already open" marks;
 - phase 3, one card layout;
 - phase 4, weekly re-weighing and a health check on every source.
+
+### Phases 3 and 4: one card layout and the self-check (13 Dec 2026)
+
+**One card layout.** Every lead card on Today and Good leads shows the same three short lines, taken from the call sheet's own lines (`callsheet.js`, `KeyLines`):
+- **FX:** loss or gain, currency, sales abroad, size, hedging.
+- **Decides:** where finance sits, now with the parent check's kind of group.
+- **Ask for:** the FD, the finance controller for a UK arm, or the named contact.
+
+**The self-check** (`sourceHealth`, `openHint` in format.js; shown in "How the 60 were chosen"):
+- **Each source's state lately:** steady, ↑ rising, ↓ slipping (its last 14 days' good rate against its own record), dry (nothing left) or untested.
+- **Recent form counts for half** of a source's rate once it has 10 judged in the last 14 days. On the day this was written, FX losses were rising (29% against 20%) and took 16 places; deals and job adverts were slipping.
+- **The "probably open" hint, Zac's idea:** "it will say probably open, then it will be confirmed by my marking".
+  - It's trained on his older three quarters of marks and tested on the newest quarter.
+  - It turns itself on only when the companies it flags were already open 15 points more often than his recent marks overall, with 30+ flagged.
+  - On the day this was written it was right 56% of the time against a 54% base, so it stays off. The panel says so in plain words.
+  - It never moves or hides a lead; when on, it's a "Probably open" chip his mark confirms or corrects.
+
+Why not a predictor that reorders: tested on his marks, public records barely tell an already-open company from a new one (56–60% against 54%). His already-open share had fallen from 72% to 54% anyway as the ranking moved to companies other banks haven't found.
