@@ -95,8 +95,11 @@ export const ALERTS_KEY = "alerts";          // {made_at, count, items}: tools/c
 export const LEI_FINDS_KEY = "lei_finds";   // {made_at, rows}: UK companies owned from abroad holding an LEI (gleif_owners.py --finds)
 export const DISCOVERIES_KEY = "discoveries";   // {made_at, rows}: companies found by a charge to an FX provider / trade finance
 // The ownership register's purchases as signals: {company_number, kind, at, title}.
-export const dealSignals = (items = []) => items.map((d) => ({ company_number: d.company_number, kind: d.kind, at: d.date,
-  title: d.detail }));
+export const dealSignals = (items = []) => items.map((d) => {
+  const target = d.kind === "acquired" ? d.other_number : d.company_number;
+  return { company_number: d.company_number, kind: d.kind, at: d.date, title: d.detail,
+    ...(target ? { url: `https://find-and-update.company-information.service.gov.uk/company/${encodeURIComponent(target)}/persons-with-significant-control` } : {}) };
+});
 
 // The dashboard's alert banner (Zac, 14 Nov 2026: "just have the alert on the dash"): the hot alerts of the last 7 days,
 // newest first (at most 50), and how many alerts of any kind arrived in the last 24 hours.
@@ -113,7 +116,8 @@ export function signalsByCompany(items = []) {
   const out = {};
   for (const a of items) {
     if (!a?.company_number) continue;
-    (out[a.company_number] ||= []).push({ kind: a.kind, at: a.at, title: a.title, ...(a.detail ? { detail: String(a.detail).slice(0, 140) } : {}) });
+    (out[a.company_number] ||= []).push({ kind: a.kind, at: a.at, title: a.title,
+      ...(/^https?:\/\//i.test(a.url || "") ? { url: a.url } : {}), ...(a.detail ? { detail: String(a.detail).slice(0, 140) } : {}) });
   }
   for (const list of Object.values(out)) list.sort((a, b) => String(b.at).localeCompare(String(a.at)));
   return out;

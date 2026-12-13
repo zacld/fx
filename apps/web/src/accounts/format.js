@@ -1146,12 +1146,62 @@ const likeWinPart = (r) => (r.lead_parts || []).find(([w, p]) => p > 0 && /^Like
 // A block is [key, label, test, size (default `per`), note]. This week's niche (Zac, 29 Nov 2026: "companies … owned
 // abroad but treasury's active in the UK — what bank account they use … and if directors live in the UK"; control.js
 // runFromUk) comes first with 40, its looser cousins under it.
+// One active reason per company and type, even when news, a filing and a stream agree.
+// Dates are UTC calendar days. An undated account or plain director change never qualifies.
+const CALL_TYPES = {
+  new_fd: ["FD / CFO", "Finance director or CFO appointed", "officers"],
+  news_fd: ["FD / CFO", "Finance appointment reported"],
+  new_owner: ["Ownership", "New person or company with significant control", "persons-with-significant-control"],
+  new_owner_pe: ["Ownership", "New corporate owner", "persons-with-significant-control"],
+  overseas_buyer: ["Ownership", "Overseas buyer"], pe_buyout: ["Ownership", "Private equity buyout"],
+  eot: ["Ownership", "Employee ownership trust takeover"], news_pe: ["Ownership", "Private equity deal reported"],
+  new_charge: ["Borrowing", "New charge to a lender", "charges"],
+  fx_charge: ["Borrowing", "New FX or trade finance charge", "charges"],
+  pe_debt: ["Borrowing", "New private credit charge", "charges"],
+  bank_switch: ["Borrowing", "Bank switch", "charges"],
+  news_refinance: ["Borrowing", "Refinancing reported"],
+  acquired: ["Acquisition", "Company acquired a business"],
+  news_funding: ["Funding", "Funding announced"], funding_round: ["Funding", "Possible funding round", "filing-history"],
+  hiring_treasury: ["Treasury / FX hire", "Treasury or FX vacancy advertised"],
+};
+export function callMoments(r, today = new Date()) {
+  const signals = knownSignals[r.company_number] || [];
+  if (!signals.length && !r.new_fd_in_accounts && !r.lead_flags?.recentLoss) return [];
+  const end = today.toISOString().slice(0, 10);
+  const start = new Date(today.getTime() - 13 * 864e5).toISOString().slice(0, 10);
+  const byType = new Map();
+  const add = (type, detail, at, url, priority = 1) => {
+    const day = String(at || "").slice(0, 10);
+    if (!/^\d{4}-\d\d-\d\d$/.test(day) || day < start || day > end || !/^https?:\/\//i.test(url || "")) return;
+    if (!Number.isFinite(Date.parse(day)) || new Date(day).toISOString().slice(0, 10) !== day) return;
+    const prior = byType.get(type);
+    if (!prior || priority > prior.priority || (priority === prior.priority && day > prior.day))
+      byType.set(type, { type, detail, day, url, priority });
+  };
+  const ch = chCompanyUrl(r.company_number);
+  for (const s of signals) {
+    const kind = s.kind === "hiring" && /:\s*[^:]*\b(?:treasury|treasurer|foreign exchange|FX)\b/i.test(s.title) ? "hiring_treasury" : s.kind;
+    if (!Object.hasOwn(CALL_TYPES, kind)) continue;
+    // Earlier versions treated every outstanding charge as refinancing, even without a lender.
+    if (kind === "new_charge" && s.title !== "New charge to a lender") continue;
+    const [type, detail, section] = CALL_TYPES[kind];
+    const url = s.url || (section && ch + "/" + section);
+    if (url === ch) continue; // no article or advert link
+    add(type, detail, s.at, url, kind === "bank_switch" ? 3 : section ? 2 : 1);
+  }
+  const accounts = r.accounts_url || ch + "/filing-history?category=accounts";
+  if (r.new_fd_in_accounts) add("FD / CFO", "Finance director appointed", appointedIso(r.new_fd_in_accounts), accounts, 2);
+  if (r.lead_flags?.recentLoss) add("FX loss", "Accounts filed showing an FX loss", r.accounts_filed_on || r.filed, accounts);
+  return [...byType.values()].sort((a, b) => b.day.localeCompare(a.day));
+}
+
 export const TEST_BLOCKS = {
   per: 20,
   blocks: [
     // Like your wins (13 Dec 2026): companies like the ones that became a meeting or an opportunity, and their sister companies
     ["won", "Like your wins", (r) => Boolean(likeWinPart(r)) || Boolean(sisterOfWin(r)), 20,
       "Companies like the ones that became a meeting or an opportunity, and the other UK companies in their groups"],
+    ["moment", "Moment to call", (r) => callMoments(r).length > 0, 20, "Recent changes with a record to check · last 14 days"],
     // UK arms nobody calls (12 Dec 2026): ranked by how closely each fits (ukArmFit), not the lead score
     ["ukarm", "UK arms nobody calls", (r) => ukArmFit(r).fit, 40,
       "A foreign group's UK arm: buys from its parent in the parent's currency, carries the FX in its own accounts, no finance director — ask for the finance controller. Nobody else calls them"],
@@ -1171,7 +1221,7 @@ export const TEST_BLOCKS = {
   ],
 };
 const ABROAD_BLOCKS = new Set(["won", "ukarm", "focus", "ukdecides"]);
-const CLAIM_ORDER = ["won", "ukarm", "focus", "fd", "jobs", "hub", "ukdecides", "deals", "loss", "like", "niche"];
+const CLAIM_ORDER = ["won", "moment", "ukarm", "focus", "fd", "jobs", "hub", "ukdecides", "deals", "loss", "like", "niche"];
 // `abroadRows`: every lead, the owned-abroad and "UK"-named ones too (the page's other lists leave them to their own tabs).
 export function todaysBlocks(rows, marks = {}, per = TEST_BLOCKS.per, { abroadRows = rows } = {}) {
   const list = todaysList(rows, marks);
@@ -1215,6 +1265,8 @@ export function cardTrigger(r = {}) {
   if (sister) return { key: "won", label: "Same group as a win", focus: true, detail: `${sister.name} in its group became ${winWord(sister.stage)}` };
   const won = likeWinPart(r);
   if (won) return { key: "won", label: "Like your wins", focus: true, detail: won[0].replace(/ \(.*\)$/, "") };
+  const moment = callMoments(r)[0];
+  if (moment) return { key: "moment", label: "Moment to call", detail: `${moment.detail} · ${moment.day}`, url: moment.url, focus: false };
   const arm = ukArmFit(r);
   if (arm.fit) {
     return { key: "ukarm", label: "UK arm nobody calls", focus: true,
