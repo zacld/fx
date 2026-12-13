@@ -3,7 +3,7 @@ import { FILINGS_SECTION, learningRows } from "./ranking.js";
 import ParentAudit from "./ParentAudit.jsx";
 import ProspectCohorts from "./ProspectCohorts.jsx";
 import { callSheet, phoneScript, scriptText } from "./callsheet.js";
-import { todayAlarms, setKnownWins, todaysPlan, TODAY_PLAN, RISING, sourceHealth, openHint, OPEN_HINT, groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, TODAYS_NICHES, nicheBlock, nicheTradeLine, whyHere, RATINGS, MAX_RATING, EXTRA_GOOD, CONTACT_POINTS, CONTACT_GROUPS_OF_LEADS, contactGroupOf, contactPointsOf, contactPointsLabel, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
+import { callMoments, todayAlarms, setKnownWins, todaysPlan, TODAY_PLAN, RISING, sourceHealth, openHint, OPEN_HINT, groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, TODAYS_NICHES, nicheBlock, nicheTradeLine, whyHere, RATINGS, MAX_RATING, EXTRA_GOOD, CONTACT_POINTS, CONTACT_GROUPS_OF_LEADS, contactGroupOf, contactPointsOf, contactPointsLabel, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
 import { setKnownArmClues, parentCheck } from "./control.js";
 import { FX_SIGNAL_WEIGHTS, OGL_CREDIT, fxInsight, fxSignals, fxSignalScore } from "./fxsignals.js";
 import { glance } from "./glance.js";
@@ -619,6 +619,8 @@ function Accounts({ data, password }) {
           9 Dec 2026 ("the dashboard is so so so messy") the run status, alerts and counts show on Leads and Sources only */}
       {["leads", "sources"].includes(tabSection) && <>
       <StatusStrip status={data.status} />
+      {tabSection === "sources" && signals.alerts_summary && <MomentFigures rows={rows} allRows={allRows}
+        contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} />}
       <AlertBanner summary={signals.alerts_summary} seen={alertsSeen} onOpen={() => set({ section: "", view: "alerts" })} />
       <div className="stats">
         {stats.map(({ n, l, s, c, view }) => {
@@ -2539,6 +2541,49 @@ function LeadSearch({ rows, notes, marks, onOpen }) {
   );
 }
 
+// A snapshot of the current list. Count each company once per type and only judgements
+// on or after that trigger. A company can qualify through several independent facts.
+export function momentFigures(allRows, marks, picks) {
+  const selected = new Set(picks.map(({ r }) => r.company_number));
+  const counts = new Map();
+  const seen = new Set();
+  for (const r of allRows) {
+    const n = r.company_number;
+    if (r.dropped || seen.has(n)) continue;
+    seen.add(n);
+    for (const { type, day } of callMoments(r)) {
+      if (!counts.has(type)) counts.set(type, { type, fired: 0, reached: 0, good: 0, judged: 0 });
+      const entry = counts.get(type);
+      entry.fired++;
+      if (selected.has(n)) entry.reached++;
+      const outcome = markClass(n, marks);
+      const check = marks.checks[n], verdict = marks.verdicts[n];
+      const mark = check?.review ? check : verdict?.verdict ? verdict : marks.lists[n];
+      if (!outcome || outcome === "neutral" || mark?.bulk || String(mark?.review_at || mark?.at || "").slice(0, 10) < day) continue;
+      entry.judged++;
+      if (outcome === "good") entry.good++;
+    }
+  }
+  return [...counts.values()].sort((a, b) => b.fired - a.fired);
+}
+
+function MomentFigures({ rows, allRows, contacted, checks, verdicts, lists }) {
+  const figures = useMemo(() => {
+    const marks = { contacted, checks, verdicts, lists };
+    return momentFigures(allRows, marks, todaysPlan(rows, marks, { abroadRows: allRows }).picks);
+  }, [rows, allRows, contacted, checks, verdicts, lists]);
+  return <details className="block-results">
+    <summary>Moments to call · last 14 days</summary>
+    <p className="muted">One company per trigger type. In today’s 60 counts current places across all sources.
+      Good rates use individual judgements since the trigger, excluding skips.</p>
+    {figures.length ? <table className="sheet block-table">
+      <thead><tr><th>Trigger</th><th>Fired</th><th>In today’s 60</th><th>Good / judged</th><th>Good rate</th></tr></thead>
+      <tbody>{figures.map(f => <tr key={f.type}><td>{f.type}</td><td>{f.fired}</td><td>{f.reached}</td>
+        <td>{f.good} / {f.judged}</td><td>{f.judged ? Math.round(100 * f.good / f.judged) + "%" : "–"}</td></tr>)}</tbody>
+    </table> : <p>No recent triggers with a record link.</p>}
+  </details>;
+}
+
 // The card's trigger line (format.js cardTrigger): what kind of lead it is and the record that makes it one.
 function CardTrigger({ r }) {
   const t = cardTrigger(r);
@@ -2546,6 +2591,7 @@ function CardTrigger({ r }) {
   return (
     <span className={`daily-trigger${t.focus ? " trigger-focus" : ""}`}>
       <b>{t.label}</b>{t.detail ? <> — {t.detail}</> : null}
+      {t.url && <> · <a href={t.url} target="_blank" rel="noreferrer">Record ↗</a></>}
     </span>
   );
 }
@@ -4701,6 +4747,16 @@ function LossCard({ r, onOpen, onEmail, onContact }) {
 // contact searches left this month: a broken run shows here instead of passing unnoticed.
 function StatusStrip({ status }) {
   const lines = statusLines(status);
+  const alerts = lines.find(l => l.job === "alerts");
+  const streams = status?.jobs?.alerts?.streams;
+  if (alerts && streams) {
+    const counts = Object.entries(streams).map(([name, s]) =>
+      `${name === "psc" ? "PSC" : name} ${s.events}${s.issue ? ` (${s.issue}, ${s.streak} run${s.streak === 1 ? "" : "s"})` : ""}`);
+    const state = status.jobs.alerts.state;
+    const prefix = state === "partial" ? "Check streams" : alerts.text;
+    const key = Object.values(streams).some(s => /^HTTP 40[13]/.test(s.issue)) ? ["Check CH_STREAM_KEY (Streaming API)"] : [];
+    alerts.text = [prefix, ...key, ...counts].join(" · ");
+  }
   if (lines.every((l) => l.level === "unknown")) return null;
   const searches = searchAllowance(status);
   const off = lines.filter((l) => !["ok", "unknown"].includes(l.level));

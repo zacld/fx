@@ -20,11 +20,12 @@ on:
         required: false
         default: 'yes'
   push:
-    branches: ['main', 'claude/**']
+    branches: ['main', 'claude/**', 'moment-to-call']
     paths:
       - .github/workflows/ch-alerts.yml
       - lead-sourcer/tools/ch_alerts.py
       - lead-sourcer/sourcer/jobs.py
+      - apps/web/scripts/status.mjs
 
 run-name: ${{ ((github.event_name == 'workflow_dispatch' && inputs.daily != 'no') || github.event.schedule == '41 6 * * *') && 'Alerts · daily' || 'Alerts' }}
 
@@ -89,10 +90,17 @@ jobs:
           seconds=240; tg=--telegram; [ "${{ github.event_name }}" = "push" ] && seconds=30 && tg=
           python3 tools/ch_alerts.py --tracked tracked.json --state stream.json --alerts alerts.json \
             --discoveries discoveries.json --seconds $seconds $tg
+      # Publish first. If a write fails, the next run replays from the old cursor.
+      - name: Save stream alerts before advancing timepoints
+        if: github.event_name != 'push' && github.ref == 'refs/heads/main' && github.event.schedule != '41 6 * * *'
+        working-directory: apps/web
+        run: |
+          for k in alerts discoveries stream; do node scripts/alerts-store.mjs put $k ../../lead-sourcer/$k.json; done
       # Once a day, before the digest: Gazette winding-up petitions, headlines (new finance directors, moves abroad, King's Award and UK Export Finance
       # winners) and job adverts (treasury / FX / export roles; Adzuna and Reed free keys, optional) — the lists'
       # companies as alerts, others found on Companies House by exact name as new leads.
       - name: News and job adverts
+        id: news
         if: github.event.schedule == '41 6 * * *' || (github.event_name != 'schedule' && inputs.daily != 'no')
         working-directory: lead-sourcer
         env:
@@ -106,16 +114,15 @@ jobs:
         run: |
           tg=--telegram; [ "${{ github.event_name }}" = "push" ] && tg=
           python3 tools/ch_alerts.py --tracked tracked.json --alerts alerts.json --discoveries discoveries.json --jobs jobs.json --signals $tg
-      - name: Save
-        if: github.event_name != 'push'
-        id: save
+      - name: Save news and job adverts
+        if: github.event_name != 'push' && github.ref == 'refs/heads/main' && steps.news.outcome == 'success'
         run: |
           cd apps/web
-          for k in stream alerts discoveries jobs; do node scripts/alerts-store.mjs put $k ../../lead-sourcer/$k.json; done
+          for k in alerts discoveries jobs; do node scripts/alerts-store.mjs put $k ../../lead-sourcer/$k.json; done
       # The Accounts database (D1, stage 1: a mirror of the store, only what changed written): skipped with a note
       # until the Cloudflare token may use D1; never fails the run.
       - name: Database
-        if: github.event_name != 'push' && steps.save.outcome == 'success' && github.ref == 'refs/heads/main'
+        if: github.event_name != 'push' && github.ref == 'refs/heads/main'
         continue-on-error: true
         run: cd apps/web && node scripts/db-sync.mjs
       - name: Morning digest
@@ -126,8 +133,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python3 tools/ch_alerts.py --alerts alerts.json --digest
       - name: Record the outcome (Accounts page freshness strip)
-        if: always() && github.event_name != 'push' && github.event.schedule != '41 6 * * *'
+        if: always() && github.event_name != 'push' && github.ref == 'refs/heads/main' && github.event.schedule != '41 6 * * *'
         run: |
-          state=failed; [ "${{ steps.save.outcome }}" = success ] && state=ok
-          [ -f lead-sourcer/alerts_partial.txt ] && state=partial
-          cd apps/web && node scripts/status.mjs alerts $state "$(cat ../../lead-sourcer/alerts_partial.txt 2>/dev/null)"
+          state=failed; [ "${{ job.status }}" = success ] && state=ok
+          cd apps/web && node scripts/status.mjs alerts "$state" "" ../../lead-sourcer/stream_report.json

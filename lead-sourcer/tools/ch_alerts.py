@@ -12,7 +12,8 @@ Alerts:
   new_fd          a new director at a tracked company whom the news names as its finance director / CFO (hot)
   new_director    a new director at a tracked company (role unknown: Companies House no longer shows occupations)
   director_left   a director resigned — a finance director leaving opens the door to the next one
-  new_charge      a new charge (security for a loan): refinancing, the moment banking relationships move
+  new_charge      new security for a named lender, a possible refinancing
+  accounts_filed  annual accounts filed (an alert alone, a call reason only with FX evidence)
   charge_paid     a charge satisfied: a facility paid off or moved
   fx_charge       a charge in favour of an FX provider, or for trade finance / foreign exchange (hot; also a discovery
                   for a company not on the lists)
@@ -41,7 +42,7 @@ Accounts page's Alerts tab and its hot-alerts banner — Zac, 14 Nov 2026: "just
 from __future__ import annotations
 
 import argparse
-from collections import Counter
+import http.client
 import base64
 import json
 import os
@@ -52,11 +53,12 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from typing import Iterable, Optional
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-from sourcer import jobs, companies_house, news, pe, triggers  # noqa: E402
+from sourcer import banks, jobs, companies_house, news, pe, triggers  # noqa: E402
 
 STREAM_BASE = "https://stream.companieshouse.gov.uk"
 STREAMS = {"officers": "/officers", "charges": "/charges", "psc": "/persons-with-significant-control",
@@ -81,6 +83,7 @@ FX_PROVIDERS = re.compile(r"\b(?:EBURY|CORPAY|CONVERA|CAMBRIDGE\s+(?:GLOBAL|MERC
 FX_PURPOSE = re.compile(r"trade\s+finance|letters?\s+of\s+credit|documentary\s+credit|foreign\s+exchange|"
                         r"forward\s+(?:foreign\s+)?(?:exchange\s+)?contracts?|currency\s+(?:contracts?|hedg)|"
                         r"derivative|hedging|treasury\s+(?:dealing|products|transactions)", re.I)
+FINANCE_DIRECTOR = re.compile(r"\b(?:chief financial officer|CFO|FD|financ(?:e|ial) director|director of finance)\b", re.I)
 _NUMBER = re.compile(r"/company/([A-Z0-9]{8})/")
 
 
@@ -115,7 +118,13 @@ def classify(event: dict, tracked: dict[str, str], today: date) -> Optional[dict
     if not m:
         return None
     number = m.group(1)
+    if (event.get("event") or {}).get("type") == "deleted":
+        return None
     kind = event.get("resource_kind") or ""
+    # The record path also identifies the feed when its resource kind is a subtype.
+    resource = uri.split(f"/company/{number}/", 1)[-1].split("/")[0]
+    kind = {"charges": "company-charges", "appointments": "company-officers", "officers": "company-officers",
+            "persons-with-significant-control": "company-psc", "filing-history": "filing-history"}.get(resource, kind)
     data = event.get("data") or {}
     at = (event.get("event") or {}).get("published_at") or ""
     base = {"id": f"{kind}:{event.get('resource_id') or uri}", "at": at, "company_number": number,
@@ -129,23 +138,28 @@ def classify(event: dict, tracked: dict[str, str], today: date) -> Optional[dict
         purpose = FX_PURPOSE.search(words)
         new = _within(data.get("delivered_on") or data.get("created_on") or "", today, RECENT_DAYS) \
             and data.get("status", "outstanding") == "outstanding"
+        if new:
+            base["at"] = data.get("delivered_on") or data["created_on"]
+        charge_url = company_url(number) + "/charges"
+        if re.fullmatch(r"/company/[A-Z0-9]{8}/charges/[a-zA-Z0-9_-]+", uri):
+            charge_url = company_url(number) + uri[uri.index("/charges/"):]
         if (provider or purpose) and new:
             why = f"charge in favour of {holders}" if provider else f"charge for {purpose.group(0).lower()} ({holders})"
             return {**base, "kind": "fx_charge", "title": "Charge to an FX provider" if provider else "Trade finance / FX charge",
-                    "detail": why, "url": company_url(number) + "/charges", "hot": True}
+                    "detail": why, "url": charge_url, "hot": True}
         lender = pe.lender_kind(holders)
         if lender and new:
             return {**base, "kind": "pe_debt", "title": "Buyout-style debt: a new charge to " + lender.split(" (")[0][2:],
-                    "detail": f"in favour of {holders}", "url": company_url(number) + "/charges", "hot": True}
+                    "detail": f"in favour of {holders}", "url": charge_url, "hot": True}
         if number not in tracked:
             return None
-        if new:
-            return {**base, "kind": "new_charge", "title": "New bank charge (refinancing)",
-                    "detail": f"in favour of {holders}" if holders else "", "url": company_url(number) + "/charges",
+        if new and any(banks.classify(p.get("name") or "") for p in data.get("persons_entitled") or []):
+            return {**base, "kind": "new_charge", "title": "New charge to a lender",
+                    "detail": f"in favour of {holders}" if holders else "", "url": charge_url,
                     "hot": False}
         if data.get("status") == "fully-satisfied" and _within(data.get("satisfied_on") or "", today, RECENT_DAYS):
-            return {**base, "kind": "charge_paid", "title": "Charge paid off", "detail": f"was held by {holders}" if holders else "",
-                    "url": company_url(number) + "/charges", "hot": False}
+            return {**base, "id": base["id"] + ":paid", "kind": "charge_paid", "title": "Charge paid off", "detail": f"was held by {holders}" if holders else "",
+                    "url": charge_url, "hot": False}
         return None
 
     if number not in tracked:
@@ -166,24 +180,32 @@ def classify(event: dict, tracked: dict[str, str], today: date) -> Optional[dict
             return None
         who = _person(data.get("name") or "")
         if data.get("resigned_on") and _within(data["resigned_on"], today, RECENT_DAYS):
-            return {**base, "kind": "director_left", "title": "Director resigned" if role != "secretary" else "Company secretary left",
+            return {**base, "id": base["id"] + ":left", "kind": "director_left", "title": "Director resigned" if role != "secretary" else "Company secretary left",
                     "detail": who, "person": who, "url": company_url(number) + "/officers", "hot": False}
         if not data.get("resigned_on") and _within(data.get("appointed_on") or "", today, RECENT_DAYS):
             occupation = data.get("occupation") or ""
-            fd = bool(re.search(r"financ|\bCFO\b|treasur", occupation, re.I))
+            base["at"] = data["appointed_on"]
+            fd = role == "director" and bool(FINANCE_DIRECTOR.search(occupation)) and not jobs.NOT_FD.search(occupation)
             country = (data.get("country_of_residence") or "").strip()
             abroad = not fd and role != "secretary" and country.lower().replace(".", "").strip() not in HOME
             title = "New finance director" if fd else ("New company secretary" if role == "secretary" else
                                                        f"New director based in {country.title()}" if abroad else "New director")
             return {**base, "kind": "new_fd" if fd else "director_abroad" if abroad else "new_director", "title": title,
-                    "detail": f"{who}{f' ({occupation})' if occupation else ''}", "person": who,
+                    "detail": f"{who}{f' ({occupation})' if occupation else ''}", "person": who if role == "director" else "",
                     "url": company_url(number) + "/officers", "hot": fd}
         return None
 
     if kind.startswith("company-psc"):
-        if "corporate" not in (data.get("kind") or "") or data.get("ceased_on"):
+        psc = data.get("kind") or ""
+        if data.get("ceased_on") or data.get("ceased") or "statement" in psc:
             return None
         if not _within(data.get("notified_on") or "", today, OWNER_RECENT_DAYS):
+            return None
+        base["at"] = data["notified_on"]
+        if psc.startswith("individual-"):
+            return {**base, "kind": "new_owner", "title": "New individual with significant control",
+                    "detail": "", "url": company_url(number) + "/persons-with-significant-control", "hot": False}
+        if "corporate" not in psc and "legal-person" not in psc:
             return None
         owner = data.get("name") or ""
         country = ((data.get("identification") or {}).get("country_registered") or "").strip()
@@ -224,6 +246,10 @@ def filing_alert(base: dict, data: dict, today: date) -> Optional[dict]:
     if category in ("insolvency", "liquidation", "administration") or _INSOLVENCY.match(ftype):
         return {**base, "kind": "insolvency", "title": "Insolvency filing", "detail": f"{ftype} {filed}",
                 "url": company_url(number) + "/filing-history", "hot": False}
+    if ftype in ("AA", "AAMD") or (category == "accounts" and
+                                  (data.get("description") or "").startswith("accounts-with-accounts-type")):
+        return {**base, "at": data["date"], "kind": "accounts_filed", "title": "Accounts filed",
+                "detail": filed, "url": company_url(number) + "/filing-history?category=accounts", "hot": False}
     if ftype == "SH01":
         cap = _capital(data.get("description_values") or {})
         return {**base, "kind": "shares_allotted", "title": "New shares issued (money coming in)",
@@ -268,7 +294,6 @@ def funding_rounds(alerts: list[dict]) -> list[dict]:
 def bank_switch(charges: list[dict], today: date, days: int = SWITCH_DAYS) -> Optional[tuple[str, str, str]]:
     """(old bank, new bank, date) when an all-assets / debenture charge held by one bank was satisfied and one to a
     different bank created within `days` of today; None otherwise. charges: companies_house.get_charges rows."""
-    from sourcer import banks
     def group(c: dict) -> str:
         g = banks.classify(c.get("name") or "")
         return g[0] if g else ""
@@ -290,9 +315,12 @@ def confirm_fd(alert: dict, fetcher=None, today: Optional[date] = None) -> dict:
     """A new director the news names as the company's finance director / CFO (recently) becomes a new_fd alert."""
     if alert["kind"] not in ("new_director", "director_abroad") or not alert.get("company_name") or not alert.get("person"):
         return alert
-    surname = alert["person"].split()[-1].upper()
+    names = alert["person"].casefold().split()
     for p in news.appointments(alert["company_name"], fetcher=fetcher, today=today):
-        if surname in p["name"].upper() and news.is_recent(p["date"], today, FD_NEWS_DAYS):
+        match = p["name"].casefold().split()
+        if (len(names) >= 2 and match and (names[0], names[-1]) == (match[0], match[-1])
+                and FINANCE_DIRECTOR.search(p["title"]) and not jobs.NOT_FD.search(p["title"])
+                and news.is_recent(p["date"], today, FD_NEWS_DAYS)):
             return {**alert, "kind": "new_fd", "title": f"New {p['title'].lower()}", "hot": True,
                     "detail": f"{alert['person']} — {p['title']} ({p['note']})"}
     return alert
@@ -300,49 +328,114 @@ def confirm_fd(alert: dict, fetcher=None, today: Optional[date] = None) -> dict:
 
 # --- Reading the streams -------------------------------------------------------------------------------------------
 
-def read_stream(path: str, key: str, timepoint: Optional[int], seconds: float,
-                opener=urllib.request.urlopen) -> tuple[list[dict], Optional[int], str]:
-    """
-    (events, last timepoint, why it stopped) — events since `timepoint` (from now when None or too old), read until
-    caught up (an event published within two minutes of now) or `seconds` pass.
-    """
-    url = STREAM_BASE + path + (f"?timepoint={timepoint}" if timepoint else "")
-    auth = base64.b64encode(f"{key}:".encode()).decode()
-    request = urllib.request.Request(url, headers={"Authorization": f"Basic {auth}"})
-    events, last, why = [], timepoint, "time up"
-    deadline = time.time() + seconds
+def retry_delay(headers) -> float:
+    """Streaming API requires at least one minute after 429, even on a different feed."""
+    value = (headers or {}).get("Retry-After", "")
+    if value.isdecimal():
+        return max(60, int(value))
     try:
-        response = opener(request, timeout=60)
-    except urllib.error.HTTPError as e:
-        if e.code == 416 and timepoint:   # the timepoint has aged out of the stream: start again from now
-            return read_stream(path, key, None, seconds, opener)
-        return [], timepoint, f"HTTP {e.code}"
-    except OSError as e:
-        return [], timepoint, f"network: {type(e).__name__}"
-    with response:
-        for raw in response:
-            if time.time() > deadline:
-                break
-            line = raw.strip()
-            if not line:
-                continue   # heartbeat
-            try:
-                ev = json.loads(line)
-            except ValueError:
+        return max(60, parsedate_to_datetime(value).timestamp() - time.time())
+    except (TypeError, ValueError, OverflowError):
+        return 60
+
+
+def read_stream(path: str, key: str, timepoint: Optional[int], seconds: float,
+                opener=urllib.request.urlopen, *, sleep=time.sleep, clock=time.monotonic,
+                throttle=None, consume=None) -> tuple[list[dict], Optional[int], str]:
+    """Resume after the last complete event. One budget covers all connection attempts.
+
+    The live reader classifies each record immediately, keeping only matched alerts.
+    Without a consumer return the raw records for offline replay.
+    """
+    deadline = clock() + seconds
+    auth = base64.b64encode(f"{key}:".encode()).decode()
+    events, last, why = [], timepoint, "time up"
+    gap = False
+    for attempt in range(3):
+        remaining = deadline - clock()
+        if remaining <= 0:
+            break
+        url = STREAM_BASE + path + (f"?timepoint={last}" if last is not None else "")
+        request = urllib.request.Request(url, headers={"Authorization": f"Basic {auth}", "Accept": "application/json"})
+        delay = 5 * (attempt + 1)
+        try:
+            with opener(request, timeout=min(60, remaining)) as response:
+                for raw in response:
+                    if clock() >= deadline:
+                        return events, last, "HTTP 416 gap" if gap else "time up"
+                    if not raw.strip():  # heartbeat, never advance the cursor
+                        continue
+                    try:
+                        ev = json.loads(raw)
+                        meta = ev["event"]
+                        point = meta["timepoint"]
+                        if type(point) is not int or point < 0 or not isinstance(ev.get("resource_uri"), str) or not ev["resource_uri"]:
+                            raise ValueError
+                    except (KeyError, TypeError, ValueError):
+                        why = "invalid record"
+                        break  # resume before a damaged line, never skip over it
+                    if last is not None and point <= last:
+                        continue
+                    if consume is None:
+                        events.append(ev)
+                    else:
+                        consume(ev)
+                    last = point
+                    try:
+                        published = datetime.fromisoformat(meta["published_at"].replace("Z", "+00:00"))
+                        if published.tzinfo is None:
+                            published = published.replace(tzinfo=timezone.utc)
+                        if abs(datetime.now(timezone.utc) - published) < timedelta(minutes=2):
+                            return events, last, "HTTP 416 gap" if gap else "caught up"
+                    except (KeyError, AttributeError, ValueError):
+                        pass
+                else:
+                    why = "disconnected"
+        except urllib.error.HTTPError as err:
+            why = f"HTTP {err.code}"
+            err.close()
+            if err.code == 416 and last is not None and not gap:
+                last, gap = None, True
                 continue
-            events.append(ev)
-            meta = ev.get("event") or {}
-            last = meta.get("timepoint", last)
-            try:
-                published = datetime.fromisoformat((meta.get("published_at") or "").replace("Z", "+00:00"))
-                if published.tzinfo is None:
-                    published = published.replace(tzinfo=timezone.utc)
-                if datetime.now(timezone.utc) - published < timedelta(minutes=2):
-                    why = "caught up"
-                    break
-            except ValueError:
-                pass
+            if err.code == 429:
+                delay = retry_delay(err.headers)
+                if throttle is not None:
+                    throttle["retry_at"] = time.time() + delay
+            elif err.code in (408, 500, 502, 503, 504):
+                delay = max(10, delay)
+            else:
+                break
+        except (OSError, http.client.HTTPException):
+            why = "connection error"
+        if attempt == 2 or clock() + delay >= deadline:
+            break
+        sleep(delay)
     return events, last, why
+
+
+def scan_streams(key, state, tracked, today, seconds, reader=read_stream):
+    """Use one connection at a time. A common refusal or cooldown applies to the whole key."""
+    found, report = [], {}
+    blocked = "" if key else "missing CH_STREAM_KEY"
+    for name, path in STREAMS.items():
+        count = 0
+
+        def consume(ev):
+            nonlocal count
+            alert = classify(ev, tracked, today)
+            if alert:
+                found.append(alert)
+            count += 1
+
+        if blocked or state.get("retry_at", 0) > time.time():
+            why = blocked or "HTTP 429 cooldown"
+        else:
+            _, state[name], why = reader(path, key, state.get(name), seconds, throttle=state, consume=consume)
+            if why in ("HTTP 401", "HTTP 403"):
+                blocked = "skipped after " + why
+        print(f"{name}: {count} events")
+        report[name] = {"events": count, "reason": why}
+    return found, report
 
 
 def company_name(number: str, api_key: str) -> str:
@@ -356,7 +449,6 @@ def company_name(number: str, api_key: str) -> str:
 # --- News and job adverts: the same alerts, and new leads, from public headlines and job boards ------------------
 
 from xml.etree import ElementTree as ET  # noqa: E402
-from email.utils import parsedate_to_datetime  # noqa: E402
 
 from sourcer import matching  # noqa: E402
 
@@ -369,6 +461,7 @@ NEWS_QUERIES = {   # Google News RSS, UK edition — each headline matched to th
                     '"new factory" abroad UK company', '"King\'s Award for International Trade"',
                     '"UK Export Finance" backs', '"UK Export Finance" supports', 'UKEF guarantee exporter'],
     # New money (Zac, 12 Nov 2026: "companies which have just been funded which will have FX, or just got bought by a PE")
+    "news_refinance": ['"completes refinancing" UK', '"refinances" "facility" UK'],
     "news_funding": ['raises "Series A" UK', 'raises "Series B" UK', 'raises "Series C" UK', '"growth investment" UK company',
                      '"secures £" investment international expansion', '"funding round" UK US expansion'],
     "news_pe": ['"management buyout" UK', '"private equity" backs UK company', '"acquired by" private equity UK',
@@ -475,11 +568,17 @@ _FUNDING_HEADLINE = re.compile(r"\b(?:raises?|raised|secures?|secured|lands?|clo
 def headline_kind(headline: str) -> str:
     """news_fd (a finance director / CFO appointed), news_pe (bought by / backed by private equity, a buyout),
     news_funding (a funding round), news_abroad (buying, opening or selling abroad), or ""."""
-    if _FD_HEADLINE.search(headline):
+    if (_FD_HEADLINE.search(headline) and FINANCE_DIRECTOR.search(headline)
+            and not jobs.NOT_FD.search(headline)
+            and not re.search(r"\b(?:seeks?|seeking|search|vacancy|looking for|steps down|resigns?|leaves?|plans? to appoint)\b", headline, re.I)):
         return "news_fd"
-    if _PE_HEADLINE.search(headline):
+    if re.search(r"\b(?:refinances|has refinanced|(?:completes|secures|agrees) (?:a |its )?(?:[£€$][\d.,]+[mb]? )?refinancing)\b", headline, re.I):
+        return "news_refinance"
+    if _PE_HEADLINE.search(headline) and re.search(
+            r"\b(?:acquir\w+|bought|buys|buy-?out|MBO|backs|backed by|invests|investment|takeover|deal)\b", headline, re.I):
         return "news_pe"
-    if _FUNDING_HEADLINE.search(headline):
+    if _FUNDING_HEADLINE.search(headline) and re.search(
+            r"\b(?:rais(?:es|ed)|funding|series [A-E]|investment|financ\w+|capital)\b", headline, re.I):
         return "news_funding"
     if re.search(r"\b(?:UK Export Finance|UKEF)\b", headline, re.I):
         return "news_abroad"
@@ -509,7 +608,7 @@ def news_items(query: str, fetcher=None, today: Optional[date] = None) -> list[d
             when = parsedate_to_datetime(item.findtext("pubDate") or "").date()
         except (TypeError, ValueError):
             continue
-        if (today - when).days > NEWS_DAYS:
+        if not 0 <= (today - when).days <= NEWS_DAYS:
             continue
         out.append({"headline": re.sub(r"\s+", " ", item.findtext("title") or "").strip(), "link": item.findtext("link") or "",
                     "date": when.isoformat(), "source": re.sub(r"<[^>]+>", "", item.findtext("source") or "").strip()})
@@ -544,7 +643,7 @@ def news_signals(tracked: dict[str, str], api_key: str, fetcher=None, today: Opt
                         company = lookup(subject)
                 if not company or not company.get("company_number"):
                     continue
-                title = {"news_fd": "In the news: new finance director", "news_pe": "In the news: private-equity deal",
+                title = {"news_refinance": "Refinancing reported", "news_fd": "In the news: new finance director", "news_pe": "In the news: private-equity deal",
                          "news_funding": "In the news: just raised funding"}.get(kind, "In the news: expanding abroad")
                 alerts.append({"id": f"{kind}:{company['company_number']}:{item['date']}", "at": item["date"] + "T07:00:00",
                                "kind": kind, "company_number": company["company_number"], "company_name": company["company_name"],
@@ -669,7 +768,10 @@ def job_signals(tracked: dict[str, str], api_key: str, adverts: list[dict], look
             if not lead:
                 continue
         done = set()
-        for a in e["adverts"]:
+        for a in sorted(e["adverts"], key=lambda ad: ad["date"] or "", reverse=True):
+            advertised = _day(a["date"])
+            if not advertised or advertised > today:
+                continue
             kind = "hiring_fd" if a["fd"] else "hiring_treasury" if a.get("duties") else "hiring"
             # any other role counts only when it shows the company dealing abroad (30 Nov 2026: a builder or a driver
             # advert said nothing about FX) — jobs.overseas_signs
@@ -677,12 +779,14 @@ def job_signals(tracked: dict[str, str], api_key: str, adverts: list[dict], look
             if kind == "hiring" and not signs:
                 STATS["adverts with nothing abroad, no alert"] = STATS.get("adverts with nothing abroad, no alert", 0) + 1
                 continue
-            if kind in done:            # the same company's role advertised on several boards / pages
+            # A general export vacancy should not hide a separate treasury vacancy.
+            role = "fx_role" if kind == "hiring" and jobs.TREASURY_TITLE.search(a["title"]) else kind
+            if role in done:            # the same company's role advertised on several boards / pages
                 continue
-            done.add(kind)
+            done.add(role)
             detail = [f"advertised {a['date']}"] + ([f"names {', '.join(a['currencies'])}"] if a["currencies"] else [])
             alerts.append({"id": f"{kind}:{company['company_number']}:{matching.normalise_name(a['title'])[:40]}",
-                           "at": (a["date"] or today.isoformat()) + "T07:00:00", "kind": kind,
+                           "at": a["date"] + "T07:00:00", "kind": kind,
                            "company_number": company["company_number"], "company_name": e.get("company_name", ""),
                            "tracked": bool(number), "hot": a["fd"],
                            "title": f"Hiring a finance director: {a['title'][:60]}" if a["fd"]
@@ -770,7 +874,10 @@ def _save(path: str, data) -> None:
 def merge_alerts(old: list[dict], new: Iterable[dict]) -> list[dict]:
     by_id = {a["id"]: a for a in old}
     for a in new:
-        if a["id"] not in by_id or (a.get("hot") and not by_id[a["id"]].get("hot")):
+        old_item = by_id.get(a["id"])
+        newer_ad = (old_item and a.get("kind", "").startswith("hiring")
+                    and a.get("at", "") > old_item.get("at", ""))
+        if not old_item or newer_ad or (a.get("hot") and not old_item.get("hot")):
             by_id[a["id"]] = {**by_id.get(a["id"], {}), **a}
     return sorted(by_id.values(), key=lambda a: a.get("at") or "", reverse=True)[:ALERTS_MAX]
 
@@ -857,15 +964,8 @@ def run_signals(args, store: dict, alerts: list[dict], now: datetime) -> None:
           f"lists {len(petitions)}; new alerts {len(fresh)}; sent: {sent}")
     print(f"Job adverts: {len(by_employer)} employers this run ({', '.join(f'{k} {n}' for k, n in sorted(statuses.items()))} on the tab); "
           f"full adverts read {query_counts.get('_full_reads', 0)}; board calls {query_counts.get('_calls', {})}")
-    for q in sorted(jobs.query_stats(query_counts, by_employer), key=lambda q: (-q["leads"], -q["worded"]))[:15]:
-        print(f"  {q['kind']:<9} {q['query'][:40]:<40} adverts {q['adverts']:>4} kept {q['kept']:>4} naming FX {q['worded']:>3} leads {q['leads']:>3}")
-    print(f"  company profiles read {STATS.get('advert profiles read', 0)} (with sector codes {STATS.get('advert profiles with sector codes', 0)}, "
-          f"not loaded {STATS.get('advert profiles not loaded', 0)}); left out: "
-          + ", ".join(f"{k} {n}" for k, n in Counter(e.get("excluded", "").split(" (")[0].split(",")[0] for e in by_employer.values()
-                                                     if e.get("status") == "excluded").most_common()))
-    for e in [e for e in by_employer.values() if e.get("status") == "new_lead"][:25]:
-        print(f"  new lead  {e['score']:>3}  {e.get('company_name') or e['employer']}  [{', '.join(e['kinds'])}] {', '.join(e['currencies'])}"
-              f"  sector {', '.join(e.get('sic') or []) or '?'}  accounts {e.get('accounts') or '?'}")
+    print(f"Company profiles read: {STATS.get('advert profiles read', 0)}; "
+          f"excluded employers: {statuses.get('excluded', 0)}")
 
 
 def main() -> None:
@@ -896,34 +996,12 @@ def main() -> None:
     if args.signals:
         run_signals(args, store, alerts, now)
         return
-    # A streaming key (CH_STREAM_KEY) if there is one, else the REST key: the streams' docs ask only for "an API key"
-    stream_key = os.environ.get("CH_STREAM_KEY", "").strip()
-    key = stream_key or os.environ.get("COMPANIES_HOUSE_API_KEY", "").strip()
-    if not key:
-        print("No Companies House key (CH_STREAM_KEY or COMPANIES_HOUSE_API_KEY). Nothing read.")
-        with open("alerts_partial.txt", "w") as f:
-            f.write("no stream key")
-        return
-    print(f"Streams read with the {'streaming key (CH_STREAM_KEY)' if stream_key else 'REST key (COMPANIES_HOUSE_API_KEY)'}")
+    key = os.environ.get("CH_STREAM_KEY", "").strip()
     tracked = _load(args.tracked, {}) or {}
     state = _load(args.state, {}) or {}
     today = now.date()
-    found: list[dict] = []
-    stats: dict[str, int] = {}
-    for name, path in STREAMS.items():
-        events, last, why = read_stream(path, key, state.get(name), args.seconds)
-        state[name] = last
-        stats[f"{name} events"] = len(events)
-        print(f"  {name}: {len(events):,} events ({why})")
-        if why == "HTTP 401":
-            print("    401: this key isn't allowed on the streams — the developer hub's application needs a key made "
-                  "for the Streaming API (CH_STREAM_KEY)")
-            with open("alerts_partial.txt", "w") as f:
-                f.write("stream key rejected")
-        for ev in events:
-            a = classify(ev, tracked, today)
-            if a:
-                found.append(a)
+    found, report = scan_streams(key, state, tracked, today, args.seconds)
+    _save("stream_report.json", report)
     news_checked = 0
     for i, a in enumerate(found):
         if a["kind"] in ("new_director", "director_abroad") and news_checked < NEWS_CHECKS_MAX:
@@ -942,17 +1020,19 @@ def main() -> None:
                                                       {"pe_backed": a["detail"].removeprefix("in favour of ")}),
                                                    "filed_fx_score": 60 if fx else 55})
     # A charge moving: read that company's charges register once to see whether it changed bank
-    switch_checked = 0
+    checked = set()
     for a in list(found):
-        if a["kind"] in ("new_charge", "charge_paid") and a["tracked"] and api_key and switch_checked < SWITCH_CHECKS_MAX:
-            switch_checked += 1
+        if a["kind"] in ("new_charge", "charge_paid") and a["tracked"] and api_key and len(checked) < SWITCH_CHECKS_MAX:
+            if a["company_number"] in checked:
+                continue
+            checked.add(a["company_number"])
             try:
                 moved = bank_switch(companies_house.get_charges(a["company_number"], api_key), today)
             except Exception:  # noqa: BLE001 — one register that won't read never stops the run
                 moved = None
             if moved:
                 found.append({**{k: a[k] for k in ("company_number", "company_name", "tracked")}, "id": f"bank_switch:{a['company_number']}:{moved[2][:10]}",
-                              "at": a["at"], "kind": "bank_switch", "title": f"Changed bank: {moved[0]} → {moved[1]}",
+                              "at": moved[2], "kind": "bank_switch", "title": f"Changed bank: {moved[0]} → {moved[1]}",
                               "detail": f"all-assets charge to {moved[0]} paid off, new one to {moved[1]}",
                               "url": company_url(a["company_number"]) + "/charges", "hot": True})
     found += [f for f in funding_rounds(merge_alerts(alerts, found)) if f["id"] not in {a["id"] for a in alerts}]
@@ -968,7 +1048,7 @@ def main() -> None:
     for a in fresh:
         kinds[a["kind"]] = kinds.get(a["kind"], 0) + 1
     print(f"New alerts: {len(fresh)} ({', '.join(f'{k} {n}' for k, n in sorted(kinds.items())) or 'none'}); "
-          f"news checks {news_checked}; charges registers read {switch_checked}; sent: {sent}; discoveries on file {len(rows)}; tracked companies {len(tracked):,}")
+          f"news checks {news_checked}; charges registers read {len(checked)}; sent: {sent}; discoveries on file {len(rows)}; tracked companies {len(tracked):,}")
 
 
 if __name__ == "__main__":
