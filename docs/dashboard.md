@@ -849,3 +849,22 @@ Zac, after pass 1: "it's the sub categories like good leads, today, leads etc". 
 - **Good leads:** the tabs are Good leads, My open leads, Send-out and Sent out. Extra good, Targeted, Not on your sheet and Research harder are on one picker beside Good leads.
 - **Leads:** the size sections (Core / Above / Below / From FX filings) are a "Size" picker beside "Show". The finance-contact row is a picker in the filter row. The nine tick-boxes are behind "More filters", which says how many are changed.
 - **Pipeline:** a list with nothing on it (Mail list today) hides its tab.
+
+## Today's 60: one list from every source (13 Dec 2026)
+
+Zac: "our scanner has so many dimensions which are good but not practical the way I use it, i.e. Today's list — how can we make all these moving parts work synchronously and autonomously". His marks showed:
+- about 65 marks a day;
+- more than half turn out already open at the bank;
+- every block got 20 places whatever it delivered: the UK arms gave a good lead 22% of the time, FX losses 20%, niche leaders 16% (most of his time), the "owned abroad, run from the UK" block 13%.
+
+**Phase 1** (`todaysPlan`, src/accounts/format.js) makes Today one list, **"Your 60"**, opened by default:
+- **Every block is a source**, all through the same gate (`todaysList`): unmarked, no sister company worked, not out, nothing serious.
+- **Places follow each source's good rate on his own marks.** The rate is good leads out of those he judged (`blockResults`, all time), smoothed towards his overall rate by 10 pseudo-marks. Places go by the rate squared. Every source with leads keeps 2 places, so it's still tested.
+- **The list is mixed, not stacked:** each source's best leads come first, the best sources lead, and the rest are interleaved.
+- **"How the 60 were chosen"** shows each source's judged count, good rate, places and waiting leads. The blocks stay on the row as filters, showing each source in full.
+- **It re-weighs as he marks.** Nothing is stored: it's worked out from the same data on every device.
+
+**Next:**
+- phase 2, an "already open" predictor learned from his "already open" marks;
+- phase 3, one card layout;
+- phase 4, weekly re-weighing and a health check on every source.

@@ -238,3 +238,30 @@ describe("the parent check (13 Dec 2026)", () => {
     expect(parentCheck(ARM)).toMatchObject({ kind: "", points: 0, signs: [] });   // nothing known: nothing claimed
   });
 });
+
+import { todaysPlan } from "./format.js";
+describe("Today's 60 (13 Dec 2026)", () => {
+  // made-up leads: FX losses (one source) and UK arms (another), with his past marks giving each a hit rate
+  const loss = (i) => ({ company_number: `L${String(i).padStart(7, "0")}`, company_name: `LOSS CO ${i} LIMITED`, lead_fit: 80, lead_score: 60 - i / 100,
+    filed_fx_score: "45", fx_gain_loss_gbp: "-200000", lead_flags: { recentLoss: true }, owners: "J Smith (individual, England)" });
+  const arm = (i) => ({ ...ARM, company_number: `A${String(i).padStart(7, "0")}`, company_name: `ARM ${i} UK LIMITED`, lead_fit: 80, lead_score: 50 - i / 100 });
+  it("shares the places by each source's hit rate, keeps a floor, and makes one list", () => {
+    const rows = [...Array.from({ length: 80 }, (_, i) => loss(i)), ...Array.from({ length: 80 }, (_, i) => arm(i))];
+    // past marks: 30 judged FX losses, 3 good (10%); 30 judged arms, 9 good (30%)
+    const verdicts = {}, checks = {};
+    for (let i = 50; i < 80; i++) {
+      if (i < 53) verdicts[`L${String(i).padStart(7, "0")}`] = { verdict: "good", at: "2026-12-01" };
+      else checks[`L${String(i).padStart(7, "0")}`] = { review: "open", review_at: "2026-12-01" };
+      if (i < 59) verdicts[`A${String(i).padStart(7, "0")}`] = { verdict: "good", at: "2026-12-01" };
+      else checks[`A${String(i).padStart(7, "0")}`] = { review: "open", review_at: "2026-12-01" };
+    }
+    const plan = todaysPlan(rows, { checks, verdicts }, { abroadRows: rows });
+    expect(plan.picks).toHaveLength(60);
+    const places = Object.fromEntries(plan.sources.map((x) => [x.key, x.places]));
+    expect(places.ukarm).toBeGreaterThan(places.loss);   // the better source gets more
+    expect(places.loss).toBeGreaterThanOrEqual(2);         // the weaker keeps its floor
+    expect(plan.picks[0].source).toBe("ukarm");            // best source's best lead first
+    expect(new Set(plan.picks.map((x) => x.r.company_number)).size).toBe(60);   // each company once
+    expect(plan.picks.some((x) => verdicts[x.r.company_number] || checks[x.r.company_number])).toBe(false);   // marked ones never come back
+  });
+});
