@@ -912,3 +912,23 @@ Together they took 22 of the 60 places.
 - Each of their cards says why: "you've marked 7 of its 17 good (41%, your usual 15%)".
 - "How the 60 were chosen" lists them as Promoted and names any retired lately.
 - His usual rate is now one figure everywhere: good out of judged, each company once, bulk pastes left out.
+
+### The review of 13 Dec 2026, and the outcomes loop
+
+**The review.** Zac had three real opportunities from the scanner in its first month (large ones), and asked for an in-depth check and the next level. From his own marks, week by week:
+- good rate 9% → 14% → 23%;
+- already-open rate 79% → 65% → 53%.
+
+Three faults found:
+1. **The Companies House streams (officers, charges, PSC, filings) have answered 401 on every Alerts run since mid-November**, with 0 events. The new-FD, new-owner and charge triggers never ran. Fix (Zac): a Streaming API key from the Companies House developer hub as the `CH_STREAM_KEY` secret; a REST key isn't accepted by the streams.
+2. **The status strip still read "contact searches blocked, 1,663 waiting"** from November's last contact-search run. That step was switched off weeks ago.
+3. **The Search1API key is rejected** and the other search allowances are used up. Only the backup owner search uses them.
+
+**What changed:**
+- **Stale warnings are dropped.** A finder status whose search month is before this one is no longer shown as a live problem (`searchBlocked`, `searchAllowance`).
+- **Outcomes teach the scanner.** A new contact outcome, **Opportunity** (`RESPONSES.opportunity`), is a button on Good leads cards beside Meeting and among the contacted company's outcomes. It's his click only: no amounts, nothing from the bank's systems.
+  - Meetings and opportunities are his "wins".
+  - A lead like a win scores `likeWin` +20 (opportunity) or `likeMeeting` +14 (meeting), and an opportunity's lookalikes win near ties.
+- **"Like your wins" leads Today's 60.** It's a new first source (`won` block) of the wins' lookalikes and their sister companies. A sister company is the same top UK parent, or the same foreign owner by name ("Same group as a win: … in its group became an opportunity").
+  - Until it has 10 of his own marks, it counts as at least as good as his best source.
+  - Simulated with one win: three lookalikes joined the 60 at the top weighting.

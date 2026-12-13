@@ -676,6 +676,7 @@ export function likeGoodLeads(rows = [], checks = {}, verdicts = {}, lists = {},
     .map((r) => ({ company_number: r.company_number, company_name: r.company_name, profile: leadProfile(r) }));
   const good = [...met, ...marked];
   const isMeeting = (n) => Boolean(meetings[n]);
+  const isWin = (n) => meetings[n] === "opportunity";   // a meeting that became an opportunity (13 Dec 2026)
   const out = {};
   if (!good.length) return out;
   const byNumber = new Map(rows.map((r) => [r.company_number, r]));
@@ -689,7 +690,8 @@ export function likeGoodLeads(rows = [], checks = {}, verdicts = {}, lists = {},
     for (let i = 0; i < good.length; i++) {
       const sc = profileScore(pt[i], good[i].profile, p);
       // a meeting's lookalike wins a near tie (within 0.1) over a good lead's
-      const lead = isMeeting(good[i].company_number) && !(bi >= 0 && isMeeting(good[bi].company_number)) ? 0.1 : 0;
+      const lead = isWin(good[i].company_number) && !(bi >= 0 && isWin(good[bi].company_number)) ? 0.15
+        : isMeeting(good[i].company_number) && !(bi >= 0 && isMeeting(good[bi].company_number)) ? 0.1 : 0;
       if (sc >= LIKE.min && (bi < 0 || sc + lead > bs)) { bi = i; bs = Math.round(sc * 100) / 100; }   // as before: vs the rounded best
     }
     let mp = null;
@@ -702,7 +704,8 @@ export function likeGoodLeads(rows = [], checks = {}, verdicts = {}, lists = {},
     }
     if (bi < 0) continue;
     const g = good[bi], m = by === "profile" ? profileMatch(g.profile, p) : modelMatch(models[bi], mp);
-    out[n] = { like: g.company_number, like_name: g.company_name, score: Math.round(m.score * 100) / 100, same: m.same, by, ...(isMeeting(g.company_number) ? { meeting: true } : {}) };
+    out[n] = { like: g.company_number, like_name: g.company_name, score: Math.round(m.score * 100) / 100, same: m.same, by, ...(isMeeting(g.company_number) ? { meeting: true } : {}),
+      ...(isWin(g.company_number) ? { opportunity: true } : {}) };
   }
   return out;
 }
@@ -1110,12 +1113,45 @@ export function markedToday({ checks = {}, verdicts = {}, lists = {} } = {}, tod
 // claims last — and the blocks show in the order listed. `blockResults` then counts his marks on each block's kind of
 // lead: nothing new is stored, the sign is read from the lead again.
 const partsOf = (r) => (r.lead_parts || []).map(([w]) => w);
+// His wins (13 Dec 2026, Zac: three real opportunities from the scanner in its first month): the companies he booked a
+// meeting with or that became an opportunity ({number: "booked" | "opportunity"}), and their groups — a sister company
+// of a win is the same relationship's next door ("same group, already won"). Set by the page with its rows.
+let knownWins = { numbers: new Map(), groups: new Map() };
+export function setKnownWins(wins = {}, rows = []) {
+  const numbers = new Map(), groups = new Map();
+  for (const r of rows) {
+    const stage = wins[r.company_number];
+    if (!stage) continue;
+    numbers.set(r.company_number, { name: r.company_name, stage });
+    for (const g of winKeys(r)) if (!groups.has(g) || stage === "opportunity") groups.set(g, { name: r.company_name, stage });
+  }
+  knownWins = { numbers, groups };
+}
+// a company's groups: its top UK parent (the register's chain) and, owned from abroad, its foreign owner by name — a
+// foreign group's UK arms rarely share a UK parent
+const winKeys = (r) => {
+  const keys = [];
+  if (groupOf(r)?.hops) keys.push(`uk:${groupOf(r).top}`);
+  const own = foreignOwner(r);
+  if (own?.name) keys.push(`abroad:${String(own.name).toUpperCase().replace(/[^A-Z0-9]+/g, " ").trim()}`);
+  return keys;
+};
+const winWord = (stage) => (stage === "opportunity" ? "an opportunity" : "a meeting");
+export function sisterOfWin(r = {}) {
+  if (knownWins.numbers.has(r.company_number)) return null;
+  for (const g of winKeys(r)) if (knownWins.groups.has(g)) return knownWins.groups.get(g);
+  return null;
+}
+const likeWinPart = (r) => (r.lead_parts || []).find(([w, p]) => p > 0 && /^Like .*, which became (?:a meeting|an opportunity)/.test(w));
 // A block is [key, label, test, size (default `per`), note]. This week's niche (Zac, 29 Nov 2026: "companies … owned
 // abroad but treasury's active in the UK — what bank account they use … and if directors live in the UK"; control.js
 // runFromUk) comes first with 40, its looser cousins under it.
 export const TEST_BLOCKS = {
   per: 20,
   blocks: [
+    // Like your wins (13 Dec 2026): companies like the ones that became a meeting or an opportunity, and their sister companies
+    ["won", "Like your wins", (r) => Boolean(likeWinPart(r)) || Boolean(sisterOfWin(r)), 20,
+      "Companies like the ones that became a meeting or an opportunity, and the other UK companies in their groups"],
     // UK arms nobody calls (12 Dec 2026): ranked by how closely each fits (ukArmFit), not the lead score
     ["ukarm", "UK arms nobody calls", (r) => ukArmFit(r).fit, 40,
       "A foreign group's UK arm: buys from its parent in the parent's currency, carries the FX in its own accounts, no finance director — ask for the finance controller. Nobody else calls them"],
@@ -1134,8 +1170,8 @@ export const TEST_BLOCKS = {
     ["like", "Like your good leads", (r) => partsOf(r).some((w) => /^(?:Like your good lead|Same business model)/.test(w))],
   ],
 };
-const ABROAD_BLOCKS = new Set(["ukarm", "focus", "ukdecides"]);
-const CLAIM_ORDER = ["ukarm", "focus", "fd", "jobs", "hub", "ukdecides", "deals", "loss", "like", "niche"];
+const ABROAD_BLOCKS = new Set(["won", "ukarm", "focus", "ukdecides"]);
+const CLAIM_ORDER = ["won", "ukarm", "focus", "fd", "jobs", "hub", "ukdecides", "deals", "loss", "like", "niche"];
 // `abroadRows`: every lead, the owned-abroad and "UK"-named ones too (the page's other lists leave them to their own tabs).
 export function todaysBlocks(rows, marks = {}, per = TEST_BLOCKS.per, { abroadRows = rows } = {}) {
   const list = todaysList(rows, marks);
@@ -1175,6 +1211,10 @@ const TRIGGER_PART = {
   like: /^(?:Like your good lead|Same business model)/, niche: /^(?:Niche: |A niche few bankers search)/,
 };
 export function cardTrigger(r = {}) {
+  const sister = sisterOfWin(r);
+  if (sister) return { key: "won", label: "Same group as a win", focus: true, detail: `${sister.name} in its group became ${winWord(sister.stage)}` };
+  const won = likeWinPart(r);
+  if (won) return { key: "won", label: "Like your wins", focus: true, detail: won[0].replace(/ \(.*\)$/, "") };
   const arm = ukArmFit(r);
   if (arm.fit) {
     return { key: "ukarm", label: "UK arm nobody calls", focus: true,
@@ -1368,6 +1408,12 @@ export function todaysPlan(rows, marks = {}, { abroadRows = rows, total = TODAY_
     return { key: b.key, label: b.label, rows: b.rows, available: b.rows.length, good: res.good, judged,
       rate: judged ? res.good / judged : null, smoothed, weight: smoothed ** 2, places: Math.min(plan.floor, b.rows.length) };
   })];
+  // like your wins: counted at least as good as his best source until its own marks say otherwise (13 Dec 2026)
+  const won = sources.find((x) => x.key === "won");
+  if (won) {
+    const best = Math.max(0, ...sources.filter((x) => x !== won).map((x) => x.smoothed));
+    if ((won.judged || 0) < HEALTH.minRecent && won.smoothed < best) { won.smoothed = best; won.weight = best ** 2; }
+  }
   // the rest of the places by weight, each source up to what it has; what one can't fill goes to the others
   let left = total - sources.reduce((n, x) => n + x.places, 0);
   while (left > 0) {
@@ -1732,7 +1778,12 @@ export function statusLines(status, now = new Date()) {
 // "contact searches blocked (1,296 waiting): Search1api key rejected · Serper out of credits · Tavily allowance used"
 // when the finder's last run had sized companies waiting and no search provider able to answer (confirm_contacts.py
 // search_problems): the strip turns amber instead of reading "ok".
-export function searchBlocked(job) {
+// A month's figures from before this month are a run that no longer happens (13 Dec 2026: the contact searches were
+// switched off in November and the page still read "contact searches blocked, 1,663 waiting" from their last file) —
+// stale, so left out rather than shown as a live problem.
+const staleSearch = (job, now = new Date()) => Boolean(job?.search_month) && job.search_month < now.toISOString().slice(0, 7);
+export function searchBlocked(job, now = new Date()) {
+  if (staleSearch(job, now)) return "";
   const problems = Array.isArray(job?.search_problems) ? job.search_problems : [];
   if (!problems.length) return "";
   const reason = (why = "") => (/\b40[13]\b|unauthori[sz]ed|invalid/i.test(why) ? "key rejected"
@@ -1743,7 +1794,8 @@ export function searchBlocked(job) {
 }
 
 // "Searches left this month: Tavily 812 of 1,000 · Serper 1,240 of 2,500" from the finder's last run.
-export function searchAllowance(status) {
+export function searchAllowance(status, now = new Date()) {
+  if (staleSearch(status?.jobs?.finder, now)) return "";
   const s = status?.jobs?.finder?.search;
   if (!Array.isArray(s) || !s.length) return "";
   return s.map((p) => `${p.name[0].toUpperCase()}${p.name.slice(1)} ${p.cap ? `${Math.max(0, p.cap - p.used).toLocaleString()} of ${p.cap.toLocaleString()}` : `${p.used.toLocaleString()} used (no cap)`}`).join(" · ");
@@ -1923,6 +1975,7 @@ export const LEAD_POINTS = {
   hidden: 10,          // hidden from the usual database filters (hiddenFromFilters): fewer people calling them (8 until
                        // 22 Nov 2026: 38% of the leads Zac took had a sector code that hides them, v 23% of the top 300)
   quietNiche: 6,       // an emerging niche or a customs-goods trader niche: few bankers search them (his picks 20% v 7%)
+  likeWin: 20,         // … one that became an opportunity (13 Dec 2026): the strongest of all
   likeMeeting: 14,     // … one he booked a meeting with (12 Dec 2026): what actually turned into a meeting counts most
   likeGood: 8,         // shares most of a good lead's profile (likeGoodLeads): industry / niche, size, FX proof, structure
   likeModel: 6,        // … or its business model in another industry (modelProfile: sales abroad, customs, subsidiaries,
@@ -2078,7 +2131,8 @@ export function leadScore(r, { today = new Date(), niches = {}, signals = {}, mo
   const lean = reviews?.lean?.niche?.[r.fx_niche] || reviews?.lean?.source?.[leadSource(r)];
   if (lean) addQuiet(lean.points, `Your checks: ${lean.share}% of ${lean.key} leads were new prospects (${lean.reviewed} judged; your usual ${lean.usual ?? "–"}%)`);
   const like = likes?.[r.company_number];
-  if (like?.meeting) addQuiet(rules.likeMeeting ?? 14, `Like ${like.like_name}, which became a meeting (${like.same.slice(0, 4).join(", ")})`);
+  if (like?.opportunity) addQuiet(rules.likeWin ?? 20, `Like ${like.like_name}, which became an opportunity (${like.same.slice(0, 4).join(", ")})`);
+  else if (like?.meeting) addQuiet(rules.likeMeeting ?? 14, `Like ${like.like_name}, which became a meeting (${like.same.slice(0, 4).join(", ")})`);
   else if (like && like.by === "model") addQuiet(rules.likeModel, `Same business model as your good lead ${like.like_name} (${like.same.slice(0, 4).join(", ")})`);
   else if (like) addQuiet(rules.likeGood, `Like your good lead ${like.like_name} (${like.same.slice(0, 4).join(", ")})`);
   const recent = (signals[r.company_number] || []).filter((s) => String(s.at || "").slice(0, 10) >= day(rules.signalDays));

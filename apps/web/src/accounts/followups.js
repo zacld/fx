@@ -6,7 +6,9 @@
 // saved before touches existed ({at} only) count as one touch.
 
 export const CHANNELS = { letter: "Letter", phone: "Phone", email: "Email", linkedin: "LinkedIn", in_person: "In person" };
-export const RESPONSES = { replied: "Replied", booked: "Meeting booked", not_interested: "Not interested" };
+// opportunity (13 Dec 2026, after three real opportunities from the scanner): his own click that a meeting became an
+// opportunity — no amounts, nothing from the bank's systems; the strongest thing the lookalikes learn from
+export const RESPONSES = { replied: "Replied", booked: "Meeting booked", opportunity: "Opportunity", not_interested: "Not interested" };
 export const FOLLOW_UP_DAYS = [2, 4, 7];   // after the 1st, 2nd and 3rd touch
 export const NURTURE_DAYS = 90;            // after that with no reply: look again in about three months
 export const MAX_TOUCHES = 20;
