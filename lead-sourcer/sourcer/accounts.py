@@ -914,6 +914,9 @@ def facts_from_latest_accounts(company_number: str, api_key: str) -> Optional[di
         # how they handle FX, FX providers and currencies named, on those pages too
         later = " ".join(" ".join(ocr_pages[n].split()) for n in numbers)
         more = {**incumbent.text_evidence(later), **hooks.text_evidence(later), **hub.text_evidence(later)}
+        # where finance is decided, on those pages too (12 Dec 2026: cash pools and group-set rates in scanned accounts'
+        # notes were never read — only the first pages OCR'd were)
+        facts["control_clues"] = control.merge_clues(facts.get("control_clues") or "", control.text_evidence(later)["control_clues"])
         for key in ("fx_policy", "fx_providers", "facility_dates", "group_abroad", "regional_roles"):
             if not facts.get(key) and more.get(key):
                 facts[key] = more[key]

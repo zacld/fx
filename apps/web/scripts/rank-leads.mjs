@@ -9,13 +9,14 @@ import { KEY as MARKET_KEY, STORE as MARKET_STORE } from "../api/market.mjs";
 import { leadSource, likeGoodLeads, markClass, movesByCurrency, reasonsNotToProgress, reviewLearnings, score100, setKnownGroups, setKnownLei, setScoreScale } from "../src/accounts/format.js";
 import { feedRows, filedMonth, leadRows, learningRows, nicheLearnings, rankLeads, verdictLearnings } from "../src/accounts/ranking.js";
 import { SENDOUT } from "../src/accounts/sendout.js";
-import { runFromUk } from "../src/accounts/control.js";
+import { runFromUk, ukArmFit } from "../src/accounts/control.js";
 import { fxSignals } from "../src/accounts/fxsignals.js";
 import { openStore } from "./store.mjs";
 
 // orderPath: company numbers, best lead first (find_domains.py); groupsPath: each company's top UK parent (psc_deals.py);
 // goodPath: Zac's new prospects, best rated and newest first (owner_search.py --first)
-const [enrichPath, orderPath, groupsPath, gleifPath, goodPath] = process.argv.slice(2);
+// armPath: the UK-arm candidates (control.js ukArmFit 40+), best match first — tools/arm_clues.py reads their whole accounts
+const [enrichPath, orderPath, groupsPath, gleifPath, goodPath, armPath] = process.argv.slice(2);
 // each tracked company's owner from the Global LEI register (tools/gleif_owners.py), slimmed for the page
 let gleifOf = {};
 try {
@@ -80,6 +81,11 @@ const topFit = live.filter((s) => (s.fit || 0) >= 90 && !goodSet.has(s.company_n
 const topSet = new Set([...goodSet, ...topFit.map((s) => s.company_number)]);
 if (orderPath) await writeFile(orderPath, JSON.stringify([...good, ...topFit, ...live.filter((s) => !topSet.has(s.company_number))].map((s) => s.company_number)));
 if (goodPath) await writeFile(goodPath, JSON.stringify({ companies: good.map((s) => s.company_number) }));
+if (armPath) {
+  const arms = rows.map((r) => [r.company_number, ukArmFit(r).score]).filter(([n, s]) => n && s >= 40).sort((a, b) => b[1] - a[1]);
+  await writeFile(armPath, JSON.stringify({ companies: arms.map(([n]) => n) }));
+  console.log(`UK-arm candidates for the accounts read: ${arms.length}`);
+}
 console.log(`Lookup order: ${good.length.toLocaleString()} of your new prospects first, then ${topFit.length.toLocaleString()} leads with Fit 90+, then `
   + `${(live.length - topFit.length - good.filter((s) => !s.absurd).length).toLocaleString()} by lead score`);
 // this log is public (the repo's Actions logs), so Zac's marks never name a company in it: a reason naming one of his good

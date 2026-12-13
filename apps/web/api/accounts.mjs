@@ -147,6 +147,9 @@ export function splitDetails(rows = []) {
   return { rows: slim, shards };
 }
 export const RANKED_KEY = "leads/ranked";   // {made_at, rows, ruled_out, niches}: every scanned lead ranked (scripts/rank-leads.mjs)
+// Where each UK-arm candidate has its money run, from the whole of its latest accounts (tools/arm_clues.py, 12 Dec 2026):
+// {made_at, companies: {number: {clues: "side|kind|quote ‖ …", how, read}}}
+export const ARM_CLUES_KEY = "arm_clues";
 export const PARENTS_KEY = "parents";   // {made_at, companies: {number: {ultimate_parent, country, evidence, accounts_url, read} | {none, read}}}: tools/parents_from_accounts.py
 // Each tracked company's corporate structure (tools/psc_deals.py --structure-out → scripts/structure-store.mjs), in the
 // details' 16 shards: {number: {up, abroad, subs, sisters, nodes: {number: [name, status, accounts category, SIC]}}}
@@ -867,12 +870,13 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
   }
   // For the lead score: each measured niche's numbers (niche_hits) and each company's recent alerts (kind, date, title).
   if (params.get("view") === "signals") {
-    const [niches, alerts, deals, domains, moments, owners, parents] = await Promise.all([NICHES_KEY, ALERTS_KEY, DEALS_KEY, DOMAINS_KEY, MOMENTS_KEY, OWNERS_KEY, PARENTS_KEY].map((k) => blobs.get(k, { type: "json" })));
+    const [niches, alerts, deals, domains, moments, owners, parents, arms] = await Promise.all([NICHES_KEY, ALERTS_KEY, DEALS_KEY, DOMAINS_KEY, MOMENTS_KEY, OWNERS_KEY, PARENTS_KEY, ARM_CLUES_KEY].map((k) => blobs.get(k, { type: "json" })));
     const websites = Object.fromEntries(Object.entries(domains?.sites || {}).map(([n, s]) => [n, s.website]));
     const owners_search = Object.fromEntries(Object.entries(owners?.companies || {}).filter(([, o]) => o.owner)
       .map(([n, o]) => [n, { owner: o.owner, kind: o.kind, country: o.country || "", quote: o.quote || "", url: o.url || "", chain: (o.chain || []).map((c) => c.owner) }]));
     return reply({ niches: niches?.niches || {}, niches_made_at: niches?.made_at || "", headings: niches?.headings || [], codes: (niches?.codes || []).slice(0, 60), websites, owners_search, parents_of: Object.fromEntries(Object.entries(parents?.companies || {}).filter(([, p]) => p.ultimate_parent)
                      .map(([n, p]) => [n, { ultimate_parent: p.ultimate_parent, country: p.country || "", evidence: p.evidence || "", accounts_url: p.accounts_url || "" }])),
+                   arm_clues: Object.fromEntries(Object.entries(arms?.companies || {}).filter(([, a]) => a?.clues).map(([n, a]) => [n, a.clues])),
                    alerts_summary: alertsSummary(alerts?.items || []),
                    signals: signalsByCompany([...(alerts?.items || []), ...dealSignals(deals?.items || []), ...(moments?.items || [])]) }, 200);
   }

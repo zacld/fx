@@ -523,3 +523,21 @@ LinkedIn/social scraping, no phone lookups, no outreach.
 The clue reader (`sourcer/control.py`) gained two patterns, both from hand-checking candidates' accounts:
 - **Run from abroad:** the parent taking the currency itself ("invoiced in sterling", "an annual euro-sterling exchange rate is set" by the group).
 - **Decided here:** the company naming itself in its own currency policy ("<Name> UK mitigates currency risk through … forward contracts").
+
+## UK arms' accounts, read in full (12 Dec 2026)
+
+Zac: "why can't the scanner do this". The hand check of the UK-arms block (docs/scoring.md) found that five of its top 13 had the group running their money. They were in a group cash pool, invoiced in sterling at a rate the group sets, or had their hedges held by the parent. The sentences that said so sat on pages the nightly finder never reads in scanned accounts: it OCRs only the first pages, the profit and loss account and the FX notes.
+
+**`tools/arm_clues.py`** (Niche hits, after "Owners from the accounts"):
+- Reads the whole of each UK-arm candidate's latest accounts: the text layer, else OCR page by page (pdftoppm + tesseract, ≤45 pages).
+- Runs the same clue reader (`sourcer/control.py`) over it.
+- Stores `arm_clues` {number: {clues, how, read}}, read again after 180 days.
+- Handles 80 companies or 30 minutes a night, best matches first. The candidates are written by `scripts/rank-leads.mjs` (6th argument): the dashboard's own `ukArmFit` scoring 40+.
+- The page reads the clues with the finder's own (`setKnownArmClues`). An arm whose accounts show group treasury, FX run by the group, or a cash pool leaves the block, and the company page quotes the sentence.
+- The log prints counts only.
+
+**New clue** (`control.py`): hedges whose counterparty is the parent ("forward currency contracts in which the Company's ultimate parent is the counterparty") count as FX run by the group.
+
+**The finder's own scanned-accounts path** (`accounts.facts_from_latest_accounts`) now also reads those clues on every page it OCRs (merged, `control.merge_clues`). Before, it read them only on the first pages.
+
+Checked on the 20 hand-read accounts: the reader flags the four whose group runs the money (two cash pools, a group-set rate, the parent as counterparty) and still reads the best lead as UK-run.
