@@ -164,3 +164,35 @@ What tells us it's time to call, and where new companies come from (`tools/ch_al
   `LEAD_SOURCES` in `format.js`: Job advert, News, Charge / owner alert, FX filings, Modern slavery register, Customs
   records, Niche search), a source filter and a `found_via` export column; the company page lists "Found via" with
   the advert's link.
+
+## The moment to call (13 December 2026)
+
+Repeated empty streams made it hard to tell whether anyone had changed jobs or the feed had stopped.
+Alerts now uses only CH_STREAM_KEY for streaming. This must be a Streaming API key. The REST
+key remains separate. Each run reads the feeds in sequence, skips blank heartbeats and replayed
+timepoints, and resumes after the last complete event. It retries a dropped connection with a short
+delay, waits at least ten seconds on temporary HTTP failures and at least a minute on 429, honouring
+a longer Retry-After across feeds. A refused key stops further attempts. An expired cursor (416)
+starts again at the live edge and flags the gap. Records lost before that point need a separate check.
+The workflow saves alerts and discoveries before the cursor, ahead of the slower daily news and job work.
+
+Expand the status strip on Leads or Sources for each feed's event count before matching to companies.
+A failed or empty feed turns Alerts amber once and red on the second consecutive run. Each feed
+recovers independently. A workflow failure is red immediately. Only a live stream run updates this
+history. A branch push is read-only and does not send notifications.
+
+**Moment to call** gets first claim after wins among eligible companies. It uses today's UTC date and
+the previous 13 days. The dashboard reads the latest signals on load, without waiting for the nightly
+ranking. Open the record on the card to check the appointment, ownership, borrowing, acquisition,
+funding, treasury or FX vacancy, or newly filed material FX loss. A routine accounts filing appears
+in Alerts. It needs separate evidence of FX loss or a dated finance appointment to earn a call.
+An advert for an FD alone is not an appointment. A new charge needs lender or FX evidence and
+does not prove a bank switch. The existing fit and exclusion rules still apply.
+
+**How the 60 were chosen** uses the existing source results and recent form. The separate Sources
+panel counts distinct companies per active trigger type. Multiple reports of the same kind count
+once, favouring the register over headlines and a confirmed switch over a charge. This can combine
+two different transactions of the same kind inside the window. The middle count is a snapshot of
+current picks across all sources. It changes as the list refills. The good rate uses non-bulk
+judgements dated on or after the trigger, excluding skips. The source table keeps its usual
+company-level mark history. No new mark or impression history is stored.
