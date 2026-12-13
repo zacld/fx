@@ -3,7 +3,7 @@ import { FILINGS_SECTION, learningRows } from "./ranking.js";
 import ParentAudit from "./ParentAudit.jsx";
 import ProspectCohorts from "./ProspectCohorts.jsx";
 import { callSheet, phoneScript, scriptText } from "./callsheet.js";
-import { groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, TODAYS_NICHES, nicheBlock, nicheTradeLine, whyHere, RATINGS, MAX_RATING, EXTRA_GOOD, CONTACT_POINTS, CONTACT_GROUPS_OF_LEADS, contactGroupOf, contactPointsOf, contactPointsLabel, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
+import { todaysPlan, TODAY_PLAN, groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, TODAYS_NICHES, nicheBlock, nicheTradeLine, whyHere, RATINGS, MAX_RATING, EXTRA_GOOD, CONTACT_POINTS, CONTACT_GROUPS_OF_LEADS, contactGroupOf, contactPointsOf, contactPointsLabel, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
 import { setKnownArmClues, parentCheck } from "./control.js";
 import { FX_SIGNAL_WEIGHTS, OGL_CREDIT, fxInsight, fxSignals, fxSignalScore } from "./fxsignals.js";
 import { glance } from "./glance.js";
@@ -2580,9 +2580,11 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
   const today = new Date().toISOString().slice(0, 10);
   // the block picked on the row (remembered for the day); "" is the first with leads in it
   const [picked, setPicked] = useState(() => {
-    try { const s = JSON.parse(localStorage.getItem("fx-today-pick-day") || "{}"); return s.day === today ? s.pick || "" : ""; } catch { return ""; }
+    try { const s = JSON.parse(localStorage.getItem("fx-today-pick-day-2") || "{}"); return s.day === today ? s.pick || "plan" : "plan"; } catch { return "plan"; }
   });
-  const choose = (k) => { setPicked(k); try { localStorage.setItem("fx-today-pick-day", JSON.stringify({ pick: k, day: today })); } catch { /* storage off */ } };
+  const choose = (k) => { setPicked(k); try { localStorage.setItem("fx-today-pick-day-2", JSON.stringify({ pick: k, day: today })); } catch { /* storage off */ } };
+  // Today's 60 (13 Dec 2026): every block as a source, places by his hit rate on each — the list he works first
+  const plan = useMemo(() => todaysPlan(rows, { contacted, checks, verdicts, lists }, { abroadRows: allRows }), [rows, allRows, contacted, checks, verdicts, lists]);
   const blocks = useMemo(() => todaysBlocks(rows, { contacted, checks, verdicts, lists }, undefined, { abroadRows: allRows }), [rows, allRows, contacted, checks, verdicts, lists]);
   const [since, setSince] = useState("today");
   const sinceDay = since === "today" ? new Date().toISOString().slice(0, 10) : since === "week" ? new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10) : "";
@@ -2627,6 +2629,7 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
     return { niche: n, ...s, nb: nicheBlock(allRows, { contacted, checks, verdicts, lists }, s.result, listedNums, n) }; }),
   [allRows, contacted, checks, verdicts, lists, listedNums, niches.data]);   // eslint-disable-line react-hooks/exhaustive-deps
   const picks = [
+    { key: "plan", short: `Your ${plan.picks.length}`, n: plan.picks.length, note: "Your best leads today: every source, places by how often each has given you a good lead" },
     ...blocks4.filter(({ niche, search, result, nb }) => nb.leads.length || nb.fresh.length || (niche.search && (!niches.loaded || !search || !result)))
       .map((b) => ({ key: `niche:${b.niche.name}`, short: b.niche.name, n: b.nb.leads.length + b.nb.fresh.length, note: `Today's niche: ${b.niche.name}`, niche: b })),
     ...blocks.filter((b) => b.rows.length).map((b) => ({ key: b.key, short: b.label.replace(/^This week(?:'s niche)?: (.)/, (m, c) => c.toUpperCase()), n: b.rows.length, note: b.note, block: b })),
@@ -2694,6 +2697,23 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
           <button key={p.key} className={pickNow?.key === p.key ? "on" : ""} aria-pressed={pickNow?.key === p.key} onClick={() => choose(p.key)}
                   title={p.note || ""}>{p.short} <span className="tab-n">{p.n}</span></button>))}
       </div>
+      {pickNow?.key === "plan" && <>
+        <p className="muted block-note">Today: {plan.picks.length} — {plan.sources.filter((x) => x.places).map((x) => `${x.places} ${x.label.replace(/^This week: /, "")}`).join(" · ")}.
+          The blocks above show each source in full.</p>
+        <details className="block-results">
+          <summary>How the {plan.picks.length} were chosen</summary>
+          <table className="sheet block-table">
+            <thead><tr><th>Source</th><th title="Good lead, not for us or already open — skips aside">You judged</th><th>Good</th><th title="Good out of judged; a source with few marks leans to your overall rate">Good rate</th><th>Places today</th><th>Waiting</th></tr></thead>
+            <tbody>{plan.sources.map((x) => (
+              <tr key={x.key}><td>{x.label}</td><td>{x.judged}</td><td>{x.good}</td><td><b>{Math.round(x.smoothed * 100)}%</b>{x.rate !== null && Math.round(x.rate * 100) !== Math.round(x.smoothed * 100) ? ` (${Math.round(x.rate * 100)}% raw)` : ""}</td><td>{x.places}</td><td>{x.available}</td></tr>))}
+            </tbody>
+          </table>
+          <p className="muted panel-p">Your overall rate is {Math.round(plan.overall * 100)}%. Places follow each source's rate squared, every source keeps {TODAY_PLAN.floor} so it's still tested,
+            and a source with few marks counts {TODAY_PLAN.prior} at your overall rate until it has its own. It re-weighs itself as you mark.</p>
+        </details>
+        <ol className="daily-rows">{plan.picks.map(({ r }, i) => row(r, i))}</ol>
+        {!plan.picks.length && <div className="empty">Nothing left to mark today — every source is empty.</div>}
+      </>}
       {pickNow?.niche && (() => { const { niche, search, result, nb } = pickNow.niche; return (
       <section className="daily-block">
         <p className="muted block-note">{niche.note}

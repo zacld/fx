@@ -1295,6 +1295,48 @@ export function blockResults(rows, { checks = {}, verdicts = {}, lists = {} } = 
     return { ...c, rate: judged ? Math.round((100 * c.good) / judged) : null };
   });
 }
+// Today's 60 (Zac, 13 Dec 2026: "our scanner has so many dimensions which are good but not practical the way I use it —
+// how can we make all these moving parts work synchronously and autonomously"): every block of Today is a source, all
+// through the same gate (todaysList: unmarked, no sister worked, not out, nothing serious), and the day's places are shared
+// out by each source's hit rate on his own marks — good leads out of those he judged (blockResults, all time), smoothed
+// towards his overall rate by `prior` pseudo-marks so a new or quiet source isn't judged on two marks; places follow the
+// rate squared (22% earns about three times 13%'s), every source with leads keeps `floor` places so it's still tested.
+// One list, best sources' best leads first, interleaved. Nothing stored: worked out from the same data on every device.
+export const TODAY_PLAN = { total: 60, floor: 2, prior: 10 };
+export function todaysPlan(rows, marks = {}, { abroadRows = rows, total = TODAY_PLAN.total, plan = TODAY_PLAN } = {}) {
+  const results = blockResults(abroadRows, marks, "");
+  const cls = abroadRows.map((r) => markClass(r.company_number, marks)).filter((c) => c && c !== "neutral");
+  const overall = cls.length ? cls.filter((c) => c === "good").length / cls.length : 0.15;
+  const blocks = todaysBlocks(rows, marks, total, { abroadRows });
+  const sources = blocks.map((b) => {
+    const res = results.find((x) => x.key === b.key) || { good: 0, marked: 0, neutral: 0 };
+    const judged = res.marked - res.neutral;
+    const smoothed = (res.good + plan.prior * overall) / (judged + plan.prior);
+    return { key: b.key, label: b.label, rows: b.rows, available: b.rows.length, good: res.good, judged,
+      rate: judged ? res.good / judged : null, smoothed, weight: smoothed ** 2, places: Math.min(plan.floor, b.rows.length) };
+  });
+  // the rest of the places by weight, each source up to what it has; what one can't fill goes to the others
+  let left = total - sources.reduce((n, x) => n + x.places, 0);
+  while (left > 0) {
+    const open = sources.filter((x) => x.places < x.available);
+    if (!open.length) break;
+    const sum = open.reduce((n, x) => n + x.weight, 0) || 1;
+    const shares = open.map((x) => ({ x, share: (left * x.weight) / sum }));
+    let given = 0;
+    for (const { x, share } of shares) { const add = Math.min(Math.floor(share), x.available - x.places); x.places += add; given += add; }
+    if (!given) {   // under one place each: the next one to the best still open
+      open.sort((a, b) => b.weight - a.weight)[0].places += 1;
+      given = 1;
+    }
+    left -= given;
+  }
+  // one list: each pick valued at its source's rate, less the further down its source it sits — so the best sources lead
+  // and the rest are mixed in, not stacked
+  const picks = sources.flatMap((x) => x.rows.slice(0, x.places).map((r, i) => ({ r, source: x.key, label: x.label, value: x.smoothed * (1 - i / (x.places + 1)) })))
+    .sort((a, b) => b.value - a.value);
+  return { picks, sources: sources.map(({ rows: _, ...x }) => x).sort((a, b) => b.places - a.places), overall };
+}
+
 // A recent FX loss (the lead score's: £50k+ in accounts filed in the last 6 months — LEAD_POINTS lossMin / recentDays):
 // the loss in pounds, else 0.
 export function recentFxLoss(r, today = new Date(), rules = LEAD_POINTS) {
