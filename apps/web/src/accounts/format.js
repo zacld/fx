@@ -1295,6 +1295,47 @@ export function blockResults(rows, { checks = {}, verdicts = {}, lists = {} } = 
     return { ...c, rate: judged ? Math.round((100 * c.good) / judged) : null };
   });
 }
+// Rising niches (phase 4's last part, 13 Dec 2026: "build it" — niche auto-promotion): a niche his own marks keep calling
+// good becomes a source of Today's 60 by itself, and drops out when it stops. Promoted when he has judged RISING.minJudged+
+// of its leads, RISING.minGood+ good, its good rate (smoothed to his usual by RISING.prior pseudo-marks) is RISING.lift ×
+// his usual rate, and RISING.minWaiting+ of its leads are still unmarked; the best RISING.max at once. Retired when its
+// last RISING.recentDays days hold RISING.recentMin+ judged at under his usual rate. Niches only a filing or a one-off
+// customs match gave ("Proven trader: …", accounts-filed) don't count: a niche is a kind of company he can work through.
+// cap: places a rising niche may take in a day — its rate rests on a handful of marks (8–17 on the day it was built), so
+// together they stay about a third of the 60 rather than crowding out the sources proven over hundreds
+export const RISING = { minJudged: 5, minGood: 3, lift: 1.5, minWaiting: 3, max: 3, prior: 10, recentDays: 14, recentMin: 6, cap: 8 };
+const nicheKey = (r) => { const n = String(r.fx_niche || ""); return !n || /filed accounts|^Proven trader/i.test(n) ? "" : n; };
+export function risingNiches(abroadRows, marks = {}, gated = [], { today = new Date(), o = RISING } = {}) {
+  const { checks = {}, verdicts = {}, lists = {} } = marks;
+  const own = (m, at) => (m && !m.bulk ? m[at] : "");
+  const when = (n) => [own(checks[n], "review_at"), own(verdicts[n], "at"), lists[n]?.at].filter(Boolean).sort().pop() || "";
+  const since = new Date(today.getTime() - o.recentDays * 864e5).toISOString().slice(0, 10);
+  const g = {};
+  let judged = 0, good = 0;
+  const seen = new Set();
+  for (const r of abroadRows) {
+    if (!r.company_number || seen.has(r.company_number)) continue;
+    seen.add(r.company_number);
+    const c = markClass(r.company_number, marks), at = when(r.company_number);
+    if (!c || c === "neutral" || !at) continue;
+    judged += 1; good += c === "good" ? 1 : 0;
+    const k = nicheKey(r);
+    if (!k) continue;
+    const x = (g[k] ||= { niche: k, judged: 0, good: 0, recentJudged: 0, recentGood: 0 });
+    x.judged += 1; x.good += c === "good" ? 1 : 0;
+    if (at >= since) { x.recentJudged += 1; x.recentGood += c === "good" ? 1 : 0; }
+  }
+  const usual = judged ? good / judged : 0;
+  const waiting = {};
+  for (const r of gated) { const k = nicheKey(r); if (k) (waiting[k] ||= []).push(r); }
+  const all = Object.values(g).map((x) => ({ ...x, rows: waiting[x.niche] || [], rate: x.good / x.judged, smoothed: (x.good + o.prior * usual) / (x.judged + o.prior),
+    slumped: x.recentJudged >= o.recentMin && x.recentGood / x.recentJudged < usual }));
+  const qualifies = (x) => x.judged >= o.minJudged && x.good >= o.minGood && x.smoothed >= usual * o.lift;
+  const promoted = all.filter((x) => qualifies(x) && !x.slumped && x.rows.length >= o.minWaiting).sort((a, b) => b.smoothed - a.smoothed).slice(0, o.max);
+  const retired = all.filter((x) => qualifies(x) && x.slumped);
+  return { promoted, retired, usual };
+}
+
 // (HEALTH is declared below with the self-check; todaysPlan reads it when it runs.)
 // Today's 60 (Zac, 13 Dec 2026: "our scanner has so many dimensions which are good but not practical the way I use it —
 // how can we make all these moving parts work synchronously and autonomously"): every block of Today is a source, all
@@ -1309,10 +1350,15 @@ export function todaysPlan(rows, marks = {}, { abroadRows = rows, total = TODAY_
   // recent form counts for half once a source has HEALTH.minRecent judged in the last HEALTH.days (the self-check's
   // window): a source rising lately gains places the same day, one slipping gives them up
   const recentResults = blockResults(abroadRows, marks, new Date(today.getTime() - HEALTH.days * 864e5).toISOString().slice(0, 10));
-  const cls = abroadRows.map((r) => markClass(r.company_number, marks)).filter((c) => c && c !== "neutral");
-  const overall = cls.length ? cls.filter((c) => c === "good").length / cls.length : 0.15;
-  const blocks = todaysBlocks(rows, marks, total, { abroadRows });
-  const sources = blocks.map((b) => {
+  // his usual rate: good out of judged, each company once, bulk pastes left out (the same figure the rising niches use)
+  const rising = risingNiches(abroadRows, marks, todaysList(rows, marks), { today });
+  const overall = rising.usual || 0.15;
+  const risen = new Set(rising.promoted.flatMap((x) => x.rows.map((r) => r.company_number)));
+  const nicheSources = rising.promoted.map((x) => ({ key: `niche:${x.niche}`, label: `Rising niche: ${x.niche}`, rows: x.rows, available: x.rows.length,
+    good: x.good, judged: x.judged, rate: x.rate, smoothed: x.smoothed, weight: x.smoothed ** 2, places: Math.min(plan.floor, x.rows.length), niche: true,
+    cap: RISING.cap }));
+  const blocks = todaysBlocks(rows, marks, total, { abroadRows }).map((b) => ({ ...b, rows: b.rows.filter((r) => !risen.has(r.company_number)) })).filter((b) => b.rows.length);
+  const sources = [...nicheSources, ...blocks.map((b) => {
     const res = results.find((x) => x.key === b.key) || { good: 0, marked: 0, neutral: 0 };
     const judged = res.marked - res.neutral;
     const longRun = (res.good + plan.prior * overall) / (judged + plan.prior);
@@ -1321,16 +1367,17 @@ export function todaysPlan(rows, marks = {}, { abroadRows = rows, total = TODAY_
     const smoothed = rj >= HEALTH.minRecent ? (longRun + (rec.good + plan.prior * longRun) / (rj + plan.prior)) / 2 : longRun;
     return { key: b.key, label: b.label, rows: b.rows, available: b.rows.length, good: res.good, judged,
       rate: judged ? res.good / judged : null, smoothed, weight: smoothed ** 2, places: Math.min(plan.floor, b.rows.length) };
-  });
+  })];
   // the rest of the places by weight, each source up to what it has; what one can't fill goes to the others
   let left = total - sources.reduce((n, x) => n + x.places, 0);
   while (left > 0) {
-    const open = sources.filter((x) => x.places < x.available);
+    const room = (x) => Math.min(x.available, x.cap ?? Infinity);
+    const open = sources.filter((x) => x.places < room(x));
     if (!open.length) break;
     const sum = open.reduce((n, x) => n + x.weight, 0) || 1;
     const shares = open.map((x) => ({ x, share: (left * x.weight) / sum }));
     let given = 0;
-    for (const { x, share } of shares) { const add = Math.min(Math.floor(share), x.available - x.places); x.places += add; given += add; }
+    for (const { x, share } of shares) { const add = Math.min(Math.floor(share), room(x) - x.places); x.places += add; given += add; }
     if (!given) {   // under one place each: the next one to the best still open
       open.sort((a, b) => b.weight - a.weight)[0].places += 1;
       given = 1;
@@ -1341,7 +1388,8 @@ export function todaysPlan(rows, marks = {}, { abroadRows = rows, total = TODAY_
   // and the rest are mixed in, not stacked
   const picks = sources.flatMap((x) => x.rows.slice(0, x.places).map((r, i) => ({ r, source: x.key, label: x.label, value: x.smoothed * (1 - i / (x.places + 1)) })))
     .sort((a, b) => b.value - a.value);
-  return { picks, sources: sources.map(({ rows: _, ...x }) => x).sort((a, b) => b.places - a.places), overall };
+  return { picks, sources: sources.map(({ rows: _, ...x }) => x).sort((a, b) => b.places - a.places), overall,
+    rising: { promoted: rising.promoted.map(({ rows: _, ...x }) => x), retired: rising.retired.map(({ rows: _, ...x }) => x), usual: rising.usual } };
 }
 
 // The self-check (phase 4, 13 Dec 2026: "work synchronously and autonomously"): how each source of Today's 60 is doing

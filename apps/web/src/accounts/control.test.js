@@ -291,3 +291,25 @@ describe("the self-check (13 Dec 2026)", () => {
     expect(o.on).toBe(false);
   });
 });
+
+import { risingNiches } from "./format.js";
+describe("rising niches (13 Dec 2026)", () => {
+  const co = (k, i, niche) => ({ company_number: `${k}${String(i).padStart(7, "0")}`, company_name: `${k} ${i} LIMITED`, fx_niche: niche, lead_fit: 80, lead_score: 50,
+    filed_fx_score: "45", owners: "J Smith (individual, England)" });
+  it("promotes a niche his marks keep calling good, and retires one that slumps lately", () => {
+    const hot = Array.from({ length: 30 }, (_, i) => co("H", i, "Made-up sensor makers"));
+    const dull = Array.from({ length: 80 }, (_, i) => co("D", i, "Made-up generic wholesalers"));
+    const slump = Array.from({ length: 30 }, (_, i) => co("S", i, "Made-up valve makers"));
+    const verdicts = {}, checks = {};
+    const mark = (r, good, at) => (good ? (verdicts[r.company_number] = { verdict: "good", at }) : (checks[r.company_number] = { review: "open", review_at: at }));
+    hot.slice(0, 10).forEach((r, i) => mark(r, i < 5, "2026-12-01"));            // 5 of 10 good
+    dull.slice(0, 60).forEach((r, i) => mark(r, i < 6, "2026-12-01"));           // 6 of 60 good: the usual rate is low
+    slump.slice(0, 10).forEach((r, i) => mark(r, i < 8, "2026-10-01"));          // 8 of 10 good long ago …
+    slump.slice(10, 18).forEach((r) => mark(r, false, "2026-12-10"));            // … none of 8 lately
+    const rows = [...hot, ...dull, ...slump];
+    const gated = rows.filter((r) => !verdicts[r.company_number] && !checks[r.company_number]);
+    const { promoted, retired } = risingNiches(rows, { checks, verdicts }, gated, { today: new Date("2026-12-13") });
+    expect(promoted.map((x) => x.niche)).toEqual(["Made-up sensor makers"]);
+    expect(retired.map((x) => x.niche)).toEqual(["Made-up valve makers"]);
+  });
+});

@@ -3,7 +3,7 @@ import { FILINGS_SECTION, learningRows } from "./ranking.js";
 import ParentAudit from "./ParentAudit.jsx";
 import ProspectCohorts from "./ProspectCohorts.jsx";
 import { callSheet, phoneScript, scriptText } from "./callsheet.js";
-import { todaysPlan, TODAY_PLAN, sourceHealth, openHint, OPEN_HINT, groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, TODAYS_NICHES, nicheBlock, nicheTradeLine, whyHere, RATINGS, MAX_RATING, EXTRA_GOOD, CONTACT_POINTS, CONTACT_GROUPS_OF_LEADS, contactGroupOf, contactPointsOf, contactPointsLabel, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
+import { todaysPlan, TODAY_PLAN, RISING, sourceHealth, openHint, OPEN_HINT, groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, TODAYS_NICHES, nicheBlock, nicheTradeLine, whyHere, RATINGS, MAX_RATING, EXTRA_GOOD, CONTACT_POINTS, CONTACT_GROUPS_OF_LEADS, contactGroupOf, contactPointsOf, contactPointsLabel, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
 import { setKnownArmClues, parentCheck } from "./control.js";
 import { FX_SIGNAL_WEIGHTS, OGL_CREDIT, fxInsight, fxSignals, fxSignalScore } from "./fxsignals.js";
 import { glance } from "./glance.js";
@@ -2674,7 +2674,7 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
             {markBtns(r)}
           </li>
   );
-  const row = (r, i) => (
+  const row = (r, i, why = null) => (
           <li className="daily-row" key={r.company_number}>
             <span className="daily-n">{i + 1}</span>
             <div className="daily-main">
@@ -2682,7 +2682,7 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
                 <a className="co" href={companyPath(r.company_number)} onClick={(e) => open(e, r.company_number)}>{r.company_name}</a>
                 {r.lead_score !== undefined && <span className="daily-score" title={`Score ${score100(r.lead_score)} out of 100: better than ${score100(r.lead_score)}% of all the leads ranked`}>{score100(r.lead_score)}</span>}
               </span>
-              <CardTrigger r={r} />
+              {why ? <span className="daily-trigger trigger-focus"><b>{why.label}</b> — {why.detail}</span> : <CardTrigger r={r} />}
               <span className="daily-sub">{[industryOf(r), r.turnover_gbp ? `${money(r.turnover_gbp)}${r.turnover_basis === "group" ? " (group)" : ""}` : "no turnover filed", fxSizeLabel(r)].filter(Boolean).join(" · ")}
                 {hint.on && hint.predict(r) >= OPEN_HINT.threshold && <span className="chip chip-double" title="A hint from your own marks: companies like this were mostly already open. Your mark decides.">Probably open</span>}</span>
               <KeyLines r={r} note={notes[r.company_number]?.text || ""} />
@@ -2723,7 +2723,10 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
           <summary>How the {plan.picks.length} were chosen</summary>
           <table className="sheet block-table">
             <thead><tr><th>Source</th><th title="Good lead, not for us or already open — skips aside">You judged</th><th>Good</th><th title="Good out of judged; a source with few marks leans to your overall rate">Good rate</th><th title="The last 14 days against its own record">Lately</th><th>Places today</th><th>Waiting</th></tr></thead>
-            <tbody>{health.map((hh) => { const x = plan.sources.find((y) => y.key === hh.key);
+            <tbody>{plan.sources.filter((x) => x.niche).map((x) => (
+              <tr key={x.key}><td>{x.label}</td><td>{x.judged}</td><td>{x.good}</td><td><b>{Math.round(x.smoothed * 100)}%</b> ({Math.round(x.rate * 100)}% raw)</td>
+                <td className="health-rising">Promoted</td><td>{x.places}</td><td>{x.available}</td></tr>))}
+              {health.map((hh) => { const x = plan.sources.find((y) => y.key === hh.key);
               return (
               <tr key={hh.key}><td>{hh.label}</td><td>{x ? x.judged : "–"}</td><td>{x ? x.good : "–"}</td>
                 <td>{x ? <><b>{Math.round(x.smoothed * 100)}%</b>{x.rate !== null && Math.round(x.rate * 100) !== Math.round(x.smoothed * 100) ? ` (${Math.round(x.rate * 100)}% raw)` : ""}</> : hh.rate === null ? "–" : `${Math.round(hh.rate * 100)}%`}</td>
@@ -2734,10 +2737,16 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
           </table>
           <p className="muted panel-p">Your overall rate is {Math.round(plan.overall * 100)}%. Places follow each source's rate squared, every source keeps {TODAY_PLAN.floor} so it's still tested,
             and a source with few marks counts {TODAY_PLAN.prior} at your overall rate until it has its own. It re-weighs itself as you mark.</p>
+          <p className="muted panel-p">Rising niches: a niche joins the 60 by itself once you've judged {RISING.minJudged}+ of its leads, {RISING.minGood}+ of them good, at {RISING.lift}× your usual rate
+            — the best {RISING.max} at once, up to {RISING.cap} places each — and leaves when its last {RISING.recentDays} days fall under your usual rate.
+            {plan.rising.retired.length > 0 ? ` Retired lately: ${plan.rising.retired.map((x) => x.niche).join(", ")}.` : ""}</p>
           <p className="muted panel-p">“Probably open” hint: <b>{hint.on ? "on" : "off"}</b>{hint.tested ? <> — tested on your newest {hint.tested} marks, it was right {Math.round(hint.right * 100)}% of the
             time against {Math.round(hint.base * 100)}% already open overall. It turns itself on when it's {Math.round(OPEN_HINT.lift * 100)} points better than that, and never moves or hides a lead.</> : " — not enough of your marks to test it yet."}</p>
         </details>
-        <ol className="daily-rows">{plan.picks.map(({ r }, i) => row(r, i))}</ol>
+        <ol className="daily-rows">{plan.picks.map(({ r, source, label }, i) => {
+          const n = source.startsWith("niche:") ? plan.rising.promoted.find((x) => `niche:${x.niche}` === source) : null;
+          return row(r, i, n ? { label, detail: `you've marked ${n.good} of its ${n.judged} good (${Math.round(n.rate * 100)}%, your usual ${Math.round(plan.rising.usual * 100)}%)` } : null);
+        })}</ol>
         {!plan.picks.length && <div className="empty">Nothing left to mark today — every source is empty.</div>}
       </>}
       {pickNow?.niche && (() => { const { niche, search, result, nb } = pickNow.niche; return (
