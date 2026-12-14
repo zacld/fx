@@ -20,10 +20,13 @@ on:
         required: false
         default: 'yes'
   push:
-    branches: ['main', 'claude/**', 'moment-to-call']
+    branches: ['main', 'claude/**', 'moment-to-call', 'moment-filing-watch']
     paths:
       - .github/workflows/ch-alerts.yml
       - lead-sourcer/tools/ch_alerts.py
+      - lead-sourcer/tools/filing_watch.py
+      - apps/web/scripts/filing-plan.mjs
+      - apps/web/scripts/alerts-store.mjs
       - lead-sourcer/sourcer/jobs.py
       - apps/web/scripts/status.mjs
 
@@ -53,13 +56,14 @@ jobs:
     needs: gate
     if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
       NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
       # a push (a test) never writes the live store, whatever its steps say (apps/web/scripts/store.mjs, readOnly)
+      CH_RATE_LIMIT_SECONDS: '0.61'
       STORE_READ_ONLY: ${{ github.event_name == 'push' && '1' || '' }}
     steps:
       - uses: actions/checkout@v4
@@ -76,9 +80,8 @@ jobs:
           npm ci --workspace apps/web --no-audit --no-fund > /dev/null
           cd apps/web
           node scripts/alerts-store.mjs tracked ../../lead-sourcer/tracked.json
-          for k in stream alerts discoveries jobs; do node scripts/alerts-store.mjs get $k ../../lead-sourcer/$k.json; done
+          for k in stream alerts discoveries jobs filing_watch; do node scripts/alerts-store.mjs get $k ../../lead-sourcer/$k.json; done
       - name: Read the streams
-        if: github.event.schedule != '41 6 * * *'
         working-directory: lead-sourcer
         env:
           CH_STREAM_KEY: ${{ secrets.CH_STREAM_KEY }}
@@ -88,14 +91,40 @@ jobs:
           PYTHONUNBUFFERED: '1'
         run: |
           seconds=240; tg=--telegram; [ "${{ github.event_name }}" = "push" ] && seconds=30 && tg=
+          # Also pause optional REST enrichment if a previous Retry-After is still in force.
+          if python3 -c 'import json,time; exit(json.load(open("filing_watch.json")).get("retry_at", 0) <= time.time())'; then
+            unset COMPANIES_HOUSE_API_KEY
+          fi
           python3 tools/ch_alerts.py --tracked tracked.json --state stream.json --alerts alerts.json \
             --discoveries discoveries.json --seconds $seconds $tg
       # Publish first. If a write fails, the next run replays from the old cursor.
       - name: Save stream alerts before advancing timepoints
-        if: github.event_name != 'push' && github.ref == 'refs/heads/main' && github.event.schedule != '41 6 * * *'
+        if: github.event_name != 'push' && github.ref == 'refs/heads/main'
         working-directory: apps/web
         run: |
           for k in alerts discoveries stream; do node scripts/alerts-store.mjs put $k ../../lead-sourcer/$k.json; done
+      # A stream outage must not prevent an independent filing-history check.
+      - name: Watch filing history
+        id: watch
+        if: "!cancelled() && steps.state.outcome == 'success'"
+        working-directory: lead-sourcer
+        env:
+          COMPANIES_HOUSE_API_KEY: ${{ secrets.COMPANIES_HOUSE_API_KEY }}
+        run: |
+          node ../apps/web/scripts/filing-plan.mjs
+          seconds=780
+          if [ "$STORE_READ_ONLY" = 1 ]; then seconds=25; fi
+          python3 tools/filing_watch.py --seconds "$seconds"
+          # The private checkpoint includes pending alerts. If the second write fails,
+          # the next run can replay them even though the cursor has already advanced.
+          if [ "$GITHUB_REF" = refs/heads/main ] && [ "$STORE_READ_ONLY" != 1 ]; then
+            node ../apps/web/scripts/alerts-store.mjs put filing_watch filing_watch.json
+            node ../apps/web/scripts/alerts-store.mjs put alerts watch_alerts.json
+          fi
+          cp watch_alerts.json alerts.json
+          if python3 -c 'import json; r=json.load(open("watch_report.json")); exit(not (r["refusals"] or r["reason"] == "REST cooldown"))'; then
+            echo "REST_PAUSED=1" >> "$GITHUB_ENV"
+          fi
       # Once a day, before the digest: Gazette winding-up petitions, headlines (new finance directors, moves abroad, King's Award and UK Export Finance
       # winners) and job adverts (treasury / FX / export roles; Adzuna and Reed free keys, optional) — the lists'
       # companies as alerts, others found on Companies House by exact name as new leads.
@@ -113,6 +142,7 @@ jobs:
           PYTHONUNBUFFERED: '1'
         run: |
           tg=--telegram; [ "${{ github.event_name }}" = "push" ] && tg=
+          if [ "$REST_PAUSED" = 1 ]; then unset COMPANIES_HOUSE_API_KEY; fi
           python3 tools/ch_alerts.py --tracked tracked.json --alerts alerts.json --discoveries discoveries.json --jobs jobs.json --signals $tg
       - name: Save news and job adverts
         if: github.event_name != 'push' && github.ref == 'refs/heads/main' && steps.news.outcome == 'success'
@@ -133,7 +163,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python3 tools/ch_alerts.py --alerts alerts.json --digest
       - name: Record the outcome (Accounts page freshness strip)
-        if: always() && github.event_name != 'push' && github.ref == 'refs/heads/main' && github.event.schedule != '41 6 * * *'
+        if: always() && github.event_name != 'push' && github.ref == 'refs/heads/main'
         run: |
           state=failed; [ "${{ job.status }}" = success ] && state=ok
-          cd apps/web && node scripts/status.mjs alerts "$state" "" ../../lead-sourcer/stream_report.json
+          cd apps/web && node scripts/status.mjs alerts "$state" "" ../../lead-sourcer/stream_report.json ../../lead-sourcer/watch_report.json

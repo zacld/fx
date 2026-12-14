@@ -4796,8 +4796,17 @@ function StatusStrip({ status }) {
     const counts = Object.entries(streams).map(([name, s]) =>
       `${name === "psc" ? "PSC" : name} ${s.events}${s.issue ? ` (${s.issue}, ${s.streak} run${s.streak === 1 ? "" : "s"})` : ""}`);
     const state = status.jobs.alerts.state;
-    const prefix = state === "partial" ? "Check streams" : alerts.text;
+    const prefix = state === "partial" ? "Check alerts" : alerts.text;
     const key = Object.values(streams).some(s => /^HTTP 40[13]/.test(s.issue)) ? ["Check CH_STREAM_KEY (Streaming API)"] : [];
+    const watch = status.jobs.alerts.watch;
+    if (watch) {
+      const labels = { new_owner_individual: "New individual owner", new_fd: "FD / CFO", fd_left: "FD / CFO departure",
+        new_charge: "Borrowing", new_owner: "Ownership", new_owner_pe: "PE owner", fx_charge: "FX charge", pe_debt: "PE debt" };
+      const found = Object.entries(watch.found || {}).map(([kind, count]) => `${labels[kind] || kind.replaceAll("_", " ")} ${count}`);
+      counts.push(`Filing watch: ${watch.checked || 0} companies, ${watch.filings || 0} new filings, ${watch.waiting || 0} waiting, ${watch.errors || 0} incomplete, ${watch.refusals || 0} refusals`,
+        found.length ? found.join(", ") : "No filing alerts");
+      if (watch.issue) counts.push(`${watch.issue} (${watch.streak} consecutive)`);
+    }
     alerts.text = [prefix, ...key, ...counts].join(" · ");
   }
   if (lines.every((l) => l.level === "unknown")) return null;

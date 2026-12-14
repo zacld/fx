@@ -1151,7 +1151,10 @@ const likeWinPart = (r) => (r.lead_parts || []).find(([w, p]) => p > 0 && /^Like
 const CALL_TYPES = {
   new_fd: ["FD / CFO", "Finance director or CFO appointed", "officers"],
   news_fd: ["FD / CFO", "Finance appointment reported"],
-  new_owner: ["Ownership", "New person or company with significant control", "persons-with-significant-control"],
+  fd_left: ["FD / CFO departure", "Finance director or CFO left", "officers"],
+  new_owner: ["Ownership", "New corporate owner", "persons-with-significant-control"],
+  new_owner_individual: ["New individual owner", "New individual with significant control", "persons-with-significant-control"],
+  owner_left: ["Ownership", "Person with significant control ceased", "persons-with-significant-control"],
   new_owner_pe: ["Ownership", "New corporate owner", "persons-with-significant-control"],
   overseas_buyer: ["Ownership", "Overseas buyer"], pe_buyout: ["Ownership", "Private equity buyout"],
   eot: ["Ownership", "Employee ownership trust takeover"], news_pe: ["Ownership", "Private equity deal reported"],
@@ -1161,6 +1164,7 @@ const CALL_TYPES = {
   bank_switch: ["Borrowing", "Bank switch", "charges"],
   news_refinance: ["Borrowing", "Refinancing reported"],
   acquired: ["Acquisition", "Company acquired a business"],
+  shares_allotted: ["Funding", "New shares issued", "filing-history"],
   news_funding: ["Funding", "Funding announced"], funding_round: ["Funding", "Possible funding round", "filing-history"],
   hiring_treasury: ["Treasury / FX hire", "Treasury or FX vacancy advertised"],
 };
@@ -1180,7 +1184,8 @@ export function callMoments(r, today = new Date()) {
   };
   const ch = chCompanyUrl(r.company_number);
   for (const s of signals) {
-    const kind = s.kind === "hiring" && /:\s*[^:]*\b(?:treasury|treasurer|foreign exchange|FX)\b/i.test(s.title) ? "hiring_treasury" : s.kind;
+    const kind = s.kind === "new_owner" && s.title === "New individual with significant control" ? "new_owner_individual"
+      : s.kind === "hiring" && /:\s*[^:]*\b(?:treasury|treasurer|foreign exchange|FX)\b/i.test(s.title) ? "hiring_treasury" : s.kind;
     if (!Object.hasOwn(CALL_TYPES, kind)) continue;
     // Earlier versions treated every outstanding charge as refinancing, even without a lender.
     if (kind === "new_charge" && s.title !== "New charge to a lender") continue;
@@ -1220,7 +1225,7 @@ export const TEST_BLOCKS = {
     ["like", "Like your good leads", (r) => partsOf(r).some((w) => /^(?:Like your good lead|Same business model)/.test(w))],
   ],
 };
-const ABROAD_BLOCKS = new Set(["won", "ukarm", "focus", "ukdecides"]);
+const ABROAD_BLOCKS = new Set(["won", "moment", "ukarm", "focus", "ukdecides"]);
 const CLAIM_ORDER = ["won", "moment", "ukarm", "focus", "fd", "jobs", "hub", "ukdecides", "deals", "loss", "like", "niche"];
 // `abroadRows`: every lead, the owned-abroad and "UK"-named ones too (the page's other lists leave them to their own tabs).
 export function todaysBlocks(rows, marks = {}, per = TEST_BLOCKS.per, { abroadRows = rows } = {}) {
