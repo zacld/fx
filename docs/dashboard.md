@@ -946,3 +946,14 @@ Zac: "I want this scanner to be a 10, with day-to-day impacts at number 1". He m
 **The alarm** (`todayAlarms`, format.js) is a red line at the top of Today, only when something is broken: a run that failed, a key rejected, or a job with no good run for twice its usual gap. It names the fault and links the run.
 
 **Status wording fix:** a partial Alerts run whose note says the stream key was rejected now reads "Companies House stream key rejected — no new-FD, new-owner or charge alerts until it's replaced (CH_STREAM_KEY)". For a month it had read "ran out of time — carries on next run", which hid the fault.
+
+### An unsent send-out batch stays on the send-out (14 Dec 2026)
+
+The week's health check found that the 2 Dec send-out batch (51 companies) was never marked sent. When the send-out week moved on (Wednesday 18:00), "on the send-out" only meant sent or this week's batch, so all 51 came back onto Good leads and 2 onto the Call list. Zac: "they're all in the send-out one".
+
+**The fix:** `pendingSendout` (sendout.js) holds every batch not yet marked sent, this week's or an earlier one still waiting. Every page that leaves out send-out companies now uses it: Good leads, My open leads, the lists and Today, through `onSendout`. Once marked sent, Sent out keeps them.
+
+**On the day's data:**
+- Good leads went from 115 to 61. The 51, plus the sister companies of three doubled groups.
+- The Call list went from 125 to 123.
+- Today's 60 was unchanged and clean.

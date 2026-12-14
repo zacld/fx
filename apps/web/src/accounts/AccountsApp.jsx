@@ -13,7 +13,7 @@ import { TEMPLATES, fillTemplate, stepTemplate } from "./templates.js";
 import { GRID_COLUMNS, ROLES, SEQUENCE, callScript, gridCells, nextStep, plan, sequenceRank, todayQueue } from "./sequence.js";
 import { firstName } from "./email.js";
 import { columnsFor, downloadSheet } from "./xlsx.js";
-import { CEDAR_COLUMNS, DEFAULT_MESSAGE, SENDOUT, addWeeks, addressFlags, cedarRow, companyLabel, contactFor, handWeek, matchSent, sendoutBatch, sendoutCheck, sendoutLive, sentOut, sendoutPick, sendoutWeek, sendTo, splitAddress } from "./sendout.js";
+import { pendingSendout, CEDAR_COLUMNS, DEFAULT_MESSAGE, SENDOUT, addWeeks, addressFlags, cedarRow, companyLabel, contactFor, handWeek, matchSent, sendoutBatch, sendoutCheck, sendoutLive, sentOut, sendoutPick, sendoutWeek, sendTo, splitAddress } from "./sendout.js";
 import { emailDraft } from "./email.js";
 import { VERDICT_REASONS, applyEmail } from "../../api/accounts.mjs";
 import { CHANNELS, RESPONSES, STATES, applyContact, followUp, sortFollowUps, touchesOf } from "./followups.js";
@@ -213,7 +213,8 @@ function Accounts({ data, password }) {
   [baseRows, leadCtx, verdicts]);
   // on a send-out list — gifted already, or on this week's send-out — and every company in the same group (Zac, 8 Dec 2026:
   // "any on send-out lists, remove off the others; we have clarified this before"): left off his Call / Email / Mail lists and Good leads
-  const onSendout = useMemo(() => coveredBy([...sent.keys(), ...((sendoutBatches || []).find((b) => b.week === sendoutWeek())?.companies || [])], allRows),
+  // on the send-out: sent, or in a batch not yet marked sent (this week's or an earlier one still waiting — 14 Dec 2026)
+  const onSendout = useMemo(() => coveredBy([...sent.keys(), ...pendingSendout(sendoutBatches || [])], allRows),
     [sent, sendoutBatches, allRows]);
   // the score out of 100 is where a lead stands among all of them (format.js score100): set before anything shows one
   useMemo(() => setScoreScale(allRows.filter((r) => !r.dropped).map((r) => r.lead_score)), [allRows]);
@@ -833,7 +834,7 @@ function Accounts({ data, password }) {
        : ["goodleads", "extragood", "base", "notbase", "targeted"].includes(filters.view) ? <GoodLeads key={filters.view} scope={filters.view === "goodleads" ? "" : filters.view}
                                               targets={targets} setTargets={setTargets} onContact={contact}
                                               base={baseSet} baseAt={base.at} setBase={setBase} password={password} setChecks={setChecks} setVerdicts={setVerdicts}
-                                              sendoutNow={(sendoutBatches || []).find((b) => b.week === sendoutWeek())?.companies || []}
+                                              sendoutNow={pendingSendout(sendoutBatches || [])}
                                               rows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} notes={notes} sent={sent}
                                               saveNote={saveNote} setRating={setRating} setContacts={setContacts} onSendout={onSendout} onOpen={openCompany} />
        : filters.view === "sendout" ? <SendOut rows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} notes={notes} password={password}
