@@ -1423,16 +1423,13 @@
   },
   "02632d4a7d7611ab": {
     "id": "02632d4a7d7611ab",
+    "headline": "Trump and Xi set for Florida talks with trade truce deadline just around the corner",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/trump-and-xi-set-for-florida-talks-with-trade-truce-deadline-just-around-the-corner/",
-    "headline": "Trump and Xi set for Florida talks with trade truce deadline just around the corner",
-    "raw_summary": "US president Trump and China president Xi Jinping are set to meet on the sidelines&nbsp;of the G20 summit in Florida next week in what will be their&nbsp;fourth face-to-face meeting this year. The meeting will come just before&nbsp;the 10 January deadline for the current trade truce between the two countries, so expect that to be something that markets will be eyeing when the two leaders convene. That being said, I wouldn't expect any major announcements just yet. And Beijing is already trying to temper down expectations, with the Chinese foreign ministry earlier keeping silent on whether the ",
-    "pre_relevance_score": 4,
-    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\bimport|\\bexport\\b",
     "detected_at": "2026-12-11T21:43:11.018Z",
+    "status": "context_only",
     "event_type": "Geopolitical / trade",
     "event_breadth": "sector_specific",
-    "summary": "Trump and Xi are meeting ahead of the US‑China trade‑truce deadline, which could move USD/CNY rates and affect tariffs on Chinese goods. UK importers of Chinese products may see higher GBP costs on upcoming invoices, while exporters receiving CNY could face conversion risk. The situation warrants awareness but not an urgent sales push.",
     "currency_pairs": [
       "USD/CNY"
     ],
@@ -1449,29 +1446,33 @@
       "UK machinery and component importers from China"
     ],
     "why_now": "Upcoming Chinese supplier invoices may need to be settled before any policy shift, exposing firms to current USD/CNY volatility.",
-    "discovery_recommendation": "Context only — monitor the political development but no immediate discovery run needed.",
     "confidence_level": "medium",
     "confidence_reason": "Event is political and indirect; FX impact is plausible but not certain",
+    "discovery_recommendation": "Context only — monitor the political development but no immediate discovery run needed.",
     "what_happened": "US President Trump and Chinese President Xi will meet on the sidelines of the G20 in Florida, just before the Jan 10 deadline for the current US‑China trade truce.",
     "what_changed_financially": "The meeting could shift expectations on US‑China tariffs and influence USD/CNY rates, creating possible cost pressure on Chinese‑sourced imports.",
     "who_pays_more": "UK businesses that import Chinese goods invoiced in USD or CNY (e.g., electronics, apparel, machinery).",
     "who_receives_less": "UK exporters that receive revenue in CNY from Chinese customers, if the CNY strengthens against the GBP.",
-    "margin_risk": "Low to medium",
-    "payment_timing_risk": "Medium",
     "affected_payment_flow": "GBP → USD/CNY payments for Chinese supplier invoices; CNY → GBP conversions for Chinese‑origin revenue.",
     "fx_payment_logic": "UK companies that buy from Chinese suppliers receive invoices in USD or CNY; they must convert GBP to those currencies to pay. If the meeting leads to a weaker USD or a stronger CNY, more GBP will be required per unit of foreign currency, compressing margins. Conversely, UK exporters invoicing Chinese customers in CNY will convert CNY receipts back to GBP, and a stronger CNY could increase GBP proceeds, but policy uncertainty may also affect pricing.",
-    "sales_angle": "If you have upcoming Chinese supplier payments, the current USD/CNY outlook could mean higher GBP costs than you expected.",
+    "margin_risk": "Low to medium",
+    "payment_timing_risk": "Medium",
     "business_impact_summary": "UK importers of electronics, apparel and machinery from China could face higher landed costs if the USD weakens or the CNY strengthens after the talks. Exporters earning in CNY may see a modest upside, but pricing and hedging decisions could become more complex. The timing of invoices around the Jan 10 deadline makes today a good moment to review FX exposure.",
+    "sales_angle": "If you have upcoming Chinese supplier payments, the current USD/CNY outlook could mean higher GBP costs than you expected.",
+    "overall_sales_angle": "The pending US‑China meeting could shift USD/CNY rates, so any Chinese‑sourced invoices due soon may cost more in GBP.",
+    "summary": "Trump and Xi are meeting ahead of the US‑China trade‑truce deadline, which could move USD/CNY rates and affect tariffs on Chinese goods. UK importers of Chinese products may see higher GBP costs on upcoming invoices, while exporters receiving CNY could face conversion risk. The situation warrants awareness but not an urgent sales push.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "raw_summary": "US president Trump and China president Xi Jinping are set to meet on the sidelines&nbsp;of the G20 summit in Florida next week in what will be their&nbsp;fourth face-to-face meeting this year. The meeting will come just before&nbsp;the 10 January deadline for the current trade truce between the two countries, so expect that to be something that markets will be eyeing when the two leaders convene. That being said, I wouldn't expect any major announcements just yet. And Beijing is already trying to temper down expectations, with the Chinese foreign ministry earlier keeping silent on whether the ",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\bimport|\\bexport\\b",
     "exposure_types": [
       "USD/CNY supplier payment exposure",
       "CNY revenue conversion risk"
     ],
-    "overall_sales_angle": "The pending US‑China meeting could shift USD/CNY rates, so any Chinese‑sourced invoices due soon may cost more in GBP.",
-    "target_segments": [],
-    "companies_house_terms": [],
-    "all_search_queries": [],
-    "status": "context_only",
-    "ai_provider": "groq",
     "ai_model": "openai/gpt-oss-120b"
   },
   "0266a9b7787a8c3e": {
@@ -12145,6 +12146,60 @@
     "exposure_types": [
       "Tariff exposure"
     ]
+  },
+  "133c924fd6b90cbc": {
+    "id": "133c924fd6b90cbc",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/nz-card-spending-drops-3-3-y-y-in-november-as-services-sector-stays-stuck-in-low-gear/",
+    "headline": "NZ card spending drops 3.3% y/y in November as services sector stays stuck in low gear",
+    "raw_summary": "The data gives the New Zealand dollar a soft start to the week. Weaker household spending sits awkwardly with a central bank that lifted the official cash rate by 25 basis points to 3% on 9 December and signalled that its tightening cycle is not over. The RBNZ's worry is that higher global prices for refined fuels and, to a lesser extent, a depreciating New Zealand dollar mean that annual CPI inflation is likely to increase again in the December quarter, so a soft consumer is unlikely to change its stance by itself. Still, more prints like this would test market pricing for another hike in the",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+3 \\boil price|\\bcrude oil|\\bwti|",
+    "detected_at": "2026-12-14T05:02:25.757Z",
+    "event_type": "Central bank rate decision",
+    "event_breadth": "broad_currency",
+    "summary": "The RBNZ’s rate hike and a drop in NZ consumer card spending have weakened the NZD. UK businesses that pay NZ suppliers in NZD, such as dairy, meat or fruit importers, will see higher GBP costs on upcoming invoices. The impact is limited to a small niche, so only contextual awareness is needed.",
+    "currency_pairs": [
+      "NZD/GBP",
+      "NZD/USD"
+    ],
+    "urgency_score": 3,
+    "commercial_relevance": 3,
+    "commercial_relevance_reason": "Only niche UK importers of NZ dairy, meat or fruit face NZD exposure",
+    "trigger_strength": "weak",
+    "trigger_score": 32,
+    "discovery_mode": "context_only",
+    "recommended_query_budget": 0,
+    "likely_affected_businesses": [
+      "UK dairy product importers sourcing from New Zealand",
+      "UK fruit importers (kiwifruit) from New Zealand",
+      "UK meat importers buying NZ lamb"
+    ],
+    "why_now": "Upcoming NZD‑denominated supplier invoices for November/December will be settled at the weaker NZD rate, increasing GBP costs today",
+    "discovery_recommendation": "Context only – limited UK exposure to NZD; no full discovery run needed",
+    "confidence_level": "medium",
+    "confidence_reason": "Event is a NZ macro move with limited direct GBP impact and few UK businesses with clear NZD payment flows",
+    "what_happened": "The Reserve Bank of New Zealand raised its cash rate by 25 basis points to 3% on 9 December and signalled further tightening while NZ card spending fell 3.3% YoY in November, putting downward pressure on the NZD",
+    "what_changed_financially": "NZD weakened against major currencies, including GBP, and the rate hike may further depress the NZD",
+    "who_pays_more": "UK importers of New Zealand dairy, meat and kiwifruit who settle invoices in NZD",
+    "who_receives_less": "UK exporters receiving NZD payments see no immediate benefit and may get fewer GBP per NZD if the NZD weakens further",
+    "margin_risk": "Low‑to‑medium – a 2% NZD/GBP move could add roughly £2k on a £100k NZD purchase",
+    "payment_timing_risk": "Medium – typical 30‑60 day payment terms create exposure between order and settlement",
+    "affected_payment_flow": "GBP→NZD payments to NZ suppliers (dairy, meat, fruit) and NZD→GBP receipts from NZ customers",
+    "fx_payment_logic": "UK importers receive an invoice from a New Zealand supplier in NZD, convert GBP to NZD to pay, and because the NZD has weakened since the order was placed, they need to spend more GBP for the same amount of NZD, compressing margins. Conversely, UK exporters receiving NZD from New Zealand customers convert the weaker NZD back to GBP, gaining a small upside but facing future pricing pressure.",
+    "sales_angle": "If you have NZD‑denominated supplier invoices due this month, the recent NZD weakness means they’ll cost more in GBP than when you placed the order.",
+    "business_impact_summary": "UK importers of NZ dairy, meat or kiwifruit will face higher GBP outlays on recent NZD‑priced purchases, eroding margins. Exporters receiving NZD payments see a modest conversion gain but limited upside. The rate move is immediate, so any invoices settled now are affected.",
+    "exposure_types": [
+      "NZD supplier payment exposure",
+      "NZD revenue conversion exposure"
+    ],
+    "overall_sales_angle": "The recent NZD weakness means your upcoming NZ‑priced supplier invoices will cost more in GBP – worth reviewing now.",
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "status": "context_only",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
   },
   "134e196e707e75ee": {
     "id": "134e196e707e75ee",
@@ -62910,16 +62965,13 @@
   },
   "5ee5c8e034da3df9": {
     "id": "5ee5c8e034da3df9",
+    "headline": "Iran’s Oil Trade Faces a Fresh Wave of U.S. Sanctions",
     "source": "OilPrice.com",
     "source_url": "https://oilprice.com/Energy/Crude-Oil/Irans-Oil-Trade-Faces-a-Fresh-Wave-of-US-Sanctions.html",
-    "headline": "Iran’s Oil Trade Faces a Fresh Wave of U.S. Sanctions",
-    "raw_summary": "1. Iran’s Crude Export Network Comes Under Fresh US Attack - The US Treasury Department has tightened sanctions on Iranian crude oil exports, targeting an alleged network of shipping facilitators as part of Operation ‘Economic Outcast’. - This week’s sanctions involved 11 people and 21 companies linked to former Ukrainian lawmaker Viktor Baranskyi (now holding Russian citizenship), who moved hundreds of millions of dollars’ worth of Iranian oil. - Ship-tracking companies have reported zero Iranian crude exports since…",
-    "pre_relevance_score": 5,
-    "pre_relevance_reason": "+4 \\bsanction|\\btrade ban|\\btrade; +3 \\bimport|\\bexport\\b; +3 \\boil price|\\bcrude oil|\\bwti|",
     "detected_at": "2026-12-11T21:42:26.103Z",
+    "status": "ready",
     "event_type": "Commodity shock",
     "event_breadth": "commodity",
-    "summary": "The US has imposed new sanctions that halt Iranian crude exports, tightening global oil supply and lifting USD‑priced oil and fuel costs. UK businesses that buy oil, jet fuel or bunker fuel in USD now face higher GBP outlays, creating urgent margin pressure for upcoming payments.",
     "currency_pairs": [
       "GBP/USD"
     ],
@@ -62938,51 +62990,40 @@
       "UK power generators using oil for backup (e.g., Drax Group)"
     ],
     "why_now": "Many firms have fuel or crude contracts that settle in the next 30‑90 days, so the higher USD price now translates into immediate cost pressure.",
-    "discovery_recommendation": "Full run — clear USD‑GBP payment flow, multiple identifiable buyer niches, and public procurement language on company websites.",
     "confidence_level": "high",
     "confidence_reason": "The sanctions are official Treasury actions and have already halted Iranian exports, generating a clear commodity price impact.",
+    "discovery_recommendation": "Full run — clear USD‑GBP payment flow, multiple identifiable buyer niches, and public procurement language on company websites.",
     "what_happened": "The US Treasury announced fresh sanctions on 21 companies and individuals linked to Iranian crude oil shipping, effectively stopping Iranian crude exports.",
     "what_changed_financially": "The removal of Iranian crude from the market tightened global supply, pushing up USD‑priced crude oil and fuel costs.",
     "who_pays_more": "UK oil refiners, airlines, shipping firms, petrochemical producers and power generators that purchase oil or fuel in USD.",
     "who_receives_less": "none",
-    "margin_risk": "High",
-    "payment_timing_risk": "High",
     "affected_payment_flow": "GBP revenue versus USD oil/fuel payments",
     "fx_payment_logic": "UK companies that import crude oil, jet fuel or marine bunker fuel receive invoices in USD. They must convert GBP to USD to settle. With the sanctions‑driven price spike, each USD now costs more GBP, inflating the cash outflow and compressing margins unless hedged.",
-    "sales_angle": "If you have USD‑priced fuel or crude purchases coming up, the recent sanctions have pushed rates higher and could be eroding your margins today.",
+    "margin_risk": "High",
+    "payment_timing_risk": "High",
     "business_impact_summary": "UK refiners, airlines, shipping firms and petrochemical plants will see higher procurement costs on their next USD‑denominated purchases, tightening margins and potentially prompting a review of hedging strategies. Power generators that keep oil on standby also face higher fuel costs.",
-    "exposure_types": [
-      "USD oil purchase exposure",
-      "fuel cost inflation"
-    ],
+    "sales_angle": "If you have USD‑priced fuel or crude purchases coming up, the recent sanctions have pushed rates higher and could be eroding your margins today.",
     "overall_sales_angle": "The sanctions‑driven oil price jump means any USD‑priced fuel or crude invoice you settle this month will cost more in GBP – a timely reason to discuss hedging.",
+    "summary": "The US has imposed new sanctions that halt Iranian crude exports, tightening global oil supply and lifting USD‑priced oil and fuel costs. UK businesses that buy oil, jet fuel or bunker fuel in USD now face higher GBP outlays, creating urgent margin pressure for upcoming payments.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
     "target_segments": [
       {
         "segment_name": "UK crude oil refiners",
-        "category_priority_score": 88,
         "business_model": "Import crude oil priced in USD, refine domestically, sell petroleum products in GBP.",
         "exposure_level": "Very High",
         "exposure_type": "Import cost exposure – USD crude invoices vs GBP revenue",
         "likely_currency_pairs": [
           "GBP/USD"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "Refinery receives USD invoice for crude → converts GBP to USD → higher GBP needed per barrel after price spike → margin compressed.",
         "margin_risk": "High — a 5% USD price rise on £500m annual crude spend ≈ £25m extra cost if unhedged.",
         "payment_timing_risk": "High — typical 30‑60 day payment terms create a wide FX window.",
         "affected_payment_flow": "USD payments to global crude suppliers, often £10‑£100m per shipment.",
-        "website_validation_signals": [
-          "crude oil import",
-          "refinery",
-          "sourced from",
-          "oil supply",
-          "USD pricing"
-        ],
-        "avoid_segments": [
-          "retail fuel stations without import operations",
-          "domestic fuel distributors that buy only from UK sources"
-        ],
-        "sales_angle": "Your upcoming crude purchases in USD are now more expensive due to the sanctions‑driven price spike.",
-        "exposure_thesis_template": "This refinery imports USD‑priced crude; the new sanctions have lifted oil prices, increasing GBP cost of each barrel.",
+        "ideal_company_profile": "",
+        "category_priority_score": 88,
         "micro_categories": [
           {
             "name": "UK refineries importing Middle‑East crude",
@@ -62998,13 +63039,28 @@
             ]
           }
         ],
+        "high_intent_search_queries": [],
+        "companies_house_terms": [],
+        "website_validation_signals": [
+          "crude oil import",
+          "refinery",
+          "sourced from",
+          "oil supply",
+          "USD pricing"
+        ],
         "segment_signals": [
           "crude oil import",
           "refinery",
           "sourced from",
           "oil supply",
           "USD pricing"
-        ]
+        ],
+        "avoid_segments": [
+          "retail fuel stations without import operations",
+          "domestic fuel distributors that buy only from UK sources"
+        ],
+        "sales_angle": "Your upcoming crude purchases in USD are now more expensive due to the sanctions‑driven price spike.",
+        "exposure_thesis_template": "This refinery imports USD‑priced crude; the new sanctions have lifted oil prices, increasing GBP cost of each barrel."
       }
     ],
     "companies_house_terms": [
@@ -63016,8 +63072,13 @@
       "\"UK refinery\" \"crude import\" \"Middle East\" ",
       "\"oil refinery\" \"USD priced\" \"UK\""
     ],
-    "status": "ready",
-    "ai_provider": "groq",
+    "raw_summary": "1. Iran’s Crude Export Network Comes Under Fresh US Attack - The US Treasury Department has tightened sanctions on Iranian crude oil exports, targeting an alleged network of shipping facilitators as part of Operation ‘Economic Outcast’. - This week’s sanctions involved 11 people and 21 companies linked to former Ukrainian lawmaker Viktor Baranskyi (now holding Russian citizenship), who moved hundreds of millions of dollars’ worth of Iranian oil. - Ship-tracking companies have reported zero Iranian crude exports since…",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+4 \\bsanction|\\btrade ban|\\btrade; +3 \\bimport|\\bexport\\b; +3 \\boil price|\\bcrude oil|\\bwti|",
+    "exposure_types": [
+      "USD oil purchase exposure",
+      "fuel cost inflation"
+    ],
     "ai_model": "openai/gpt-oss-120b"
   },
   "5f29cbad73ce7ac1": {
@@ -72968,16 +73029,13 @@
   },
   "71b70113a7927b76": {
     "id": "71b70113a7927b76",
+    "headline": "US seafood importers face continued tariff turmoil as legal, political challenges loom",
     "source": "Undercurrent News",
     "source_url": "https://www.undercurrentnews.com/2026/12/11/us-seafood-importers-face-continued-tariff-turmoil-as-legal-political-challenges-loom/",
-    "headline": "US seafood importers face continued tariff turmoil as legal, political challenges loom",
-    "raw_summary": "US seafood importers face continued tariff turmoil as legal, political challenges loom",
-    "pre_relevance_score": 4,
-    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\bimport|\\bexport\\b",
     "detected_at": "2026-12-11T21:44:19.213Z",
+    "status": "ready",
     "event_type": "Tariff announcement",
     "event_breadth": "tariff",
-    "summary": "The US has raised tariffs on several seafood categories, making US‑origin seafood more expensive for buyers. UK importers that pay USD invoices will see higher GBP costs, and UK exporters to the US may see reduced orders and lower USD revenue. The timing aligns with upcoming invoice cycles, creating an immediate FX conversation opportunity.",
     "currency_pairs": [
       "GBP/USD"
     ],
@@ -72994,51 +73052,40 @@
       "UK salmon farms and shellfish producers exporting to the US"
     ],
     "why_now": "Many importers have pending orders and upcoming USD invoices that will be settled at the higher effective cost created by the new tariffs, while exporters face immediate demand pressure in the US market.",
-    "discovery_recommendation": "Limited run — two distinct payment‑flow niches (importers paying USD and exporters receiving USD) worth targeting.",
     "confidence_level": "medium",
     "confidence_reason": "The tariff change is concrete news, but the magnitude of impact on UK firms depends on their specific US trade exposure",
+    "discovery_recommendation": "Limited run — two distinct payment‑flow niches (importers paying USD and exporters receiving USD) worth targeting.",
     "what_happened": "The United States announced continued or increased tariffs on a range of seafood imports, adding new duties to categories such as lobster, salmon and other shellfish.",
     "what_changed_financially": "Tariff rates on US‑origin seafood rose, increasing the landed cost for buyers who pay suppliers in USD.",
     "who_pays_more": "UK companies that import US‑sourced seafood and settle invoices in USD.",
     "who_receives_less": "UK seafood exporters that sell to US customers, as higher US duties dampen demand and reduce net USD receipts.",
-    "margin_risk": "Medium",
-    "payment_timing_risk": "Medium",
     "affected_payment_flow": "GBP → USD payments for US seafood supplier invoices (importers) and USD → GBP receipts from US buyers (exporters).",
     "fx_payment_logic": "UK seafood importers contract US producers, receive invoices in USD, and convert GBP to USD to pay. The tariff increase raises the USD price of the goods, so more GBP is needed per USD, compressing margins. Conversely, UK exporters invoice US buyers in USD; higher US duties can lower order volumes, reducing the amount of USD they convert back to GBP.",
-    "sales_angle": "If you have upcoming US seafood invoices, the new tariffs mean you'll need more GBP per USD to settle them today.",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
     "business_impact_summary": "UK importers of US seafood will face higher landed costs on their next shipments, eroding margins unless they hedge. UK exporters to the US risk a drop in order volume and lower USD receipts, which could affect GBP cash flow. Both groups benefit from a timely FX review.",
-    "exposure_types": [
-      "USD supplier payment exposure",
-      "Export tariff revenue impact"
-    ],
+    "sales_angle": "If you have upcoming US seafood invoices, the new tariffs mean you'll need more GBP per USD to settle them today.",
     "overall_sales_angle": "US tariff hikes on seafood raise the GBP cost of your next USD invoice or threaten your US sales – a quick FX check can protect margins.",
+    "summary": "The US has raised tariffs on several seafood categories, making US‑origin seafood more expensive for buyers. UK importers that pay USD invoices will see higher GBP costs, and UK exporters to the US may see reduced orders and lower USD revenue. The timing aligns with upcoming invoice cycles, creating an immediate FX conversation opportunity.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
     "target_segments": [
       {
         "segment_name": "UK importers of US seafood",
-        "category_priority_score": 80,
         "business_model": "UK wholesaler or distributor buying lobster, salmon, and other shellfish from US producers, selling to UK restaurants and retailers in GBP.",
         "exposure_level": "High",
         "exposure_type": "Import cost exposure — USD supplier payments vs GBP revenue",
         "likely_currency_pairs": [
           "GBP/USD"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "Importer receives an invoice in USD from a US seafood producer → converts GBP to USD → higher US tariff lifts the USD invoice amount → more GBP required per USD, squeezing margin.",
         "margin_risk": "High — a 5% tariff increase on a £500k annual US seafood spend adds roughly £25k extra cost if unhedged.",
         "payment_timing_risk": "High — typical 30‑60 day payment terms create a sizable FX window between order and settlement.",
         "affected_payment_flow": "USD payments to US seafood producers, usually £50k‑£300k per shipment, monthly or quarterly.",
-        "website_validation_signals": [
-          "imported from USA",
-          "US seafood",
-          "American lobster",
-          "US salmon",
-          "sourced from United States"
-        ],
-        "avoid_segments": [
-          "retail fishmongers that do not handle their own imports",
-          "supermarkets with internal procurement teams"
-        ],
-        "sales_angle": "Your upcoming US seafood invoices will cost more in GBP due to the new tariffs.",
-        "exposure_thesis_template": "This company imports US seafood; the tariff increase raises the USD price, so more GBP is needed to settle upcoming invoices.",
+        "ideal_company_profile": "",
+        "category_priority_score": 80,
         "micro_categories": [
           {
             "name": "UK US lobster importers",
@@ -73069,38 +73116,45 @@
             ]
           }
         ],
+        "high_intent_search_queries": [],
+        "companies_house_terms": [],
+        "website_validation_signals": [
+          "imported from USA",
+          "US seafood",
+          "American lobster",
+          "US salmon",
+          "sourced from United States"
+        ],
         "segment_signals": [
           "imported from USA",
           "US seafood",
           "American lobster",
           "US salmon",
           "sourced from United States"
-        ]
+        ],
+        "avoid_segments": [
+          "retail fishmongers that do not handle their own imports",
+          "supermarkets with internal procurement teams"
+        ],
+        "sales_angle": "Your upcoming US seafood invoices will cost more in GBP due to the new tariffs.",
+        "exposure_thesis_template": "This company imports US seafood; the tariff increase raises the USD price, so more GBP is needed to settle upcoming invoices."
       },
       {
         "segment_name": "UK seafood exporters to the US",
-        "category_priority_score": 72,
         "business_model": "UK salmon farms, shellfish growers, and processed seafood producers selling directly to US buyers, invoicing in USD and converting receipts to GBP.",
         "exposure_level": "Medium",
         "exposure_type": "Export revenue impact — US tariffs reduce demand and affect USD receipts",
         "likely_currency_pairs": [
           "GBP/USD"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "Exporter ships product to US buyer → invoices in USD → higher US duties raise the buyer's cost, potentially lowering order size → less USD is received to convert back to GBP.",
         "margin_risk": "Medium — a 5% tariff could cut US order volume by ~3‑5%, reducing annual USD revenue of £1m by £30‑£50k.",
         "payment_timing_risk": "Medium — USD receipts are often collected on 30‑day terms, exposing the firm to rate swings before conversion.",
         "affected_payment_flow": "USD receipts from US customers, typically £100k‑£1m per year, converted to GBP.",
-        "website_validation_signals": [
-          "export to USA",
-          "US market",
-          "American customers",
-          "sold in United States"
-        ],
-        "avoid_segments": [
-          "purely domestic UK seafood producers with no US sales"
-        ],
-        "sales_angle": "US tariff pressure on seafood could shrink your US sales, making a hedging review timely.",
-        "exposure_thesis_template": "This company exports seafood to the US; higher US duties may reduce order volumes and affect the GBP value of USD receipts.",
+        "ideal_company_profile": "",
+        "category_priority_score": 72,
         "micro_categories": [
           {
             "name": "UK salmon farms exporting to the US",
@@ -73117,12 +73171,25 @@
             ]
           }
         ],
+        "high_intent_search_queries": [],
+        "companies_house_terms": [],
+        "website_validation_signals": [
+          "export to USA",
+          "US market",
+          "American customers",
+          "sold in United States"
+        ],
         "segment_signals": [
           "export to USA",
           "US market",
           "American customers",
           "sold in United States"
-        ]
+        ],
+        "avoid_segments": [
+          "purely domestic UK seafood producers with no US sales"
+        ],
+        "sales_angle": "US tariff pressure on seafood could shrink your US sales, making a hedging review timely.",
+        "exposure_thesis_template": "This company exports seafood to the US; higher US duties may reduce order volumes and affect the GBP value of USD receipts."
       }
     ],
     "companies_house_terms": [
@@ -73147,8 +73214,13 @@
       "\"UK salmon\" export to USA",
       "\"salmon farm\" United States market UK"
     ],
-    "status": "ready",
-    "ai_provider": "groq",
+    "raw_summary": "US seafood importers face continued tariff turmoil as legal, political challenges loom",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\bimport|\\bexport\\b",
+    "exposure_types": [
+      "USD supplier payment exposure",
+      "Export tariff revenue impact"
+    ],
     "ai_model": "openai/gpt-oss-120b"
   },
   "71d659190d5c25aa": {
@@ -97169,6 +97241,28 @@
     "web_discovery_done": true,
     "web_discovery_at": "2026-09-11T07:05:38.937Z"
   },
+  "8fae52d6b8bce1a1": {
+    "id": "8fae52d6b8bce1a1",
+    "source": "The Guardian Biz",
+    "source_url": "https://www.theguardian.com/business/2026/dec/12/britons-mortgage-interest-rates-government-bank-of-england",
+    "headline": "Britons keep gambling over their mortgages. They need help to get better odds | Phillip Inman",
+    "raw_summary": "Only joint action from the government and Bank of England can ease the squeeze of variable rate finance Britain has a gambling problem. And, as a nation of gamblers, we are running out of time and money with every throw of the dice. Across parts of the economy – from fixed energy tariffs to home loans – industries have been built around consumers’ desire to bet on a deal coming good. Consumers look to price comparison websites and artificial intelligence as they attempt to make informed decisions on deals staked on future market moves. Continue reading...",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +4 \\bbank of england|\\bboe\\b|\\bba",
+    "detected_at": "2026-12-14T05:02:17.512Z",
+    "status": "low_relevance",
+    "trigger_strength": "reject",
+    "trigger_score": 5,
+    "discovery_mode": "reject",
+    "recommended_query_budget": 0,
+    "urgency_score": 1,
+    "commercial_relevance": 1,
+    "commercial_relevance_reason": "The story is about consumer mortgage rates and gambling behavior, with no UK B2B foreign‑exchange payment flow.",
+    "confidence_level": "high",
+    "confidence_reason": "The article discusses consumer finance and policy, not currency moves, trade, or business invoicing, so there is no FX hook.",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
+  },
   "8fb28a942b9d5ac1": {
     "id": "8fb28a942b9d5ac1",
     "headline": "The British Pound slips again as bets on an October Fed hike build",
@@ -99579,16 +99673,13 @@
   },
   "9222337f4999f73e": {
     "id": "9222337f4999f73e",
+    "headline": "French inflation falls back below 3% in November",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/french-inflation-falls-back-below-3-in-november/",
-    "headline": "French inflation falls back below 3% in November",
-    "raw_summary": "France November final CPI +2.8% vs +2.9% y/y prelim Prior +3.4% France November final HICP +3.1% vs +3.2% y/y prelim Prior +3.7% French inflation pressures are seen easing further in November, with headline annual inflation dropping back below 3%. The final estimates mark a slightly lower revision but the trend is all the same as what we saw with the initial report. Of note, energy price inflation was the main culprit for the easing in price pressures - slowing down after&nbsp;four consecutive months of acceleration. French energy prices still increased by 18.6% in November compared to the sam",
-    "pre_relevance_score": 5,
-    "pre_relevance_reason": "+3 \\benergy price|\\bgas price|\\bf",
     "detected_at": "2026-12-11T21:41:37.472Z",
+    "status": "ready",
     "event_type": "Currency move",
     "event_breadth": "broad_currency",
-    "summary": "French inflation dropped below 3% in November, easing pressure on the euro. The move has nudged EUR weaker versus GBP, meaning UK companies with upcoming EUR invoices can lock in cheaper rates, while exporters may see a small dip in GBP receipts. The timing aligns with invoices due in the next few weeks, creating a short‑term FX decision point.",
     "currency_pairs": [
       "GBP/EUR"
     ],
@@ -99605,51 +99696,40 @@
       "UK exporters with EUR‑priced sales"
     ],
     "why_now": "The CPI data was released today and markets have already moved EUR, so any invoices due in the next 2‑4 weeks will be settled at the new rate",
-    "discovery_recommendation": "Limited run – two distinct import‑payment niches plus a revenue‑conversion niche are worth targeting",
     "confidence_level": "medium",
     "confidence_reason": "Data release is factual and caused an immediate EUR move, but the direction of impact on UK businesses is modest",
+    "discovery_recommendation": "Limited run – two distinct import‑payment niches plus a revenue‑conversion niche are worth targeting",
     "what_happened": "French November CPI fell to 2.8% YoY, slipping back below the 3% threshold",
     "what_changed_financially": "Lower French inflation reduces ECB hawkish pressure, prompting a modest EUR weakening against GBP",
     "who_pays_more": "None – UK importers may actually pay less in GBP for EUR‑denominated invoices",
     "who_receives_less": "UK exporters converting EUR revenue to GBP may receive slightly fewer pounds per euro",
-    "margin_risk": "Medium",
-    "payment_timing_risk": "Medium",
     "affected_payment_flow": "GBP → EUR supplier payments and EUR → GBP revenue conversions",
     "fx_payment_logic": "UK importers receive invoices from European suppliers in euros, convert pounds to euros to pay, and any change in the GBP/EUR rate directly alters the pound cost of those invoices; similarly, exporters receive euros from EU customers and must convert them back to pounds, so a weaker euro reduces the pound value of their revenue.",
-    "sales_angle": "If you have EUR‑denominated invoices coming due, today's French inflation numbers have moved the rate in your favour – let’s lock in the savings now.",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
     "business_impact_summary": "UK firms importing machinery, components or food & beverage from the EU will see lower GBP costs on pending euro invoices, while exporters earning euros will get slightly fewer pounds per euro. The rate shift happened today, so the window to hedge or settle at the new level is immediate.",
-    "exposure_types": [
-      "EUR supplier payment exposure",
-      "EUR revenue conversion exposure"
-    ],
+    "sales_angle": "If you have EUR‑denominated invoices coming due, today's French inflation numbers have moved the rate in your favour – let’s lock in the savings now.",
     "overall_sales_angle": "French CPI drop has weakened the euro, so upcoming euro invoices are cheaper – a timely reason to discuss hedging or spot conversion today.",
+    "summary": "French inflation dropped below 3% in November, easing pressure on the euro. The move has nudged EUR weaker versus GBP, meaning UK companies with upcoming EUR invoices can lock in cheaper rates, while exporters may see a small dip in GBP receipts. The timing aligns with invoices due in the next few weeks, creating a short‑term FX decision point.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
     "target_segments": [
       {
         "segment_name": "UK importers of European machinery and industrial components",
-        "category_priority_score": 80,
         "business_model": "UK wholesaler buying precision parts from German and Italian manufacturers, paying EUR invoices, then selling finished goods to UK manufacturers in GBP",
         "exposure_level": "High",
         "exposure_type": "Import cost exposure — EUR supplier payments vs GBP revenue",
         "likely_currency_pairs": [
           "GBP/EUR"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "Invoice arrives in euros → UK importer converts pounds to euros → weaker euro means fewer pounds needed per euro, reducing cost",
         "margin_risk": "High — a 2% EUR/GBP move on £1 m annual spend ≈ £20 k margin impact if unhedged",
         "payment_timing_risk": "High — typical 30‑60 day payment terms create an open FX window",
         "affected_payment_flow": "EUR payments to EU component makers, usually £100 k‑£500 k per order, quarterly",
-        "website_validation_signals": [
-          "imported from Germany",
-          "precision engineering",
-          "European supplier",
-          "made in Italy",
-          "machinery components"
-        ],
-        "avoid_segments": [
-          "UK domestic manufacturers with no import activity",
-          "retail distributors without own sourcing"
-        ],
-        "sales_angle": "Your upcoming euro payments for machinery parts can be settled at a cheaper rate after today's French inflation data.",
-        "exposure_thesis_template": "This company imports precision components from the EU. The EUR weakening after French CPI means lower GBP cost on pending euro invoices.",
+        "ideal_company_profile": "",
+        "category_priority_score": 80,
         "micro_categories": [
           {
             "name": "German precision engineering importers UK",
@@ -99680,13 +99760,28 @@
             ]
           }
         ],
+        "high_intent_search_queries": [],
+        "companies_house_terms": [],
+        "website_validation_signals": [
+          "imported from Germany",
+          "precision engineering",
+          "European supplier",
+          "made in Italy",
+          "machinery components"
+        ],
         "segment_signals": [
           "imported from Germany",
           "precision engineering",
           "European supplier",
           "made in Italy",
           "machinery components"
-        ]
+        ],
+        "avoid_segments": [
+          "UK domestic manufacturers with no import activity",
+          "retail distributors without own sourcing"
+        ],
+        "sales_angle": "Your upcoming euro payments for machinery parts can be settled at a cheaper rate after today's French inflation data.",
+        "exposure_thesis_template": "This company imports precision components from the EU. The EUR weakening after French CPI means lower GBP cost on pending euro invoices."
       }
     ],
     "companies_house_terms": [
@@ -99705,8 +99800,13 @@
       "\"Italian components\" distributor UK",
       "\"metal parts\" Italy UK"
     ],
-    "status": "ready",
-    "ai_provider": "groq",
+    "raw_summary": "France November final CPI +2.8% vs +2.9% y/y prelim Prior +3.4% France November final HICP +3.1% vs +3.2% y/y prelim Prior +3.7% French inflation pressures are seen easing further in November, with headline annual inflation dropping back below 3%. The final estimates mark a slightly lower revision but the trend is all the same as what we saw with the initial report. Of note, energy price inflation was the main culprit for the easing in price pressures - slowing down after&nbsp;four consecutive months of acceleration. French energy prices still increased by 18.6% in November compared to the sam",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+3 \\benergy price|\\bgas price|\\bf",
+    "exposure_types": [
+      "EUR supplier payment exposure",
+      "EUR revenue conversion exposure"
+    ],
     "ai_model": "openai/gpt-oss-120b"
   },
   "925620691f1cceb8": {
@@ -118915,24 +119015,46 @@
   },
   "addffc5eb2e0a0b7": {
     "id": "addffc5eb2e0a0b7",
+    "headline": "investingLive Asia-Pacific market news: Asia catches Wall Street's perfect storm",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/investinglive-asia-pacific-market-news-asia-catches-wall-street-s-perfect-storm/",
-    "headline": "investingLive Asia-Pacific market news: Asia catches Wall Street's perfect storm",
-    "raw_summary": "Summary: The Kospi fell about 4.4% after triggering a sidecar, led by SK Hynix (down more than 7%) and Samsung (down about 5%). The Nikkei lost about 3.1%, and the Hang Seng and Shanghai fell about 1%. RBA researchers warned that an AI sell-off could spill over into Australian markets. UBS called the AI capex worries a matter of timing, not demand. Nvidia unveiled anti-smuggling measures but faced bipartisan criticism. Deutsche Bank cut its Micron target 35%. ERCOT cleared 344 data centre projects and cut 18. Japan stepped up its yen warnings. State Street sees the mid-160s as Tokyo's line, an",
-    "pre_relevance_score": 6,
-    "pre_relevance_reason": "+4 \\bgbp\\b|\\bpound\\b|\\bsterling\\b; +5 \\btariff|\\btrade war|\\btrade d; +4 \\bbank of england|\\bboe\\b|\\bba",
     "detected_at": "2026-12-11T21:41:08.123Z",
     "status": "low_relevance",
+    "event_type": "",
+    "event_breadth": "sector_specific",
+    "currency_pairs": [],
+    "urgency_score": 1,
+    "commercial_relevance": 1,
+    "commercial_relevance_reason": "The event describes Asian equity market moves and AI‑related concerns with no explicit currency movement or UK‑focused payment‑flow impact.",
     "trigger_strength": "reject",
     "trigger_score": 5,
     "discovery_mode": "reject",
     "recommended_query_budget": 0,
-    "urgency_score": 1,
-    "commercial_relevance": 1,
-    "commercial_relevance_reason": "The event describes Asian equity market moves and AI‑related concerns with no explicit currency movement or UK‑focused payment‑flow impact.",
+    "likely_affected_businesses": [],
+    "why_now": "",
     "confidence_level": "high",
     "confidence_reason": "The article contains no mention of GBP, EUR, USD, JPY rates or UK import/export transactions; therefore there is no viable FX hook for UK B2B clients.",
+    "discovery_recommendation": "",
+    "what_happened": "",
+    "what_changed_financially": "",
+    "who_pays_more": "",
+    "who_receives_less": "",
+    "affected_payment_flow": "",
+    "fx_payment_logic": "",
+    "margin_risk": "",
+    "payment_timing_risk": "",
+    "business_impact_summary": "",
+    "sales_angle": "",
+    "overall_sales_angle": "",
+    "summary": "",
     "ai_provider": "groq",
+    "fallback_mode": false,
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "raw_summary": "Summary: The Kospi fell about 4.4% after triggering a sidecar, led by SK Hynix (down more than 7%) and Samsung (down about 5%). The Nikkei lost about 3.1%, and the Hang Seng and Shanghai fell about 1%. RBA researchers warned that an AI sell-off could spill over into Australian markets. UBS called the AI capex worries a matter of timing, not demand. Nvidia unveiled anti-smuggling measures but faced bipartisan criticism. Deutsche Bank cut its Micron target 35%. ERCOT cleared 344 data centre projects and cut 18. Japan stepped up its yen warnings. State Street sees the mid-160s as Tokyo's line, an",
+    "pre_relevance_score": 6,
+    "pre_relevance_reason": "+4 \\bgbp\\b|\\bpound\\b|\\bsterling\\b; +5 \\btariff|\\btrade war|\\btrade d; +4 \\bbank of england|\\bboe\\b|\\bba",
     "ai_model": "openai/gpt-oss-120b"
   },
   "ae979489b657063d": {
@@ -128276,6 +128398,61 @@
     ],
     "web_discovery_done": true,
     "web_discovery_at": "2026-08-26T00:44:13.413Z"
+  },
+  "ba61ec1a1a6844ae": {
+    "id": "ba61ec1a1a6844ae",
+    "source": "The Guardian Biz",
+    "source_url": "https://www.theguardian.com/business/2026/dec/13/bank-of-england-expected-to-raise-interest-rates-for-second-month-in-row",
+    "headline": "Bank of England expected to raise interest rates for second month in row",
+    "raw_summary": "Decision amid concerns about entrenched inflation comes as households also face steep rise in energy bills The Bank of England is expected to raise interest rates for a second time in as many months on Thursday for fear that inflation triggered by the war in the Middle East could become entrenched. In the run-up to a critical week for the UK economy, City traders predict the Bank will raise its base rate by a quarter of a percentage point to 4.25% in an effort to dampen growing inflationary pressures. Continue reading...",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+4 \\bbank of england|\\bboe\\b|\\bba; +3 \\binterest rate|\\brate decisio",
+    "detected_at": "2026-12-14T05:01:34.473Z",
+    "event_type": "Central bank policy expectation",
+    "event_breadth": "broad_macro",
+    "summary": "The BoE is expected to lift rates to 4.25% this week, a move that could strengthen the pound. UK firms with GBP‑denominated borrowing or EUR/USD invoice exposure may see cost changes as the GBP appreciates. The timing aligns with upcoming loan repricing and foreign‑currency payments, making it a short‑term consideration.",
+    "currency_pairs": [
+      "GBP/USD",
+      "GBP/EUR"
+    ],
+    "urgency_score": 3,
+    "commercial_relevance": 4,
+    "commercial_relevance_reason": "Expected BoE rate hike may strengthen GBP, affecting UK borrowers and importers/exporters with EUR or USD exposure",
+    "trigger_strength": "weak",
+    "trigger_score": 32,
+    "discovery_mode": "context_only",
+    "recommended_query_budget": 0,
+    "likely_affected_businesses": [
+      "UK construction firms with bank loans",
+      "UK manufacturing importers of EU components",
+      "UK tech firms with USD‑priced SaaS licences"
+    ],
+    "why_now": "The decision is due this week, so FX markets may move before the official announcement, creating a narrow window for cost impact",
+    "discovery_recommendation": "Context only – keep as market colour, no immediate lead generation",
+    "confidence_level": "medium",
+    "confidence_reason": "Forecast, not yet decided, but market expects move so impact is plausible but indirect",
+    "what_happened": "The Bank of England is expected to raise its base rate by 0.25 percentage points to 4.25% on Thursday",
+    "what_changed_financially": "Higher UK interest rates are likely to push the GBP up against major currencies",
+    "who_pays_more": "UK companies with variable‑rate GBP loans and those paying EUR or USD invoices soon",
+    "who_receives_less": "UK exporters receiving EUR/USD revenue may see a modest reduction in GBP value per foreign currency",
+    "margin_risk": "Low to medium – rate‑driven GBP appreciation can tighten margins on EUR‑denominated imports",
+    "payment_timing_risk": "Medium – impact will be felt when loans are repriced or foreign invoices are settled after the rate change",
+    "affected_payment_flow": "GBP‑denominated debt servicing and GBP→EUR/USD payments for imports or revenue conversion for exporters",
+    "fx_payment_logic": "Borrowers with floating‑rate GBP loans will see higher interest costs once the rate is raised, while importers paying in EUR or USD will need fewer GBP per foreign currency if the pound strengthens, compressing margins on imported goods. Exporters converting EUR/USD receipts back to GBP may receive slightly more GBP per unit of foreign currency, but could face pricing pressure on future contracts.",
+    "sales_angle": "If you have upcoming EUR or USD invoices or variable‑rate GBP debt, the expected rate hike could shift your costs within days.",
+    "business_impact_summary": "UK construction and manufacturing firms with GBP loans will face higher financing costs, while importers of EU components may benefit from a stronger pound but could see tighter margins. Exporters earning in EUR/USD might see a modest upside on conversion but need to manage pricing for future sales.",
+    "exposure_types": [
+      "GBP loan interest exposure",
+      "EUR/USD import cost exposure",
+      "EUR/USD export revenue conversion"
+    ],
+    "overall_sales_angle": "The imminent BoE rate rise could change the GBP value this week, directly affecting loan costs and foreign‑currency invoice amounts – worth a quick check now.",
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "status": "context_only",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
   },
   "ba75b46c53c4a78e": {
     "id": "ba75b46c53c4a78e",
@@ -165205,6 +165382,161 @@
     ],
     "web_discovery_done": true,
     "web_discovery_at": "2026-08-20T04:36:14.772Z"
+  },
+  "fa8a6b28542a9f09": {
+    "id": "fa8a6b28542a9f09",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/what-s-on-tap-next-week-us-retail-sales-and-three-big-central-bank-decisions/",
+    "headline": "What’s on tap next week? US retail sales and three big central bank decisions",
+    "raw_summary": "There is plenty on tap for the week of December 14–18. After this week’s Fed hike, the next question for US yields and the dollar is what the data say about inflation and demand. The forecasts call for a decline in headline producer prices and flat retail sales. Overseas, the focus shifts to Thursday, when the Bank of England and ECB announce their decisions before the Bank of Japan takes its turn in the overnight session. Below is a snapshot of the key releases and events. All times are Eastern. Monday, December 14 | Canada CPI Canada’s November CPI kicks off the week at 8:30 AM. Headline pri",
+    "pre_relevance_score": 7,
+    "pre_relevance_reason": "+4 \\bbank of england|\\bboe\\b|\\bba; +3 \\binterest rate|\\brate decisio",
+    "detected_at": "2026-12-14T05:00:54.281Z",
+    "event_type": "Central bank decision",
+    "event_breadth": "broad_currency",
+    "summary": "The BoE and ECB are set to announce policy decisions on 17 Dec. A surprise move could move GBP/EUR and GBP/USD, raising the cost of EUR‑ and USD‑denominated invoices for UK importers and altering conversion values for exporters. Companies with invoices due this week face immediate exposure.",
+    "currency_pairs": [
+      "GBP/EUR",
+      "GBP/USD"
+    ],
+    "urgency_score": 6,
+    "commercial_relevance": 7,
+    "commercial_relevance_reason": "BoE and ECB rate decisions can swing GBP/EUR and GBP/USD, directly affecting UK firms with imminent EUR or USD invoices.",
+    "trigger_strength": "medium",
+    "trigger_score": 62,
+    "discovery_mode": "limited",
+    "recommended_query_budget": 12,
+    "likely_affected_businesses": [
+      "UK European‑wine importers",
+      "UK European‑food importers",
+      "UK US‑electronics component importers"
+    ],
+    "why_now": "Invoices due in the next 7‑10 days will be settled at rates that could change sharply after the BoE and ECB announcements.",
+    "discovery_recommendation": "Limited run – two distinct payment‑flow niches (EU‑supplier payments and US‑supplier payments) worth targeting.",
+    "confidence_level": "medium",
+    "confidence_reason": "The decisions are scheduled and markets expect a move, but the direction and magnitude are still unknown.",
+    "what_happened": "The Bank of England and the European Central Bank will announce their interest‑rate decisions on Thursday 17 December 2026.",
+    "what_changed_financially": "Potential shift in GBP/EUR and GBP/USD rates depending on the policy outcomes.",
+    "who_pays_more": "UK companies that must settle EUR‑denominated supplier invoices after the announcements.",
+    "who_receives_less": "UK exporters receiving EUR revenue may see a lower GBP conversion if the pound strengthens.",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
+    "affected_payment_flow": "GBP revenue vs EUR (or USD) supplier payments",
+    "fx_payment_logic": "UK importers order goods priced in EUR or USD, receive invoices in those currencies, and then convert GBP to settle. If the BoE or ECB changes rates, the GBP amount needed per EUR/USD will shift, compressing margins on upcoming payments. Exporters converting EUR receipts back to GBP face the opposite effect.",
+    "sales_angle": "If you have EUR or USD invoices due this week, the upcoming BoE/ECB decisions could change the rate you’ll pay – let’s lock in a better deal now.",
+    "business_impact_summary": "European‑goods importers will see higher GBP costs on pending EUR invoices, while US‑goods importers could face similar pressure on USD payments. Exporters earning in EUR may gain a modest upside if the pound strengthens. The timing aligns with invoice due dates, making today the right moment to discuss hedging.",
+    "exposure_types": [
+      "EUR supplier payment exposure",
+      "USD supplier payment exposure",
+      "EUR revenue conversion risk"
+    ],
+    "overall_sales_angle": "Upcoming central‑bank decisions could make your next EUR or USD invoice cost more in GBP – a quick review can protect your margin.",
+    "target_segments": [
+      {
+        "segment_name": "European wine and spirits importers",
+        "category_priority_score": 88,
+        "business_model": "UK importer buying wine or spirits from EU producers, selling to UK trade in GBP; invoices are in EUR.",
+        "exposure_level": "Very High",
+        "exposure_type": "Import cost exposure – EUR supplier payments vs GBP revenue",
+        "likely_currency_pairs": [
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Importer receives an EUR invoice → converts GBP to EUR → if GBP weakens after the BoE/ECB decision, more GBP is needed → margin compressed.",
+        "margin_risk": "High — a 2% GBP/EUR move on £600k annual purchases ≈ £12k extra cost if unhedged",
+        "payment_timing_risk": "High — typical 30‑90 day payment terms create a wide FX window",
+        "affected_payment_flow": "EUR payments to French, Italian, Spanish producers, usually £50k‑£500k per shipment, quarterly",
+        "website_validation_signals": [
+          "imported from",
+          "exclusive importer",
+          "sourced from",
+          "European vineyards",
+          "wholesale distribution"
+        ],
+        "avoid_segments": [
+          "retail wine shops without import licences",
+          "supermarkets",
+          "pub chains"
+        ],
+        "sales_angle": "Your upcoming EUR wine payments will cost more in GBP if the pound weakens after Thursday’s rate decision.",
+        "exposure_thesis_template": "This company imports wine/spirits from the EU. A GBP/EUR move after the BoE/ECB decision will increase the GBP cost of pending EUR invoices.",
+        "micro_categories": [
+          {
+            "name": "French wine importers UK",
+            "why": "Pay EUR to French vineyards; margin directly hit by a weaker GBP.",
+            "search_queries": [
+              "\"french wine importer\" UK",
+              "\"bordeaux importer\" UK",
+              "\"french wine distributor\" UK"
+            ],
+            "companies_house_terms": [
+              "french wine",
+              "bordeaux wines",
+              "wine france"
+            ]
+          },
+          {
+            "name": "Italian food and wine importers UK",
+            "why": "EUR‑priced Italian suppliers create a direct currency mismatch with GBP sales.",
+            "search_queries": [
+              "\"italian wine importer\" UK",
+              "\"italian food importer\" UK",
+              "\"italian deli wholesale\" UK"
+            ],
+            "companies_house_terms": [
+              "italian wine",
+              "vino import",
+              "italian foods"
+            ]
+          },
+          {
+            "name": "Spanish spirits importers UK",
+            "why": "Importing sherry and brandy in EUR exposes the business to GBP/EUR moves.",
+            "search_queries": [
+              "\"spanish spirits importer\" UK",
+              "\"sherry importer\" UK",
+              "\"spanish brandy distributor\" UK"
+            ],
+            "companies_house_terms": [
+              "spanish spirits",
+              "sherry import",
+              "brand y uk"
+            ]
+          }
+        ],
+        "segment_signals": [
+          "imported from",
+          "exclusive importer",
+          "sourced from",
+          "European vineyards",
+          "wholesale distribution"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "french wine",
+      "bordeaux wines",
+      "wine france",
+      "italian wine",
+      "vino import",
+      "italian foods",
+      "spanish spirits",
+      "sherry import",
+      "brand y uk"
+    ],
+    "all_search_queries": [
+      "\"french wine importer\" UK",
+      "\"bordeaux importer\" UK",
+      "\"french wine distributor\" UK",
+      "\"italian wine importer\" UK",
+      "\"italian food importer\" UK",
+      "\"italian deli wholesale\" UK",
+      "\"spanish spirits importer\" UK",
+      "\"sherry importer\" UK",
+      "\"spanish brandy distributor\" UK"
+    ],
+    "status": "ready",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
   },
   "fa93f461d95ed16f": {
     "id": "fa93f461d95ed16f",
