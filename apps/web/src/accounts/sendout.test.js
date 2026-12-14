@@ -260,3 +260,12 @@ describe("Sent out and the contact's name (2 Dec 2026)", () => {
     expect(sendTo(r).saved).toBe(false);
   });
 });
+
+import { pendingSendout } from "./sendout.js";
+describe("a batch not marked sent stays on the send-out (14 Dec 2026)", () => {
+  it("keeps last week's unsent batch with this week's, and drops one once it's marked sent", () => {
+    const batches = [{ week: "2026-12-02", companies: ["A1", "A2"] }, { week: "2026-12-09", companies: ["B1"] },
+      { week: "2026-11-25", companies: ["C1"], sent_at: "2026-11-27" }, { week: "2026-12-16", companies: ["D1"] }];
+    expect(pendingSendout(batches, "2026-12-09").sort()).toEqual(["A1", "A2", "B1"]);   // a future week's isn't pending yet
+  });
+});

@@ -233,6 +233,13 @@ export function officerOnRecord(r = {}) {
 }
 
 // Every company that's been in a batch (picked, or swapped out by Zac): never picked again.
+// The companies on the send-out and not yet marked sent: this week's batch and any earlier one still waiting (14 Dec
+// 2026: the 2 Dec batch wasn't marked sent before Wednesday's new week, and all 51 came back onto Good leads and the
+// Call list — "they're all in the send-out one"). They stay off every other page until marked sent, then Sent out keeps them.
+export function pendingSendout(batches = [], week = sendoutWeek()) {
+  return [...new Set(batches.filter((b) => !b.sent_at && String(b.week) <= week).flatMap((b) => b.companies || []))];
+}
+
 export function inBatches(batches = []) {
   const seen = new Set();
   for (const b of batches) for (const n of [...(b.companies || []), ...(b.skipped || []), ...(b.hand || [])]) seen.add(n);
