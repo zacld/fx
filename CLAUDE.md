@@ -51,9 +51,13 @@ Credit-reference data only through a licensed API the bank has. Never act as a l
 browser or work around bot detection, or send anything to a prospect. A company's own website only (robots.txt
 respected, a few pages), generic company emails only. Google / LinkedIn *search links* are fine — made, never fetched.
 A source whose terms or robots.txt don't allow it isn't imported (the growth lists wait on their publishers).
+LinkedIn outreach is allowed (Zac, 14 Dec 2026: "LinkedIn is fine, change that permanently"): the page drafts a message,
+copies it and opens LinkedIn (a people search made, never fetched, or a contact's profile link); Zac sends it himself and
+logs the touch. An official LinkedIn integration he connects may send one message at a time on his click; never browser
+automation, his login cookie or an unofficial API, and never in bulk — those break LinkedIn's terms and risk his account.
 
 **Automate the workflow, not the relationship (Priority 15).** The page reminds, sequences and suggests (follow-up dates,
-copy-ready drafts, call lines); Zac reviews and sends everything. No auto-send, no LinkedIn automation, no campaigns.
+copy-ready drafts, call lines, LinkedIn messages); Zac reviews and sends everything. No auto-send, no campaigns.
 
 **Evidence.** Every fact names and links its source (the filing and page, the charge, the register entry); blank beats a
 guess; an estimate says it is one and its basis; every score lists its reasons; weights are logged in the docs and

@@ -957,3 +957,13 @@ The week's health check found that the 2 Dec send-out batch (51 companies) was n
 - Good leads went from 115 to 61. The 51, plus the sister companies of three doubled groups.
 - The Call list went from 125 to 123.
 - Today's 60 was unchanged and clean.
+
+### LinkedIn button (14 Dec 2026)
+
+Zac: "a LinkedIn message button … LinkedIn is fine, change that permanently". CLAUDE.md now allows LinkedIn outreach: the page drafts and copies a message and opens LinkedIn, and Zac sends it himself. An official integration he connects may send one message per click. Browser automation, his login cookie, unofficial APIs and bulk sending stay out: they break LinkedIn's terms and risk his account.
+
+**Each lead on Today and Good leads has a "LinkedIn ↗" button** (`linkedinFor`, `LinkedInButton`), also the `l` key on Today. It does two things:
+- **Copies a short note** (300 characters at most, LinkedIn's limit): the contact's first name where his notes or the record give one, the company, why now (an FX loss in its latest accounts, buying from its parent's country, or its currency), and the ask.
+- **Opens LinkedIn** on the contact's profile when the record has one, else a people search for the person to ask for: the FD, or the finance controller at a UK arm.
+
+On Good leads, "I sent it" then logs a LinkedIn touch on the company (contacted, channel LinkedIn).

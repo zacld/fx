@@ -4,7 +4,7 @@ import ParentAudit from "./ParentAudit.jsx";
 import ProspectCohorts from "./ProspectCohorts.jsx";
 import { callSheet, phoneScript, scriptText } from "./callsheet.js";
 import { callMoments, todayAlarms, setKnownWins, todaysPlan, TODAY_PLAN, RISING, sourceHealth, openHint, OPEN_HINT, groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, TODAYS_NICHES, nicheBlock, nicheTradeLine, whyHere, RATINGS, MAX_RATING, EXTRA_GOOD, CONTACT_POINTS, CONTACT_GROUPS_OF_LEADS, contactGroupOf, contactPointsOf, contactPointsLabel, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
-import { setKnownArmClues, parentCheck } from "./control.js";
+import { setKnownArmClues, parentCheck, ukArmFit } from "./control.js";
 import { FX_SIGNAL_WEIGHTS, OGL_CREDIT, fxInsight, fxSignals, fxSignalScore } from "./fxsignals.js";
 import { glance } from "./glance.js";
 import { pitchFor, pitchLine } from "./pitch.js";
@@ -2740,6 +2740,7 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
       if (k === "Enter") { e.preventDefault(); op(r.company_number); return; }
       if (k === "g") { window.open(googleCompany(r), "_blank", "noopener"); return; }
       if (k === "f") { window.open(googleFd(r), "_blank", "noopener"); return; }
+      if (k === "l") { const m = linkedinFor(r, ""); navigator.clipboard?.writeText(m.text).catch(() => {}); window.open(m.url, "_blank", "noopener"); return; }
       if (k === "u") un();
     };
     window.addEventListener("keydown", onKey);
@@ -2760,6 +2761,7 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
                 <span className="daily-number" title="Companies House number">{r.company_number}</span>
                 <a href={googleCompany(r)} target="_blank" rel="noreferrer">Google it ↗</a>
                 <a href={googleFd(r)} target="_blank" rel="noreferrer">Check for FD ↗</a>
+                <LinkedInButton r={r} note={notes[r.company_number]?.text || ""} />
               </span>
               <LineNote note={notes[r.company_number]} onSave={(text) => saveNote(r.company_number, text)} r={r} />
             </div>
@@ -2783,6 +2785,7 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
                 <span className="daily-number" title="Companies House number">{r.company_number}</span>
                 <a href={googleCompany(r)} target="_blank" rel="noreferrer">Google it ↗</a>
                 <a href={googleFd(r)} target="_blank" rel="noreferrer">Check for FD ↗</a>
+                <LinkedInButton r={r} note={notes[r.company_number]?.text || ""} />
               </span>
               <LineNote note={notes[r.company_number]} onSave={(text) => saveNote(r.company_number, text)} r={r} />
             </div>
@@ -2798,7 +2801,7 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
         <span className="daily-key">{TODAYS_MARKS.map(([k, sym, label], i) => (
           <span key={k}><kbd>{i + 1}</kbd><span className={`dot-btn dot-${k} dot-key`} aria-hidden="true">{sym}</span>{label}</span>))}</span>
         <span className="daily-key">Keys: <kbd>↓</kbd>/<kbd>↑</kbd> move · <kbd>1</kbd>–<kbd>8</kbd> mark · after ✓, contact <kbd>1</kbd>–<kbd>6</kbd> then <kbd>1</kbd>–<kbd>4</kbd> ·
-          <kbd>Enter</kbd> open · <kbd>g</kbd> Google · <kbd>f</kbd> find FD · <kbd>u</kbd> undo · <kbd>Esc</kbd> cancel</span></details>
+          <kbd>Enter</kbd> open · <kbd>g</kbd> Google · <kbd>f</kbd> find FD · <kbd>l</kbd> LinkedIn (note copied) · <kbd>u</kbd> undo · <kbd>Esc</kbd> cancel</span></details>
         <MomentsExport password={password} />
         {onFinish && <button className="btn-sm wrap-primary" onClick={onFinish} title="Compile today's report and a document of the good leads to paste into Notion">Finish day</button>}
       </div>
@@ -3513,6 +3516,7 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
                   <a href={googleCompany(r)} target="_blank" rel="noreferrer">Google it ↗</a>
                   <a href={googleFd(r)} target="_blank" rel="noreferrer">Check for FD ↗</a>
                   <a href={ownership(r).searches[0][1]} target="_blank" rel="noreferrer">Who owns it? ↗</a>
+                  <LinkedInButton r={r} note={notes[n]?.text || ""} onContact={onContact} contacted={contacted[n]} />
                   <button className="linkish" onClick={() => copy(x, b)}>{copied === n ? "Copied" : "Copy brief"}</button>
                 </span>
                 <LineNote note={notes[n]} onSave={(text) => saveNote(n, text)} r={r} />
@@ -3538,6 +3542,44 @@ function introFor(r, note = "") {
   const named = (t) => (first ? t.replaceAll("[First name]", first) : t);
   return { first, last: c.first ? c.last : "", source: c.source || (first ? "the finance contact on its record" : ""), subject: named(filled.subject), text: named(filled.text) };
 }
+// LinkedIn (Zac, 14 Dec 2026: "a LinkedIn message button … LinkedIn is fine, change that permanently"): a short note
+// for this company (LinkedIn's connection notes stop at 300 characters) — its name, why now, its currency — copied for him
+// to paste and send, and LinkedIn opened on the contact's profile when its record has one, else a people search for the
+// person to ask for (askFor: the FD, or the finance controller at a UK arm). Made, never fetched; nothing is sent from here.
+const LINKEDIN_MAX = 300;
+function linkedinFor(r = {}, note = "") {
+  const c = contactFor(r, note);
+  const first = c.first || firstName(r);
+  const short = String(r.company_name || "").replace(/\s+(?:LIMITED|LTD|PLC|LLP)\.?$/i, "").replace(/\b\w+/g, (w) => (w.length <= 3 && !/^(?:CO|AND|THE|OF|FOR)$/i.test(w) ? w.toUpperCase() : w[0] + w.slice(1).toLowerCase()));
+  const cur = r.main_currency && !/niche default/.test(r.currency_source || "") ? r.main_currency : "";
+  const arm = ukArmFit(r);
+  const hook = recentFxLoss(r) > 0 ? "I noticed your latest accounts show an FX loss."
+    : arm.fit && arm.owner?.country ? `I noticed ${short} buys from ${arm.owner.country}${cur ? ` in ${cur}` : ""}.`
+    : cur ? `I noticed ${short} does a lot of business in ${cur}.` : `I noticed ${short} trades overseas.`;
+  const text = `Hi${first ? ` ${first}` : ""}, I look after FX for companies like ${short} at Investec. ${hook} Worth a quick chat about how you manage the currency side?`;
+  const who = askFor(r).replace(/^Ask for the /i, "");
+  const profile = /linkedin\.com\/in\//i.test(r.finance_contact_linkedin || "") ? r.finance_contact_linkedin : "";
+  const search = "https://www.linkedin.com/search/results/people/?" + new URLSearchParams({ keywords: `${short} ${who}` });
+  return { text: text.length > LINKEDIN_MAX ? `${text.slice(0, LINKEDIN_MAX - 1)}…` : text, url: profile || search, profile: Boolean(profile) };
+}
+function LinkedInButton({ r, note = "", onContact = null, contacted = null }) {
+  const [state, setState] = useState("");
+  const go = async () => {
+    const m = linkedinFor(r, note);
+    try { await navigator.clipboard.writeText(m.text); setState("copied"); } catch { setState("nocopy"); }
+    window.open(m.url, "_blank", "noopener");
+  };
+  return (
+    <span className="li-wrap">
+      <button className="linkish" onClick={go} title={`Copies a LinkedIn note for ${r.company_name} and opens LinkedIn — you paste and send it`}>LinkedIn ↗</button>
+      {state === "copied" && <span className="muted"> message copied — paste it in LinkedIn</span>}
+      {state === "nocopy" && <span className="muted"> (couldn't copy — the note: “{linkedinFor(r, note).text}”)</span>}
+      {state && onContact && !contacted && <> · <button className="linkish" onClick={() => { onContact(r.company_number, { contacted: true, channel: "linkedin", company_name: r.company_name }); setState("logged"); }}>I sent it</button></>}
+      {state === "logged" && <span className="muted"> · logged as a LinkedIn touch</span>}
+    </span>
+  );
+}
+
 // The Copilot sheet (company, name, subject, email — the intro template, as on the cards) and its instructions copied; the
 // note to show. Shared by Targeted and the Email list's end-of-day export. No email address is stored here.
 async function copilotSheet(rows, notes = {}, file = "copilot-emails") {
@@ -5364,6 +5406,7 @@ a{color:var(--accent)}
 .today-pick{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
 .key-lines{display:flex;flex-direction:column;gap:1px;margin:3px 0 2px;font-size:12.5px;color:var(--text-2);max-width:90ch}.key-line b{color:var(--text-1, inherit);font-weight:600}
 .health-rising{color:#188038;font-weight:600}.health-slipping{color:#c5221f;font-weight:600}.health-dry{color:#a87b00}
+.li-wrap{display:inline}
 .kb-focus{box-shadow:inset 3px 0 0 var(--accent);background:rgba(37,99,235,.04)}
 .today-alarm{margin:6px 0 10px;padding:8px 12px;border-radius:8px;background:rgba(197,34,31,.08);color:#a3191a;font-size:13px;border:1px solid rgba(197,34,31,.25)}.today-alarm a{color:inherit}
 kbd{font:600 11px ui-monospace,monospace;padding:0 4px;border:1px solid var(--line, rgba(0,0,0,.2));border-radius:4px;margin-right:4px}
