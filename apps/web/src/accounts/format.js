@@ -385,9 +385,8 @@ export const cognismCsv = (rows) => toCsv(rows.map(cognismRow), COGNISM_FIELDS);
 // Zint's Company Matcher (its help article "Upload a company list to Zint (Classic Method)") reads a CSV with exactly these
 // headers in this order. The Companies House number makes the match exact; name, registered address and website help
 // where it can't. Phone Number stays blank: we never look a number up. Upload Date (yyyy-mm-dd) is mapped to a custom
-// column in Zint so each upload can be found again. Assigned Owner (Zac, 15 Dec 2026: "we need assigned owner column")
-// is whoever is working the leads — typed once on the page and kept in that browser only — mapped to a custom column too,
-// so a colleague dupe-checking in Zint sees whose they are. One row per company, in the order given; nothing comes back.
+// column in Zint so each upload can be found again. Assigned Owner is in the file but left blank (Zac, 15 Dec 2026: "take
+// out my name, leave it blank") — the real owner is the CRM's, which Zint shows. One row per company; nothing comes back.
 export const ZINT_HEADERS = ["Company Number", "Company Name", "Address", "Website", "Phone Number", "Upload Date", "Assigned Owner"];
 // "3655237" → "03655237": Companies House numbers are eight characters; a spreadsheet that ate the leading zeros is undone
 export const chNumber = (n = "") => { const s = String(n).trim().toUpperCase(); return /^\d{1,7}$/.test(s) ? s.padStart(8, "0") : s; };
