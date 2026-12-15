@@ -967,3 +967,12 @@ Zac: "a LinkedIn message button … LinkedIn is fine, change that permanently". 
 - **Opens LinkedIn** on the contact's profile when the record has one, else a people search for the person to ask for: the FD, or the finance controller at a UK arm.
 
 On Good leads, "I sent it" then logs a LinkedIn touch on the company (contacted, channel LinkedIn).
+
+### Predicted FX on the company page (15 Dec 2026)
+
+Zac, looking at a company page beside Zint: "we want a predicted FX on here". The page's at-a-glance box (glance.js) now always has a **Predicted FX** line, worked out by `fxPredicted` (format.js), best basis first:
+1. **The customs or sales-abroad estimate** (`fxSizeOf`, as before).
+2. **Otherwise, worked back from the FX gain or loss in its own accounts.** It takes the bigger of this year's and last year's figure and divides it by a typical year's move in sterling against the main currencies (3% to 10%). For example, a £243k loss reads "£2.4m–£8.1m a year — estimate: its £243k FX loss ÷ a typical 3–10% move in sterling over a year".
+3. **With nothing to go on,** it says "not found" rather than guessing.
+
+The same prediction shows in the cards' FX line when there's no customs or sales-abroad estimate. The desk-size rules (`fxBigEnough`, `deskSized`) still use `fxSizeOf` only, so the ranking doesn't change.

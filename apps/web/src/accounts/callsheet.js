@@ -3,7 +3,7 @@
 // company's own records, each saying where it comes from — what it is, why we're calling, its FX, who decides it, the
 // bank, who to ask for, what to ask and what to offer, and anything to watch. Rule-based: nothing is guessed — a line
 // with nothing behind it is left out, and an estimate says it is one.
-import { askFor, cardTrigger, filedLabel, financeSeat, fxSizeLine, fxSizeOf, growthPct, industryOf, money, naturallyHedged,
+import { askFor, cardTrigger, filedLabel, financeSeat, fxPredicted, fxSizeLine, fxSizeOf, growthPct, industryOf, money, naturallyHedged,
   ownership, OWNERSHIP_LABEL, partlyHedged, presentedContact, priorFx, reasonsNotToProgress, timelyReason } from "./format.js";
 import { pitchFor } from "./pitch.js";
 import { parentCheck } from "./control.js";
@@ -48,6 +48,10 @@ export function callSheet(r = {}, { note = "" } = {}) {
   if (r.overseas_turnover_share) fx.push(`${r.overseas_turnover_share} of sales abroad`);
   const size5 = fxSizeOf(r);
   if (size5 && (size5.wallet || !r.overseas_turnover_share)) fx.push(`FX about ${fxSizeLine(size5)} a year${size5.wallet ? " (estimate)" : ""}`);
+  else if (!size5) {   // predicted from its FX gain or loss (15 Dec 2026), when customs and sales abroad give nothing
+    const p = fxPredicted(r);
+    if (p) fx.push(`predicted FX about ${fxSizeLine(p)} a year (estimate from its FX result)`);
+  }
   const hedges = Boolean(r.fx_forwards || /^Uses/.test(r.fx_today || ""));
   const hasFx = fx.length > 0 || hedges;
   const hedging = r.fx_forwards ? "already uses forwards" : hedges ? lower(cut(r.fx_today, 50))
