@@ -991,12 +991,13 @@ Zac: "prepare leads to be uploaded to Zint to dupe check". Zint is linked to the
 **The columns.** Three only:
 - **Company Number:** eight characters, with any lost leading zeros put back, so the match is exact.
 - **Company Name.**
-- **Assigned Owner:** left blank.
+- **Assigned Owner:** "Unassigned" in every row, never a name.
 
 **How it got to three.** The first version had six columns, following the article: address, website, phone and Upload Date too. Then, the same day:
 1. An owner column was asked for ("we need assigned owner column"). The page asked for Zac's name.
 2. The name was taken out: "take out my name, leave it blank". The real owner is the CRM's, which Zint shows.
 3. The columns went down to three: "just put Companies House number, name and then assigned owner — it keeps skipping that". Zint's mapping step was skipping the owner column.
+4. It still looked skipped, most likely because the column was empty. Every row now says "Unassigned" (Zac: "do that").
 
 Each company appears once.
 

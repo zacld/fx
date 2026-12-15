@@ -384,9 +384,11 @@ export const cognismCsv = (rows) => toCsv(rows.map(cognismRow), COGNISM_FIELDS);
 // --- Zint upload, to dupe-check leads (Zac, 15 Dec 2026: "prepare leads to be uploaded to Zint to dupe check") ------------
 // For Zint's Company Matcher (Zint is linked to the bank's CRM, so a match shows whether the CRM already has the company
 // and who owns it). Three columns only (Zac, same day: "just put Companies House number, name and then assigned owner —
-// it keeps skipping that"): the Companies House number makes the match exact; Assigned Owner is left blank ("take out my
-// name, leave it blank") — the real owner is the CRM's, shown in Zint. One row per company; nothing comes back here.
+// it keeps skipping that"): the Companies House number makes the match exact; Assigned Owner holds no name ("take out my
+// name") — the real owner is the CRM's, shown in Zint. One row per company; nothing comes back here.
 export const ZINT_HEADERS = ["Company Number", "Company Name", "Assigned Owner"];
+// Not blank: Zint's mapping step skipped an empty column (15 Dec 2026), so every row says "Unassigned"
+export const ZINT_OWNER = "Unassigned";
 // "3655237" → "03655237": Companies House numbers are eight characters; a spreadsheet that ate the leading zeros is undone
 export const chNumber = (n = "") => { const s = String(n).trim().toUpperCase(); return /^\d{1,7}$/.test(s) ? s.padStart(8, "0") : s; };
 export function zintRows(rows) {
@@ -396,7 +398,7 @@ export function zintRows(rows) {
     if (!n || seen.has(n)) return false;
     seen.add(n);
     return true;
-  }).map((r) => ({ "Company Number": chNumber(r.company_number), "Company Name": r.company_name || "", "Assigned Owner": "" }));
+  }).map((r) => ({ "Company Number": chNumber(r.company_number), "Company Name": r.company_name || "", "Assigned Owner": ZINT_OWNER }));
 }
 export const zintCsv = (rows) => toCsv(zintRows(rows), ZINT_HEADERS);
 

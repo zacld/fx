@@ -4731,7 +4731,7 @@ function LeadScore({ r }) {
 
 // A clean spreadsheet for Cognism's upload (format.js cognismRow): company, domain, postcode, the named finance contact split
 // into first / last name, or the role to find. Enrich it in Cognism; nothing comes back here.
-// Zint's Company Matcher upload (format.js zintRows): Company Number, Company Name and a blank Assigned Owner, to
+// Zint's Company Matcher upload (format.js zintRows): Company Number, Company Name and Assigned Owner ("Unassigned"), to
 // dupe-check leads against the bank's CRM through Zint's link to it. Nothing comes back here.
 function downloadZint(rows, name) {
   const day = new Date().toISOString().slice(0, 10);
@@ -4742,7 +4742,7 @@ function downloadZint(rows, name) {
 function ZintButton({ rows, name }) {
   const n = zintRows(rows).length;
   return <button className="btn-sm" onClick={() => downloadZint(rows, name)} disabled={!n}
-                 title="Companies House number, company name and a blank Assigned Owner — upload in Zint's Company Matcher to dupe-check these against the CRM">Zint upload ({n})</button>;
+                 title="Companies House number, company name and Assigned Owner as “Unassigned” — upload in Zint's Company Matcher to dupe-check these against the CRM">Zint upload ({n})</button>;
 }
 function downloadCognism(rows, name) {
   downloadSheet(rows.map(cognismRow), COGNISM_COLUMNS, `${name}-cognism-${new Date().toISOString().slice(0, 10)}.xlsx`, "Cognism");

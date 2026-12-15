@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { chNumber, zintCsv, zintRows, ZINT_HEADERS } from "./format.js";
 
 describe("Zint upload (Company Matcher CSV)", () => {
-  it("three columns: Companies House number, name, a blank Assigned Owner", () => {
+  it("three columns: Companies House number, name, Assigned Owner as Unassigned", () => {
     expect(ZINT_HEADERS).toEqual(["Company Number", "Company Name", "Assigned Owner"]);
     expect(zintCsv([])).toBe("Company Number,Company Name,Assigned Owner");
   });
@@ -21,13 +21,13 @@ describe("Zint upload (Company Matcher CSV)", () => {
       { company_number: "SC000001", company_name: "ACME SCOTLAND LTD" },
       { company_name: "No number Ltd" },
     ])).toEqual([
-      { "Company Number": "01234567", "Company Name": "ACME TRADING LIMITED", "Assigned Owner": "" },
-      { "Company Number": "SC000001", "Company Name": "ACME SCOTLAND LTD", "Assigned Owner": "" },
+      { "Company Number": "01234567", "Company Name": "ACME TRADING LIMITED", "Assigned Owner": "Unassigned" },
+      { "Company Number": "SC000001", "Company Name": "ACME SCOTLAND LTD", "Assigned Owner": "Unassigned" },
     ]);
   });
 
   it("quotes commas and quotes so the CSV keeps its three columns", () => {
     expect(zintCsv([{ company_number: "SC000001", company_name: "ACME, \"SCOTLAND\" LTD" }]).split("\n")[1])
-      .toBe('SC000001,"ACME, ""SCOTLAND"" LTD",');
+      .toBe('SC000001,"ACME, ""SCOTLAND"" LTD",Unassigned');
   });
 });
