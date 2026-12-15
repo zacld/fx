@@ -4731,19 +4731,18 @@ function LeadScore({ r }) {
 
 // A clean spreadsheet for Cognism's upload (format.js cognismRow): company, domain, postcode, the named finance contact split
 // into first / last name, or the role to find. Enrich it in Cognism; nothing comes back here.
-// Zint's Company Matcher upload (format.js zintRows): a CSV with Zint's own headers, to dupe-check leads against the
-// bank's CRM through Zint's link to it. Assigned Owner is left blank (Zac, 15 Dec 2026: "take out my name, leave it
-// blank") — the owner is whoever the CRM says, shown in Zint. Nothing comes back here.
+// Zint's Company Matcher upload (format.js zintRows): Company Number, Company Name and Assigned Owner ("Unassigned"), to
+// dupe-check leads against the bank's CRM through Zint's link to it. Nothing comes back here.
 function downloadZint(rows, name) {
   const day = new Date().toISOString().slice(0, 10);
-  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([zintCsv(rows, day)], { type: "text/csv" })), download: `${name}-zint-upload-${day}.csv` });
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([zintCsv(rows)], { type: "text/csv" })), download: `${name}-zint-upload-${day}.csv` });
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 function ZintButton({ rows, name }) {
   const n = zintRows(rows).length;
   return <button className="btn-sm" onClick={() => downloadZint(rows, name)} disabled={!n}
-                 title="Company number, name, registered address, website and today's date as the Upload Date (Assigned Owner left blank) — upload in Zint's Company Matcher to dupe-check these against the CRM">Zint upload ({n})</button>;
+                 title="Companies House number, company name and Assigned Owner as “Unassigned” — upload in Zint's Company Matcher to dupe-check these against the CRM">Zint upload ({n})</button>;
 }
 function downloadCognism(rows, name) {
   downloadSheet(rows.map(cognismRow), COGNISM_COLUMNS, `${name}-cognism-${new Date().toISOString().slice(0, 10)}.xlsx`, "Cognism");
