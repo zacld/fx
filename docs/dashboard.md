@@ -979,29 +979,26 @@ The same prediction shows in the cards' FX line when there's no customs or sales
 
 ### Zint upload, to dupe-check leads (15 Dec 2026)
 
-Zac: "prepare leads to be uploaded to Zint to dupe check". This follows Zint's help article *Upload a company list to Zint (Classic Method)*.
+Zac: "prepare leads to be uploaded to Zint to dupe check". Zint is linked to the bank's CRM, so once a company is matched in Zint's Company Matcher, Zint shows whether the CRM already has it and who owns it. The help article followed is Zint's *Upload a company list to Zint (Classic Method)*.
 
-**The button.** A **Zint upload (n)** button downloads a CSV for Zint's Company Matcher. It sits on:
+**The button.** A **Zint upload (n)** button downloads a CSV. It sits on:
 - the Leads tab, for whatever is filtered;
 - Today, for the block that is open;
 - Good leads;
 - the Call and Mail lists;
 - the Send-out batch.
 
-**The columns.** The CSV uses Zint's own headers, in Zint's order:
-- **Company Number:** eight characters. Lost leading zeros are put back, so the match is exact.
+**The columns.** Three only:
+- **Company Number:** eight characters, with any lost leading zeros put back, so the match is exact.
 - **Company Name.**
-- **Address:** the registered office, with its postcode.
-- **Website:** the confirmed website.
-- **Phone Number:** always blank, because we never look a number up.
-- **Upload Date:** today, as yyyy-mm-dd.
-- **Assigned Owner:** the column is in the file but left blank.
-  - Zac first asked for it, then: "take out my name, leave it blank".
-  - Zint is linked to the bank's CRM, so the real owner shows there. Our name in the file would only muddle it.
+- **Assigned Owner:** left blank.
+
+**How it got to three.** The first version had six columns, following the article: address, website, phone and Upload Date too. Then, the same day:
+1. An owner column was asked for ("we need assigned owner column"). The page asked for Zac's name.
+2. The name was taken out: "take out my name, leave it blank". The real owner is the CRM's, which Zint shows.
+3. The columns went down to three: "just put Companies House number, name and then assigned owner — it keeps skipping that". Zint's mapping step was skipping the owner column.
 
 Each company appears once.
-
-**In Zint.** Create a custom column called Upload Date, then upload the file in the Company Matcher and map Upload Date to it. The number gives Zint an exact match, so nearly every row should land at 65–100%.
 
 **Don't click Create Records For Top Results until it's checked.** It sets In CRM = Yes on every match, and with Zint linked to the CRM it may write to it.
 

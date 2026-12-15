@@ -382,34 +382,23 @@ export function cognismCompanyRows(rows) {
 export const cognismCsv = (rows) => toCsv(rows.map(cognismRow), COGNISM_FIELDS);
 
 // --- Zint upload, to dupe-check leads (Zac, 15 Dec 2026: "prepare leads to be uploaded to Zint to dupe check") ------------
-// Zint's Company Matcher (its help article "Upload a company list to Zint (Classic Method)") reads a CSV with exactly these
-// headers in this order. The Companies House number makes the match exact; name, registered address and website help
-// where it can't. Phone Number stays blank: we never look a number up. Upload Date (yyyy-mm-dd) is mapped to a custom
-// column in Zint so each upload can be found again. Assigned Owner is in the file but left blank (Zac, 15 Dec 2026: "take
-// out my name, leave it blank") — the real owner is the CRM's, which Zint shows. One row per company; nothing comes back.
-export const ZINT_HEADERS = ["Company Number", "Company Name", "Address", "Website", "Phone Number", "Upload Date", "Assigned Owner"];
+// For Zint's Company Matcher (Zint is linked to the bank's CRM, so a match shows whether the CRM already has the company
+// and who owns it). Three columns only (Zac, same day: "just put Companies House number, name and then assigned owner —
+// it keeps skipping that"): the Companies House number makes the match exact; Assigned Owner is left blank ("take out my
+// name, leave it blank") — the real owner is the CRM's, shown in Zint. One row per company; nothing comes back here.
+export const ZINT_HEADERS = ["Company Number", "Company Name", "Assigned Owner"];
 // "3655237" → "03655237": Companies House numbers are eight characters; a spreadsheet that ate the leading zeros is undone
 export const chNumber = (n = "") => { const s = String(n).trim().toUpperCase(); return /^\d{1,7}$/.test(s) ? s.padStart(8, "0") : s; };
-export function zintRows(rows, day = new Date().toISOString().slice(0, 10), owner = "") {
+export function zintRows(rows) {
   const seen = new Set();
   return rows.filter((r) => {
     const n = chNumber(r.company_number);
     if (!n || seen.has(n)) return false;
     seen.add(n);
     return true;
-  }).map((r) => {
-    const address = String(r.registered_address || "").split(",").map((p) => p.trim()).filter(Boolean).join(", ");
-    const n = chNumber(r.company_number);
-    const site = domainOf(siteOf({ ...r, company_number: n }));
-    return {
-      "Company Number": n, "Company Name": r.company_name || "",
-      Address: r.postcode && !address.toUpperCase().includes(String(r.postcode).toUpperCase()) ? [address, r.postcode].filter(Boolean).join(", ") : address,
-      Website: site ? `https://${site}` : "", "Phone Number": "", "Upload Date": day,
-      "Assigned Owner": String(owner || "").trim(),
-    };
-  });
+  }).map((r) => ({ "Company Number": chNumber(r.company_number), "Company Name": r.company_name || "", "Assigned Owner": "" }));
 }
-export const zintCsv = (rows, day, owner = "") => toCsv(zintRows(rows, day, owner), ZINT_HEADERS);
+export const zintCsv = (rows) => toCsv(zintRows(rows), ZINT_HEADERS);
 
 export const EXPORT_FIELDS = ["hidden_from_filters", 
   "company_and_fd", "industry", "ownership", "ultimate_owner", "owner_country", "finance_decided", "what_to_pitch", "my_list", "lead_score", "lead_fit", "lead_timing", "lead_reasons", "lead_checklist", "reasons_not_to_progress", "rank", "section", "qualified", "qualify_reason", "warm_route", "company_name", "company_number",
