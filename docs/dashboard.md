@@ -995,9 +995,13 @@ Zac: "prepare leads to be uploaded to Zint to dupe check". This follows Zint's h
 - **Website:** the confirmed website.
 - **Phone Number:** always blank, because we never look a number up.
 - **Upload Date:** today, as yyyy-mm-dd.
+- **Assigned Owner:** added the same day (Zac: "we need assigned owner column").
+  - It says whose the leads are, so a colleague dupe-checking in Zint can see it.
+  - The page asks for the name the first time, then keeps it in that browser only. The "owner: …" link next to the button changes it.
+  - The site never sends or stores the name, and it never goes in the code.
 
 Each company appears once.
 
-**In Zint.** Create a custom column called Upload Date, then upload the file in the Company Matcher and map Upload Date to that column. The number gives Zint an exact match, so nearly every row should land at 65–100%.
+**In Zint.** Create custom columns called Upload Date and Assigned Owner, then upload the file in the Company Matcher and map each heading to its column. The number gives Zint an exact match, so nearly every row should land at 65–100%.
 
 **Nothing comes back.** Zint's answer stays in Zint, the same rule as Cognism. Code: `zintRows` / `zintCsv` in `format.js`, `ZintButton` in `AccountsApp.jsx`. Tests: `zint.test.js`.
