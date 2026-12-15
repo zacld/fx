@@ -1,0 +1,58 @@
+name: Finance people
+# The finance decision makers of each company on Zac's Mail list (Zac, 15 Dec 2026: "when a company gets sent there we
+# will search for any related finance decision makers"): Companies House officers, the company's own team pages and
+# finance-appointment headlines (tools/finance_people.py), for the letter's addressee. Every two hours; a company is
+# looked at again after 30 days. Public sources only, no AI, nothing fetched from LinkedIn. The log prints counts only.
+
+on:
+  schedule:
+    - cron: '29 */2 * * *'
+  workflow_dispatch:
+  push:
+    branches: ['main', 'claude/**']
+    paths:
+      - .github/workflows/finance-people.yml
+      - lead-sourcer/tools/finance_people.py
+
+concurrency:
+  group: finance-people
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  people:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      # a push to a working branch is a test: read the live store, never write it
+      STORE_READ_ONLY: ${{ github.ref != 'refs/heads/main' && '1' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Look up the Mail list's finance people
+        env:
+          PYTHONUNBUFFERED: "1"
+          COMPANIES_HOUSE_API_KEY: ${{ secrets.COMPANIES_HOUSE_API_KEY }}
+        run: |
+          npm ci --workspace apps/web --no-audit --no-fund > /dev/null
+          cd apps/web
+          node scripts/alerts-store.mjs get lists ../../lead-sourcer/lists.json
+          node scripts/alerts-store.mjs tracked ../../lead-sourcer/tracked.json
+          node scripts/alerts-store.mjs get domains ../../lead-sourcer/domains.json || echo '{}' > ../../lead-sourcer/domains.json
+          node scripts/alerts-store.mjs get finance_people ../../lead-sourcer/finance_people_cache.json || echo '{}' > ../../lead-sourcer/finance_people_cache.json
+          cd ../../lead-sourcer
+          python3 tools/finance_people.py --lists lists.json --tracked tracked.json --domains domains.json \
+            --cache finance_people_cache.json --out finance_people.json --max $([ "$STORE_READ_ONLY" = 1 ] && echo 3 || echo 40)
+          cd ../apps/web && node scripts/alerts-store.mjs put finance_people ../../lead-sourcer/finance_people.json

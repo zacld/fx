@@ -6,14 +6,14 @@
 //   node scripts/alerts-store.mjs get checks|verdicts|lists|searches file.json; put search_results|lookalikes file.json
 // Counts only in the log (public repo).
 import { readFile, writeFile } from "node:fs/promises";
-import { ALERTS_KEY, CHECKS_KEY, EMERGING_KEY, JOBS_KEY, DEALS_KEY, LISTS_KEY, LOOKALIKES_KEY, SEARCHES_KEY, SEARCH_RESULTS_KEY, VERDICTS_KEY, DISCOVERIES_KEY, LEI_FINDS_KEY, DOMAINS_KEY, FILINGS_KEY, KEY, MOMENTS_KEY, NICHES_KEY, OWNERS_KEY, PARENTS_KEY, ARM_CLUES_KEY, STORE, STREAM_KEY, filingsMonthKey, readList } from "../api/accounts.mjs";
+import { ALERTS_KEY, CHECKS_KEY, EMERGING_KEY, JOBS_KEY, DEALS_KEY, LISTS_KEY, LOOKALIKES_KEY, SEARCHES_KEY, SEARCH_RESULTS_KEY, VERDICTS_KEY, DISCOVERIES_KEY, LEI_FINDS_KEY, DOMAINS_KEY, FILINGS_KEY, KEY, MOMENTS_KEY, NICHES_KEY, OWNERS_KEY, PARENTS_KEY, ARM_CLUES_KEY, FINANCE_PEOPLE_KEY, STORE, STREAM_KEY, filingsMonthKey, readList } from "../api/accounts.mjs";
 import { openStore } from "./store.mjs";
 
-const KEYS = { alerts: ALERTS_KEY, stream: STREAM_KEY, discoveries: DISCOVERIES_KEY, lei_finds: LEI_FINDS_KEY, niches: NICHES_KEY, deals: DEALS_KEY, domains: DOMAINS_KEY, moments: MOMENTS_KEY, owners: OWNERS_KEY, parents: PARENTS_KEY, arm_clues: ARM_CLUES_KEY,
+const KEYS = { alerts: ALERTS_KEY, stream: STREAM_KEY, discoveries: DISCOVERIES_KEY, lei_finds: LEI_FINDS_KEY, niches: NICHES_KEY, deals: DEALS_KEY, domains: DOMAINS_KEY, moments: MOMENTS_KEY, owners: OWNERS_KEY, parents: PARENTS_KEY, arm_clues: ARM_CLUES_KEY, finance_people: FINANCE_PEOPLE_KEY,
   checks: CHECKS_KEY, verdicts: VERDICTS_KEY, lists: LISTS_KEY, searches: SEARCHES_KEY, search_results: SEARCH_RESULTS_KEY, lookalikes: LOOKALIKES_KEY, emerging: EMERGING_KEY, jobs: JOBS_KEY };
 const [command, name, file] = process.argv.slice(2);
 if (command === "tracked" ? !name : !(["get", "put"].includes(command) && KEYS[name] && file)) {
-  console.error("usage: node alerts-store.mjs tracked out.json | get|put alerts|stream|discoveries|lei_finds|niches|deals|domains|moments|owners|parents|arm_clues|checks|verdicts|lists|searches|search_results|lookalikes|emerging|jobs file.json");
+  console.error("usage: node alerts-store.mjs tracked out.json | get|put alerts|stream|discoveries|lei_finds|niches|deals|domains|moments|owners|parents|arm_clues|finance_people|checks|verdicts|lists|searches|search_results|lookalikes|emerging|jobs file.json");
   process.exit(2);
 }
 const store = await openStore(STORE);
