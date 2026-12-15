@@ -3,7 +3,7 @@ import { FILINGS_SECTION, learningRows } from "./ranking.js";
 import ParentAudit from "./ParentAudit.jsx";
 import ProspectCohorts from "./ProspectCohorts.jsx";
 import { callSheet, phoneScript, scriptText } from "./callsheet.js";
-import { callMoments, todayAlarms, setKnownWins, todaysPlan, TODAY_PLAN, RISING, sourceHealth, openHint, OPEN_HINT, groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, TODAYS_NICHES, nicheBlock, nicheTradeLine, whyHere, RATINGS, MAX_RATING, EXTRA_GOOD, CONTACT_POINTS, CONTACT_GROUPS_OF_LEADS, contactGroupOf, contactPointsOf, contactPointsLabel, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
+import { callMoments, todayAlarms, setKnownWins, todaysPlan, TODAY_PLAN, RISING, sourceHealth, openHint, OPEN_HINT, groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, TODAYS_NICHES, nicheBlock, nicheTradeLine, whyHere, RATINGS, MAX_RATING, EXTRA_GOOD, CONTACT_POINTS, CONTACT_GROUPS_OF_LEADS, contactGroupOf, contactPointsOf, contactPointsLabel, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, zintCsv, zintRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
 import { setKnownArmClues, parentCheck, ukArmFit } from "./control.js";
 import { FX_SIGNAL_WEIGHTS, OGL_CREDIT, fxInsight, fxSignals, fxSignalScore } from "./fxsignals.js";
 import { glance } from "./glance.js";
@@ -814,6 +814,7 @@ function Accounts({ data, password }) {
           <button className="btn-sm" onClick={() => downloadCognismCompanies(visible, "accounts")} disabled={!cognismCompanyRows(visible).length}
                   title="Only companies with a confirmed website, one row each — upload as a company list in Cognism, then search people by job title">
             Cognism company list ({cognismCompanyRows(visible).length})</button>
+          <ZintButton rows={visible} name="accounts" />
         </div>
         </>}
       </div>
@@ -2803,6 +2804,7 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
         <span className="daily-key">Keys: <kbd>↓</kbd>/<kbd>↑</kbd> move · <kbd>1</kbd>–<kbd>8</kbd> mark · after ✓, contact <kbd>1</kbd>–<kbd>6</kbd> then <kbd>1</kbd>–<kbd>4</kbd> ·
           <kbd>Enter</kbd> open · <kbd>g</kbd> Google · <kbd>f</kbd> find FD · <kbd>l</kbd> LinkedIn (note copied) · <kbd>u</kbd> undo · <kbd>Esc</kbd> cancel</span></details>
         <MomentsExport password={password} />
+        <ZintButton rows={visible} name="today" />
         {onFinish && <button className="btn-sm wrap-primary" onClick={onFinish} title="Compile today's report and a document of the good leads to paste into Notion">Finish day</button>}
       </div>
       {alarms.length > 0 && <div className="today-alarm" role="alert">
@@ -3443,6 +3445,7 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
           : <span className="muted">{all.length} good leads you marked, best first. Rate them 1–4 with the stars (4 is extra good).</span>}
         {scope === "targeted" && <button className="btn-sm export" onClick={exportCopilot} disabled={!list.length}>Export for Copilot ({list.length})</button>}
         <button className="btn-sm export" onClick={exportList} disabled={!list.length}>Export Excel ({list.length})</button>
+        <ZintButton rows={list.map((x) => x.r)} name="good-leads" />
       </div>
       {targetNote && <p className="muted" role="status">{targetNote}</p>}
       {scope === "targeted" && list.length > 0 && <details className="sendout-settings"><summary>The Copilot instructions</summary><pre className="call-email">{COPILOT_PROMPT(list.length)}</pre></details>}
@@ -3750,6 +3753,7 @@ function SendOut({ rows, contacted, checks, verdicts, lists, notes = {}, passwor
           accounts for two years, or whose FX looks run from abroad is skipped for the next best. Names come from your notes on each company, else the finance contact on the
           record; change any here — what you type stays in this browser tab only.</span>
         {listed.length > 0 && <button className="btn-sm export" onClick={exportSheet}>Cedar sheet (Excel){named ? ` · ${named} named` : ""}</button>}
+        {listed.length > 0 && <ZintButton rows={listed.map((n) => byNumber.get(n) || { company_number: n })} name={`send-out-${batch.week}`} />}
       </div>
       {(batches || []).length > 1 && (
         <label className="sendout-week">Week of <select className="input" value={current} onChange={(e) => setShown(e.target.value === week ? "" : e.target.value)}>
@@ -4387,6 +4391,7 @@ function MyLists({ which, rows, lists, notes = {}, onOpen, onContact, onEmail, o
         {alsoN > 0 && <button className={`btn-sm${goodOnly ? " on" : ""}`} aria-pressed={goodOnly} onClick={() => setGoodOnly(!goodOnly)}
                 title="On this list and also marked Good lead">Also good leads ({alsoN})</button>}
         <button className="btn-sm export" onClick={exportList} disabled={!list.length}>Export Excel ({list.length})</button>
+        <ZintButton rows={list} name={`${which}-list`} />
         {which === "email" && (() => {
           const day = new Date().toLocaleDateString("en-CA");
           const added = list.filter((r) => r.added_at && new Date(r.added_at).toLocaleDateString("en-CA") === day);
@@ -4726,6 +4731,19 @@ function LeadScore({ r }) {
 
 // A clean spreadsheet for Cognism's upload (format.js cognismRow): company, domain, postcode, the named finance contact split
 // into first / last name, or the role to find. Enrich it in Cognism; nothing comes back here.
+// Zint's Company Matcher upload (format.js zintRows): a CSV with Zint's own headers, to see which leads the bank already
+// has before working them. Upload it in Zint's Company Matcher, map Upload Date to the custom column; nothing comes back.
+function downloadZint(rows, name) {
+  const day = new Date().toISOString().slice(0, 10);
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([zintCsv(rows, day)], { type: "text/csv" })), download: `${name}-zint-upload-${day}.csv` });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function ZintButton({ rows, name }) {
+  const n = zintRows(rows).length;
+  return <button className="btn-sm" onClick={() => downloadZint(rows, name)} disabled={!n}
+                 title="Company number, name, registered address, website and today's date as the Upload Date — upload in Zint's Company Matcher to dupe-check these against the bank's records">Zint upload ({n})</button>;
+}
 function downloadCognism(rows, name) {
   downloadSheet(rows.map(cognismRow), COGNISM_COLUMNS, `${name}-cognism-${new Date().toISOString().slice(0, 10)}.xlsx`, "Cognism");
 }

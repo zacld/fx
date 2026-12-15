@@ -976,3 +976,28 @@ Zac, looking at a company page beside Zint: "we want a predicted FX on here". Th
 3. **With nothing to go on,** it says "not found" rather than guessing.
 
 The same prediction shows in the cards' FX line when there's no customs or sales-abroad estimate. The desk-size rules (`fxBigEnough`, `deskSized`) still use `fxSizeOf` only, so the ranking doesn't change.
+
+### Zint upload, to dupe-check leads (15 Dec 2026)
+
+Zac: "prepare leads to be uploaded to Zint to dupe check". This follows Zint's help article *Upload a company list to Zint (Classic Method)*.
+
+**The button.** A **Zint upload (n)** button downloads a CSV for Zint's Company Matcher. It sits on:
+- the Leads tab, for whatever is filtered;
+- Today, for the block that is open;
+- Good leads;
+- the Call and Mail lists;
+- the Send-out batch.
+
+**The columns.** The CSV uses Zint's own headers, in Zint's order:
+- **Company Number:** eight characters. Lost leading zeros are put back, so the match is exact.
+- **Company Name.**
+- **Address:** the registered office, with its postcode.
+- **Website:** the confirmed website.
+- **Phone Number:** always blank, because we never look a number up.
+- **Upload Date:** today, as yyyy-mm-dd.
+
+Each company appears once.
+
+**In Zint.** Create a custom column called Upload Date, then upload the file in the Company Matcher and map Upload Date to that column. The number gives Zint an exact match, so nearly every row should land at 65–100%.
+
+**Nothing comes back.** Zint's answer stays in Zint, the same rule as Cognism. Code: `zintRows` / `zintCsv` in `format.js`, `ZintButton` in `AccountsApp.jsx`. Tests: `zint.test.js`.
