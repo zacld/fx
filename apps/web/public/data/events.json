@@ -6892,6 +6892,145 @@
     ],
     "ai_model": "llama-3.3-70b-versatile"
   },
+  "09b657d32eb2c6fe": {
+    "id": "09b657d32eb2c6fe",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/china-s-new-home-prices-fall-for-another-month-as-the-property-slump-drags-on-the-economy/",
+    "headline": "China's new home prices fall for another month as the property slump drags on the economy",
+    "raw_summary": "A gentler annual decline won't change much on its own, but it's the kind of data that keeps hopes of stabilisation alive in Chinese property stocks. Those hopes tend to fade quickly without policy support. For commodities, the slump in construction matters most for iron ore and steel demand. Petrochemicals, rather than building materials, are now the brighter spot for China's raw-material imports. The Australian dollar remains sensitive to any sign that property-related demand is bottoming. For oil, weak household confidence adds to the evidence of falling road-fuel demand in China. Markets wi",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b",
+    "detected_at": "2026-12-15T05:02:06.550Z",
+    "event_type": "Commodity",
+    "event_breadth": "commodity",
+    "summary": "A gentler annual decline won't change much on its own, but it's the kind of data that keeps hopes of stabilisation alive in Chinese property stocks. Those hopes tend to fade quickly without policy support. For commodities, the slump in construction matters most for iron ore and steel demand. Petrochemicals, rather than building materials, are now the brighter spot for China's raw-material imports. The Australian dollar remains sensitive to any sign that property-related demand is bottoming. For oil, weak household confidence adds to the evidence of falling road-fuel demand in China. Markets wi",
+    "currency_pairs": [
+      "GBP/USD"
+    ],
+    "urgency_score": 6,
+    "commercial_relevance": 5,
+    "commercial_relevance_reason": "Fallback event — ai-error: Groq: JSON mode failed and the plain retry did not answer (429)",
+    "trigger_strength": "medium",
+    "trigger_score": 55,
+    "discovery_mode": "limited",
+    "recommended_query_budget": 12,
+    "likely_affected_businesses": [
+      "UK petroleum and fuel importers",
+      "UK chemical and industrial-input importers"
+    ],
+    "why_now": "Recent commodity may affect upcoming overseas payments for UK businesses",
+    "discovery_recommendation": "Limited run — AI fallback, using rule-based segment hypothesis",
+    "confidence_level": "low",
+    "confidence_reason": "AI fallback used — ai-error: Groq: JSON mode failed and the plain retry did not answer (429). Rule-based segments inferred from headline keywords.",
+    "what_happened": "China's new home prices fall for another month as the property slump drags on the economy",
+    "what_changed_financially": "Market commodity with direct FX implications for UK businesses",
+    "who_pays_more": "UK importers with overseas supplier invoices",
+    "who_receives_less": "UK exporters with overseas customer revenue (if GBP strengthened)",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
+    "affected_payment_flow": "GBP revenue vs GBP/USD supplier costs",
+    "fx_payment_logic": "Energy and commodity prices are denominated in USD. UK businesses buying commodities or fuel face higher GBP costs when prices rise or GBP weakens against USD.",
+    "business_impact_summary": "UK importers of petroleum, chemicals, and commodity-dependent manufacturers face higher input costs.",
+    "sales_angle": "Recent commodity may affect UK businesses with overseas payments. Worth reviewing FX exposure.",
+    "overall_sales_angle": "Recent commodity creates FX exposure for UK businesses with international payment flows.",
+    "exposure_types": [
+      "Commodity exposure"
+    ],
+    "status": "ready",
+    "fallback_mode": true,
+    "target_segments": [
+      {
+        "business_model": "UK distributor buying petroleum products priced in USD, selling to UK trade in GBP",
+        "exposure_level": "Very High",
+        "exposure_type": "USD commodity pricing exposure",
+        "likely_currency_pairs": [
+          "GBP/USD"
+        ],
+        "fx_payment_logic": "Crude/fuel priced in USD → UK importer pays USD → GBP/USD move changes GBP cost of every delivery",
+        "margin_risk": "Medium",
+        "payment_timing_risk": "Medium",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"fuel importer\" UK",
+          "\"petroleum distributor\" UK",
+          "\"chemical wholesaler\" UK"
+        ],
+        "sales_angle": "With oil prices moving in USD, any UK business buying petroleum or chemicals faces GBP cost uncertainty.",
+        "exposure_thesis_template": "This company appears to import petroleum/chemicals priced in USD — USD price moves directly affect GBP costs.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "petroleum wholesale",
+          "fuel trading",
+          "chemical supplies"
+        ],
+        "segment_name": "UK petroleum and fuel importers",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      },
+      {
+        "business_model": "UK importer/distributor of industrial chemicals, plastics or raw materials priced in USD",
+        "exposure_level": "High",
+        "exposure_type": "USD commodity input exposure",
+        "likely_currency_pairs": [
+          "GBP/USD"
+        ],
+        "fx_payment_logic": "Commodity inputs priced in USD → USD payment to overseas supplier → GBP cost moves with USD rate",
+        "margin_risk": "Medium",
+        "payment_timing_risk": "Medium",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"chemical distributor\" UK",
+          "\"industrial chemical\" wholesale UK"
+        ],
+        "sales_angle": "Oil price moves affect the USD cost of chemical inputs — worth reviewing overseas supplier FX exposure.",
+        "exposure_thesis_template": "This company appears to import chemicals/industrial inputs priced in USD — oil moves affect those costs.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "chemicals wholesale",
+          "industrial supplies",
+          "plastics wholesale"
+        ],
+        "segment_name": "UK chemical and industrial-input importers",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "petroleum wholesale",
+      "fuel trading",
+      "chemical supplies",
+      "chemicals wholesale",
+      "industrial supplies",
+      "plastics wholesale"
+    ],
+    "all_search_queries": [
+      "\"fuel importer\" UK",
+      "\"petroleum distributor\" UK",
+      "\"chemical wholesaler\" UK",
+      "\"chemical distributor\" UK",
+      "\"industrial chemical\" wholesale UK"
+    ]
+  },
   "09c108a84a0684f6": {
     "id": "09c108a84a0684f6",
     "headline": "investingLive Americas market news wrap: Jensen Huang ousted from Nvidia",
@@ -11525,24 +11664,46 @@
   },
   "12dcece835b5b0a3": {
     "id": "12dcece835b5b0a3",
+    "headline": "Mortgage rates set to surge next year with Bank of England poised for another hike",
     "source": "CityAM",
     "source_url": "https://www.cityam.com/mortgage-rates-set-to-surge-next-year-with-bank-of-england-poised-for-another-hike/",
-    "headline": "Mortgage rates set to surge next year with Bank of England poised for another hike",
-    "raw_summary": "High-street lenders are sacrificing profits to defend their share of the mortgage market as rising interest rates look set to push average deals toward six per cent for the majority of 2027. Millions of UK homeowners have faced a sharp rise in bills in the past year after the conflict in the Middle East triggered [...]",
-    "pre_relevance_score": 4,
-    "pre_relevance_reason": "+4 \\bbank of england|\\bboe\\b|\\bba; +3 \\binterest rate|\\brate decisio",
     "detected_at": "2026-12-14T21:58:20.856Z",
     "status": "low_relevance",
+    "event_type": "",
+    "event_breadth": "sector_specific",
+    "currency_pairs": [],
+    "urgency_score": 1,
+    "commercial_relevance": 1,
+    "commercial_relevance_reason": "Mortgage rate outlook is a consumer‑focused interest‑rate issue with no direct foreign‑currency payment flow for UK B2B firms",
     "trigger_strength": "reject",
     "trigger_score": 8,
     "discovery_mode": "reject",
     "recommended_query_budget": 0,
-    "urgency_score": 1,
-    "commercial_relevance": 1,
-    "commercial_relevance_reason": "Mortgage rate outlook is a consumer‑focused interest‑rate issue with no direct foreign‑currency payment flow for UK B2B firms",
+    "likely_affected_businesses": [],
+    "why_now": "",
     "confidence_level": "high",
     "confidence_reason": "The event concerns domestic mortgage rates and does not involve currency movements or cross‑border payments",
+    "discovery_recommendation": "",
+    "what_happened": "",
+    "what_changed_financially": "",
+    "who_pays_more": "",
+    "who_receives_less": "",
+    "affected_payment_flow": "",
+    "fx_payment_logic": "",
+    "margin_risk": "",
+    "payment_timing_risk": "",
+    "business_impact_summary": "",
+    "sales_angle": "",
+    "overall_sales_angle": "",
+    "summary": "",
     "ai_provider": "groq",
+    "fallback_mode": false,
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "raw_summary": "High-street lenders are sacrificing profits to defend their share of the mortgage market as rising interest rates look set to push average deals toward six per cent for the majority of 2027. Millions of UK homeowners have faced a sharp rise in bills in the past year after the conflict in the Middle East triggered [...]",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+4 \\bbank of england|\\bboe\\b|\\bba; +3 \\binterest rate|\\brate decisio",
     "ai_model": "openai/gpt-oss-120b"
   },
   "12ed11b9209ca8be": {
@@ -57594,6 +57755,145 @@
     "web_discovery_done": true,
     "web_discovery_at": "2026-09-01T00:55:40.818Z"
   },
+  "5722af0c99ecee54": {
+    "id": "5722af0c99ecee54",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/economic-and-event-calendar-in-asia-15-december-2026-china-data-preview/",
+    "headline": "Economic and event calendar in Asia 15 December 2026 - China data preview",
+    "raw_summary": "Oil traders will watch the industrial output and refinery throughput detail closely. November crude imports ran at their fastest daily pace since February, and firm factory activity would suggest that buying reflects real demand rather than stockpiling. Another weak retail print, meanwhile, would add to the case that China's fuel demand is being carried by industry and trade rather than households. The Australian dollar, iron ore and copper are the most exposed to a disappointment in investment, given how far fixed-asset spending has already fallen. For Hong Kong and mainland equities, a soft ",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b",
+    "detected_at": "2026-12-15T05:02:06.551Z",
+    "event_type": "Commodity",
+    "event_breadth": "commodity",
+    "summary": "Oil traders will watch the industrial output and refinery throughput detail closely. November crude imports ran at their fastest daily pace since February, and firm factory activity would suggest that buying reflects real demand rather than stockpiling. Another weak retail print, meanwhile, would add to the case that China's fuel demand is being carried by industry and trade rather than households. The Australian dollar, iron ore and copper are the most exposed to a disappointment in investment, given how far fixed-asset spending has already fallen. For Hong Kong and mainland equities, a soft ",
+    "currency_pairs": [
+      "GBP/USD"
+    ],
+    "urgency_score": 6,
+    "commercial_relevance": 5,
+    "commercial_relevance_reason": "Fallback event — ai-error: Groq: JSON mode failed and the plain retry did not answer (429)",
+    "trigger_strength": "medium",
+    "trigger_score": 55,
+    "discovery_mode": "limited",
+    "recommended_query_budget": 12,
+    "likely_affected_businesses": [
+      "UK petroleum and fuel importers",
+      "UK chemical and industrial-input importers"
+    ],
+    "why_now": "Recent commodity may affect upcoming overseas payments for UK businesses",
+    "discovery_recommendation": "Limited run — AI fallback, using rule-based segment hypothesis",
+    "confidence_level": "low",
+    "confidence_reason": "AI fallback used — ai-error: Groq: JSON mode failed and the plain retry did not answer (429). Rule-based segments inferred from headline keywords.",
+    "what_happened": "Economic and event calendar in Asia 15 December 2026 - China data preview",
+    "what_changed_financially": "Market commodity with direct FX implications for UK businesses",
+    "who_pays_more": "UK importers with overseas supplier invoices",
+    "who_receives_less": "UK exporters with overseas customer revenue (if GBP strengthened)",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
+    "affected_payment_flow": "GBP revenue vs GBP/USD supplier costs",
+    "fx_payment_logic": "Energy and commodity prices are denominated in USD. UK businesses buying commodities or fuel face higher GBP costs when prices rise or GBP weakens against USD.",
+    "business_impact_summary": "UK importers of petroleum, chemicals, and commodity-dependent manufacturers face higher input costs.",
+    "sales_angle": "Recent commodity may affect UK businesses with overseas payments. Worth reviewing FX exposure.",
+    "overall_sales_angle": "Recent commodity creates FX exposure for UK businesses with international payment flows.",
+    "exposure_types": [
+      "Commodity exposure"
+    ],
+    "status": "ready",
+    "fallback_mode": true,
+    "target_segments": [
+      {
+        "business_model": "UK distributor buying petroleum products priced in USD, selling to UK trade in GBP",
+        "exposure_level": "Very High",
+        "exposure_type": "USD commodity pricing exposure",
+        "likely_currency_pairs": [
+          "GBP/USD"
+        ],
+        "fx_payment_logic": "Crude/fuel priced in USD → UK importer pays USD → GBP/USD move changes GBP cost of every delivery",
+        "margin_risk": "Medium",
+        "payment_timing_risk": "Medium",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"fuel importer\" UK",
+          "\"petroleum distributor\" UK",
+          "\"chemical wholesaler\" UK"
+        ],
+        "sales_angle": "With oil prices moving in USD, any UK business buying petroleum or chemicals faces GBP cost uncertainty.",
+        "exposure_thesis_template": "This company appears to import petroleum/chemicals priced in USD — USD price moves directly affect GBP costs.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "petroleum wholesale",
+          "fuel trading",
+          "chemical supplies"
+        ],
+        "segment_name": "UK petroleum and fuel importers",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      },
+      {
+        "business_model": "UK importer/distributor of industrial chemicals, plastics or raw materials priced in USD",
+        "exposure_level": "High",
+        "exposure_type": "USD commodity input exposure",
+        "likely_currency_pairs": [
+          "GBP/USD"
+        ],
+        "fx_payment_logic": "Commodity inputs priced in USD → USD payment to overseas supplier → GBP cost moves with USD rate",
+        "margin_risk": "Medium",
+        "payment_timing_risk": "Medium",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"chemical distributor\" UK",
+          "\"industrial chemical\" wholesale UK"
+        ],
+        "sales_angle": "Oil price moves affect the USD cost of chemical inputs — worth reviewing overseas supplier FX exposure.",
+        "exposure_thesis_template": "This company appears to import chemicals/industrial inputs priced in USD — oil moves affect those costs.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "chemicals wholesale",
+          "industrial supplies",
+          "plastics wholesale"
+        ],
+        "segment_name": "UK chemical and industrial-input importers",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "petroleum wholesale",
+      "fuel trading",
+      "chemical supplies",
+      "chemicals wholesale",
+      "industrial supplies",
+      "plastics wholesale"
+    ],
+    "all_search_queries": [
+      "\"fuel importer\" UK",
+      "\"petroleum distributor\" UK",
+      "\"chemical wholesaler\" UK",
+      "\"chemical distributor\" UK",
+      "\"industrial chemical\" wholesale UK"
+    ]
+  },
   "573106f2570141d1": {
     "id": "573106f2570141d1",
     "headline": "Australian Dollar extends decline on firm Fed interest rate hike bets",
@@ -59776,6 +60076,60 @@
     "ai_model": "llama-3.3-70b-versatile",
     "web_discovery_done": true,
     "web_discovery_at": "2026-08-17T05:33:52.487Z"
+  },
+  "59fe99a5073f8b82": {
+    "id": "59fe99a5073f8b82",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/china-s-november-data-misses-across-the-board-as-property-investment-slumps-22/",
+    "headline": "China's November data misses across the board as property investment slumps 22%",
+    "raw_summary": "For oil, weaker industrial output fits with the picture of soft Chinese demand, and today's Sinopec think-tank view that domestic consumption has peaked reinforces it. Strong crude imports look more like stockpiling than consumption. Iron ore and steel are most exposed to the 24.8% drop in new construction starts, which points to weak demand for building materials well into 2027. The Australian dollar, already under pressure from a firm US dollar, tends to trade as a proxy for Chinese activity, so it's likely to stay heavy. In equities, Hong Kong and mainland stocks may find some support from ",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b",
+    "detected_at": "2026-12-15T05:01:26.636Z",
+    "event_type": "Macro commodity demand",
+    "event_breadth": "commodity",
+    "summary": "China's weak November data dampens demand for commodities, keeping the Australian dollar under pressure. UK firms that pay Australian suppliers in AUD may see higher GBP costs on upcoming purchases.",
+    "currency_pairs": [
+      "AUD/GBP",
+      "AUD/USD"
+    ],
+    "urgency_score": 4,
+    "commercial_relevance": 4,
+    "commercial_relevance_reason": "Weak AUD pressure may raise costs for UK importers of Australian iron ore/steel and affect firms with AUD‑denominated supplier invoices",
+    "trigger_strength": "weak",
+    "trigger_score": 34,
+    "discovery_mode": "context_only",
+    "recommended_query_budget": 0,
+    "likely_affected_businesses": [
+      "UK construction material importers",
+      "UK steel manufacturers using Australian iron ore",
+      "UK energy firms with Australian oil contracts"
+    ],
+    "why_now": "Upcoming quarterly purchases from Australian suppliers will be settled while the AUD remains weak, increasing GBP cost",
+    "discovery_recommendation": "Context only — keep as market colour, no new lead generation",
+    "confidence_level": "medium",
+    "confidence_reason": "Event is macro commodity data; FX impact is indirect via AUD sentiment, not a direct rate move",
+    "what_happened": "China's November economic data missed expectations, with property investment down 22% and industrial output falling, signalling weak demand for oil, iron ore and steel",
+    "what_changed_financially": "Reduced Chinese demand is expected to pressure commodity prices and keep the Australian dollar under pressure",
+    "who_pays_more": "UK companies importing Australian iron ore, steel or other commodities priced in AUD",
+    "who_receives_less": "Australian exporters to the UK may receive fewer orders or lower prices",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
+    "affected_payment_flow": "GBP payments to Australian suppliers (AUD invoicing) for raw materials",
+    "fx_payment_logic": "UK importers receive invoices in AUD from Australian commodity suppliers; they must convert GBP to AUD to pay, and a weaker AUD means they need more GBP per AUD, raising costs.",
+    "sales_angle": "If you have upcoming AUD‑denominated supplier invoices, the current AUD weakness could increase your GBP outlay.",
+    "business_impact_summary": "UK importers of Australian iron ore, steel or oil may face higher GBP costs on their next payments, while Australian exporters could see reduced UK demand.",
+    "exposure_types": [
+      "AUD supplier payment exposure",
+      "commodity price pressure"
+    ],
+    "overall_sales_angle": "Australian dollar weakness tied to China's data could raise the GBP cost of your AUD‑priced imports today",
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "status": "context_only",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
   },
   "5a53b5f8ff8d9bd7": {
     "id": "5a53b5f8ff8d9bd7",
@@ -62228,16 +62582,13 @@
   },
   "5e2a8d6907bc9050": {
     "id": "5e2a8d6907bc9050",
+    "headline": "RBC sees Canada's economy improving in 2027, forecasts another 50 bps from the BOC",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/rbc-sees-canada-s-economy-improving-in-2027-forecasts-another-50-bps-from-the-boc/",
-    "headline": "RBC sees Canada's economy improving in 2027, forecasts another 50 bps from the BOC",
-    "raw_summary": "RBC's quarterly outlook says the Canadian economy has gained ground since September and that a broad but gradual improvement will continue in 2027. The key call for markets is the Bank of Canada. RBC still expects 100 bps of hikes in total. The BoC delivered 50 bps in October and December, which puts the overnight rate at 2.75%, the midpoint of its neutral range. RBC expects another 50 bps in the first half of 2027, but says that depends on growth continuing to improve. It frames the hikes as normalization rather than a move to restrictive policy. The BoC is worried that energy inflation will ",
-    "pre_relevance_score": 7,
-    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\bimport|\\bexport\\b; +3 \\boil price|\\bcrude oil|\\bwti|",
     "detected_at": "2026-12-14T21:56:46.289Z",
+    "status": "context_only",
     "event_type": "Policy forecast",
     "event_breadth": "broad_macro",
-    "summary": "RBC expects the BoC to add 50 bps in early 2027, signalling a stronger CAD. The move is far‑term, so UK businesses with CAD exposure have no urgent need to act now",
     "currency_pairs": [
       "CAD/GBP",
       "CAD/USD"
@@ -62255,29 +62606,33 @@
       "UK manufacturers exporting to Canada"
     ],
     "why_now": "The forecast does not create immediate FX pressure; any impact would be felt later when rates change",
-    "discovery_recommendation": "Context only – no urgent lead generation needed",
     "confidence_level": "high",
     "confidence_reason": "The event is a forward‑looking policy forecast with no immediate rate change",
+    "discovery_recommendation": "Context only – no urgent lead generation needed",
     "what_happened": "RBC forecasts the Bank of Canada will raise rates by another 50 basis points in early 2027",
     "what_changed_financially": "Expected future CAD interest rates rise, potentially strengthening the CAD against the GBP and USD",
     "who_pays_more": "UK importers of Canadian goods priced in CAD may face higher conversion costs when rates rise",
     "who_receives_less": "UK exporters receiving CAD revenue could see a modest benefit, but the effect is long‑term",
-    "margin_risk": "Low",
-    "payment_timing_risk": "Low",
     "affected_payment_flow": "GBP↔CAD payments for trade with Canada",
     "fx_payment_logic": "UK companies that pay Canadian suppliers in CAD must convert GBP to CAD; if the CAD strengthens due to higher rates, more GBP is required per CAD, raising costs, but the change is not imminent",
-    "sales_angle": "If you have CAD‑denominated contracts, keep an eye on the BoC’s upcoming hikes for future budgeting",
+    "margin_risk": "Low",
+    "payment_timing_risk": "Low",
     "business_impact_summary": "UK importers of Canadian timber, oil, or equipment could see higher GBP costs once rates rise, while exporters receiving CAD may see a modest upside, but the effect is not immediate",
+    "sales_angle": "If you have CAD‑denominated contracts, keep an eye on the BoC’s upcoming hikes for future budgeting",
+    "overall_sales_angle": "Future BoC hikes could tighten CAD costs for UK importers, worth monitoring for budgeting",
+    "summary": "RBC expects the BoC to add 50 bps in early 2027, signalling a stronger CAD. The move is far‑term, so UK businesses with CAD exposure have no urgent need to act now",
+    "ai_provider": "groq",
+    "fallback_mode": false,
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "raw_summary": "RBC's quarterly outlook says the Canadian economy has gained ground since September and that a broad but gradual improvement will continue in 2027. The key call for markets is the Bank of Canada. RBC still expects 100 bps of hikes in total. The BoC delivered 50 bps in October and December, which puts the overnight rate at 2.75%, the midpoint of its neutral range. RBC expects another 50 bps in the first half of 2027, but says that depends on growth continuing to improve. It frames the hikes as normalization rather than a move to restrictive policy. The BoC is worried that energy inflation will ",
+    "pre_relevance_score": 7,
+    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\bimport|\\bexport\\b; +3 \\boil price|\\bcrude oil|\\bwti|",
     "exposure_types": [
       "CAD supplier payment exposure",
       "CAD revenue conversion exposure"
     ],
-    "overall_sales_angle": "Future BoC hikes could tighten CAD costs for UK importers, worth monitoring for budgeting",
-    "target_segments": [],
-    "companies_house_terms": [],
-    "all_search_queries": [],
-    "status": "context_only",
-    "ai_provider": "groq",
     "ai_model": "openai/gpt-oss-120b"
   },
   "5e3bc429595fefd2": {
@@ -74379,24 +74734,46 @@
   },
   "72c878282e32f93f": {
     "id": "72c878282e32f93f",
+    "headline": "Trump: We will discuss war, trade and peace at G20",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/trump-we-will-discuss-war-trade-and-peace-at-g20/",
-    "headline": "Trump: We will discuss war, trade and peace at G20",
-    "raw_summary": "Fed not doing a proper job Blames Fed for stifling economic growth Look forward to working with China on refineries We are going to hopefully make a deal with China where we send oil to China for refinement There is talk that Trump will sign a trade deal with India this week. This article was written by Adam Button at investinglive.com.",
-    "pre_relevance_score": 4,
-    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d",
     "detected_at": "2026-12-14T21:57:26.711Z",
     "status": "low_relevance",
+    "event_type": "",
+    "event_breadth": "sector_specific",
+    "currency_pairs": [],
+    "urgency_score": 2,
+    "commercial_relevance": 1,
+    "commercial_relevance_reason": "The event discusses US political statements and potential US‑China/India trade talks with no concrete policy change, tariff, or currency move that creates a clear UK B2B FX payment‑flow exposure.",
     "trigger_strength": "reject",
     "trigger_score": 7,
     "discovery_mode": "reject",
     "recommended_query_budget": 0,
-    "urgency_score": 2,
-    "commercial_relevance": 1,
-    "commercial_relevance_reason": "The event discusses US political statements and potential US‑China/India trade talks with no concrete policy change, tariff, or currency move that creates a clear UK B2B FX payment‑flow exposure.",
+    "likely_affected_businesses": [],
+    "why_now": "",
     "confidence_level": "high",
     "confidence_reason": "The article lacks any specific UK‑focused currency movement, tariff, or commodity price change that would directly affect UK businesses' foreign‑exchange exposure.",
+    "discovery_recommendation": "",
+    "what_happened": "",
+    "what_changed_financially": "",
+    "who_pays_more": "",
+    "who_receives_less": "",
+    "affected_payment_flow": "",
+    "fx_payment_logic": "",
+    "margin_risk": "",
+    "payment_timing_risk": "",
+    "business_impact_summary": "",
+    "sales_angle": "",
+    "overall_sales_angle": "",
+    "summary": "",
     "ai_provider": "groq",
+    "fallback_mode": false,
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "raw_summary": "Fed not doing a proper job Blames Fed for stifling economic growth Look forward to working with China on refineries We are going to hopefully make a deal with China where we send oil to China for refinement There is talk that Trump will sign a trade deal with India this week. This article was written by Adam Button at investinglive.com.",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d",
     "ai_model": "openai/gpt-oss-120b"
   },
   "72ca813d96c8a96a": {
@@ -76914,16 +77291,13 @@
   },
   "760586991445c031": {
     "id": "760586991445c031",
+    "headline": "Canada November CPI 2.4% y/y vs 2.6% expected",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/canada-november-cpi-2-4-y-y-vs-2-6-expected/",
-    "headline": "Canada November CPI 2.4% y/y vs 2.6% expected",
-    "raw_summary": "Prior was 3.1% Largest monthly decline since December 2022 Inflation m/m -0.6% vs -0.4% expected Prior m/m +0.2% BOC core +1.8% vs +2.0% prior BOC core -0.3% m/m vs +0.4% prior Core CPI +0.1% m/m vs +0.1% prior CPI median 2.0% vs +2.1% expected CPI trim 1.7% vs +1.9% expected CPI common discontinued Ex gasoline +2.0% vs +2.2% prior Rent +1.4% vs +1.7% prior Homeowners' replacement costs -1.9% Ahead of the data, the market was pricing in a 22% chance of a BOC rate hike on January 27 and USD/CAD was trading up 30 pips to 1.4414. There is going to be a modest uplift to CPI in February and again i",
-    "pre_relevance_score": 4,
-    "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio",
     "detected_at": "2026-12-14T21:58:09.932Z",
+    "status": "ready",
     "event_type": "Inflation data",
     "event_breadth": "broad_currency",
-    "summary": "Canada's November CPI missed expectations, prompting a CAD weakening. UK businesses that pay Canadian suppliers in CAD now face higher GBP costs on upcoming invoices, while exporters receiving CAD see a slight upside. The rate move is already reflected in the market, making it timely to review hedging options.",
     "currency_pairs": [
       "CAD/USD",
       "GBP/CAD"
@@ -76942,51 +77316,40 @@
       "UK professional services firms serving Canadian clients"
     ],
     "why_now": "Several CAD‑denominated invoices are due in the next 2‑4 weeks, and the market has already priced in a weaker CAD.",
-    "discovery_recommendation": "Limited run — two distinct import‑export niches with clear CAD exposure.",
     "confidence_level": "medium",
     "confidence_reason": "Actual CPI data released, but impact on UK businesses is indirect via CAD rates.",
+    "discovery_recommendation": "Limited run — two distinct import‑export niches with clear CAD exposure.",
     "what_happened": "Canada's November CPI came in at 2.4% year‑on‑year, below the 2.6% forecast, the biggest monthly decline since December 2022.",
     "what_changed_financially": "The softer inflation reduced expectations of a Bank of Canada rate hike, pushing USD/CAD up about 30 pips and weakening CAD against GBP.",
     "who_pays_more": "UK importers that settle invoices with Canadian suppliers in CAD will need more GBP per CAD.",
     "who_receives_less": "UK exporters receiving CAD revenue will see a modest gain, but the primary pain point is on the import side.",
-    "margin_risk": "Medium",
-    "payment_timing_risk": "Medium",
     "affected_payment_flow": "GBP → CAD payments to Canadian suppliers (timber, aluminium, etc.) and CAD → GBP receipts from Canadian customers.",
     "fx_payment_logic": "UK importers receive invoices from Canadian suppliers quoted in CAD; they must convert GBP to CAD to pay. With CAD weakening after the CPI surprise, more GBP is required per CAD, compressing margins. Conversely, UK exporters converting CAD receipts back to GBP benefit slightly, but the net effect is a cost increase for importers.",
-    "sales_angle": "If you have CAD‑priced supplier invoices due soon, the recent CPI surprise means those payments will cost more in GBP than they did last week.",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
     "business_impact_summary": "UK timber and metal importers buying from Canada will see higher landed costs on recent orders, eroding margins. Education and professional services firms receiving CAD payments will get a modest uplift, but the primary urgency is for importers with upcoming CAD invoices.",
-    "exposure_types": [
-      "CAD supplier payment exposure",
-      "CAD revenue conversion"
-    ],
+    "sales_angle": "If you have CAD‑priced supplier invoices due soon, the recent CPI surprise means those payments will cost more in GBP than they did last week.",
     "overall_sales_angle": "The CAD‑weakening after Canada’s softer CPI means your upcoming CAD invoices will be more expensive in GBP – let’s lock in a better rate today.",
+    "summary": "Canada's November CPI missed expectations, prompting a CAD weakening. UK businesses that pay Canadian suppliers in CAD now face higher GBP costs on upcoming invoices, while exporters receiving CAD see a slight upside. The rate move is already reflected in the market, making it timely to review hedging options.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
     "target_segments": [
       {
         "segment_name": "UK timber and lumber importers (Canada)",
-        "category_priority_score": 82,
         "business_model": "UK wholesaler buying softwood or hardwood lumber from Canadian producers, selling to UK construction firms in GBP. Supplier invoices are in CAD.",
         "exposure_level": "High",
         "exposure_type": "Import cost exposure — CAD supplier payments vs GBP revenue",
         "likely_currency_pairs": [
           "GBP/CAD"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "Importer receives a CAD invoice from a Canadian sawmill, converts GBP to CAD to settle, and because CAD has weakened, more GBP is needed per CAD, squeezing margins.",
         "margin_risk": "High — a 0.03 CAD/GBP move on £5 m annual spend ≈ £150 k extra cost if unhedged",
         "payment_timing_risk": "High — typical 30‑60 day payment terms create an open FX window",
         "affected_payment_flow": "CAD payments to Canadian timber producers, usually £200k‑£2 m per shipment, quarterly",
-        "website_validation_signals": [
-          "imported from Canada",
-          "softwood lumber",
-          "hardwood timber",
-          "Canadian sawmill",
-          "exclusive importer"
-        ],
-        "avoid_segments": [
-          "retail garden centres without import operations",
-          "supermarkets"
-        ],
-        "sales_angle": "Your upcoming CAD lumber invoices will cost more in GBP after the recent CPI surprise.",
-        "exposure_thesis_template": "This company imports Canadian timber; the CAD‑GBP move raises the GBP cost of upcoming CAD invoices.",
+        "ideal_company_profile": "",
+        "category_priority_score": 82,
         "micro_categories": [
           {
             "name": "Western Canadian softwood lumber importers UK",
@@ -77017,13 +77380,28 @@
             ]
           }
         ],
+        "high_intent_search_queries": [],
+        "companies_house_terms": [],
+        "website_validation_signals": [
+          "imported from Canada",
+          "softwood lumber",
+          "hardwood timber",
+          "Canadian sawmill",
+          "exclusive importer"
+        ],
         "segment_signals": [
           "imported from Canada",
           "softwood lumber",
           "hardwood timber",
           "Canadian sawmill",
           "exclusive importer"
-        ]
+        ],
+        "avoid_segments": [
+          "retail garden centres without import operations",
+          "supermarkets"
+        ],
+        "sales_angle": "Your upcoming CAD lumber invoices will cost more in GBP after the recent CPI surprise.",
+        "exposure_thesis_template": "This company imports Canadian timber; the CAD‑GBP move raises the GBP cost of upcoming CAD invoices."
       }
     ],
     "companies_house_terms": [
@@ -77042,8 +77420,13 @@
       "\"Canadian hardwood\" UK",
       "\"eastern Canada timber\" UK"
     ],
-    "status": "ready",
-    "ai_provider": "groq",
+    "raw_summary": "Prior was 3.1% Largest monthly decline since December 2022 Inflation m/m -0.6% vs -0.4% expected Prior m/m +0.2% BOC core +1.8% vs +2.0% prior BOC core -0.3% m/m vs +0.4% prior Core CPI +0.1% m/m vs +0.1% prior CPI median 2.0% vs +2.1% expected CPI trim 1.7% vs +1.9% expected CPI common discontinued Ex gasoline +2.0% vs +2.2% prior Rent +1.4% vs +1.7% prior Homeowners' replacement costs -1.9% Ahead of the data, the market was pricing in a 22% chance of a BOC rate hike on January 27 and USD/CAD was trading up 30 pips to 1.4414. There is going to be a modest uplift to CPI in February and again i",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio",
+    "exposure_types": [
+      "CAD supplier payment exposure",
+      "CAD revenue conversion"
+    ],
     "ai_model": "openai/gpt-oss-120b"
   },
   "76287ad1787c6494": {
@@ -151265,16 +151648,13 @@
   },
   "dfe2ed4078c35fdb": {
     "id": "dfe2ed4078c35fdb",
+    "headline": "Bank of England set to hike interest rates in knife-edge vote",
     "source": "CityAM",
     "source_url": "https://www.cityam.com/bank-of-england-set-to-hike-interest-rates-in-knife-edge-vote/",
-    "headline": "Bank of England set to hike interest rates in knife-edge vote",
-    "raw_summary": "The Bank of England is expected to hike interest rates this week to the highest level in over three and a half years &#8211; yet economists have warned that market predictions may be off the mark. A majority of policymakers on the nine-member Monetary Policy Committee are expected to back a 25 basis point hike [...]",
-    "pre_relevance_score": 4,
-    "pre_relevance_reason": "+4 \\bbank of england|\\bboe\\b|\\bba; +3 \\binterest rate|\\brate decisio",
     "detected_at": "2026-12-14T21:59:56.693Z",
+    "status": "context_only",
     "event_type": "Central bank expectation",
     "event_breadth": "broad_macro",
-    "summary": "The BoE is poised to lift rates by 25bps, a move that could strengthen the pound. UK firms that pay suppliers in USD or EUR, or receive revenue in those currencies, may see modest cost or revenue shifts. The effect is indirect and best used as contextual insight rather than an immediate sales trigger.",
     "currency_pairs": [
       "GBP/USD",
       "GBP/EUR"
@@ -151292,29 +151672,33 @@
       "UK exporters selling to US or EU customers"
     ],
     "why_now": "The rate decision is imminent, so FX markets could move in the next few days, impacting any invoices due shortly",
-    "discovery_recommendation": "Context only — keep as background for messaging, no dedicated discovery run needed",
     "confidence_level": "high",
     "confidence_reason": "The event is clearly a policy expectation with no immediate FX move, so we are confident it belongs in the weak tier",
+    "discovery_recommendation": "Context only — keep as background for messaging, no dedicated discovery run needed",
     "what_happened": "The Bank of England is expected to raise its policy rate by 25 basis points at its upcoming meeting, with a majority of MPC members supporting the hike",
     "what_changed_financially": "A possible rate increase that could bolster the GBP against other currencies",
     "who_pays_more": "UK importers with USD or EUR invoices may face slightly higher GBP costs if the pound strengthens",
     "who_receives_less": "UK exporters receiving USD or EUR revenue may see marginally lower GBP proceeds if the pound strengthens",
-    "margin_risk": "Low to medium",
-    "payment_timing_risk": "Low",
     "affected_payment_flow": "GBP revenue versus USD/EUR supplier payments (or vice‑versa)",
     "fx_payment_logic": "If the pound strengthens after the rate hike, UK companies converting GBP to pay USD/EUR invoices will need more pounds per foreign currency, while exporters converting foreign receipts back to GBP will receive slightly fewer pounds per unit of foreign currency.",
-    "sales_angle": "If you have upcoming USD or EUR invoices, the expected rate rise could make those payments a bit more expensive in GBP.",
+    "margin_risk": "Low to medium",
+    "payment_timing_risk": "Low",
     "business_impact_summary": "UK importers of US‑priced components or European goods could see a small increase in the GBP cost of their next supplier invoices. Conversely, exporters earning in USD or EUR might see a modest dip in the GBP value of their incoming payments. The timing is tight, as the decision is due this week, making it a short‑term consideration.",
+    "sales_angle": "If you have upcoming USD or EUR invoices, the expected rate rise could make those payments a bit more expensive in GBP.",
+    "overall_sales_angle": "The looming BoE rate hike may shift GBP rates, so any USD/EUR invoices due soon could cost more in pounds.",
+    "summary": "The BoE is poised to lift rates by 25bps, a move that could strengthen the pound. UK firms that pay suppliers in USD or EUR, or receive revenue in those currencies, may see modest cost or revenue shifts. The effect is indirect and best used as contextual insight rather than an immediate sales trigger.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "raw_summary": "The Bank of England is expected to hike interest rates this week to the highest level in over three and a half years &#8211; yet economists have warned that market predictions may be off the mark. A majority of policymakers on the nine-member Monetary Policy Committee are expected to back a 25 basis point hike [...]",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+4 \\bbank of england|\\bboe\\b|\\bba; +3 \\binterest rate|\\brate decisio",
     "exposure_types": [
       "GBP strength impact on USD/EUR supplier payments",
       "GBP strength impact on USD/EUR revenue conversion"
     ],
-    "overall_sales_angle": "The looming BoE rate hike may shift GBP rates, so any USD/EUR invoices due soon could cost more in pounds.",
-    "target_segments": [],
-    "companies_house_terms": [],
-    "all_search_queries": [],
-    "status": "context_only",
-    "ai_provider": "groq",
     "ai_model": "openai/gpt-oss-120b"
   },
   "e0542a2fcc30db16": {
