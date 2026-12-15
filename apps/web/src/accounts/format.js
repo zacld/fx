@@ -2408,6 +2408,47 @@ export function timelyReason(r) {
     || (f.newFd && (f.fdWhy || "New finance director")) || (f.buying && `Buying companies${r.acquisitions ? `: ${r.acquisitions}` : ""}`)
     || (f.pe && "Private-equity deal") || (f.funded && "Just raised funding") || parts(r.triggers)[0] || "";
 }
+// --- Who a Mail-list letter goes to: one rule for the card and the Excel export (15 Dec 2026: the card named the
+// finance lookup's pick while the export kept the record's contact, so one gift could have two recipients). `found` is
+// the finance-people lookup (tools/finance_people.py: {best: {name, role, source, url, confidence}}).
+//   * one of them only, or both the same person → that person;
+//   * the record's contact is Confirmed / Verified and the lookup's isn't → the record's (keep the confirmed contact
+//     over an unverified lookup);
+//   * the lookup's is backed (Confirmed, or from older lookups a finance title on the register / the company's own
+//     website) and the record's isn't → the lookup's;
+//   * both backed → the record's, flagged `review` with both names to check by hand before it goes out;
+//   * neither backed → the record's.
+// {name, role, from: "record" | "lookup" | "", review: "" | why} — no name means address the role.
+const STRONG = new Set(["Confirmed", "Verified"]);
+const personKey = (name = "") => {
+  const words = String(name).replace(/\(.*?\)/g, " ").split(/\s+/).map((w) => w.replace(/[.,]/g, "").toUpperCase())
+    .filter((w) => w && !TITLES.test(w));
+  return words.length >= 2 ? [words[0][0], words[words.length - 1]] : ["", words[words.length - 1] || ""];
+};
+export const samePerson = (a, b) => {
+  const [fa, la] = personKey(a), [fb, lb] = personKey(b);
+  return Boolean(la) && la === lb && (!fa || !fb || fa === fb);
+};
+const lookupBacked = (best) => (best.confidence ? STRONG.has(best.confidence)
+  : /Companies House occupation|company website|filed accounts/i.test(best.source || ""));
+export function mailRecipient(r = {}, found = null) {
+  const record = presentedContact(r) ? { name: r.finance_contact, role: r.finance_contact_role || "", from: "record" } : null;
+  const best = found?.best?.name ? found.best : null;
+  const lookup = best && { name: best.name, role: best.role || "", from: "lookup" };
+  if (!record && !lookup) return { name: "", role: r.no_fd_likely ? "Managing Director" : "Finance Director", from: "", review: "" };
+  if (!lookup || (record && samePerson(record.name, lookup.name))) return { ...record, role: record.role || lookup?.role || "", review: "" };
+  if (!record) return { ...lookup, review: "" };
+  const recordBacked = STRONG.has(r.finance_contact_confidence);
+  if (lookupBacked(best) && !recordBacked) return { ...lookup, review: "" };
+  const review = recordBacked && lookupBacked(best)
+    ? `Two names: ${record.name}${record.role ? ` (${record.role})` : ""} on the record, ${lookup.name}${lookup.role ? ` (${lookup.role})` : ""} from ${best.source || "the finance lookup"} — check who it goes to`
+    : "";
+  return { ...record, review };
+}
+export const mailAddressee = (r, found) => {
+  const to = mailRecipient(r, found);
+  return to.name ? `${to.name}${to.role ? `, ${to.role}` : ""}` : `The ${to.role}`;
+};
 export const letterAddressee = (r) => (presentedContact(r)
   ? `${r.finance_contact}${r.finance_contact_role ? `, ${r.finance_contact_role}` : ""}`
   : r.no_fd_likely ? "The Managing Director" : "The Finance Director");

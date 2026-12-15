@@ -3,7 +3,7 @@ import { FILINGS_SECTION, learningRows } from "./ranking.js";
 import ParentAudit from "./ParentAudit.jsx";
 import ProspectCohorts from "./ProspectCohorts.jsx";
 import { callSheet, phoneScript, scriptText } from "./callsheet.js";
-import { callMoments, todayAlarms, setKnownWins, todaysPlan, TODAY_PLAN, RISING, sourceHealth, openHint, OPEN_HINT, groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, TODAYS_NICHES, nicheBlock, nicheTradeLine, whyHere, RATINGS, MAX_RATING, EXTRA_GOOD, CONTACT_POINTS, CONTACT_GROUPS_OF_LEADS, contactGroupOf, contactPointsOf, contactPointsLabel, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, letterAddressee, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, zintCsv, zintRows, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
+import { callMoments, todayAlarms, setKnownWins, todaysPlan, TODAY_PLAN, RISING, sourceHealth, openHint, OPEN_HINT, groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, TODAYS_NICHES, nicheBlock, nicheTradeLine, whyHere, RATINGS, MAX_RATING, EXTRA_GOOD, CONTACT_POINTS, CONTACT_GROUPS_OF_LEADS, contactGroupOf, contactPointsOf, contactPointsLabel, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, zintCsv, zintRows, mailRecipient, mailAddressee, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
 import { setKnownArmClues, parentCheck, ukArmFit } from "./control.js";
 import { FX_SIGNAL_WEIGHTS, OGL_CREDIT, fxInsight, fxSignals, fxSignalScore } from "./fxsignals.js";
 import { glance } from "./glance.js";
@@ -4344,7 +4344,6 @@ function FinancePeople({ r, found }) {
     </div>
   );
 }
-const mailAddressee = (r, found) => (found?.best ? `${found.best.name}${found.best.role ? `, ${found.best.role}` : ""}` : letterAddressee(r));
 
 function MyLists({ which, rows, lists, notes = {}, onOpen, onContact, onEmail, onSendout = () => false, financePeople = {} }) {
   const byNumber = useMemo(() => Object.fromEntries(rows.map((r) => [r.company_number, r])), [rows]);
@@ -4369,16 +4368,19 @@ function MyLists({ which, rows, lists, notes = {}, onOpen, onContact, onEmail, o
   const need = { call: "a number or the finance director's name", email: "an email address", post: "a name or address" }[which] || "the details";
   // Laid out like Zac's follow-up grid: account, number, name, title, CRM, then blank LinkedIn / email / mobile for him to
   // fill from Cognism on the bank's side (never stored here), Send out or Cold, the gift date and every step's date.
+  // the Mail list: the same recipient as its card (format.js mailRecipient — the record's confirmed contact over an
+  // unverified lookup, both-backed flagged in Check Recipient); the other lists: the record's contact, else the role
+  const to = (r) => (which === "post" ? mailRecipient(r, financePeople[r.company_number])
+    : { name: presentedContact(r) ? r.finance_contact : "", role: presentedContact(r) ? r.finance_contact_role || "" : "", review: "" });
   const exportList = () => downloadSheet(list.map((r) => ({
     account_name: r.company_name, company_number: r.company_number,
-    // the Mail list: the finance decision maker found (finance_people.py) when its record names none
-    name: presentedContact(r) ? r.finance_contact : (which === "post" && financePeople[r.company_number]?.best?.name) || "",
-    job_title: presentedContact(r) ? r.finance_contact_role || "" : (which === "post" && financePeople[r.company_number]?.best?.role) || askFor(r), crm: "", linkedin: "", email_address: "", mobile_number: "",
+    name: to(r).name || "", job_title: (to(r).name ? to(r).role : "") || askFor(r), check_recipient: to(r).review,
+    crm: "", linkedin: "", email_address: "", mobile_number: "",
     send_out_or_cold: which === "post" ? "Send out" : "Cold", gift_send_out_date: r.seq?.gift || "", address: r.registered_address || "",
     postcode: r.postcode || "", what_to_pitch: pitchLine(r), ...gridCells(r.seq),
-  })), columnsFor(["account_name", "company_number", "name", "job_title", "crm", "linkedin", "email_address", "mobile_number", "send_out_or_cold",
+  })), columnsFor(["account_name", "company_number", "name", "job_title", ...(which === "post" ? ["check_recipient"] : []), "crm", "linkedin", "email_address", "mobile_number", "send_out_or_cold",
     "gift_send_out_date", "address", "postcode", "what_to_pitch", ...GRID_COLUMNS.map(([k]) => k)],
-    { account_name: "Account Name", company_number: "Companies House Number", name: "Name", job_title: "Job Title", crm: "CRM", linkedin: "LinkedIn",
+    { account_name: "Account Name", company_number: "Companies House Number", name: "Name", job_title: "Job Title", check_recipient: "Check Recipient", crm: "CRM", linkedin: "LinkedIn",
       email_address: "Email Address", mobile_number: "Mobile Number", send_out_or_cold: "Send Out or Cold", gift_send_out_date: "Gift Send Out Date",
       ...Object.fromEntries(GRID_COLUMNS) }, []), `${which}-list-${new Date().toISOString().slice(0, 10)}.xlsx`, LIST_NAMES[which]);
   return (
@@ -4423,6 +4425,8 @@ function MyLists({ which, rows, lists, notes = {}, onOpen, onContact, onEmail, o
                   <b>{money(recentFxLoss(r, today))} FX loss</b> · filed {filedLabel(r)}</a>)}
               <span className="muted">added {filedWhen(String(r.added_at || "").slice(0, 10))}</span></div>
           </div>
+          {which === "post" && mailRecipient(r, financePeople[r.company_number]).review
+            && <p className="panel-p recipient-check" role="note">⚠ {mailRecipient(r, financePeople[r.company_number]).review}</p>}
           {which === "post" && <p className="panel-p"><b>{mailAddressee(r, financePeople[r.company_number])}</b>{r.registered_address ? ` · ${r.registered_address}${r.postcode ? `, ${r.postcode}` : ""}` : " · address: see Companies House"}</p>}
           {which === "post" && <FinancePeople r={r} found={financePeople[r.company_number]} />}
           {which === "call"
@@ -5448,6 +5452,7 @@ a{color:var(--accent)}
 .health-rising{color:#188038;font-weight:600}.health-slipping{color:#c5221f;font-weight:600}.health-dry{color:#a87b00}
 .li-wrap{display:inline}
 .kb-focus{box-shadow:inset 3px 0 0 var(--accent);background:rgba(37,99,235,.04)}
+.recipient-check{padding:6px 10px;border-radius:8px;background:rgba(180,110,0,.10);color:#7a4a00;border:1px solid rgba(180,110,0,.3);font-size:13px}
 .today-alarm{margin:6px 0 10px;padding:8px 12px;border-radius:8px;background:rgba(197,34,31,.08);color:#a3191a;font-size:13px;border:1px solid rgba(197,34,31,.25)}.today-alarm a{color:inherit}
 kbd{font:600 11px ui-monospace,monospace;padding:0 4px;border:1px solid var(--line, rgba(0,0,0,.2));border-radius:4px;margin-right:4px}
 .daily-key-box{font-size:12px;color:var(--text-2)}.daily-key-box summary{cursor:pointer}
