@@ -84,7 +84,9 @@ def decision_makers(number: str, officers: list[dict], former: list[dict], site:
     if md:
         add(md["name"], md.get("occupation") or "Director", "Companies House (fallback: the lead director)", officers_url)
     clues = [f"{f['occupation']} until {f['resigned_on']}" for f in former[:2]]   # the role exists; who holds it now?
-    return {"best": out[0] if out and best else None, "people": out[:6], "clues": clues}
+    # the pick's confidence (Confirmed / Likely) goes with it: the page's one recipient rule (format.js mailRecipient)
+    # weighs it against the confidence of the contact already on the company's record
+    return {"best": {**out[0], "confidence": best.get("confidence") or ""} if out and best else None, "people": out[:6], "clues": clues}
 
 
 def main() -> None:

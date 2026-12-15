@@ -1004,3 +1004,20 @@ Each company appears once.
 **Don't click Create Records For Top Results until it's checked.** It sets In CRM = Yes on every match, and with Zint linked to the CRM it may write to it.
 
 **Nothing comes back.** Zint's answer stays in Zint, the same rule as Cognism. Code: `zintRows` / `zintCsv` in `format.js`, `ZintButton` in `AccountsApp.jsx`. Tests: `zint.test.js`.
+
+### Mail list: one recipient for the card and the export (15 Dec 2026)
+
+A review of the Mail list code found that the card and the Excel export could name different people for the same gift. The card took the finance lookup's pick first (`tools/finance_people.py`). The export took the contact already on the company's record first. So a record with a confirmed Financial Controller, plus a newly found Finance Director, showed the FD on the card while the sheet kept the Controller. No mailing went out this way: the Mail list was empty until the lookup arrived the same day.
+
+Both now use one rule, `mailRecipient` in `format.js`:
+- **Only one name, or both the same person** (e.g. "Mr S. Whitfield" and "Sam Whitfield"): that person.
+- **The record's contact is Confirmed or Verified, and the lookup's isn't:** the record's. A confirmed contact beats an unverified lookup.
+- **The lookup's is backed and the record's isn't:** the lookup's.
+  - "Backed" means Confirmed.
+  - Older lookups carry no confidence, so for those it means a finance title on the register or on the company's own website.
+- **Both are backed:** the record's, flagged for review.
+  - The card shows "⚠ Two names: … — check who it goes to".
+  - The export fills a **Check Recipient** column.
+- **Neither is backed:** the record's.
+
+The lookup now saves its pick's confidence (Confirmed / Likely) with the name, so the rule can weigh it. Tests: `recipient.test.js`, `test_finance_people.py`.

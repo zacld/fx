@@ -30,6 +30,7 @@ class TestFinancePeople(unittest.TestCase):
                     officer("Alex Doe", role="Company Secretary")]
         got = fp.decision_makers("01234567", officers, [], {"website": "", "people": []}, [])
         self.assertEqual(got["best"]["name"], "Jo Bloggs")
+        self.assertEqual(got["best"]["confidence"], "Confirmed")   # a finance occupation on the register
         names = [p["name"] for p in got["people"]]
         self.assertEqual(names[0], "Jo Bloggs")
         self.assertIn("Alex Doe", names)
