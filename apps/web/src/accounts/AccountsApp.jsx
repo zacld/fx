@@ -4731,33 +4731,19 @@ function LeadScore({ r }) {
 
 // A clean spreadsheet for Cognism's upload (format.js cognismRow): company, domain, postcode, the named finance contact split
 // into first / last name, or the role to find. Enrich it in Cognism; nothing comes back here.
-// Zint's Company Matcher upload (format.js zintRows): a CSV with Zint's own headers, to see which leads the bank already
-// has before working them. Upload it in Zint's Company Matcher, map Upload Date and Assigned Owner to custom columns;
-// nothing comes back. The owner's name is asked once and kept in this browser only (never sent or stored by the site).
-const ZINT_OWNER = "zint-owner";
-const zintOwner = () => { try { return localStorage.getItem(ZINT_OWNER) || ""; } catch { return ""; } };
-function askZintOwner() {
-  const name = window.prompt("Assigned Owner for the Zint upload — your name as it appears in Zint:", zintOwner());
-  if (name === null) return null;
-  try { localStorage.setItem(ZINT_OWNER, name.trim()); } catch { /* private window: used for this download only */ }
-  return name.trim();
-}
+// Zint's Company Matcher upload (format.js zintRows): a CSV with Zint's own headers, to dupe-check leads against the
+// bank's CRM through Zint's link to it. Assigned Owner is left blank (Zac, 15 Dec 2026: "take out my name, leave it
+// blank") — the owner is whoever the CRM says, shown in Zint. Nothing comes back here.
 function downloadZint(rows, name) {
-  const owner = zintOwner() || askZintOwner();
-  if (owner === null) return;
   const day = new Date().toISOString().slice(0, 10);
-  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([zintCsv(rows, day, owner)], { type: "text/csv" })), download: `${name}-zint-upload-${day}.csv` });
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([zintCsv(rows, day)], { type: "text/csv" })), download: `${name}-zint-upload-${day}.csv` });
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 function ZintButton({ rows, name }) {
   const n = zintRows(rows).length;
-  const [owner, setOwner] = useState(zintOwner);
-  return <>
-    <button className="btn-sm" onClick={() => { downloadZint(rows, name); setOwner(zintOwner()); }} disabled={!n}
-            title="Company number, name, registered address, website, today's date as the Upload Date and you as the Assigned Owner — upload in Zint's Company Matcher to dupe-check these against the bank's records">Zint upload ({n})</button>
-    {owner && <button className="linkish" onClick={() => { if (askZintOwner() !== null) setOwner(zintOwner()); }} title="Change the Assigned Owner on the Zint upload">owner: {owner}</button>}
-  </>;
+  return <button className="btn-sm" onClick={() => downloadZint(rows, name)} disabled={!n}
+                 title="Company number, name, registered address, website and today's date as the Upload Date (Assigned Owner left blank) — upload in Zint's Company Matcher to dupe-check these against the CRM">Zint upload ({n})</button>;
 }
 function downloadCognism(rows, name) {
   downloadSheet(rows.map(cognismRow), COGNISM_COLUMNS, `${name}-cognism-${new Date().toISOString().slice(0, 10)}.xlsx`, "Cognism");
