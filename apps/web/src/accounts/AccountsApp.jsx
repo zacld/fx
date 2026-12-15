@@ -845,7 +845,7 @@ function Accounts({ data, password }) {
        : filters.view === "research" ? <ResearchHarder rows={allRows} contacted={contacted} checks={checks} lists={lists} onOpen={openCompany}
                                               setVerdict={setVerdict} setReview={setReview} setList={setList} notes={notes} saveNote={saveNote} />
        : filters.view === "hits" ? <HitList rows={open} onOpen={openCompany} onContact={contact} onEmail={toEmail} />
-       : filters.view?.startsWith("list-") ? <MyLists which={filters.view.slice(5)} rows={allRows} lists={lists} onSendout={onSendout} notes={notes} onOpen={openCompany} onContact={contact} onEmail={toEmail} />
+       : filters.view?.startsWith("list-") ? <MyLists which={filters.view.slice(5)} rows={allRows} lists={lists} onSendout={onSendout} financePeople={signals.finance_people || {}} notes={notes} onOpen={openCompany} onContact={contact} onEmail={toEmail} />
        : filters.view === "simple" ? <SimpleDash rows={[...rows, ...allRows.filter((r) => markedAbroad(r) && !elsewhere(r) && !contacted[r.company_number])]} onOpen={openCompany} contacted={contacted} checks={checks} onReview={setReview} reviews={reviews} />
        : filters.view === "fresh" ? <FitTiming mode="fresh" rows={freshRows} onOpen={openCompany} onContact={contact} onEmail={toEmail}
                                                links={<>Also: <button className="linkish" onClick={() => set({ section: "", view: "jobs" })}>Job adverts</button> · <button className="linkish" onClick={() => set({ section: "", view: "emerging" })}>Emerging leads</button> · <button className="linkish" onClick={() => set({ section: "", view: "search" })}>Niche search</button></>} />
@@ -4323,7 +4323,26 @@ function StepEmail({ r, which, step }) {
 // My lists: the companies Zac put on his call, chocolate / mailing and email lists, the next sequence step due first, each
 // with an export (the mailing list's carries the addressee and registered office). The Call list leads with a recent FX
 // loss, biggest first, then by lead score (Zac, 24 Nov 2026: "rank the call list by recent FX loss as the main one").
-function MyLists({ which, rows, lists, notes = {}, onOpen, onContact, onEmail, onSendout = () => false }) {
+// The Mail list's finance decision makers (15 Dec 2026, Zac: "when a company gets sent there we will search for any
+// related finance decision makers" — tools/finance_people.py, every two hours): each name with its role and where it came
+// from, a LinkedIn search for each (made, never fetched), and the best one as the letter's addressee.
+function FinancePeople({ r, found }) {
+  if (!found) return <p className="muted panel-p">Finance decision makers: looking them up — the next run (every two hours) checks Companies House, its website and the news.</p>;
+  const li = (name) => "https://www.linkedin.com/search/results/people/?" + new URLSearchParams({ keywords: `${name} ${String(r.company_name || "").replace(/\s+(?:LIMITED|LTD|PLC|LLP)\.?$/i, "")}` });
+  return (
+    <div className="panel-p">
+      <b>Finance decision makers</b> <span className="muted">· checked {found.checked}</span>
+      {found.people?.length ? <ul className="call-why">{found.people.map((p) => (
+        <li key={p.name}><b>{p.name}</b>{p.role ? `, ${p.role}` : ""} <span className="muted">— {p.url ? <a href={p.url} target="_blank" rel="noreferrer">{p.source} ↗</a> : p.source}</span>
+          {" · "}<a href={li(p.name)} target="_blank" rel="noreferrer">LinkedIn ↗</a></li>))}
+      </ul> : <p className="muted">No one named in its public records — ask for the Finance Director.</p>}
+      {found.clues?.length > 0 && <p className="muted">Had a finance director before: {found.clues.join("; ")} — ask who holds the role now.</p>}
+    </div>
+  );
+}
+const mailAddressee = (r, found) => (found?.best ? `${found.best.name}${found.best.role ? `, ${found.best.role}` : ""}` : letterAddressee(r));
+
+function MyLists({ which, rows, lists, notes = {}, onOpen, onContact, onEmail, onSendout = () => false, financePeople = {} }) {
   const byNumber = useMemo(() => Object.fromEntries(rows.map((r) => [r.company_number, r])), [rows]);
   const { setList, verdicts = {} } = useContext(VerdictContext);
   const [missingOnly, setMissingOnly] = useState(false);
@@ -4347,8 +4366,10 @@ function MyLists({ which, rows, lists, notes = {}, onOpen, onContact, onEmail, o
   // Laid out like Zac's follow-up grid: account, number, name, title, CRM, then blank LinkedIn / email / mobile for him to
   // fill from Cognism on the bank's side (never stored here), Send out or Cold, the gift date and every step's date.
   const exportList = () => downloadSheet(list.map((r) => ({
-    account_name: r.company_name, company_number: r.company_number, name: presentedContact(r) ? r.finance_contact : "",
-    job_title: presentedContact(r) ? r.finance_contact_role || "" : askFor(r), crm: "", linkedin: "", email_address: "", mobile_number: "",
+    account_name: r.company_name, company_number: r.company_number,
+    // the Mail list: the finance decision maker found (finance_people.py) when its record names none
+    name: presentedContact(r) ? r.finance_contact : (which === "post" && financePeople[r.company_number]?.best?.name) || "",
+    job_title: presentedContact(r) ? r.finance_contact_role || "" : (which === "post" && financePeople[r.company_number]?.best?.role) || askFor(r), crm: "", linkedin: "", email_address: "", mobile_number: "",
     send_out_or_cold: which === "post" ? "Send out" : "Cold", gift_send_out_date: r.seq?.gift || "", address: r.registered_address || "",
     postcode: r.postcode || "", what_to_pitch: pitchLine(r), ...gridCells(r.seq),
   })), columnsFor(["account_name", "company_number", "name", "job_title", "crm", "linkedin", "email_address", "mobile_number", "send_out_or_cold",
@@ -4397,7 +4418,8 @@ function MyLists({ which, rows, lists, notes = {}, onOpen, onContact, onEmail, o
                   <b>{money(recentFxLoss(r, today))} FX loss</b> · filed {filedLabel(r)}</a>)}
               <span className="muted">added {filedWhen(String(r.added_at || "").slice(0, 10))}</span></div>
           </div>
-          {which === "post" && <p className="panel-p"><b>{letterAddressee(r)}</b>{r.registered_address ? ` · ${r.registered_address}${r.postcode ? `, ${r.postcode}` : ""}` : " · address: see Companies House"}</p>}
+          {which === "post" && <p className="panel-p"><b>{mailAddressee(r, financePeople[r.company_number])}</b>{r.registered_address ? ` · ${r.registered_address}${r.postcode ? `, ${r.postcode}` : ""}` : " · address: see Companies House"}</p>}
+          {which === "post" && <FinancePeople r={r} found={financePeople[r.company_number]} />}
           {which === "call"
             ? (() => {   // the lines to call on shown, the rest on a click (9 Dec 2026, the tidy)
                 const lines = callSheet(r, { note: notes[r.company_number]?.text || "" });

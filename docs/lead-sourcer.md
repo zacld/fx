@@ -548,3 +548,25 @@ GLEIF now follows active consolidation links to the last reported parent, prefer
 A loop gives no top. Ambiguous name and country lookups are skipped to avoid attributing another
 company's group. The ranking passes top_lei and top_name to Sources for evidence and grouping.
 Group counts describe the register's consolidation links, which may omit subsidiaries without LEIs.
+
+## Finance decision makers for the Mail list (15 Dec 2026)
+
+Zac: "change the mail list to when a company gets sent there we will search for any related finance decision makers". The letter should go to a person, not "The Finance Director".
+
+**`tools/finance_people.py`** (workflow `finance-people.yml`, every two hours; a push to a working branch runs it read-only on 3) looks up each Mail-list company not looked at in the last 30 days.
+
+**Sources** (public only, each person kept with where they came from):
+- **Companies House officers:** a director's filed occupation with a finance title, the company secretary (often the FD in a mid-market private company), the lead director as the fallback, and finance directors who left (the role exists).
+- **The company's own team and leadership pages:** `sourcer/website.look_up`, a few pages, robots.txt respected, the known website first.
+- **Finance-appointment headlines:** `sourcer/news.appointments`.
+
+The best pick is `people.choose_finance_contact`.
+
+**Not used:** no search engine, no AI, nothing fetched from LinkedIn, no emails or phone numbers.
+
+**Where it goes:** store key `finance_people` (only companies still on the Mail list), served in `?view=signals`. The log prints counts only.
+
+**On the page:**
+- The Mail list card shows "Finance decision makers": each name with its role, its source linked and a LinkedIn search (made, never fetched).
+- The best one becomes the letter's addressee and fills the export's name and job title.
+- Until the first run it says it's looking them up.
