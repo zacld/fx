@@ -1649,6 +1649,23 @@ export function fxSizeOf(r = {}) {
   }
   return null;
 }
+// Predicted FX a year (Zac, 15 Dec 2026, looking at a company page beside Zint: "we want a predicted FX on here") — for
+// the page only; the desk-size rules keep to fxSizeOf. Best basis first: the customs / sales-abroad estimate (fxSizeOf);
+// else worked back from the FX gain or loss in its own accounts — the bigger of this year's and last year's, divided by
+// a typical year's sterling move against the main currencies (PREDICT_MOVE: 3% to 10%), so a £243k loss reads
+// £2.4m–£8.1m. Always an estimate, with its basis; nothing to go on, nothing shown.
+export const PREDICT_MOVE = { low: 0.03, high: 0.10, min: 10000 };
+export function fxPredicted(r = {}) {
+  const size = fxSizeOf(r);
+  if (size) return { ...size, basis: size.basis || (size.wallet ? "customs records" : "") };
+  const num = (v) => (v === undefined || v === "" || !Number.isFinite(Number(v)) ? 0 : Number(v));
+  const now = num(r.fx_gain_loss_gbp), prior = num(r.fx_gain_loss_prior_gbp);
+  const [v, when] = Math.abs(now) >= Math.abs(prior) ? [now, "its"] : [prior, "last year's"];
+  const hit = Math.abs(v);
+  if (hit < PREDICT_MOVE.min) return null;
+  return { low: hit / PREDICT_MOVE.high, high: hit / PREDICT_MOVE.low, wallet: false,
+    basis: `${when} ${money(hit)} FX ${v < 0 ? "loss" : "gain"} ÷ a typical ${Math.round(PREDICT_MOVE.low * 100)}–${Math.round(PREDICT_MOVE.high * 100)}% move in sterling over a year` };
+}
 export const fxSizeLine = (s) => (!s ? "" : s.low >= s.high ? money(s.high) : `${money(s.low)}–${money(s.high)}`);
 export const fxBigEnough = (r, min = FX_SIZE.min) => (fxSizeOf(r)?.high || 0) >= min;
 export const fxLikelyBig = (r, min = FX_SIZE.min) => { const s = fxSizeOf(r); return Boolean(s) && (s.low + s.high) / 2 >= min; };

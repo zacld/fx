@@ -3,7 +3,7 @@
 // handful of facts a call needs, each one line with its year and source, everything else in "Full detail" below.
 // [{label, value, sub, url}] — a fact the records don't give says so ("not found") rather than guessing.
 import { SEAT_LABEL, financeSeat } from "./control.js";
-import { bankUrl, cardTrigger, findPhrase, fxSizeLine, fxSizeOf, money, ownership } from "./format.js";
+import { bankUrl, cardTrigger, findPhrase, fxPredicted, fxSizeLine, money, ownership } from "./format.js";
 import { fxSignals } from "./fxsignals.js";
 
 const year = (iso) => (/^\d{4}/.test(iso || "") ? String(iso).slice(0, 4) : "");
@@ -36,8 +36,9 @@ export function glance(r = {}) {
   add("Hedging", fx.hedging.value ? fx.hedging.text : "none found", fx.hedging.value ? "in its own filings" : "no forwards or FX provider in its records",
     fx.hedging.url, fx.hedging.find);
 
-  const size = fxSizeOf(r);
-  if (size) add("FX a year", fxSizeLine(size), "estimate");
+  // predicted FX a year (15 Dec 2026): always a line, with how it was worked out
+  const size = fxPredicted(r);
+  add("Predicted FX", size ? `${fxSizeLine(size)} a year` : "", size ? `estimate: ${size.basis}` : "not enough in its records to estimate");
 
   const o = ownership(r);
   const owner = seat.owner ? `${seat.owner.name} (${seat.owner.country})` : o.status === "uk" ? `UK-owned${o.owner ? ` · ${o.owner}` : ""}` : "";

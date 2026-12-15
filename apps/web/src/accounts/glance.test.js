@@ -33,3 +33,23 @@ describe("the company page at a glance (Zac, 2 Dec 2026: bank, currencies, turno
     expect(g["Banks with"].find).toBe("");   // nothing found, nothing to search
   });
 });
+
+import { fxPredicted } from "./format.js";
+describe("predicted FX a year (15 Dec 2026)", () => {
+  it("works back from the FX loss when there's no customs or sales-abroad estimate, and says how", () => {
+    const r = { company_number: "OC300001", company_name: "ACME PARTNERS LLP", turnover_gbp: "22100000", fx_gain_loss_gbp: "-243000", fx_gain_loss_prior_gbp: "39000" };
+    const p = fxPredicted(r);
+    expect([Math.round(p.low), Math.round(p.high)]).toEqual([2430000, 8100000]);
+    const g = Object.fromEntries(glance(r).map((x) => [x.label, x]));
+    expect(g["Predicted FX"].value).toBe("£2.4m–£8.1m a year");
+    expect(g["Predicted FX"].sub).toMatch(/^estimate: its £243k FX loss ÷ a typical 3–10% move/);
+  });
+  it("prefers the customs estimate, uses last year's result when it's bigger, and shows nothing with nothing to go on", () => {
+    expect(fxPredicted({ fx_wallet_low_gbp: "5000000", fx_wallet_high_gbp: "9000000", fx_wallet_basis: "imports 40–80% of cost of sales" }))
+      .toMatchObject({ low: 5000000, high: 9000000, basis: "imports 40–80% of cost of sales" });
+    expect(fxPredicted({ fx_gain_loss_gbp: "-20000", fx_gain_loss_prior_gbp: "300000" }).basis).toMatch(/^last year's £300k FX gain/);
+    expect(fxPredicted({ fx_gain_loss_gbp: "5000" })).toBeNull();
+    const g = Object.fromEntries(glance({ company_number: "07654321" }).map((x) => [x.label, x]));
+    expect(g["Predicted FX"]).toMatchObject({ value: "not found", missing: true });
+  });
+});
