@@ -13861,16 +13861,13 @@
   },
   "1516beb5be7716a1": {
     "id": "1516beb5be7716a1",
+    "headline": "US November PPI 5.7% vs 5.9% expected",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/us-november-ppi-vs-5-9-expected/",
-    "headline": "US November PPI 5.7% vs 5.9% expected",
-    "raw_summary": "Prior was 6.5% (revised to 6.3%) PPI final demand m/m -0.1% vs -0.2 expected Prior m/m +0.3% (revised to +0.1%) Ex-food and energy y/y +4.9% vs +5.1% expected Prior ex-food and energy 5.0% y/y Ex-food and energy m/m +0.4% vs +0.2% expected Prior ex-food and energy +0.3% m/m Ex-food, energy and trade y/y 4.9% vs +4.9% prior (revised to 4.8%) Ex-food, energy and trade m/m +0.4% vs +0.5% prior The monthly numbers are a touch higher but I think the signals are in the annual number because of the negative revisions. We saw a spike higher in USD and a slump in bonds but that reversed shortly after t",
-    "pre_relevance_score": 5,
-    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b",
     "detected_at": "2026-12-16T00:57:47.807Z",
+    "status": "ready",
     "event_type": "Macro data",
     "event_breadth": "broad_currency",
-    "summary": "US PPI eased to 5.7% YoY, prompting a brief USD rally that quickly faded. The softer inflation reduces expectations for further Fed tightening, putting downward pressure on the USD. UK businesses with USD‑denominated invoices face higher GBP costs now, making it timely to review hedging",
     "currency_pairs": [
       "GBP/USD"
     ],
@@ -13887,50 +13884,40 @@
       "UK tech firms buying US‑based software licences"
     ],
     "why_now": "Upcoming USD‑denominated supplier invoices will be settled at the weaker USD rate this week, increasing GBP costs immediately",
-    "discovery_recommendation": "Limited run — two distinct payment‑flow niches (US importers and USD‑receiving exporters) worth targeting",
     "confidence_level": "medium",
     "confidence_reason": "The data point is real and caused a brief USD move, but the impact on GBP/USD is moderate and not a surprise policy shift",
+    "discovery_recommendation": "Limited run — two distinct payment‑flow niches (US importers and USD‑receiving exporters) worth targeting",
     "what_happened": "US November PPI came in at 5.7% YoY, below the 5.9% consensus, with monthly figures slightly higher than expected",
     "what_changed_financially": "Producer‑price inflation eased, reducing pressure on the Fed and leading to a modest weakening of the USD against the GBP",
     "who_pays_more": "UK importers of US‑priced goods such as machinery, chemicals and software licences who must convert GBP to USD for supplier invoices",
     "who_receives_less": "UK exporters receiving USD revenue see a small increase in GBP value, but the effect is modest",
-    "margin_risk": "Medium",
-    "payment_timing_risk": "Medium",
     "affected_payment_flow": "GBP→USD supplier payments and USD→GBP revenue conversions",
     "fx_payment_logic": "UK importers receive invoices in USD from US suppliers, convert GBP to USD to pay; with the USD weakening after the PPI release, more GBP is needed per USD, eroding margins. Conversely, UK exporters converting USD receipts back to GBP benefit slightly from the weaker USD",
-    "sales_angle": "If you have USD invoices coming due this week, the recent PPI dip means the rate is less favourable than a few days ago",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
     "business_impact_summary": "UK firms buying US machinery, chemicals or software will see higher GBP costs on upcoming payments, while exporters earning in USD get a modest boost. The timing aligns with invoice cycles this month, so it’s urgent to discuss hedging",
-    "exposure_types": [
-      "USD supplier payment exposure",
-      "USD revenue conversion"
-    ],
+    "sales_angle": "If you have USD invoices coming due this week, the recent PPI dip means the rate is less favourable than a few days ago",
     "overall_sales_angle": "The PPI‑driven USD dip means your USD invoices now cost more in GBP — let’s lock in a better rate before they settle",
+    "summary": "US PPI eased to 5.7% YoY, prompting a brief USD rally that quickly faded. The softer inflation reduces expectations for further Fed tightening, putting downward pressure on the USD. UK businesses with USD‑denominated invoices face higher GBP costs now, making it timely to review hedging",
+    "ai_provider": "groq",
+    "fallback_mode": false,
     "target_segments": [
       {
         "segment_name": "UK importers of US industrial machinery",
-        "category_priority_score": 78,
         "business_model": "UK wholesaler buying heavy machinery from US manufacturers, paying USD invoices, selling to UK construction firms in GBP",
         "exposure_level": "High",
         "exposure_type": "Import cost exposure — USD supplier payments vs GBP revenue",
         "likely_currency_pairs": [
           "GBP/USD"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "Importer receives invoice in USD from a US machinery maker, converts GBP to USD to pay; weaker USD means more GBP per USD, compressing margin",
         "margin_risk": "Medium — a 2% USD/GBP move on £1 m annual spend ≈ £20 k extra cost if unhedged",
         "payment_timing_risk": "Medium — typical 30‑60 day payment terms",
         "affected_payment_flow": "USD payments to US machinery manufacturers, £200k‑£2 m per order, quarterly",
-        "website_validation_signals": [
-          "US manufacturer",
-          "imported from United States",
-          "machinery supplier",
-          "American"
-        ],
-        "avoid_segments": [
-          "domestic UK machinery makers",
-          "retailers without import operations"
-        ],
-        "sales_angle": "Your upcoming US machinery invoices will cost more in GBP after the recent USD dip",
-        "exposure_thesis_template": "This company imports industrial equipment from the US. The USD weakening after the PPI release raises the GBP cost of upcoming USD invoices.",
+        "ideal_company_profile": "",
+        "category_priority_score": 78,
         "micro_categories": [
           {
             "name": "US construction equipment importers UK",
@@ -13959,12 +13946,26 @@
             ]
           }
         ],
+        "high_intent_search_queries": [],
+        "companies_house_terms": [],
+        "website_validation_signals": [
+          "US manufacturer",
+          "imported from United States",
+          "machinery supplier",
+          "American"
+        ],
         "segment_signals": [
           "US manufacturer",
           "imported from United States",
           "machinery supplier",
           "American"
-        ]
+        ],
+        "avoid_segments": [
+          "domestic UK machinery makers",
+          "retailers without import operations"
+        ],
+        "sales_angle": "Your upcoming US machinery invoices will cost more in GBP after the recent USD dip",
+        "exposure_thesis_template": "This company imports industrial equipment from the US. The USD weakening after the PPI release raises the GBP cost of upcoming USD invoices."
       }
     ],
     "companies_house_terms": [
@@ -13981,8 +13982,13 @@
       "\"US aerospace parts importer\" UK",
       "\"American aerospace component distributor\" UK"
     ],
-    "status": "ready",
-    "ai_provider": "groq",
+    "raw_summary": "Prior was 6.5% (revised to 6.3%) PPI final demand m/m -0.1% vs -0.2 expected Prior m/m +0.3% (revised to +0.1%) Ex-food and energy y/y +4.9% vs +5.1% expected Prior ex-food and energy 5.0% y/y Ex-food and energy m/m +0.4% vs +0.2% expected Prior ex-food and energy +0.3% m/m Ex-food, energy and trade y/y 4.9% vs +4.9% prior (revised to 4.8%) Ex-food, energy and trade m/m +0.4% vs +0.5% prior The monthly numbers are a touch higher but I think the signals are in the annual number because of the negative revisions. We saw a spike higher in USD and a slump in bonds but that reversed shortly after t",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b",
+    "exposure_types": [
+      "USD supplier payment exposure",
+      "USD revenue conversion"
+    ],
     "ai_model": "openai/gpt-oss-120b"
   },
   "155e40341f740f70": {
@@ -23896,24 +23902,46 @@
   },
   "248f49b64a2c2fda": {
     "id": "248f49b64a2c2fda",
+    "headline": "Russia’s Fuel Dominance in Tajikistan Is Beginning to Crack",
     "source": "OilPrice.com",
     "source_url": "https://oilprice.com/Energy/Energy-General/Russias-Fuel-Dominance-in-Tajikistan-Is-Beginning-to-Crack.html",
-    "headline": "Russia’s Fuel Dominance in Tajikistan Is Beginning to Crack",
-    "raw_summary": "Tajikistan, one of Central Asia's most Russia-dependent economies, has sharply reduced its reliance on Russian fuel imports in recent months, turning to regional suppliers as the Kremlin's war against Ukraine exposes the risks of getting more than 90 percent of its petroleum from Moscow. Conflict in the Middle East and export curbs raised by neighboring Kazakhstan and others have choked oil flows, pushing Dushanbe to negotiate with Iran, Turkmenistan, Iraq and others -- while at the same time navigating transit hurdles and US sanctions risks. \"The…",
-    "pre_relevance_score": 4,
-    "pre_relevance_reason": "+4 \\bsanction|\\btrade ban|\\btrade; +3 \\bimport|\\bexport\\b",
     "detected_at": "2026-12-16T00:59:37.241Z",
     "status": "low_relevance",
+    "event_type": "",
+    "event_breadth": "sector_specific",
+    "currency_pairs": [],
+    "urgency_score": 1,
+    "commercial_relevance": 1,
+    "commercial_relevance_reason": "The shift in Tajikistan's fuel sourcing does not create a direct UK B2B foreign‑exchange payment flow or identifiable UK business exposure.",
     "trigger_strength": "reject",
     "trigger_score": 7,
     "discovery_mode": "reject",
     "recommended_query_budget": 0,
-    "urgency_score": 1,
-    "commercial_relevance": 1,
-    "commercial_relevance_reason": "The shift in Tajikistan's fuel sourcing does not create a direct UK B2B foreign‑exchange payment flow or identifiable UK business exposure.",
+    "likely_affected_businesses": [],
+    "why_now": "",
     "confidence_level": "high",
     "confidence_reason": "The event is regional and does not involve UK importers, exporters, or commodity purchases with a clear FX component.",
+    "discovery_recommendation": "",
+    "what_happened": "",
+    "what_changed_financially": "",
+    "who_pays_more": "",
+    "who_receives_less": "",
+    "affected_payment_flow": "",
+    "fx_payment_logic": "",
+    "margin_risk": "",
+    "payment_timing_risk": "",
+    "business_impact_summary": "",
+    "sales_angle": "",
+    "overall_sales_angle": "",
+    "summary": "",
     "ai_provider": "groq",
+    "fallback_mode": false,
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "raw_summary": "Tajikistan, one of Central Asia's most Russia-dependent economies, has sharply reduced its reliance on Russian fuel imports in recent months, turning to regional suppliers as the Kremlin's war against Ukraine exposes the risks of getting more than 90 percent of its petroleum from Moscow. Conflict in the Middle East and export curbs raised by neighboring Kazakhstan and others have choked oil flows, pushing Dushanbe to negotiate with Iran, Turkmenistan, Iraq and others -- while at the same time navigating transit hurdles and US sanctions risks. \"The…",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+4 \\bsanction|\\btrade ban|\\btrade; +3 \\bimport|\\bexport\\b",
     "ai_model": "openai/gpt-oss-120b"
   },
   "249084a2e49bdc4a": {
@@ -24324,6 +24352,148 @@
     "pre_relevance_score": 4,
     "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio",
     "ai_model": "llama-3.3-70b-versatile"
+  },
+  "2623cef3ca43b4fe": {
+    "id": "2623cef3ca43b4fe",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/australia-jobs-preview-employment-seen-rebounding-unemployment-tipped-at-4-9/",
+    "headline": "Australia jobs preview: employment seen rebounding, unemployment tipped at 4.9%",
+    "raw_summary": "With the Australian dollar near a 13-month low around US64 cents, a weak report may find sellers ready but also plenty of bad news already in the price. A rate of 5.0% would probably weigh on the currency and short-dated yields, especially if full-time jobs fall too. A solid employment gain with unemployment at 4.8% or 4.9% would support the case for the RBA to stay on hold and could prompt a short-covering bounce. An employment rise driven only by part-time work would be less convincing. --- Earlier: AMP forecasts mild Australian recession in 2027, with house prices falling 18% from peak Aust",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio",
+    "detected_at": "2026-12-16T05:03:17.994Z",
+    "event_type": "Rate decision",
+    "event_breadth": "broad_macro",
+    "summary": "With the Australian dollar near a 13-month low around US64 cents, a weak report may find sellers ready but also plenty of bad news already in the price. A rate of 5.0% would probably weigh on the currency and short-dated yields, especially if full-time jobs fall too. A solid employment gain with unemployment at 4.8% or 4.9% would support the case for the RBA to stay on hold and could prompt a short-covering bounce. An employment rise driven only by part-time work would be less convincing. --- Earlier: AMP forecasts mild Australian recession in 2027, with house prices falling 18% from peak Aust",
+    "currency_pairs": [
+      "GBP/USD",
+      "GBP/EUR"
+    ],
+    "urgency_score": 6,
+    "commercial_relevance": 5,
+    "commercial_relevance_reason": "Fallback event — ai-error: Groq: JSON mode failed and the plain retry did not answer (429)",
+    "trigger_strength": "medium",
+    "trigger_score": 55,
+    "discovery_mode": "limited",
+    "recommended_query_budget": 12,
+    "likely_affected_businesses": [
+      "UK importers with upcoming supplier payments",
+      "UK exporters receiving overseas revenue"
+    ],
+    "why_now": "Recent rate decision may affect upcoming overseas payments for UK businesses",
+    "discovery_recommendation": "Limited run — AI fallback, using rule-based segment hypothesis",
+    "confidence_level": "low",
+    "confidence_reason": "AI fallback used — ai-error: Groq: JSON mode failed and the plain retry did not answer (429). Rule-based segments inferred from headline keywords.",
+    "what_happened": "Australia jobs preview: employment seen rebounding, unemployment tipped at 4.9%",
+    "what_changed_financially": "Market rate decision with direct FX implications for UK businesses",
+    "who_pays_more": "UK importers with overseas supplier invoices",
+    "who_receives_less": "UK exporters with overseas customer revenue (if GBP strengthened)",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
+    "affected_payment_flow": "GBP revenue vs GBP/USD/GBP/EUR supplier costs",
+    "fx_payment_logic": "Interest rate decisions shift currency values. UK businesses with overseas supplier payments or overseas customer revenue face changed FX costs/receipts.",
+    "business_impact_summary": "Rate decisions move exchange rates — importers face changed costs, exporters face changed GBP revenue.",
+    "sales_angle": "Recent rate decision may affect UK businesses with overseas payments. Worth reviewing FX exposure.",
+    "overall_sales_angle": "Recent rate decision creates FX exposure for UK businesses with international payment flows.",
+    "exposure_types": [
+      "Rate decision exposure"
+    ],
+    "status": "ready",
+    "fallback_mode": true,
+    "target_segments": [
+      {
+        "business_model": "UK distributor or wholesaler with regular EUR or USD supplier invoices due for payment",
+        "exposure_level": "High",
+        "exposure_type": "Interest-rate / currency-move exposure",
+        "likely_currency_pairs": [
+          "GBP/USD",
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Rate decision moves GBP → pending supplier invoice now costs more/less GBP → margin impact on goods already ordered",
+        "margin_risk": "High for businesses with near-term invoices due",
+        "payment_timing_risk": "High — invoices due in 30-60 days are immediately exposed",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"food importer\" UK",
+          "\"wine importer\" UK",
+          "\"wholesale importer\" UK"
+        ],
+        "sales_angle": "Rate-driven currency moves mean upcoming overseas supplier invoices now cost more in GBP than when orders were placed.",
+        "exposure_thesis_template": "This company appears to import goods invoiced in EUR/USD — rate-driven currency moves affect the GBP cost of upcoming payments.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "food international",
+          "wines wholesale",
+          "seafood wholesale"
+        ],
+        "segment_name": "UK importers with upcoming supplier payments",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      },
+      {
+        "business_model": "UK business exporting goods/services, receiving payment in EUR or USD",
+        "exposure_level": "High",
+        "exposure_type": "Export revenue FX exposure",
+        "likely_currency_pairs": [
+          "GBP/USD",
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Overseas customer pays EUR/USD → UK exporter converts to GBP → rate move changes GBP value of that receipt",
+        "margin_risk": "Medium — revenue in GBP terms changes without cost-structure change",
+        "payment_timing_risk": "Medium",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"uk exporter\" international customers",
+          "\"manufacturer\" UK export"
+        ],
+        "sales_angle": "Currency moves from rate decisions affect the GBP value of any outstanding overseas customer invoices.",
+        "exposure_thesis_template": "This company appears to export with revenue in EUR/USD — rate-driven moves affect how much GBP they receive.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "exports international",
+          "trading international",
+          "manufacturing exports"
+        ],
+        "segment_name": "UK exporters receiving overseas revenue",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "food international",
+      "wines wholesale",
+      "seafood wholesale",
+      "exports international",
+      "trading international",
+      "manufacturing exports"
+    ],
+    "all_search_queries": [
+      "\"food importer\" UK",
+      "\"wine importer\" UK",
+      "\"wholesale importer\" UK",
+      "\"uk exporter\" international customers",
+      "\"manufacturer\" UK export"
+    ]
   },
   "2669cccae92ef0c2": {
     "id": "2669cccae92ef0c2",
@@ -62596,16 +62766,13 @@
   },
   "5ddc80f2a0b94e47": {
     "id": "5ddc80f2a0b94e47",
+    "headline": "Japan trade deficit more than doubles to 1.22 trillion yen as exports miss, imports jump",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/japan-trade-deficit-more-than-doubles-to-1-22-trillion-yen-as-exports-miss-imports-jump/",
-    "headline": "Japan trade deficit more than doubles to 1.22 trillion yen as exports miss, imports jump",
-    "raw_summary": "A wider trade gap is a modest negative for the yen, because importers must sell yen to pay for fuel and other goods. With USD/JPY already near 162, however, the currency is likely to take its main direction from Friday's Bank of Japan decision and the gap between US and Japanese interest rates. Oil could offer some relief: Brent has fallen to around $83 from nearly $118 in October, and lower prices tend to reach Japan's import bill with a delay. For Japanese shares, slower export growth is the bigger concern, particularly for carmakers and chip equipment companies. --- Earlier: Explainer: how ",
-    "pre_relevance_score": 8,
-    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b; +3 \\binterest rate|\\brate decisio; +3 \\boil price|\\bcrude oil|\\bwti|",
     "detected_at": "2026-12-16T00:54:23.326Z",
+    "status": "ready",
     "event_type": "Trade data",
     "event_breadth": "broad_currency",
-    "summary": "Japan’s trade deficit surged, putting pressure on the yen. UK businesses that pay Japanese suppliers in yen or receive yen revenue may see cost or margin changes as the yen moves. With the BoJ meeting imminent, the timing is right to discuss hedging options.",
     "currency_pairs": [
       "GBP/JPY",
       "USD/JPY"
@@ -62623,50 +62790,40 @@
       "UK luxury fashion exporters to Japan"
     ],
     "why_now": "The trade data signals yen weakness ahead of the Bank of Japan decision this Friday, so upcoming JPY‑denominated invoices could be settled at a less favourable rate",
-    "discovery_recommendation": "Limited run — two distinct payment‑flow niches (UK importers of Japanese components and UK exporters receiving JPY revenue) worth targeting",
     "confidence_level": "medium",
     "confidence_reason": "Trade data is concrete, but FX impact is indirect and depends on upcoming BoJ decision",
+    "discovery_recommendation": "Limited run — two distinct payment‑flow niches (UK importers of Japanese components and UK exporters receiving JPY revenue) worth targeting",
     "what_happened": "Japan's trade deficit more than doubled to 1.22 trillion yen as exports missed expectations and imports jumped",
     "what_changed_financially": "The widening deficit puts downward pressure on the yen, increasing the likelihood of a weaker yen against major currencies",
     "who_pays_more": "UK importers of Japanese goods such as automotive parts, electronics components and specialised machinery",
     "who_receives_less": "UK exporters that earn revenue in Japanese yen, for example luxury fashion brands selling to the Japanese market",
-    "margin_risk": "Medium",
-    "payment_timing_risk": "Medium",
     "affected_payment_flow": "GBP→JPY payments for imports and JPY→GBP conversions for export revenue",
     "fx_payment_logic": "UK importers receive invoices from Japanese suppliers in yen, convert GBP to yen to pay, and a weaker yen means they need more GBP per yen, eroding margins; conversely, UK exporters invoicing Japanese customers in yen will convert received yen back to GBP, and a weaker yen reduces the GBP value of those receipts.",
-    "sales_angle": "If you have upcoming payments to Japanese suppliers, the yen is under pressure and could move further this week, making now a good time to lock in rates.",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
     "business_impact_summary": "UK importers of Japanese automotive and electronic parts face higher GBP costs on recent orders, while UK exporters earning in yen see a potential dip in GBP revenue. Both groups should consider hedging ahead of possible yen moves this week.",
-    "exposure_types": [
-      "JPY supplier payment exposure",
-      "JPY revenue conversion exposure"
-    ],
+    "sales_angle": "If you have upcoming payments to Japanese suppliers, the yen is under pressure and could move further this week, making now a good time to lock in rates.",
     "overall_sales_angle": "The yen is likely to weaken after today’s trade data, so any JPY‑denominated invoices or receipts this week could impact your GBP costs or revenue—let’s review how to protect your margin.",
+    "summary": "Japan’s trade deficit surged, putting pressure on the yen. UK businesses that pay Japanese suppliers in yen or receive yen revenue may see cost or margin changes as the yen moves. With the BoJ meeting imminent, the timing is right to discuss hedging options.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
     "target_segments": [
       {
         "segment_name": "UK automotive parts importers from Japan",
-        "category_priority_score": 78,
         "business_model": "UK wholesaler buying car components from Japanese manufacturers, selling to UK garages and OEMs in GBP. Supplier invoices are in JPY.",
         "exposure_level": "High",
         "exposure_type": "Import cost exposure – JPY supplier payments vs GBP revenue",
         "likely_currency_pairs": [
           "GBP/JPY"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "Importer receives JPY invoice → converts GBP to JPY → a weaker yen means more GBP needed per JPY → margin compression on each part purchased.",
         "margin_risk": "Medium – a 2% JPY depreciation on £2 m annual spend ≈ £40k extra cost if unhedged",
         "payment_timing_risk": "Medium – typical 30‑60 day payment terms create an open FX window",
         "affected_payment_flow": "JPY payments to Japanese parts manufacturers, £100k‑£1 m per shipment, quarterly",
-        "website_validation_signals": [
-          "\"imported from Japan\"",
-          "\"Japanese supplier\"",
-          "\"automotive components\"",
-          "\"wholesale distributor\""
-        ],
-        "avoid_segments": [
-          "pure UK‑made parts distributors",
-          "retail garages without import operations"
-        ],
-        "sales_angle": "Your upcoming Japanese parts invoices could cost more in GBP if the yen keeps falling this week.",
-        "exposure_thesis_template": "This company imports automotive components from Japan. A weaker yen raises the GBP cost of JPY‑denominated supplier invoices.",
+        "ideal_company_profile": "",
+        "category_priority_score": 78,
         "micro_categories": [
           {
             "name": "Japanese engine component importers UK",
@@ -62697,38 +62854,43 @@
             ]
           }
         ],
+        "high_intent_search_queries": [],
+        "companies_house_terms": [],
+        "website_validation_signals": [
+          "\"imported from Japan\"",
+          "\"Japanese supplier\"",
+          "\"automotive components\"",
+          "\"wholesale distributor\""
+        ],
         "segment_signals": [
           "\"imported from Japan\"",
           "\"Japanese supplier\"",
           "\"automotive components\"",
           "\"wholesale distributor\""
-        ]
+        ],
+        "avoid_segments": [
+          "pure UK‑made parts distributors",
+          "retail garages without import operations"
+        ],
+        "sales_angle": "Your upcoming Japanese parts invoices could cost more in GBP if the yen keeps falling this week.",
+        "exposure_thesis_template": "This company imports automotive components from Japan. A weaker yen raises the GBP cost of JPY‑denominated supplier invoices."
       },
       {
         "segment_name": "UK luxury fashion exporters to Japan",
-        "category_priority_score": 70,
         "business_model": "UK fashion brand selling high‑end clothing to Japanese retailers, invoicing in JPY and converting receipts back to GBP",
         "exposure_level": "Medium",
         "exposure_type": "Revenue conversion exposure – JPY receipts vs GBP revenue",
         "likely_currency_pairs": [
           "GBP/JPY"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "Japanese buyer pays in JPY → UK exporter receives JPY → converts to GBP → a weaker yen delivers fewer GBP per JPY, reducing realised revenue",
         "margin_risk": "Low‑Medium – £5 m annual JPY sales, 2% yen move ≈ £100k revenue impact if unhedged",
         "payment_timing_risk": "Medium – collections often 45‑90 days, exposing FX risk over that period",
         "affected_payment_flow": "JPY receipts from Japanese retailers, £200k‑£2 m per season",
-        "website_validation_signals": [
-          "\"export to Japan\"",
-          "\"Japanese market\"",
-          "\"luxury fashion\"",
-          "\"wholesale\""
-        ],
-        "avoid_segments": [
-          "purely domestic UK fashion brands",
-          "retail boutiques without export activity"
-        ],
-        "sales_angle": "If you’re invoicing Japanese customers, a weaker yen this week could shave off GBP from your expected revenue – let’s lock in a better rate now.",
-        "exposure_thesis_template": "This fashion house sells to Japan in yen; a depreciating yen reduces the GBP value of those sales.",
+        "ideal_company_profile": "",
+        "category_priority_score": 70,
         "micro_categories": [
           {
             "name": "UK designer clothing exporters to Japan",
@@ -62759,12 +62921,26 @@
             ]
           }
         ],
+        "high_intent_search_queries": [],
+        "companies_house_terms": [],
+        "website_validation_signals": [
+          "\"export to Japan\"",
+          "\"Japanese market\"",
+          "\"luxury fashion\"",
+          "\"wholesale\""
+        ],
         "segment_signals": [
           "\"export to Japan\"",
           "\"Japanese market\"",
           "\"luxury fashion\"",
           "\"wholesale\""
-        ]
+        ],
+        "avoid_segments": [
+          "purely domestic UK fashion brands",
+          "retail boutiques without export activity"
+        ],
+        "sales_angle": "If you’re invoicing Japanese customers, a weaker yen this week could shave off GBP from your expected revenue – let’s lock in a better rate now.",
+        "exposure_thesis_template": "This fashion house sells to Japan in yen; a depreciating yen reduces the GBP value of those sales."
       }
     ],
     "companies_house_terms": [
@@ -62795,8 +62971,13 @@
       "\"British shoe brand\" Japan wholesale",
       "\"footwear export\" UK"
     ],
-    "status": "ready",
-    "ai_provider": "groq",
+    "raw_summary": "A wider trade gap is a modest negative for the yen, because importers must sell yen to pay for fuel and other goods. With USD/JPY already near 162, however, the currency is likely to take its main direction from Friday's Bank of Japan decision and the gap between US and Japanese interest rates. Oil could offer some relief: Brent has fallen to around $83 from nearly $118 in October, and lower prices tend to reach Japan's import bill with a delay. For Japanese shares, slower export growth is the bigger concern, particularly for carmakers and chip equipment companies. --- Earlier: Explainer: how ",
+    "pre_relevance_score": 8,
+    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b; +3 \\binterest rate|\\brate decisio; +3 \\boil price|\\bcrude oil|\\bwti|",
+    "exposure_types": [
+      "JPY supplier payment exposure",
+      "JPY revenue conversion exposure"
+    ],
     "ai_model": "openai/gpt-oss-120b"
   },
   "5df76cf78524f5db": {
@@ -66294,6 +66475,60 @@
     ],
     "web_discovery_done": true,
     "web_discovery_at": "2026-08-28T05:54:09.904Z"
+  },
+  "62b3d95ce3e7c26b": {
+    "id": "62b3d95ce3e7c26b",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/amp-forecasts-mild-australian-recession-in-2027-with-house-prices-falling-18-from-peak/",
+    "headline": "AMP forecasts mild Australian recession in 2027, with house prices falling 18% from peak",
+    "raw_summary": "The call adds to pressure on the Australian dollar, because forecasts of RBA cuts are building while the US Federal Reserve is still raising rates. It also supports Australian government bonds, which have already rallied as investors price in an earlier start to easing. Bank shares look the most exposed to AMP's scenario, since falling house prices and higher unemployment would hurt both loan growth and credit quality. A strong jobs report on Thursday could quickly unwind some of those moves. - Earlier: Australia set for slower growth into 2027 as Westpac Leading Index stays below trend Austra",
+    "pre_relevance_score": 6,
+    "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio",
+    "detected_at": "2026-12-16T05:00:55.728Z",
+    "event_type": "Currency forecast",
+    "event_breadth": "broad_currency",
+    "summary": "AMP’s 2027 recession outlook for Australia suggests the RBA will cut rates, putting downward pressure on the Australian dollar. This expectation can affect UK firms that pay Australian suppliers in AUD or receive AUD revenue. The impact is indirect and longer‑term, making it a background signal rather than an immediate sales trigger.",
+    "currency_pairs": [
+      "GBP/AUD"
+    ],
+    "urgency_score": 2,
+    "commercial_relevance": 3,
+    "commercial_relevance_reason": "Forecast of AUD weakening could affect UK importers of Australian goods and exporters receiving AUD revenue, but impact is distant and indirect",
+    "trigger_strength": "weak",
+    "trigger_score": 27,
+    "discovery_mode": "context_only",
+    "recommended_query_budget": 0,
+    "likely_affected_businesses": [
+      "UK wine importers sourcing Australian wines",
+      "UK beef processors importing Australian beef",
+      "UK textile firms buying Australian wool",
+      "UK mining equipment exporters to Australian miners"
+    ],
+    "why_now": "Although the recession forecast is for 2027, the implied RBA easing is already influencing AUD pricing today",
+    "discovery_recommendation": "Context only — useful for messaging but not enough to justify new lead generation",
+    "confidence_level": "medium",
+    "confidence_reason": "The event is a forward‑looking economic forecast, not an immediate rate move, so the FX impact is speculative",
+    "what_happened": "AMP forecasted a mild Australian recession in 2027 with house prices expected to fall 18% from peak, signalling likely RBA rate cuts and added pressure on the Australian dollar",
+    "what_changed_financially": "Market expectations now price a weaker AUD as the RBA is seen easing while the Fed stays tight",
+    "who_pays_more": "UK importers of Australian goods (e.g., wine, beef, wool) may face lower GBP costs per AUD, but UK exporters with AUD‑denominated revenue will receive fewer GBP",
+    "who_receives_less": "UK exporters earning in AUD will see reduced GBP conversion value",
+    "margin_risk": "Low to medium",
+    "payment_timing_risk": "Low",
+    "affected_payment_flow": "GBP payments to AUD‑priced Australian suppliers and AUD receipts from Australian customers",
+    "fx_payment_logic": "UK businesses that invoice Australian suppliers in AUD must convert GBP to AUD; a weaker AUD means fewer GBP are needed, improving import margins, while UK exporters converting AUD receipts back to GBP will get fewer pounds per AUD, reducing revenue.",
+    "sales_angle": "If you have AUD‑denominated invoices or revenue, the market is already pricing in a weaker Australian dollar as the RBA is expected to ease.",
+    "business_impact_summary": "UK importers of Australian wine, beef or wool could see modest cost savings if the AUD weakens, while exporters with Australian customers may see a slight dip in GBP value of their receipts. The effect is modest and more relevant for firms with ongoing AUD exposure.",
+    "exposure_types": [
+      "AUD supplier payment exposure",
+      "AUD revenue conversion exposure"
+    ],
+    "overall_sales_angle": "The market is pricing in a weaker Australian dollar, so now is a good time to review any AUD exposure you have, whether on the buy or sell side.",
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "status": "context_only",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
   },
   "62f2928e2970558c": {
     "id": "62f2928e2970558c",
@@ -74029,16 +74264,13 @@
   },
   "71d0dd426d33de59": {
     "id": "71d0dd426d33de59",
+    "headline": "Australian business activity falls at fastest pace since May 2020 as flash PMI hits 42.4",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/australian-business-activity-falls-at-fastest-pace-since-may-2020-as-flash-pmi-hits-42-4/",
-    "headline": "Australian business activity falls at fastest pace since May 2020 as flash PMI hits 42.4",
-    "raw_summary": "The details pull Australian assets in two directions. Weaker activity would normally support short-dated government bonds and weigh on the Australian dollar, but firmer selling prices give the RBA little reason to soften its stance. Australian shares that rely on domestic spending, including retailers and banks, look more exposed than those earning mostly overseas. November jobs data on Thursday is the next test, and a weak result would add weight to the survey's warning on employment. --- Summary: The flash composite output index fell to 42.4 in December from 46.3, its third month below 50 Ex",
-    "pre_relevance_score": 6,
-    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b; +3 \\binterest rate|\\brate decisio; +4 \\bshipping cost|\\bfreight|\\bsu",
     "detected_at": "2026-12-16T00:56:05.710Z",
+    "status": "context_only",
     "event_type": "Economic data",
     "event_breadth": "broad_macro",
-    "summary": "Australia's PMI fell sharply, hinting at a weaker Aussie dollar. UK businesses that pay Australian suppliers in AUD or receive AUD revenue may see cost or margin changes on upcoming invoices. The event is useful for background but not a direct call driver today.",
     "currency_pairs": [
       "GBP/AUD"
     ],
@@ -74057,29 +74289,33 @@
       "UK professional services firms with Australian clients"
     ],
     "why_now": "Upcoming AUD‑denominated invoices or revenue conversions could be impacted by a potential AUD weakening right now",
-    "discovery_recommendation": "Context only — macro data provides background but no immediate, concrete payment‑flow trigger",
     "confidence_level": "medium",
     "confidence_reason": "Macro data suggests FX impact but no concrete rate move yet",
+    "discovery_recommendation": "Context only — macro data provides background but no immediate, concrete payment‑flow trigger",
     "what_happened": "Australia's flash composite PMI fell to 42.4 in December, the sharpest decline since May 2020",
     "what_changed_financially": "The slowdown signals weaker Australian economic activity, which could pressure the Australian dollar lower against the pound",
     "who_pays_more": "UK importers of Australian wine, beef, wool and other AUD‑priced commodities",
     "who_receives_less": "UK exporters or service firms that receive payments in Australian dollars",
-    "margin_risk": "Medium",
-    "payment_timing_risk": "Medium",
     "affected_payment_flow": "GBP→AUD payments for Australian imports and AUD→GBP receipts for Australian‑based revenue",
     "fx_payment_logic": "UK importers receive invoices in Australian dollars for goods such as wine, beef or wool and must convert pounds to AUD; if the AUD weakens after the PMI drop, they will need more pounds per dollar, squeezing margins. Conversely, UK exporters getting paid in AUD will convert fewer pounds per dollar, reducing GBP revenue.",
-    "sales_angle": "If you have Australian‑sourced purchases or revenue, the recent PMI slump could see the Aussie dollar weaken and affect your next invoice.",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
     "business_impact_summary": "UK importers of Australian commodities could face higher GBP costs on upcoming payments, while exporters earning in AUD may see reduced GBP proceeds. The PMI signal makes the potential FX shift imminent, creating a timely reason to review hedging.",
+    "sales_angle": "If you have Australian‑sourced purchases or revenue, the recent PMI slump could see the Aussie dollar weaken and affect your next invoice.",
+    "overall_sales_angle": "Australian PMI slump may push the AUD lower, raising costs for UK importers of Australian goods and reducing GBP value of Australian revenue",
+    "summary": "Australia's PMI fell sharply, hinting at a weaker Aussie dollar. UK businesses that pay Australian suppliers in AUD or receive AUD revenue may see cost or margin changes on upcoming invoices. The event is useful for background but not a direct call driver today.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "raw_summary": "The details pull Australian assets in two directions. Weaker activity would normally support short-dated government bonds and weigh on the Australian dollar, but firmer selling prices give the RBA little reason to soften its stance. Australian shares that rely on domestic spending, including retailers and banks, look more exposed than those earning mostly overseas. November jobs data on Thursday is the next test, and a weak result would add weight to the survey's warning on employment. --- Summary: The flash composite output index fell to 42.4 in December from 46.3, its third month below 50 Ex",
+    "pre_relevance_score": 6,
+    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b; +3 \\binterest rate|\\brate decisio; +4 \\bshipping cost|\\bfreight|\\bsu",
     "exposure_types": [
       "AUD supplier payment exposure",
       "AUD revenue conversion exposure"
     ],
-    "overall_sales_angle": "Australian PMI slump may push the AUD lower, raising costs for UK importers of Australian goods and reducing GBP value of Australian revenue",
-    "target_segments": [],
-    "companies_house_terms": [],
-    "all_search_queries": [],
-    "status": "context_only",
-    "ai_provider": "groq",
     "ai_model": "openai/gpt-oss-120b"
   },
   "71d659190d5c25aa": {
@@ -91620,6 +91856,59 @@
     ],
     "web_discovery_done": true,
     "web_discovery_at": "2026-09-16T09:06:27.712Z"
+  },
+  "861cf89743d3a670": {
+    "id": "861cf89743d3a670",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/japan-flash-pmi-rises-to-four-month-high-of-53-0-but-confidence-is-weakest-since-2020/",
+    "headline": "Japan flash PMI rises to four-month high of 53.0, but confidence is weakest since 2020",
+    "raw_summary": "The survey supports the case for a Bank of Japan rate rise on Friday, but that move is almost fully priced in, so it offers the yen little on its own. USD/JPY went above 162 this week for the first time since July, and strong Japanese data have recently done little to help the currency. The bank's guidance on 2027 is more likely to move it. For shares, the figures favour electronics makers and factory suppliers over retailers and other companies that rely on Japanese households. --- Earlier: Japan trade deficit more than doubles to 1.22 trillion yen as exports miss, imports jump --- Japanese c",
+    "pre_relevance_score": 6,
+    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b; +3 \\binterest rate|\\brate decisio",
+    "detected_at": "2026-12-16T05:02:17.877Z",
+    "event_type": "Currency move",
+    "event_breadth": "broad_currency",
+    "summary": "Japan's flash PMI hit a four‑month high, reviving talk of a BoJ rate rise, and the yen fell sharply, pushing USD/JPY above 162. The weaker yen lowers the GBP cost of Japanese‑sourced goods but reduces the pound value of yen receipts for UK exporters. The move is already priced in, so it is mainly useful for market context today.",
+    "currency_pairs": [
+      "USD/JPY"
+    ],
+    "urgency_score": 3,
+    "commercial_relevance": 4,
+    "commercial_relevance_reason": "USD/JPY move affects UK importers of Japanese goods and exporters receiving JPY, but the impact is indirect and already priced in",
+    "trigger_strength": "weak",
+    "trigger_score": 34,
+    "discovery_mode": "context_only",
+    "recommended_query_budget": 0,
+    "likely_affected_businesses": [
+      "UK automotive parts importers from Japan",
+      "UK electronics component importers from Japan",
+      "UK luxury goods exporters to Japan"
+    ],
+    "why_now": "The yen's recent weakness means any JPY‑denominated invoices or receipts due this week will be settled at a less favorable rate for exporters and a better rate for importers",
+    "discovery_recommendation": "Context only – keep as market colour, not a fresh lead source",
+    "confidence_level": "medium",
+    "confidence_reason": "Currency move is real but not a GBP pair and the payment‑flow link requires an extra conversion step",
+    "what_happened": "Japan's flash PMI rose to 53.0, reviving expectations of a BoJ rate hike, and the USD/JPY pair climbed above 162, its highest level since July",
+    "what_changed_financially": "The yen weakened sharply against the dollar, pushing USD/JPY above 162",
+    "who_pays_more": "UK exporters that receive payments in yen now get fewer pounds per yen",
+    "who_receives_less": "UK importers of Japanese goods benefit from cheaper yen, so they pay fewer pounds per invoice",
+    "margin_risk": "Low to medium",
+    "payment_timing_risk": "Low",
+    "affected_payment_flow": "GBP↔JPY payments for UK importers and exporters dealing with Japan",
+    "fx_payment_logic": "UK firms that import Japanese products receive invoices in yen and must convert pounds to yen; a weaker yen means they need fewer pounds to settle each invoice. Conversely, UK exporters invoicing Japanese customers in yen will receive fewer pounds when they convert the yen proceeds back to GBP.",
+    "sales_angle": "If you have upcoming JPY‑denominated invoices or receipts, the recent yen weakness changes the GBP amount you’ll pay or receive.",
+    "business_impact_summary": "UK importers of Japanese automotive parts and electronics now face lower GBP costs on their pending yen invoices, while exporters selling to Japan see a modest reduction in the pound value of their yen‑priced sales. The effect is immediate but modest, given the move is already reflected in market rates.",
+    "exposure_types": [
+      "JPY supplier payment exposure",
+      "JPY revenue conversion"
+    ],
+    "overall_sales_angle": "The recent yen weakness means your JPY‑denominated costs are cheaper (or your JPY receipts are worth less) – a quick check could confirm any margin impact today",
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "status": "context_only",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
   },
   "869fabfac7ad47c0": {
     "id": "869fabfac7ad47c0",
@@ -119192,6 +119481,59 @@
     "web_discovery_done": true,
     "web_discovery_at": "2026-10-26T16:11:15.582Z"
   },
+  "ac740a8f8debd725": {
+    "id": "ac740a8f8debd725",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/australia-set-for-slower-growth-into-2027-as-westpac-leading-index-stays-below-trend/",
+    "headline": "Australia set for slower growth into 2027 as Westpac Leading Index stays below trend",
+    "raw_summary": "The index rarely moves markets by itself, but it adds to evidence that higher interest rates are slowing the Australian economy. That makes another rate rise harder to justify, which may limit support for the Australian dollar, although inflation leaves the RBA little room to relax. Shares tied to housing and household spending look the most sensitive if jobs begin to weaken. Thursday's employment report will show whether that process has started. -- Earlier: Australian business activity falls at fastest pace since May 2020 as flash PMI hits 42.4 -- Australia has coped with the worst of the gl",
+    "pre_relevance_score": 6,
+    "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio; +3 \\benergy price|\\bgas price|\\bf",
+    "detected_at": "2026-12-16T05:01:38.597Z",
+    "event_type": "Currency outlook",
+    "event_breadth": "broad_currency",
+    "summary": "The Westpac Leading Index points to slower Australian growth, which may keep pressure on the AUD. UK firms that pay Australian suppliers in AUD could see higher GBP costs, while exporters receiving AUD may get fewer pounds on conversion. The effect is likely to unfold over the next weeks rather than today.",
+    "currency_pairs": [
+      "AUD/GBP"
+    ],
+    "urgency_score": 4,
+    "commercial_relevance": 3,
+    "commercial_relevance_reason": "Macro AUD outlook may affect UK firms with AUD‑denominated invoices, but the impact is indirect and not time‑critical",
+    "trigger_strength": "weak",
+    "trigger_score": 32,
+    "discovery_mode": "context_only",
+    "recommended_query_budget": 0,
+    "likely_affected_businesses": [
+      "UK wine importers sourcing Australian vintages",
+      "UK meat processors importing Australian beef",
+      "UK commodity traders buying Australian iron ore or coal"
+    ],
+    "why_now": "If the AUD slides in the coming days, invoices already priced in AUD will become more expensive in GBP.",
+    "discovery_recommendation": "Context only — the story provides macro background but no immediate, concrete payment‑flow trigger for new outreach.",
+    "confidence_level": "medium",
+    "confidence_reason": "The event is a forecast commentary, not an actual rate move, so the FX hook is plausible but weak",
+    "what_happened": "The Westpac Leading Index for Australia stayed below trend, signalling slower growth and suggesting limited support for the Australian dollar.",
+    "what_changed_financially": "Market expectations of a weaker AUD as Australian growth slows and interest rates stay high.",
+    "who_pays_more": "UK importers of Australian goods priced in AUD (e.g., wine, beef, minerals) may need more GBP to settle upcoming invoices.",
+    "who_receives_less": "UK exporters receiving revenue in AUD could see reduced GBP proceeds if the AUD weakens further.",
+    "margin_risk": "Low to medium",
+    "payment_timing_risk": "Low",
+    "affected_payment_flow": "GBP → AUD supplier payments and AUD → GBP revenue conversions",
+    "fx_payment_logic": "UK businesses that import Australian products receive invoices in AUD, so they must convert GBP to AUD to pay suppliers. A weaker AUD means each GBP buys fewer AUD, raising the GBP amount required for the same invoice. Conversely, UK exporters invoicing Australian customers receive AUD, which they later convert back to GBP; a weaker AUD reduces the GBP they receive.",
+    "sales_angle": "If you have upcoming AUD‑denominated supplier invoices, the current market outlook suggests they could cost more in GBP than they did last week.",
+    "business_impact_summary": "UK importers of Australian wine, beef or minerals may face higher landed‑costs as the AUD weakens, squeezing margins on recent orders. Exporters earning in AUD could see a modest reduction in GBP proceeds, though the effect is less urgent.",
+    "exposure_types": [
+      "AUD supplier payment exposure",
+      "AUD revenue conversion risk"
+    ],
+    "overall_sales_angle": "The AUD outlook hints at higher GBP costs for any Australian‑priced invoices due soon, making it worth a quick rate‑check call.",
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "status": "context_only",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
+  },
   "ac7e25f658505ed4": {
     "id": "ac7e25f658505ed4",
     "headline": "As it happened: FTSE 100 dives as oil prices surge past $100 in blow to inflation",
@@ -132787,16 +133129,13 @@
   },
   "bf53ce69f2c4ad2f": {
     "id": "bf53ce69f2c4ad2f",
+    "headline": "Spain inflation cools in November but the ECB can't take much comfort just yet",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/spain-inflation-cools-in-november-but-the-ecb-can-t-take-much-comfort-just-yet/",
-    "headline": "Spain inflation cools in November but the ECB can't take much comfort just yet",
-    "raw_summary": "Spain November final CPI +4.0% vs +4.1% y/y prelim Prior +4.9% Spain November final HICP +4.1% vs +4.1% y/y prelim Prior +4.9% Spain November core CPI +2.6% y/y Prior +3.1% The final report here reaffirms some cooling in price pressures in the Spanish economy in November. For households, that will be somewhat of a comfort especially with core prices dropping back below 3%. Of note, core annual inflation dipped back to 2.6% in November - the lowest since January. Looking at the details, falling energy prices were the main culprit in dragging down headline inflation for the month itself. Of note",
-    "pre_relevance_score": 6,
-    "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio; +3 \\benergy price|\\bgas price|\\bf",
     "detected_at": "2026-12-16T00:56:53.826Z",
+    "status": "context_only",
     "event_type": "Inflation data",
     "event_breadth": "sector_specific",
-    "summary": "Spain's November inflation cooled, especially core CPI, which may nudge the euro lower. UK firms with Euro‑denominated payments could see a modest shift in cost or revenue, but the effect is indirect and low urgency.",
     "currency_pairs": [
       "EUR/GBP",
       "EUR/USD"
@@ -132814,29 +133153,33 @@
       "UK tourism operators receiving Euro payments from EU guests"
     ],
     "why_now": "Any upcoming Euro‑denominated invoices or receipts may be impacted by a short‑term EUR move triggered by the inflation release",
-    "discovery_recommendation": "Context only — the event provides macro background but no immediate, clear FX hook for new lead generation",
     "confidence_level": "medium",
     "confidence_reason": "Data is factual but its impact on the euro is limited and market expectations were already priced in",
+    "discovery_recommendation": "Context only — the event provides macro background but no immediate, clear FX hook for new lead generation",
     "what_happened": "Spain's November CPI fell to 4.0% y/y, with core CPI dropping to 2.6% y/y, down from 4.1% and 3.1% respectively in the prior month",
     "what_changed_financially": "Headline inflation cooled slightly and core inflation fell below 3%, driven mainly by lower energy prices",
     "who_pays_more": "UK importers paying EUR‑denominated supplier invoices could face higher GBP costs if the euro strengthens on the data",
     "who_receives_less": "UK exporters receiving EUR revenue could see lower GBP proceeds if the euro weakens on the data",
-    "margin_risk": "Low",
-    "payment_timing_risk": "Low",
     "affected_payment_flow": "GBP↔EUR payments for imports and exports",
     "fx_payment_logic": "UK companies that owe suppliers in euros must convert pounds to euros; if the euro moves after the Spanish CPI release, the amount of pounds needed changes. Conversely, firms receiving euros must convert them back to pounds, so a euro move alters the GBP value they receive.",
-    "sales_angle": "If you have any Euro‑denominated invoices or receipts coming up, the recent Spain inflation numbers could shift the exchange rate and affect your bottom line today.",
+    "margin_risk": "Low",
+    "payment_timing_risk": "Low",
     "business_impact_summary": "UK importers of Spanish goods may see slightly higher pound costs on pending euro invoices, while exporters earning euros might get a modest boost or hit depending on the euro's direction. The impact is limited but worth a quick check before settling payments.",
+    "sales_angle": "If you have any Euro‑denominated invoices or receipts coming up, the recent Spain inflation numbers could shift the exchange rate and affect your bottom line today.",
+    "overall_sales_angle": "Spain's cooler inflation may move the euro, so any upcoming Euro‑denominated payments could be more expensive or cheaper – worth a quick rate check now",
+    "summary": "Spain's November inflation cooled, especially core CPI, which may nudge the euro lower. UK firms with Euro‑denominated payments could see a modest shift in cost or revenue, but the effect is indirect and low urgency.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "raw_summary": "Spain November final CPI +4.0% vs +4.1% y/y prelim Prior +4.9% Spain November final HICP +4.1% vs +4.1% y/y prelim Prior +4.9% Spain November core CPI +2.6% y/y Prior +3.1% The final report here reaffirms some cooling in price pressures in the Spanish economy in November. For households, that will be somewhat of a comfort especially with core prices dropping back below 3%. Of note, core annual inflation dipped back to 2.6% in November - the lowest since January. Looking at the details, falling energy prices were the main culprit in dragging down headline inflation for the month itself. Of note",
+    "pre_relevance_score": 6,
+    "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio; +3 \\benergy price|\\bgas price|\\bf",
     "exposure_types": [
       "EUR supplier payment exposure",
       "EUR revenue conversion"
     ],
-    "overall_sales_angle": "Spain's cooler inflation may move the euro, so any upcoming Euro‑denominated payments could be more expensive or cheaper – worth a quick rate check now",
-    "target_segments": [],
-    "companies_house_terms": [],
-    "all_search_queries": [],
-    "status": "context_only",
-    "ai_provider": "groq",
     "ai_model": "openai/gpt-oss-120b"
   },
   "bf5914a137a3e5cc": {
@@ -134366,16 +134709,13 @@
   },
   "c0f944ea1c0a96dc": {
     "id": "c0f944ea1c0a96dc",
+    "headline": "UK labour market continues to cool but data concerns linger",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/uk-labour-market-continues-to-cool-but-data-concerns-linger/",
-    "headline": "UK labour market continues to cool but data concerns linger",
-    "raw_summary": "UK October ILO unemployment rate 4.7% vs 4.6% expected Prior 4.6% UK October employment change 114k vs 170k expected Prior 156k UK October average weekly earnings +3.3% vs +3.4% 3m/y expected Prior +3.6%; revised to +3.7% UK October average weekly earnings (ex bonus) +3.4% vs +3.4% 3m/y expected Prior +3.5%; revised to +3.6% UK November payrolls change 1k Prior -34k; revised to 1k At first glance, this isn't a good look with the jobless rate ticking higher to 4.7% but then again at least it is still down by 0.4 percentage points compared to last year. Data quality issues are still a considerat",
-    "pre_relevance_score": 7,
-    "pre_relevance_reason": "+4 \\bgbp\\b|\\bpound\\b|\\bsterling\\b; +4 \\bbank of england|\\bboe\\b|\\bba; +3 \\binterest rate|\\brate decisio",
     "detected_at": "2026-12-16T00:55:01.319Z",
+    "status": "context_only",
     "event_type": "Economic data",
     "event_breadth": "broad_macro",
-    "summary": "UK labour market data showed a higher unemployment rate and slower wage growth, which may weaken the pound. A weaker GBP raises the GBP cost of foreign‑currency invoices for importers and reduces the conversion benefit for exporters. The effect is indirect, so use it as a conversation starter rather than a hard trigger.",
     "currency_pairs": [
       "GBP/USD",
       "GBP/EUR"
@@ -134393,29 +134733,33 @@
       "UK manufacturers sourcing components in EUR"
     ],
     "why_now": "The data just hit the market and could move GBP in the next session, affecting any FX conversions scheduled in the coming days.",
-    "discovery_recommendation": "Context only — keep as background for broader outreach, no immediate lead generation.",
     "confidence_level": "medium",
     "confidence_reason": "The data release is factual; however the link to specific UK B2B FX exposure is indirect.",
+    "discovery_recommendation": "Context only — keep as background for broader outreach, no immediate lead generation.",
     "what_happened": "UK October unemployment rose to 4.7% and average weekly earnings grew slower than expected, while payrolls missed forecasts.",
     "what_changed_financially": "Weaker labour market expectations could pressure the pound lower against major currencies.",
     "who_pays_more": "UK firms that pay suppliers in USD or EUR (e.g., importers of raw materials) may need more GBP to settle invoices if the pound falls.",
     "who_receives_less": "UK exporters converting foreign‑currency revenue back to GBP could see a smaller upside if the pound strengthens.",
-    "margin_risk": "Low to medium",
-    "payment_timing_risk": "Low",
     "affected_payment_flow": "GBP revenue vs foreign‑currency supplier payments (USD/EUR)",
     "fx_payment_logic": "If a UK company has upcoming EUR or USD invoices, a weaker pound means they will need to spend more GBP to buy the required foreign currency, compressing margins.",
-    "sales_angle": "With the pound under pressure after the latest labour data, any EUR or USD invoices you have coming up could cost more in GBP.",
+    "margin_risk": "Low to medium",
+    "payment_timing_risk": "Low",
     "business_impact_summary": "Importers of US‑priced raw materials or EU‑sourced components may see higher landed‑costs if the pound falls, while exporters converting EUR revenue may see a modest upside. The timing is immediate as markets react to the data, making it a useful background point for a call.",
+    "sales_angle": "With the pound under pressure after the latest labour data, any EUR or USD invoices you have coming up could cost more in GBP.",
+    "overall_sales_angle": "The recent labour‑market weakness could push the pound lower, so upcoming foreign‑currency payments may be more expensive today.",
+    "summary": "UK labour market data showed a higher unemployment rate and slower wage growth, which may weaken the pound. A weaker GBP raises the GBP cost of foreign‑currency invoices for importers and reduces the conversion benefit for exporters. The effect is indirect, so use it as a conversation starter rather than a hard trigger.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "raw_summary": "UK October ILO unemployment rate 4.7% vs 4.6% expected Prior 4.6% UK October employment change 114k vs 170k expected Prior 156k UK October average weekly earnings +3.3% vs +3.4% 3m/y expected Prior +3.6%; revised to +3.7% UK October average weekly earnings (ex bonus) +3.4% vs +3.4% 3m/y expected Prior +3.5%; revised to +3.6% UK November payrolls change 1k Prior -34k; revised to 1k At first glance, this isn't a good look with the jobless rate ticking higher to 4.7% but then again at least it is still down by 0.4 percentage points compared to last year. Data quality issues are still a considerat",
+    "pre_relevance_score": 7,
+    "pre_relevance_reason": "+4 \\bgbp\\b|\\bpound\\b|\\bsterling\\b; +4 \\bbank of england|\\bboe\\b|\\bba; +3 \\binterest rate|\\brate decisio",
     "exposure_types": [
       "Foreign‑currency supplier payment exposure",
       "Revenue conversion exposure"
     ],
-    "overall_sales_angle": "The recent labour‑market weakness could push the pound lower, so upcoming foreign‑currency payments may be more expensive today.",
-    "target_segments": [],
-    "companies_house_terms": [],
-    "all_search_queries": [],
-    "status": "context_only",
-    "ai_provider": "groq",
     "ai_model": "openai/gpt-oss-120b"
   },
   "c16ea93f339d948c": {
@@ -167228,16 +167572,13 @@
   },
   "fb4c76436abc40c2": {
     "id": "fb4c76436abc40c2",
+    "headline": "UK wage growth grinds to halt and unemployment rises",
     "source": "The Guardian Biz",
     "source_url": "https://www.theguardian.com/business/2026/dec/15/uk-wage-growth-unemployment-interest-rates",
-    "headline": "UK wage growth grinds to halt and unemployment rises",
-    "raw_summary": "Data comes in week Bank of England is expected to raise interest rates to combat rising inflation Wage growth after inflation has ground to a halt and unemployment has risen, underlining the tough winter ahead for the UK’s consumers, according to the latest official snapshot of the jobs market. Figures from the Office for National Statistics (ONS) show average growth in total earnings, including bonuses, fell to 3.3% in the three months to October, down from 3.6% in the three months to September. Continue reading...",
-    "pre_relevance_score": 5,
-    "pre_relevance_reason": "+4 \\bbank of england|\\bboe\\b|\\bba; +3 \\binterest rate|\\brate decisio",
     "detected_at": "2026-12-16T00:58:48.382Z",
+    "status": "context_only",
     "event_type": "Economic data",
     "event_breadth": "sector_specific",
-    "summary": "UK wage growth stalled and unemployment rose, signalling inflation pressure and possible BoE tightening, which could affect GBP rates for businesses with foreign currency exposure",
     "currency_pairs": [],
     "urgency_score": 3,
     "commercial_relevance": 3,
@@ -167248,28 +167589,32 @@
     "recommended_query_budget": 0,
     "likely_affected_businesses": [],
     "why_now": "Potential upcoming BoE rate decision may move GBP rates soon",
-    "discovery_recommendation": "Context only — no immediate payment‑flow hook",
     "confidence_level": "medium",
     "confidence_reason": "Data is factual but FX impact is indirect and future",
+    "discovery_recommendation": "Context only — no immediate payment‑flow hook",
     "what_happened": "UK wage growth slowed to 3.3% YoY in the three months to October and unemployment rose",
     "what_changed_financially": "Slower earnings growth and higher joblessness could pressure inflation and prompt a BoE rate hike",
     "who_pays_more": "none directly",
     "who_receives_less": "none directly",
-    "margin_risk": "Low",
-    "payment_timing_risk": "Low",
     "affected_payment_flow": "none directly",
     "fx_payment_logic": "If GBP strengthens after a rate hike, UK importers paying in EUR or USD would need fewer GBP per foreign currency, while exporters would receive fewer GBP per foreign revenue",
-    "sales_angle": "With the BoE likely to raise rates after the latest wage data, now is a good time to review how a stronger GBP could affect your FX costs",
+    "margin_risk": "Low",
+    "payment_timing_risk": "Low",
     "business_impact_summary": "Businesses that import goods priced in foreign currencies may see lower GBP costs if GBP rises, while exporters could see reduced GBP revenue; the impact hinges on upcoming rate moves",
-    "exposure_types": [
-      "Potential GBP rate movement"
-    ],
+    "sales_angle": "With the BoE likely to raise rates after the latest wage data, now is a good time to review how a stronger GBP could affect your FX costs",
     "overall_sales_angle": "Upcoming BoE rate hike could shift GBP rates, affecting import and export FX costs",
+    "summary": "UK wage growth stalled and unemployment rose, signalling inflation pressure and possible BoE tightening, which could affect GBP rates for businesses with foreign currency exposure",
+    "ai_provider": "groq",
+    "fallback_mode": false,
     "target_segments": [],
     "companies_house_terms": [],
     "all_search_queries": [],
-    "status": "context_only",
-    "ai_provider": "groq",
+    "raw_summary": "Data comes in week Bank of England is expected to raise interest rates to combat rising inflation Wage growth after inflation has ground to a halt and unemployment has risen, underlining the tough winter ahead for the UK’s consumers, according to the latest official snapshot of the jobs market. Figures from the Office for National Statistics (ONS) show average growth in total earnings, including bonuses, fell to 3.3% in the three months to October, down from 3.6% in the three months to September. Continue reading...",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+4 \\bbank of england|\\bboe\\b|\\bba; +3 \\binterest rate|\\brate decisio",
+    "exposure_types": [
+      "Potential GBP rate movement"
+    ],
     "ai_model": "openai/gpt-oss-120b"
   },
   "fbd7991baef93f8d": {
