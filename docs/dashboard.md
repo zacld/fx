@@ -1043,17 +1043,24 @@ Code: `laterUntil`, `heldLater`, `LATER_DAYS` and `goodLeadsList({held})` in `fo
 
 ### Email opener (16 Dec 2026)
 
-Zac: "above the CRM we also want a good 1 liner we can add to the email that shows we have taken the time to look at the business, ie if they have had 20% rev growth last year mention that".
+Zac first asked: "above the CRM we also want a good 1 liner we can add to the email that shows we have taken the time to look at the business, ie if they have had 20% rev growth last year mention that". After the first version he sent examples and said: "we just want a good 1 liner like say its a family run business or increased revenue etc, offer alternatives like this". So each line is a genuine compliment that recognises an achievement, not their business explained back to them.
 
-Above the "For CRM" button there's now an **Email opener** line, on Today's cards, the lead cards and the company page. It comes with **Copy**, **Another** (the other angles, if there are any) and **Source ↗**, which opens the filing or article it came from.
+**Where it shows:** above the "For CRM" button. Today's cards and the lead cards show the best line, with a link for "N more options". The company page shows all the options. Each line has **Copy** and **Source ↗** (the filing, register page or article it rests on).
 
-It's made by rules from one fact each (`src/accounts/opener.js`, no AI), with the newest news first:
-1. **Going abroad**, from the latest accounts: "Congratulations on setting up a new subsidiary in Germany — I saw it in your latest accounts."
-2. **A deal in the last 120 days**, from the alerts and news (an acquisition or an investment), else an acquisition named in the accounts.
-3. **Revenue growth** of 10% or more, from accounts to a date in the last two years: "Congratulations on a strong year — revenue up 24% to £50.5m in the year to March 2026."
-4. **Sales abroad**, from their turnover note. If they're growing: "I noticed international sales have grown to 45% of revenue, with Europe and North America leading the way." Otherwise, if 30% or more: "With 80% of your sales now outside the UK, across ...".
-5. **Subsidiaries abroad**: "I can see the group has operations in Canada and France as well as the UK."
+**How the lines are made:** by rule, no AI (`src/accounts/opener.js`), up to 5 lines mixed across angles, with what's new first:
+- **Going abroad, or a deal or investment in the last 120 days:** "Congratulations on the new subsidiary in Germany — an exciting step for Acme."
+- **Family-run.** The register says two or more directors or owners share a surname (`family_run`). "Independent" is added only when the company is owned by people, with no company, investor or foreign parent behind it:
+  - "It's great to see an independent, family-run business like Acme doing so well, particularly in the metals industry."
+  - "Building a family-run business to nearly £36m in turnover is a real achievement …"
+  - "… continuing to grow whilst keeping its independence."
+  - "a second-generation family business …"
+- **An independent business, not family-run:** "It's great to see an independent business like Acme doing so well."
+- **Revenue growth** of 10% or more, from accounts to a date in the last two years. At 20% or more: "Growing revenue by 24% in a single year is a real achievement — congratulations to the team at Acme." Between 10% and 20%: "Congratulations on another strong year, with revenue up 15% to over £50m."
+- **An international business built from the UK:** 30%+ of sales abroad (their turnover note), else their subsidiaries abroad.
+- **Decades in business:** 20 years or more since incorporation, e.g. "More than 40 years in business is a real achievement …"
 
-The email's golden rule still holds — researched, not invasive. It only uses good news. It never uses an estimate, a customs-derived country, an FX loss, a lender, a borrowing or a forward contract. A company with nothing to go on shows no line.
+**The sector words** come from its own SIC codes ("particularly in the metals industry"), else "such a competitive industry". **Turnover is rounded** the way a person says it ("nearly £36m", "over £35m").
 
-On the 16 Dec list, 3,145 of 6,191 leads had a line. Most were growth, then subsidiaries abroad, then sales abroad.
+**What it never uses:** an estimate, a customs-derived country, an FX loss, a lender, a borrowing or a forward contract. Good news only.
+
+**Coverage:** on the 16 Dec list, 5,626 of 6,191 leads have at least one line.
