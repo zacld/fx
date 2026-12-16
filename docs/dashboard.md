@@ -1049,6 +1049,10 @@ Zac first asked: "above the CRM we also want a good 1 liner we can add to the em
 
 **How the lines are made:** by rule, no AI (`src/accounts/opener.js`), up to 5 lines mixed across angles, with what's new first:
 - **Going abroad, or a deal or investment in the last 120 days:** "Congratulations on the new subsidiary in Germany — an exciting step for Acme."
+  A deal names the company bought only when the linked article itself names it; otherwise it says "the recent
+  acquisition". (16 Dec 2026: Zac found a line congratulating a company on an older deal, taken from its list of
+  acquisitions, beside a Source link to an article about a newer one. The name and the link now come from the same
+  article.)
 - **Family-run.** The register says two or more directors or owners share a surname (`family_run`). "Independent" is added only when the company is owned by people, with no company, investor or foreign parent behind it:
   - "It's great to see an independent, family-run business like Acme doing so well, particularly in the metals industry."
   - "Building a family-run business to nearly £36m in turnover is a real achievement …"

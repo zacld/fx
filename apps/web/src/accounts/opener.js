@@ -55,6 +55,10 @@ const ABROAD_WORDS = {
   "bought a business there": (c) => `the acquisition in ${c}`, "plans to set up there": (c) => `the plans for ${c}`,
 };
 
+// lower case, letters and digits only, company suffixes dropped: "ACME (UK) Ltd." -> "acme uk"
+const plain = (t) => String(t || "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ")
+  .replace(/\b(?:limited|ltd|plc|llp|llc|inc|gmbh|group|holdings?)\b/g, " ").replace(/\s+/g, " ").trim();
+
 export function openingLines(r = {}, { signals = signalsOf(r.company_number), today = new Date() } = {}) {
   const out = [];
   const add = (key, line, basis, url = "") => { if (!out.some((x) => x.line === line)) out.push({ key, line, basis, url }); };
@@ -83,7 +87,11 @@ export function openingLines(r = {}, { signals = signalsOf(r.company_number), to
     .sort((a, b) => String(b.at).localeCompare(String(a.at)))[0];
   const bought = recent("acquired"), funding = recent("news_funding");
   const named = String(r.acquisitions || "").split("; ").map((x) => x.replace(/ \(abroad\)$/, "").trim()).filter((x) => x && !/^Bought a subsidiary/i.test(x));
-  if (bought) add("deal", `Congratulations on the ${named.length ? `acquisition of ${naturalCompany(named[0])}` : "recent acquisition"} — an exciting time for ${name}.`,
+  // the name and the link come from the same source: a company is named only when the linked article names it, else
+  // "recent acquisition" (Zac, 16 Dec 2026: an older deal's name was paired with a newer deal's article)
+  const said = bought ? plain(bought.title) : "";
+  const target = named.map((x) => naturalCompany(x)).find((x) => plain(x).length >= 3 && ` ${said} `.includes(` ${plain(x)} `));
+  if (bought) add("deal", `Congratulations on the ${target ? `acquisition of ${target}` : "recent acquisition"} — an exciting time for ${name}.`,
     `${bought.title} (${String(bought.at).slice(0, 10)})`, bought.url);
   if (funding) add("funding", `Congratulations on the recent investment — exciting times for ${name}.`, `${funding.title} (${String(funding.at).slice(0, 10)})`, funding.url);
 
