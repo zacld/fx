@@ -57,7 +57,7 @@ export function statusOf(number, { contacted = {}, checks = {}, verdicts = {} } 
   if (review === "abroad") return "Owned abroad";
   if (review === "skip") return "Skipped";
   if (review === "research") return "Research harder";
-  if (review === "later") return "Good lead, contacted in the last year";
+  if (review === "later") return "Good lead, a colleague contacted them in the last year";
   const verdict = verdicts[number]?.verdict;
   if (verdict === "good") return "Good lead";
   if (verdict === "not_fit") return "Not a fit";

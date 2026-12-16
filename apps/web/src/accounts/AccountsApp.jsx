@@ -1429,7 +1429,7 @@ const REVIEW_BUTTONS = [["open", "Open lead", "Already open — not a new prospe
   ["abroad", "Owned abroad", "Owned from abroad — moves it to the Foreign-owned tab"],
   ["skip", "Skipped", "No finance director found — taken off, no judgement of the company"],
   ["research", "Research harder", "A good lead with no contact info yet — on the Research harder list"],
-  ["later", "Contacted in last year", "A good lead, but contacted in the last year — held for 12 months, then back in your good leads"]];
+  ["later", "Colleague contacted", "A good lead, but a colleague contacted them in the last year — held for 12 months, then back in your good leads"]];
 // What Zac's own checks are teaching the lead score (the feedback loop, `reviewLearnings`): new-prospect rate by source,
 // niche and industry, and the lean each gets once 5+ are judged.
 function ReviewLearnings({ reviews }) {
@@ -3436,7 +3436,7 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
         {scope === "base"
           ? <span className="muted">The open leads on the sheet from your base{baseAt ? ` (pasted ${filedWhen(String(baseAt).slice(0, 10))})` : ""}, ranked best first by the same points as
             the Top {TOP_GOOD.n}: your best {BASE_BEST} first, then the rest. This week's send-out, and any company in the same group, is left off; ones already gifted are on Sent out.</span>
-          : scope === "later" ? <span className="muted">Good leads you marked as contacted in the last year (key 9 on Today). They stay off Today, your good
+          : scope === "later" ? <span className="muted">Good leads a colleague contacted in the last year (key 9 on Today). They stay off Today, your good
             leads, the Top {TOP_GOOD.n} and the send-out for 12 months from the mark, each with the date it comes back; then they return to your good leads as due again.</span>
           : scope === "extragood" ? <span className="muted">The good leads you rated four stars — extra good — ranked by the same points as the Top {TOP_GOOD.n}.
             Give a lead its fourth star on its card or on Today's list; take it off and it goes back to the rest.</span>
@@ -4492,7 +4492,7 @@ const LEAD_VIEWS = [
 const tabOrder = (section, view) => { const i = TAB_SECTIONS.find(([k]) => k === section)?.[2].indexOf(view); return i >= 0 ? i : 99; };
 // the kinds of good lead, on one picker under the Good leads tab
 const GOOD_KINDS = [["goodleads", "Every good lead"], ["extragood", "Extra good ★★★★"], ["targeted", "Targeted"], ["notbase", "Not on your sheet"], ["research", "Research harder"],
-  ["later", "Contacted in the last year"]];
+  ["later", "Contacted by a colleague"]];
 const CALL_LINES_SHOWN = ["Why we're calling", "FX exposure", "Ask", "Your note"];   // the call card's lines shown; the rest on a click
 const LIST_NAMES = { call: "Call list", email: "Email list", post: "Mail list" };   // post: the chocolate / letter mailing
 function ListButtons({ number }) {
