@@ -34,6 +34,17 @@ describe("The email's opening line: a compliment, with options, each from a sour
     expect(x.line).toBe("Congratulations on the new subsidiary in Germany — an exciting step for Acme Steels.");
   });
 
+  it("a deal names the company bought only when the linked article names it", () => {
+    const deal = (title) => openingLines({ ...base, acquisitions: "Older Target Ltd; Newer Target Holdings Limited" },
+      { today, signals: [{ kind: "acquired", at: "2026-12-01", url: "https://example.org/news", title }] }).find((x) => x.key === "deal");
+    // the article is about the newer deal: never the older deal's name beside its link
+    expect(deal("Acme Steels buys Newer Target in £5m deal")).toMatchObject({
+      line: "Congratulations on the acquisition of Newer Target — an exciting time for Acme Steels.", url: "https://example.org/news" });
+    // the article names neither: no name at all
+    expect(deal("Acme Steels completes a further acquisition").line)
+      .toBe("Congratulations on the recent acquisition — an exciting time for Acme Steels.");
+  });
+
   it("an international business built from the UK, its places said properly", () => {
     const got = lines({ overseas_turnover_share: "45%", overseas_turnover_share_prior: "35%", turnover_regions: "UK and Europe £10m · United States of America £5m · United Kingdom £18m" });
     expect(got[0].line).toBe("Building such a strong international business from the UK is impressive — growing to 45% of sales now overseas, across Europe and the US.");
