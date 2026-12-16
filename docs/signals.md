@@ -258,4 +258,15 @@ Fixed: a company gets at most 4 minutes (`COMPANY_SECONDS`), after which it's le
 45 minutes, saves every 25 reads and on being stopped, and the save is its own step that runs whatever happens. The
 dashboard's clock (`apps/web/clock/worker.mjs`) now starts it at :17 every hour, as it does the other hourly jobs.
 
+**The first day's tally (16 Dec 2026, 08:20–14:00).** The clock started every hourly run and every run saved: six runs
+read 2,120 leads (210–500 a run, faster as the queue moved to companies whose accounts have a text layer), none failed,
+none was too slow, and 14 more were found — 16 of the 1,441 leads read so far. All 14 were checked by hand against their
+filed accounts: 13 were right (new subsidiaries in Brazil, Taiwan, the US, India and Ireland, a Canadian acquisition, a
+branch in Turkey, a new office in India, plans for Hungary, a market entry in the UAE). One was wrong: the expansion of a
+farm sustainability programme in India — a scheme the company runs grew there, the company didn't move. Since then a
+programme, initiative, scheme, project, partnership or product range expanding somewhere isn't a move abroad
+(`_X_NOT_A_MOVE`), and the rule version moved on so the finds are read again. Also fixed: a few companies were read again
+every hour, because the Accounts list's filing date ran ahead of the filing the scan reads — the scan now keeps the later
+of the two. About 1 lead in 140 is going abroad; the rest of the ~9,000 still to read take about two more days.
+
 **Still to come:** the website going international (new language or country versions, prices in €/$) needs a weekly re-check of the sites we know, so it's the next step rather than this one.

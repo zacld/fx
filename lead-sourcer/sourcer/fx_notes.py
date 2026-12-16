@@ -598,6 +598,11 @@ def _expansion_country(m: "re.Match") -> tuple[str, str]:
 _X_SELF = re.compile(r"\b(?:we|the\s+(?:company|group|business)|company|group)\s+(?:(?:has|have|had|also|successfully|recently|then)\s+)*$", re.I)
 
 
+# what grew there is a scheme or a product, not the company's presence (the hourly scan's first day, 16 Dec 2026)
+_X_NOT_A_MOVE = re.compile(r"\b(?:programmes?|programs?|initiatives?|schemes?|projects?|sustainab\w*|charit\w*|communit\w*|"
+                           r"partnerships?|range|product\s+(?:range|offering))\b", re.I)
+
+
 def expansion_items(sentence: str, page: int) -> list[dict]:
     """[{country, code, what, sentence, page}]: where the sentence says the company has just set up abroad or plans to."""
     if _X_NOT.search(sentence):
@@ -615,6 +620,8 @@ def expansion_items(sentence: str, page: int) -> list[dict]:
         setup, enter = _X_SETUP.search(before), _X_ENTER.search(before)
         if enter and re.match(r"launched", enter.group(0), re.I) and not _X_SELF.search(before[:enter.start()]):
             enter = None   # a show, product or brand launched there, not the company itself (first live run, 16 Dec 2026)
+        if enter and _X_NOT_A_MOVE.search(enter.group(0)):
+            enter = None   # "the expansion of our farm sustainability programme in India": a scheme grew there, the company didn't move
         passive, bought = _X_PASSIVE.search(before), _X_BOUGHT.search(before)
         planned = plan and plan.end() <= m.start() and m.start() - plan.end() < 120 \
             and re.search(r"\b(?:in|into)\s+(?:the\s+)?$", before, re.I)

@@ -42,7 +42,7 @@ class _TooLong(BaseException):   # not an Exception: the readers' own "except Ex
 def _too_long(signum, frame):
     raise _TooLong()
 # bumped when the rule changes: the companies it found are read again by the new rule (non-finds wait their RETRY_DAYS)
-READER = "2026-12-16b"
+READER = "2026-12-16c"
 
 
 def _load(path: str, default):
@@ -139,7 +139,7 @@ def main() -> None:
     # a stop from outside (GitHub's step limit) saves what was read before it goes
     signal.signal(signal.SIGTERM, lambda *_: (save(), sys.exit(1)))
     signal.signal(signal.SIGALRM, _too_long)
-    for n, _ in queue[:args.max]:
+    for n, listed_filed in queue[:args.max]:
         if time.monotonic() - started > args.minutes * 60:
             break
         signal.alarm(COMPANY_SECONDS)
@@ -157,7 +157,9 @@ def main() -> None:
             signal.alarm(0)
         read += 1
         got = read_one(pages, url)
-        cache[n] = {**got, "url": url, "filed": filed, "how": how or "none", "read": today.isoformat(), "v": READER}
+        # the later of the two dates: the Accounts list's date can run ahead of the filing read, and a company whose
+        # list date stayed ahead was read again every hour (16 Dec 2026)
+        cache[n] = {**got, "url": url, "filed": max(filed, listed_filed or ""), "how": how or "none", "read": today.isoformat(), "v": READER}
         hows[how or "none"] = hows.get(how or "none", 0) + 1
         if got:
             found_now.append((n, got["expanding_abroad"]))

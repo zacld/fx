@@ -89,6 +89,32 @@ class TestGoingAbroadScan(unittest.TestCase):
         self.assertTrue(ga.due(old, today))
         self.assertFalse(ga.due({**old, "v": ga.READER}, today))
 
+    def test_a_scheme_growing_abroad_is_not_a_move(self):
+        # the hourly scan's first day (16 Dec 2026): a sourcing programme grew in India; the company didn't move there
+        self.assertEqual(read("A key area of progress in 2025 and continuing into 2026 is the expansion of our farm level "
+                              "sustainability programme in India, which supported 3,840 farms."), [])
+        self.assertEqual(read("During the year the Group expanded into Germany with a new sales team."),
+                         [("Germany", "EUR", "entered the market")])
+
+    def test_a_list_date_ahead_of_the_filing_is_not_read_every_hour(self):
+        import json, os, sys, tempfile
+        from datetime import date
+        from unittest import mock
+        from tools import going_abroad as ga
+        def pages(n, key, max_pages):   # the filing read is dated before the Accounts list's date
+            return (["During the year the group opened a new office in Singapore."], "pdf", "https://example.org/" + n, "2026-11-01")
+        with tempfile.TemporaryDirectory() as d:
+            cands, out = os.path.join(d, "c.json"), os.path.join(d, "o.json")
+            json.dump([{"n": "01", "filed": "2026-12-01"}], open(cands, "w"))
+            with mock.patch.object(ga, "accounts_pages", pages), \
+                    mock.patch.object(ga.companies_house, "get_api_key", return_value="k"), \
+                    mock.patch.object(ga.pdf, "available", return_value=True), \
+                    mock.patch.object(sys, "argv", ["going_abroad.py", "--candidates", cands, "--out", out]):
+                ga.main()
+            cache = json.load(open(out))["companies"]
+        self.assertEqual(ga.queue_of([{"n": "01", "filed": "2026-12-01"}], cache, date.today()), [])
+        self.assertEqual(len(ga.queue_of([{"n": "01", "filed": "2027-06-01"}], cache, date.today())), 1)   # newer accounts
+
     def test_a_slow_company_is_left_and_the_run_still_saves(self):
         import json, os, sys, tempfile, time
         from unittest import mock
