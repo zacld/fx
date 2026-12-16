@@ -26,6 +26,18 @@ class TestGoingAbroad(unittest.TestCase):
         self.assertEqual(read("During the year the group set up a new subsidiary in Poland and opened an office in the UAE."),
                          [("Poland", "PLN", "new subsidiary"), ("UAE", "AED", "new office or site")])
 
+    def test_reads_what_real_accounts_said(self):   # the sample run of 16 Dec 2026 missed these two
+        self.assertEqual(read("Acme Polska Sp. z o.o. has been set up in a special economic zone in Poland."),
+                         [("Poland", "PLN", "new subsidiary")])
+        self.assertEqual(read("In 2025 we explored a number of routes to expand the business, and this resulted in the "
+                              "acquisition of Example GmbH in Germany who market their products under their own brand."),
+                         [("Germany", "EUR", "bought a business there")])
+        self.assertEqual(read("Acme Inc was incorporated in the USA in 1998."), [])
+        self.assertEqual(read("Post balance sheet events: the company agreed to be acquired by Example HoldCo, LLC, a firm based in the USA."), [])
+        self.assertEqual(read("In 2025 the group completed the purchase of the entire share capital of Acme B.V., based in the Netherlands."),
+                         [("Netherlands", "EUR", "bought a business there")])
+        self.assertEqual(read("Acme GmbH and Acme PTY Limited are near dormant subsidiaries in Germany and Australia respectively."), [])
+
     def test_reads_a_plan(self):
         self.assertEqual(read("The directors plan to open a warehouse in Spain in 2027."), [("Spain", "EUR", "plans to set up there")])
         self.assertEqual(read("The group intends to expand into the United States over the next two years."),
@@ -52,6 +64,25 @@ class TestGoingAbroad(unittest.TestCase):
         self.assertEqual(cols["expanding_abroad"], "Germany (EUR): new subsidiary · Canada (CAD): plans to set up there")
         self.assertIn("incorporated a new subsidiary", cols["expanding_abroad_evidence"])
         self.assertIn("expanding_abroad", fx_notes.COLUMNS)
+
+
+
+class TestGoingAbroadScan(unittest.TestCase):
+    def test_queue_best_first_once_and_rereads_newer_accounts(self):
+        from datetime import date
+        from tools import going_abroad as ga
+        today = date(2026, 12, 16)
+        cache = {"01": {"read": "2026-12-01", "filed": "2026-06-01"}, "02": {"read": "2026-12-01", "filed": "2026-06-01"},
+                 "03": {"read": "2026-01-01"}}
+        cands = ["01", {"n": "02", "filed": "2026-11-30"}, "03", "04", "04"]
+        self.assertEqual([n for n, _ in ga.queue_of(cands, cache, today)], ["02", "03", "04"])
+
+    def test_read_one(self):
+        from tools import going_abroad as ga
+        got = ga.read_one(["Strategic report\n\nDuring the year the group opened a new office in Singapore."], "https://example.org/a")
+        self.assertEqual(got["expanding_abroad"], "Singapore (SGD): new office or site")
+        self.assertIn("Singapore", got["evidence"])
+        self.assertEqual(ga.read_one(["Turnover rose in the year."], ""), {})
 
 
 if __name__ == "__main__":

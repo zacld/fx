@@ -1025,3 +1025,5 @@ The lookup now saves its pick's confidence (Confirmed / Likely) with the name, s
 ### Going abroad (16 Dec 2026)
 
 A new Today source and moment: companies whose latest accounts say they've just set up abroad (a new subsidiary, office or market) or plan to. It's the FX need before it shows in the figures. The card names the country and currency, and the company page quotes the sentence. Details and rules: `docs/signals.md` ("Going abroad"). Code: `goingAbroad`, `callMoments`, TEST_BLOCKS "abroad" in `format.js`. Tests: `abroad.test.js`, `test_expansion.py`.
+
+Later the same day it became its own section, at the top of Today (Zac: "give it its own section on the dash called going abroad, will review all leads tomorrow"). It claims every unmarked going-abroad lead before any other section, with no cap of 20, and keeps owned-abroad leads and ones with no FX read yet. A new scan (workflow "Going abroad", every 2 hours, `tools/going_abroad.py`) reads all the leads' latest accounts so the section fills now rather than over weeks of nightly re-reads; its finds come with the page's signals (`setKnownAbroad`, `abroadOf`).

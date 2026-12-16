@@ -252,7 +252,7 @@ function fxFactsRaw(r, currencies, handles, before, after) {
     ["Foreign-currency balances", r.fx_balances, r.fx_notes_url || r.accounts_url, ""],
     ["Runs in another currency", r.reporting_currency, r.accounts_url, r.reporting_currency_evidence],
     ["Subsidiaries abroad", r.subsidiaries_abroad, r.accounts_url, r.subsidiaries_abroad_evidence],
-    ["Going abroad", r.expanding_abroad, r.accounts_url, r.expanding_abroad_evidence],
+    ["Going abroad", abroadOf(r)?.what, abroadOf(r)?.url, abroadOf(r)?.evidence],
     ["Foreign-currency borrowing", r.fx_borrowings, r.accounts_url, r.fx_borrowings_evidence],
     // the UK parent's consolidated accounts: the group's treasury often holds the FX
     ["Group", r.group_fx, r.group_fx_url, r.group_parent_accounts],
@@ -1109,13 +1109,14 @@ export function leadFacts(r, max = 10) {
 // `arm`: the UK-arms block also sets aside "no FX in its filed accounts" for an arm the customs records show buying from its
 // parent in the parent's currency (its scanned accounts may be unread; the FX is in the trade itself)
 const armCustomsFx = (r) => { const w = ukArmFit(r).why.map(([x]) => x); return w.some((x) => x.startsWith("Buys from")) && w.some((x) => x.startsWith("Pays mostly")); };
-export function todaysList(rows, { contacted = {}, checks = {}, verdicts = {}, lists = {} } = {}, { abroad = false, arm = false } = {}) {
+// `nofx`: keep the ones with no FX in their accounts yet (Going abroad: the FX need before it shows)
+export function todaysList(rows, { contacted = {}, checks = {}, verdicts = {}, lists = {} } = {}, { abroad = false, arm = false, nofx = false } = {}) {
   const marked = (n) => contacted[n] || checks[n]?.review || verdicts[n]?.verdict || lists[n];
   const judged = new Set(rows.filter((r) => marked(r.company_number)).map(groupKey));
   const seen = new Set();
   return rows
     .filter((r) => !r.dropped && !isOut(r) && (r.lead_fit || 0) >= FIT.min && !judged.has(groupKey(r))
-      && !reasonsNotToProgress(r).some((x) => x.serious && !(abroad && x.kind === "abroad") && !(arm && x.kind === "nofx" && armCustomsFx(r))))
+      && !reasonsNotToProgress(r).some((x) => x.serious && !(abroad && x.kind === "abroad") && !(arm && x.kind === "nofx" && armCustomsFx(r)) && !(nofx && x.kind === "nofx")))
     .sort((a, b) => (b.lead_score || 0) - (a.lead_score || 0) || (b.lead_fit || 0) - (a.lead_fit || 0))
     .filter((r) => { const k = groupKey(r); if (seen.has(k)) return false; seen.add(k); return true; });
 }
@@ -1188,7 +1189,7 @@ const CALL_TYPES = {
 };
 export function callMoments(r, today = new Date()) {
   const signals = knownSignals[r.company_number] || [];
-  if (!signals.length && !r.new_fd_in_accounts && !r.lead_flags?.recentLoss && !r.expanding_abroad) return [];
+  if (!signals.length && !r.new_fd_in_accounts && !r.lead_flags?.recentLoss && !abroadOf(r)) return [];
   const end = today.toISOString().slice(0, 10);
   const start = new Date(today.getTime() - 13 * 864e5).toISOString().slice(0, 10);
   const byType = new Map();
@@ -1214,7 +1215,8 @@ export function callMoments(r, today = new Date()) {
   const accounts = r.accounts_url || ch + "/filing-history?category=accounts";
   if (r.new_fd_in_accounts) add("FD / CFO", "Finance director appointed", appointedIso(r.new_fd_in_accounts), accounts, 2);
   if (r.lead_flags?.recentLoss) add("FX loss", "Accounts filed showing an FX loss", r.accounts_filed_on || r.filed, accounts);
-  if (r.expanding_abroad) add("Going abroad", `Accounts filed: ${goingAbroad(r)[0]}`, r.accounts_filed_on || r.filed, accounts, 2);
+  const abroad = abroadOf(r);
+  if (abroad && goingAbroad(r, today).length) add("Going abroad", `Accounts filed: ${goingAbroad(r, today)[0]}`, abroad.filed, abroad.url || accounts, 2);
   return [...byType.values()].sort((a, b) => b.day.localeCompare(a.day));
 }
 // Going abroad (16 Dec 2026, Zac's predictive brief — "identify the commercial event that creates the FX requirement"):
@@ -1222,23 +1224,36 @@ export function callMoments(r, today = new Date()) {
 // subsidiary · United States (USD): plans to set up there"), each part a line; only from accounts filed in the last
 // ABROAD_DAYS (an expansion "during the year" in older accounts is old news). The quote is r.expanding_abroad_evidence.
 export const ABROAD_DAYS = 365;
+// The Going abroad scan (tools/going_abroad.py, 16 Dec 2026) reads every lead's latest accounts by the same rule, so the
+// section is full before the nightly finder re-reads each company: its finds come with the page's signals.
+let knownAbroad = {};
+export const setKnownAbroad = (map) => { knownAbroad = map || {}; };
+// {what, evidence, url, filed} — the row's own reading first (the finder), else the scan's — or null
+export function abroadOf(r = {}) {
+  if (r.expanding_abroad) return { what: String(r.expanding_abroad), evidence: r.expanding_abroad_evidence || "", url: r.accounts_url || "", filed: String(r.accounts_filed_on || r.filed || "") };
+  const k = knownAbroad[r.company_number];
+  return k?.expanding_abroad ? { what: String(k.expanding_abroad), evidence: k.evidence || "", url: k.url || r.accounts_url || "", filed: String(k.filed || r.accounts_filed_on || r.filed || "") } : null;
+}
 export function goingAbroad(r = {}, today = new Date()) {
-  if (!r.expanding_abroad) return [];
-  const day = String(r.accounts_filed_on || r.filed || "").slice(0, 10);
+  const a = abroadOf(r);
+  if (!a) return [];
+  const day = a.filed.slice(0, 10);
   if (/^\d{4}-\d\d-\d\d$/.test(day) && (today - new Date(day)) / 864e5 > ABROAD_DAYS) return [];
-  return String(r.expanding_abroad).split(" · ").filter(Boolean);
+  return a.what.split(" · ").filter(Boolean);
 }
 
 export const TEST_BLOCKS = {
   per: 20,
   blocks: [
+    // Going abroad (16 Dec 2026): its accounts say it has just set up abroad or plans to — the FX need before it shows. Its
+    // own section, first and claiming first, every such lead in it (Zac: "give it its own section on the dash called
+    // going abroad, will review all leads tomorrow") — owned abroad or not
+    ["abroad", "Going abroad", (r) => goingAbroad(r).length > 0, 1000,
+      "Its latest accounts say it has just set up abroad or plans to — a new subsidiary, office or market: new currency flows coming"],
     // Like your wins (13 Dec 2026): companies like the ones that became a meeting or an opportunity, and their sister companies
     ["won", "Like your wins", (r) => Boolean(likeWinPart(r)) || Boolean(sisterOfWin(r)), 20,
       "Companies like the ones that became a meeting or an opportunity, and the other UK companies in their groups"],
     ["moment", "Moment to call", (r) => callMoments(r).length > 0, 20, "Recent changes with a record to check · last 14 days"],
-    // Going abroad (16 Dec 2026): its accounts say it has just set up abroad or plans to — the FX need before it shows
-    ["abroad", "Going abroad", (r) => goingAbroad(r).length > 0, 20,
-      "Its latest accounts say it has just set up abroad or plans to — a new subsidiary, office or market: new currency flows coming"],
     // UK arms nobody calls (12 Dec 2026): ranked by how closely each fits (ukArmFit), not the lead score
     ["ukarm", "UK arms nobody calls", (r) => ukArmFit(r).fit, 40,
       "A foreign group's UK arm: buys from its parent in the parent's currency, carries the FX in its own accounts, no finance director — ask for the finance controller. Nobody else calls them"],
@@ -1257,13 +1272,14 @@ export const TEST_BLOCKS = {
     ["like", "Like your good leads", (r) => partsOf(r).some((w) => /^(?:Like your good lead|Same business model)/.test(w))],
   ],
 };
-const ABROAD_BLOCKS = new Set(["won", "ukarm", "focus", "ukdecides"]);
-const CLAIM_ORDER = ["won", "moment", "abroad", "ukarm", "focus", "fd", "jobs", "hub", "ukdecides", "deals", "loss", "like", "niche"];
+const ABROAD_BLOCKS = new Set(["abroad", "won", "ukarm", "focus", "ukdecides"]);
+const CLAIM_ORDER = ["abroad", "won", "moment", "ukarm", "focus", "fd", "jobs", "hub", "ukdecides", "deals", "loss", "like", "niche"];
 // `abroadRows`: every lead, the owned-abroad and "UK"-named ones too (the page's other lists leave them to their own tabs).
 export function todaysBlocks(rows, marks = {}, per = TEST_BLOCKS.per, { abroadRows = rows } = {}) {
   const list = todaysList(rows, marks);
   const abroadList = todaysList(abroadRows, marks, { abroad: true });   // the two owned-abroad blocks read this one
   const armList = todaysList(abroadRows, marks, { abroad: true, arm: true });   // … and the UK arms this one
+  const goingList = todaysList(abroadRows, marks, { abroad: true, nofx: true });   // … and Going abroad this one
   const used = new Set();
   let toppedUp = 0;
   const picked = {};
@@ -1271,7 +1287,7 @@ export function todaysBlocks(rows, marks = {}, per = TEST_BLOCKS.per, { abroadRo
     const [, , test, size] = TEST_BLOCKS.blocks.find(([k]) => k === key);
     // a block's own size scales with `per` (40 at the usual 20)
     const limit = size ? Math.round((size * per) / TEST_BLOCKS.per) : per;
-    const pool = (key === "ukarm" ? armList : ABROAD_BLOCKS.has(key) ? abroadList : list).filter((r) => !used.has(r.company_number) && test(r));
+    const pool = (key === "abroad" ? goingList : key === "ukarm" ? armList : ABROAD_BLOCKS.has(key) ? abroadList : list).filter((r) => !used.has(r.company_number) && test(r));
     if (key === "ukarm") pool.sort((a, b) => ukArmFit(b).score - ukArmFit(a).score);
     picked[key] = pool.slice(0, limit);
     for (const r of picked[key]) used.add(r.company_number);
@@ -1298,14 +1314,15 @@ const TRIGGER_PART = {
   like: /^(?:Like your good lead|Same business model)/, niche: /^(?:Niche: |A niche few bankers search)/,
 };
 export function cardTrigger(r = {}) {
+  // the order the blocks claim leads in (CLAIM_ORDER): Going abroad first
+  const abroad = goingAbroad(r);
+  if (abroad.length) return { key: "abroad", label: "Going abroad", detail: abroad.slice(0, 2).join(" · "), url: abroadOf(r)?.url || "", focus: true };
   const sister = sisterOfWin(r);
   if (sister) return { key: "won", label: "Same group as a win", focus: true, detail: `${sister.name} in its group became ${winWord(sister.stage)}` };
   const won = likeWinPart(r);
   if (won) return { key: "won", label: "Like your wins", focus: true, detail: won[0].replace(/ \(.*\)$/, "") };
   const moment = callMoments(r)[0];
   if (moment) return { key: "moment", label: "Moment to call", detail: `${moment.detail} · ${moment.day}`, url: moment.url, focus: false };
-  const abroad = goingAbroad(r);
-  if (abroad.length) return { key: "abroad", label: "Going abroad", detail: abroad.slice(0, 2).join(" · "), url: r.accounts_url || "", focus: true };
   const arm = ukArmFit(r);
   if (arm.fit) {
     return { key: "ukarm", label: "UK arm nobody calls", focus: true,

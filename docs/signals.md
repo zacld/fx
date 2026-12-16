@@ -218,6 +218,7 @@ Each one keeps its country, its currency and the quoted sentence with its page.
 - a setup dated before 2023, or with no sign it's recent ("during the year", "since the year end", "new", "first", a recent year);
 - closed, sold or wound-up operations;
 - "no plans";
+- the company being bought ("to be acquired by … LLC"), its translation policy, or "the entities it controls";
 - the UK and other pound places;
 - "us" in lower case;
 - a UK site that serves customers abroad ("a warehouse in Leeds serving France").
@@ -226,9 +227,21 @@ Each one keeps its country, its currency and the quoted sentence with its page.
 
 **Where it shows:**
 - **Moment to call:** accounts filed in the last 14 days that say this give a "Going abroad" moment, linked to the accounts.
-- **Today:** a new "Going abroad" source, from accounts filed in the last year. Its card says where.
-  - It is claimed after "Moment to call", so a company with a fresh moment shows as that first.
-  - It earns its places the way every source does, from Zac's good-lead rate on it (`todaysPlan`).
+- **Today:** its own "Going abroad" section, first in the list, holding every unmarked going-abroad lead from accounts
+  filed in the last year (Zac, 16 Dec 2026: "give it its own section on the dash called going abroad, will review all
+  leads tomorrow"). Its card says where.
+  - It claims first, ahead of "Like your wins" and "Moment to call", so every such lead sits in it; owned-abroad leads
+    and ones with no FX read from their accounts yet are kept too — the move abroad is the FX need before it shows.
+  - It earns its places in Today's plan the way every source does, from Zac's good-lead rate on it (`todaysPlan`).
 - **The company page:** the FX facts gain a "Going abroad" line with the quote, and the signals panel lists it as a positive.
+
+**The scan (16 Dec 2026).** The nightly finder re-reads only ~100 known companies a night, so on its own the section
+would take weeks to fill. `tools/going_abroad.py` (workflow "Going abroad", every 2 hours) reads every lead's latest
+accounts by the same rule: Zac's lists first, then every lead whose accounts were filed in the last ~13 months, biggest
+turnover first (`alerts-store.mjs abroad_candidates`). The text layer, else OCR of the first 14 pages (the strategic and
+directors' reports come first). Kept in the store key `going_abroad` per company — {expanding_abroad, evidence, url,
+filed, how, read} — and read again when newer accounts are filed or after 120 days. The page's signals view sends the
+finds (`going_abroad`), and `abroadOf` in `format.js` uses the row's own reading first, else the scan's. Companies
+House's free API only; no search, no AI. The log prints counts and the companies found with their countries.
 
 **Still to come:** the website going international (new language or country versions, prices in €/$) needs a weekly re-check of the sites we know, so it's the next step rather than this one.

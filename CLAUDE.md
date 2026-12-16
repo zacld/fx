@@ -77,7 +77,7 @@ recalibrated from Zac's marks.
 | What | Where |
 |---|---|
 | The nightly finder | `lead-sourcer/main.py`, `lead-sourcer/sourcer/*.py` (readers: `accounts`, `fx_notes`, `fx_text`, `turnover_text`, `pdf`; `hooks`, `incumbent`, `qualify`, `group`, `niches`, `hmrc`, `currency` …) |
-| Its tools | `lead-sourcer/tools/` — `fx_filings.py` (filings scan), `niche_hits.py` (niches, ranking inputs), `ch_alerts.py` (alerts, news, jobs), `psc_deals.py` (owners, deals, groups), `find_domains.py`, `parents_from_accounts.py`, `owner_search.py`, `niche_search.py`, `gleif_owners.py`, `arm_clues.py`, `finance_people.py` |
+| Its tools | `lead-sourcer/tools/` — `fx_filings.py` (filings scan), `niche_hits.py` (niches, ranking inputs), `ch_alerts.py` (alerts, news, jobs), `psc_deals.py` (owners, deals, groups), `find_domains.py`, `parents_from_accounts.py`, `owner_search.py`, `niche_search.py`, `gleif_owners.py`, `arm_clues.py`, `finance_people.py`, `going_abroad.py` |
 | Niches | `lead-sourcer/config/fx_niches.json` (+ emerging niches measured weekly, `niches/stats`) |
 | The dashboard | `apps/web/src/accounts/AccountsApp.jsx` (every tab), `format.js` (lead score, filters, briefs), `control.js` (ownership, where finance is decided), `ranking.js`, `sequence.js`, `followups.js`, `crm.js`, `sendout.js`, `wrapped.js`, `pitch.js`, `email.js` / `templates.js`, `xlsx.js` |
 | Its API | `apps/web/api/accounts.mjs` (behind the password), `api/feed.mjs` (Power Automate feed, own key), `api/db.mjs` (the database), `api/kv.mjs`; Cloudflare wrappers in `apps/web/functions/` |
@@ -102,6 +102,7 @@ fallback behind `gate.yml`):
 | FX filings | 09:23 Tue–Sat | the day's filed accounts scanned for FX |
 | Niche search | hourly | Zac's product-word searches |
 | Finance people | every 2 h | the Mail list's finance decision makers (officers, own website, news) |
+| Going abroad | every 2 h | leads' latest accounts read for a move abroad (Today's Going abroad section) |
 | FX market moves | 06:07, 15:37 weekdays | ECB rates, the /moves page |
 | FX Discovery | 05:00 weekdays | market events (the event engine) |
 | FX filings cross-check | Sunday | the weekly accuracy audit |

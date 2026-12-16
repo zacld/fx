@@ -6,7 +6,7 @@
 // Each item: {key, label, points, value, evidence, url, date, type} — type "recorded" when a filing or a register says
 // it, "estimate" when it's worked out (a customs code's usual currency, a lean on where FX is decided).
 import { financeSeat } from "./control.js";
-import { SORTS, findPhrase, fxBigEnough, fxLine, fxSizeLine, fxSizeOf, inCoreBand, money } from "./format.js";
+import { SORTS, abroadOf, findPhrase, fxBigEnough, fxLine, fxSizeLine, fxSizeOf, inCoreBand, money } from "./format.js";
 
 export const FX_SIGNAL_WEIGHTS = {
   hmrcTrader: 25,        // on HMRC's monthly importer / exporter lists
@@ -191,7 +191,8 @@ export function fxInsight(r = {}, opts = {}) {
   if (imp >= 6 || exp >= 6) pos("Trades through customs most months — a steady currency flow", has("hmrcTrader")?.evidence || "", has("hmrcTrader")?.url || "");
   if (abroadShare >= 30) pos(`${Math.round(abroadShare)}% of sales abroad`, r.turnover_regions || "", r.turnover_regions_url || r.accounts_url || "");
   if (r.subsidiaries_abroad) pos(`Subsidiaries abroad: ${r.subsidiaries_abroad}`, r.subsidiaries_abroad_evidence || "", r.accounts_url || "");
-  if (r.expanding_abroad) pos(`Going abroad: ${r.expanding_abroad}`, r.expanding_abroad_evidence || "", r.accounts_url || "");
+  const abroad = abroadOf(r);
+  if (abroad) pos(`Going abroad: ${abroad.what}`, abroad.evidence, abroad.url);
   if (size && size.high >= 5_000_000) pos(`About ${fxSizeLine(size)} of FX a year (estimate)`, size.basis, "", "estimate");
   if (fx.hedging.value) pos("Already hedges — it buys FX products, so there's a conversation to have", fx.hedging.evidence, fx.hedging.url);
   // only with a record behind it: no owner found isn't "UK-owned"

@@ -157,6 +157,7 @@ export const ARM_CLUES_KEY = "arm_clues";
 // The Mail list's finance decision makers (tools/finance_people.py, 15 Dec 2026): {made_at, companies: {number: {checked,
 // best: {name, role, source, url} | null, people: [...], clues: [...]}}} — public register / own-website / news names only
 export const FINANCE_PEOPLE_KEY = "finance_people";
+export const GOING_ABROAD_KEY = "going_abroad";   // {made_at, companies: {n: {expanding_abroad?, evidence?, url, filed, how, read}}} (tools/going_abroad.py)
 export const PARENTS_KEY = "parents";   // {made_at, companies: {number: {ultimate_parent, country, evidence, accounts_url, read} | {none, read}}}: tools/parents_from_accounts.py
 // Each tracked company's corporate structure (tools/psc_deals.py --structure-out → scripts/structure-store.mjs), in the
 // details' 16 shards: {number: {up, abroad, subs, sisters, nodes: {number: [name, status, accounts category, SIC]}}}
@@ -900,13 +901,16 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
   }
   // For the lead score: each measured niche's numbers (niche_hits) and each company's recent alerts (kind, date, title).
   if (params.get("view") === "signals") {
-    const [niches, alerts, deals, domains, moments, owners, parents, arms, financePeople] = await Promise.all([NICHES_KEY, ALERTS_KEY, DEALS_KEY, DOMAINS_KEY, MOMENTS_KEY, OWNERS_KEY, PARENTS_KEY, ARM_CLUES_KEY, FINANCE_PEOPLE_KEY].map((k) => blobs.get(k, { type: "json" })));
+    const [niches, alerts, deals, domains, moments, owners, parents, arms, financePeople, abroad] = await Promise.all([NICHES_KEY, ALERTS_KEY, DEALS_KEY, DOMAINS_KEY, MOMENTS_KEY, OWNERS_KEY, PARENTS_KEY, ARM_CLUES_KEY, FINANCE_PEOPLE_KEY, GOING_ABROAD_KEY].map((k) => blobs.get(k, { type: "json" })));
     const websites = Object.fromEntries(Object.entries(domains?.sites || {}).map(([n, s]) => [n, s.website]));
     const owners_search = Object.fromEntries(Object.entries(owners?.companies || {}).filter(([, o]) => o.owner)
       .map(([n, o]) => [n, { owner: o.owner, kind: o.kind, country: o.country || "", quote: o.quote || "", url: o.url || "", chain: (o.chain || []).map((c) => c.owner) }]));
     return reply({ niches: niches?.niches || {}, niches_made_at: niches?.made_at || "", headings: niches?.headings || [], codes: (niches?.codes || []).slice(0, 60), websites, owners_search, parents_of: Object.fromEntries(Object.entries(parents?.companies || {}).filter(([, p]) => p.ultimate_parent)
                      .map(([n, p]) => [n, { ultimate_parent: p.ultimate_parent, country: p.country || "", evidence: p.evidence || "", accounts_url: p.accounts_url || "" }])),
                    finance_people: financePeople?.companies || {},
+                   // the Going abroad scan (tools/going_abroad.py): only the companies whose latest accounts say so
+                   going_abroad: Object.fromEntries(Object.entries(abroad?.companies || {}).filter(([, a]) => a?.expanding_abroad)
+                     .map(([n, a]) => [n, { expanding_abroad: a.expanding_abroad, evidence: a.evidence || "", url: a.url || "", filed: a.filed || "" }])),
                    arm_clues: Object.fromEntries(Object.entries(arms?.companies || {}).filter(([, a]) => a?.clues).map(([n, a]) => [n, a.clues])),
                    alerts_summary: alertsSummary(alerts?.items || []),
                    signals: signalsByCompany([...(alerts?.items || []), ...dealSignals(deals?.items || []), ...(moments?.items || [])]) }, 200);

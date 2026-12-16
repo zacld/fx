@@ -1,0 +1,61 @@
+name: Going abroad
+# The Today page's Going abroad section (Zac, 16 Dec 2026: "give it its own section on the dash called going abroad, will
+# review all leads tomorrow"): every lead's latest accounts read for a move abroad — a new subsidiary, office or market,
+# or plans for one (tools/going_abroad.py, the finder's own rule in sourcer/fx_notes.py). The nightly finder only re-reads
+# ~100 known companies a night, so this reads them all, Zac's lists first then the biggest; a company is read again when
+# newer accounts are filed or after 120 days. Companies House's free API, no search, no AI. The log prints counts and the
+# companies found with their countries (public accounts, never a person).
+
+on:
+  schedule:
+    - cron: '47 */2 * * *'
+  workflow_dispatch:
+  push:
+    branches: ['main', 'claude/**']
+    paths:
+      - .github/workflows/going-abroad.yml
+      - lead-sourcer/tools/going_abroad.py
+
+concurrency:
+  group: going-abroad
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  abroad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      # a push to a working branch is a test: read the live store, never write it
+      STORE_READ_ONLY: ${{ github.ref != 'refs/heads/main' && '1' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install pdftotext and Tesseract
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr > /dev/null
+      - name: Read the leads' latest accounts for moves abroad
+        env:
+          PYTHONUNBUFFERED: "1"
+          COMPANIES_HOUSE_API_KEY: ${{ secrets.COMPANIES_HOUSE_API_KEY }}
+        run: |
+          npm ci --workspace apps/web --no-audit --no-fund > /dev/null
+          cd apps/web
+          node scripts/alerts-store.mjs abroad_candidates ../../lead-sourcer/abroad_candidates.json
+          node scripts/alerts-store.mjs get going_abroad ../../lead-sourcer/going_abroad_cache.json || echo '{}' > ../../lead-sourcer/going_abroad_cache.json
+          cd ../../lead-sourcer
+          if [ "$STORE_READ_ONLY" = 1 ]; then LIMIT="--max 8 --minutes 5"; else LIMIT="--minutes 60"; fi
+          python3 tools/going_abroad.py --candidates abroad_candidates.json --cache going_abroad_cache.json \
+            --out going_abroad.json $LIMIT
+          cd ../apps/web && node scripts/alerts-store.mjs put going_abroad ../../lead-sourcer/going_abroad.json
