@@ -17,6 +17,7 @@ export const CLOCK = [
   { workflow: "ch-alerts.yml", cron: "41 6 * * *", inputs: { daily: "yes" } },      // news, job adverts and the digest
   { workflow: "fx-filings.yml", cron: "23 9 * * 2-6", inputs: { mode: "daily" } },  // the day's filed accounts
   { workflow: "niche-search.yml", cron: "41 * * * *" },                             // Zac's niche searches
+  { workflow: "going-abroad.yml", cron: "17 * * * *" },                             // leads' accounts read for moves abroad
   { workflow: "fx-market-moves.yml", cron: "7 6 * * 1-5" },                         // yesterday's close
   { workflow: "fx-market-moves.yml", cron: "37 15 * * 1-5" },                       // after the ECB's fix
   { workflow: "discovery.yml", cron: "0 5 * * 1-5" },                               // the day's market events

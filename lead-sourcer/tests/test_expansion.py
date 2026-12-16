@@ -89,6 +89,26 @@ class TestGoingAbroadScan(unittest.TestCase):
         self.assertTrue(ga.due(old, today))
         self.assertFalse(ga.due({**old, "v": ga.READER}, today))
 
+    def test_a_slow_company_is_left_and_the_run_still_saves(self):
+        import json, os, sys, tempfile, time
+        from unittest import mock
+        from tools import going_abroad as ga
+        def pages(n, key, max_pages):
+            if n == "01":
+                time.sleep(5)
+            return (["During the year the group opened a new office in Singapore."], "pdf", "https://example.org/" + n, "2026-12-01")
+        with tempfile.TemporaryDirectory() as d:
+            cands, out = os.path.join(d, "c.json"), os.path.join(d, "o.json")
+            json.dump(["01", "02"], open(cands, "w"))
+            with mock.patch.object(ga, "COMPANY_SECONDS", 1), mock.patch.object(ga, "accounts_pages", pages), \
+                    mock.patch.object(ga.companies_house, "get_api_key", return_value="k"), \
+                    mock.patch.object(ga.pdf, "available", return_value=True), \
+                    mock.patch.object(sys, "argv", ["going_abroad.py", "--candidates", cands, "--out", out]):
+                ga.main()
+            got = json.load(open(out))["companies"]
+        self.assertEqual(sorted(got), ["02"])   # 01 left for the next run, 02 read and saved
+        self.assertEqual(got["02"]["v"], ga.READER)
+
     def test_read_one(self):
         from tools import going_abroad as ga
         got = ga.read_one(["Strategic report\n\nDuring the year the group opened a new office in Singapore."], "https://example.org/a")

@@ -251,4 +251,11 @@ licences and products sold there, not the company moving there. Since then "laun
 what launched ("the Group launched in Spain"). A rule version (`READER` in `going_abroad.py`) makes the scan read its
 earlier finds again by the new rule. At ~270 leads an hour the ~10,400 leads take about a day and a half, biggest first.
 
+**Overnight (16 Dec 2026).** Only one run saved. The second ran past GitHub's 70-minute limit and was cancelled with
+nothing saved: the time check came only between companies, and one company took far too long (most likely Companies
+House's rate-limit waits while the ranking run used the same key). GitHub's own hourly schedule started no runs at all.
+Fixed: a company gets at most 4 minutes (`COMPANY_SECONDS`), after which it's left for the next run; the run reads for
+45 minutes, saves every 25 reads and on being stopped, and the save is its own step that runs whatever happens. The
+dashboard's clock (`apps/web/clock/worker.mjs`) now starts it at :17 every hour, as it does the other hourly jobs.
+
 **Still to come:** the website going international (new language or country versions, prices in €/$) needs a weekly re-check of the sites we know, so it's the next step rather than this one.
