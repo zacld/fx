@@ -97,7 +97,8 @@ DETAIL = [("incumbent_bank", "bank"), ("owner", "owner"), ("triggers", "triggers
           ("fx_today", "how they handle FX"), ("fx_today_evidence", "  from"), ("fx_forwards", "forwards"),
           ("fx_forwards_evidence", "  from"), ("currencies_in_accounts", "currencies"),
           ("currencies_in_accounts_evidence", "  from"), ("turnover_regions", "sales by region"),
-          ("fx_balances", "balances"), ("fx_sensitivity", "sensitivity"), ("currency", "main currency"),
+          ("fx_balances", "balances"), ("fx_sensitivity", "sensitivity"), ("expanding_abroad", "going abroad"),
+          ("expanding_abroad_evidence", "  from"), ("currency", "main currency"),
           ("currency_evidence", "  from"), ("filed_fx", "scored")]
 
 
@@ -251,6 +252,11 @@ def main() -> None:
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(out, f)
     print(f"\n{len(new_rows):,} hits this run; {len(rows):,} companies on the list now")
+    # Going abroad (16 Dec 2026): what the accounts say was just set up abroad, or is planned — checked by eye here
+    abroad_now = [r for r in new_rows if r.get("expanding_abroad")]
+    print(f"Going abroad in their accounts: {len(abroad_now):,} of {len(new_rows):,} hits")
+    for r in abroad_now[:30]:
+        print(f"  {r['company_name'][:44]:<44} {r['company_number']}  {r['expanding_abroad'][:110]}")
     why = filings.stats["why"]
     if why:
         total = sum(why.values())

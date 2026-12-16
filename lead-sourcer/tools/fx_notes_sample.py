@@ -72,6 +72,12 @@ def forward_lines(text: str, limit: int = 8) -> list[str]:
     return out[:limit]
 
 
+ABROAD_LIKE = re.compile(r"\b(?:subsidiar|office|branch|warehouse|expan|entered|entry\s+into|launch|opened|establish|set\s+up|"
+                         r"incorporated\s+a\s+new)[^.;]{0,120}\b(?:in|into)\s+(?:the\s+)?(?:" +
+                         "|".join(sorted((re.escape(c.title()) for c in hooks.COUNTRY_CURRENCY if c not in ("US", "AMERICA")),
+                                         key=len, reverse=True)) + r"|US|USA|UAE)\b")
+
+
 def sample(number: str, label: str, api_key: str, stats: Counter, forwards: bool = False) -> None:
     print(f"\n=== {number} {label}")
     facts = accounts.facts_from_latest_accounts(number, api_key)
@@ -102,6 +108,10 @@ def sample(number: str, label: str, api_key: str, stats: Counter, forwards: bool
     stats["main currency from " + (hooks.CURRENCY_SOURCES.get(exposure["rule"]) or "none")] += 1
     print(f"  main currency: {exposure['currency'] or '—'} ({hooks.CURRENCY_SOURCES.get(exposure['rule'], 'none')})")
     stats["filed FX score 50+" if score >= 50 else "filed FX score 1-49" if score else "filed FX score 0"] += 1
+    if cols.get("expanding_abroad"):   # Going abroad (16 Dec 2026): checked by eye here
+        stats["going abroad"] += 1
+        print(f"  going abroad: {cols['expanding_abroad']}")
+        print(f"    from: {short(cols['expanding_abroad_evidence'], 300)}")
     owners = [] if forwards else [o for o in companies_house.get_owners(number, api_key) if not o.get("ceased_on")]
     parent = group.parent_accounts(owners, api_key, facts.get("turnover")) if owners else None
     if parent:
@@ -117,6 +127,12 @@ def sample(number: str, label: str, api_key: str, stats: Counter, forwards: bool
         stats["forwards: scanned (notes OCR'd by the finder; not shown)" if forwards else "scanned"] += 1
         return
     text = document_text(number, api_key)
+    # sentences that look like a setup abroad the Going abroad reader didn't take — to see what it misses
+    taken = cols.get("expanding_abroad_evidence") or ""
+    near = [short(x, 260) for x in fx_notes.sentences(text) if ABROAD_LIKE.search(x) and short(x, 60)[:40] not in taken]
+    for line in list(dict.fromkeys(near))[:3]:
+        print(f"  abroad missed? {line}")
+    stats["with a possible going-abroad miss"] += bool(near)
     if forwards:
         if facts.get("fx_forwards"):
             stats["forwards: size read now"] += 1

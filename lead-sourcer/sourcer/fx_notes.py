@@ -543,6 +543,97 @@ def subsidiaries_abroad(page: str, number: int) -> list[dict]:
     return out[:8]
 
 
+# Expanding abroad (16 Dec 2026, Zac's predictive brief: "identify the commercial event that creates the FX requirement,
+# rather than waiting for the FX requirement to appear in the accounts"): the accounts saying the company has just set
+# up abroad or means to — "during the year the company incorporated a new subsidiary in Germany", "opened its first
+# office in the US", "expanded into the Netherlands", "plans to open a warehouse in Spain". A sentence of its own with
+# its page; a setup described as old (a year before 2023), closed or sold, or "no plans" is never read as one.
+_X_VERB = (r"(?:incorporat(?:ed|ion\s+of)|establish(?:ed|ment\s+of)|set\s+up|formed|form(?:ation)?\s+of|opened|opening\s+of|"
+           r"launch(?:ed)?|creat(?:ed|ion\s+of)|registered|acquired|started)")
+_X_NOUN = (r"(?:(?:a|an|its|our|two|three|the)\s+)?(?:new\s+|first\s+|second\s+|overseas\s+|international\s+|own\s+|"
+           r"wholly[- ]owned\s+|local\s+)*(?:trading\s+|sales\s+|operating\s+)?(?:subsidiar(?:y|ies)|office|offices|branch|"
+           r"entity|entities|company|business|operations?|warehouse|distribution\s+(?:centre|center|hub)|site|facility|"
+           r"showroom|hub|factory|plant)")
+# the place is the first "in" after the setup: "a warehouse in Leeds, serving customers in France" is a Leeds warehouse
+_X_GAP = r"(?:(?!\b(?:in|into)\b)[^.;])"
+_X_SETUP = re.compile(_X_VERB + r"\s+(?:" + _X_GAP + r"{0,60}?\s)?" + _X_NOUN + r"\b" + _X_GAP + r"{0,90}?\b(?:in|into)\s+(?:the\s+)?$",
+                      re.I)
+_X_ENTER = re.compile(r"(?:expan(?:ded|sion|ding)|entered|entry|launched|moved)\s+(?:" + _X_GAP + r"{0,50}?\s)?(?:in|into)\s+(?:the\s+)?$"
+                      r"|(?:entered|entry\s+into)\s+(?:the\s+)?$", re.I)
+# "Acme Polska Sp. z o.o. has been set up in a special economic zone in Poland" (new by its tense), "Acme Inc was
+# incorporated in the US during the year" (needs a sign it's recent, like any other)
+_X_PASSIVE = re.compile(r"\b(?:(?P<new>has|have)\s+(?:recently\s+|now\s+)?been|was|were)\s+(?:set\s+up|incorporated|established|"
+                        r"formed|registered|opened|launched)\b[^.;]{0,80}?\b(?:in|into)\s+(?:the\s+)?$", re.I)
+# "the acquisition of Topas GmbH in Germany", "acquired the entire share capital of Acme B.V., based in the Netherlands"
+_X_BOUGHT = re.compile(r"\b(?:acquisition\s+of|acquired|purchase\s+of|bought)\s+(?:(?:the\s+)?(?:whole|entire|100%)\s+(?:of\s+)?"
+                       r"(?:the\s+)?(?:issued\s+)?(?:share\s+capital|shares)\s+(?:of\s+|in\s+))?(?-i:[A-Z])[^.;]{0,60}?(?:"
+                       + _ENTITY_SUFFIX.pattern + r")[^.;]{0,40}?\b(?:in|based\s+in)\s+(?:the\s+)?$", re.I)
+_X_PLAN = re.compile(r"\b(?:plans?|planning|intends?|intention|expects?|will|is\s+due|are\s+due|looking|aims?|ambition)\s+"
+                     r"(?:to\s+)?(?:\w+\s+){0,3}?(?:open|establish|set\s+up|launch|expand|enter|incorporate)\b", re.I)
+_X_RECENT = re.compile(r"during\s+the\s+(?:year|period)|in\s+the\s+(?:year|period)|this\s+year|since\s+the\s+(?:year|period)"
+                       r"\s+end|after\s+the\s+(?:year|period)\s+end|post[- ]balance[- ]sheet|subsequent(?:ly)?\s+to|"
+                       r"recent(?:ly)?|\bnew(?:ly)?\b|\bfirst\b|\b20(?:2[3-9]|3\d)\b", re.I)
+_X_NOT = re.compile(r"\bno\s+(?:current\s+)?plans?\b|\bnot\s+(?:currently\s+)?(?:plan|intend|expect)|\bclos(?:ed|ure|ing)\b|"
+                    r"\bdispos(?:ed|al)\b|\bsold\b|\bdissol(?:ved|ution)\b|struck\s+off|liquidat|\bceased?\b|wound\s+up|"
+                    r"\bexit(?:ed|ing)?\b|\bwithdr[ae]w|accounting\s+polic|are\s+entities\s+controlled|(?:be|been|was|were)\s+acquired\s+by|"
+                    r"\btranslated\b", re.I)
+_X_COUNTRIES = sorted((c for c in hooks.COUNTRY_CURRENCY if c not in {"US", "AMERICA"}), key=len, reverse=True)
+_X_COUNTRY = re.compile(r"(?<![A-Za-z])(" + "|".join(re.escape(c) for c in _X_COUNTRIES) + r"|North\s+America)(?![A-Za-z])"
+                        r"|(?<![A-Za-z])(US|U\.S\.(?:A\.)?)(?![A-Za-z])", re.I)
+
+
+def _expansion_country(m: "re.Match") -> tuple[str, str]:
+    if m.group(2):   # "US" — only in capitals, never the word "us"
+        return ("United States", "USD") if m.group(2).isupper() or "." in m.group(2) else ("", "")
+    name = " ".join(m.group(1).split())
+    if name.upper() == "NORTH AMERICA":
+        return "North America", "USD"
+    code = hooks.COUNTRY_CURRENCY.get(name.upper(), "")
+    name = re.sub(r"^the\s+", "", name, flags=re.I)
+    return (name.title() if name.upper() != name or len(name) > 4 else name), code
+
+
+def expansion_items(sentence: str, page: int) -> list[dict]:
+    """[{country, code, what, sentence, page}]: where the sentence says the company has just set up abroad or plans to."""
+    if _X_NOT.search(sentence):
+        return []
+    years = [int(y) for y in re.findall(r"\b(?:19|20)\d\d\b", sentence)]
+    if years and max(years) < 2023:
+        return []
+    plan = _X_PLAN.search(sentence)
+    out = []
+    for m in _X_COUNTRY.finditer(sentence):
+        country, code = _expansion_country(m)
+        if not code or code == "GBP":
+            continue
+        before = sentence[max(0, m.start() - 200):m.start()]
+        setup, enter = _X_SETUP.search(before), _X_ENTER.search(before)
+        passive, bought = _X_PASSIVE.search(before), _X_BOUGHT.search(before)
+        planned = plan and plan.end() <= m.start() and m.start() - plan.end() < 120 \
+            and re.search(r"\b(?:in|into)\s+(?:the\s+)?$", before, re.I)
+        if planned:
+            what = "plans to set up there"
+        elif passive and not (setup or enter) and (passive.group("new") or _X_RECENT.search(sentence)):
+            what = "new subsidiary"
+        elif bought and not setup and _X_RECENT.search(sentence):
+            what = "bought a business there"
+        elif not (setup or enter) or not _X_RECENT.search(sentence):
+            continue
+        elif setup and re.match(r"acquired", setup.group(0), re.I):
+            what = "bought a business there"
+        elif setup:
+            words = setup.group(0)
+            what = ("new subsidiary" if re.search(r"subsidiar|entit|company|business", words, re.I)
+                    else "new operations" if re.search(r"operation", words, re.I) and not re.search(
+                        r"office|branch|warehouse|distribution|site|facility|showroom|hub|factory|plant", words, re.I)
+                    else "new office or site")
+        else:
+            what = "entered the market"
+        out.append({"country": country, "code": code, "what": what,
+                    "sentence": hooks._sentence(sentence, m.start(), m.end(), limit=320), "page": page})
+    return out
+
+
 # Borrowings in another currency ("a US$20m term loan", "€15m revolving credit facility", "loans denominated in euros").
 _LOAN_WORDS = re.compile(r"term\s+loans?|revolving\s+(?:credit\s+)?facilit|\bRCF\b|loan\s+notes?|bank\s+loans?|borrowings?|"
                          r"credit\s+facilit|overdraft", re.I)
@@ -577,9 +668,13 @@ def read(pages: list[str], numbers: Optional[list[int]] = None, table_pages: Opt
     sensitivity: list[dict] = []
     own: list[dict] = []
     loans: list[dict] = []
+    expanding: list[dict] = []
     for page, number in zip(pages, numbers):
         follows_forward = False
         for s in sentences(page):
+            if len(expanding) < 6:
+                seen = {(x["country"], x["what"]) for x in expanding}
+                expanding += [x for x in expansion_items(s, number) if (x["country"], x["what"]) not in seen]
             if not own:
                 own += _own_currency_items(s, number)
             if len(loans) < 2:
@@ -624,11 +719,11 @@ def read(pages: list[str], numbers: Optional[list[int]] = None, table_pages: Opt
         c.pop("strength", None)
     return {"fx_currencies": ranked[:6], "fx_forwards": forwards[:4], "fx_balances": balances[:6],
             "fx_sensitivity": sensitivity[:3], "fx_own_currency": own[:1], "fx_subsidiaries": abroad[:8],
-            "fx_borrowings": loans[:2]}
+            "fx_borrowings": loans[:2], "fx_expansion": expanding[:6]}
 
 
 EMPTY = {"fx_currencies": [], "fx_forwards": [], "fx_balances": [], "fx_sensitivity": [], "fx_own_currency": [],
-         "fx_subsidiaries": [], "fx_borrowings": []}
+         "fx_subsidiaries": [], "fx_borrowings": [], "fx_expansion": []}
 
 
 def merge(facts: dict, more: dict) -> dict:
@@ -645,7 +740,8 @@ def merge(facts: dict, more: dict) -> dict:
 COLUMNS = ["filed_fx_score", "filed_fx", "currencies_in_accounts", "currencies_in_accounts_evidence",
            "fx_forwards", "fx_forwards_evidence", "fx_balances", "fx_sensitivity", "turnover_regions",
            "fx_notes_url", "turnover_regions_url", "reporting_currency", "reporting_currency_evidence",
-           "subsidiaries_abroad", "subsidiaries_abroad_evidence", "fx_borrowings", "fx_borrowings_evidence"]
+           "subsidiaries_abroad", "subsidiaries_abroad_evidence", "fx_borrowings", "fx_borrowings_evidence",
+           "expanding_abroad", "expanding_abroad_evidence"]
 
 # How much each fact in the company's own filings proves about its FX business (the Accounts page's "Hottest"
 # order, and part of the finder's ranking). Tune against real call outcomes; every row lists what it scored.
@@ -743,6 +839,10 @@ def columns(facts: Optional[dict], company_name: str, accounts_url: str = "") ->
     if subs:
         out["subsidiaries_abroad"] = ", ".join(f"{x['country']} ({x['code']})" for x in subs[:6])
         out["subsidiaries_abroad_evidence"] = f"\"{subs[0]['sentence']}\" ({_where(subs[0]['page'], source)})"
+    grow = f.get("fx_expansion") or []
+    if grow:   # "Germany (EUR): new subsidiary · United States (USD): plans to set up there"
+        out["expanding_abroad"] = " · ".join(f"{x['country']} ({x['code']}): {x['what']}" for x in grow[:4])
+        out["expanding_abroad_evidence"] = f"\"{grow[0]['sentence']}\" ({_where(grow[0]['page'], source)})"
     loans = f.get("fx_borrowings") or []
     if loans:
         x = loans[0]

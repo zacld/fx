@@ -206,6 +206,8 @@ CSV_FIELDS = [
     "reporting_currency_evidence",
     "subsidiaries_abroad",
     "subsidiaries_abroad_evidence",
+    "expanding_abroad",
+    "expanding_abroad_evidence",
     "fx_borrowings",
     "fx_borrowings_evidence",
 ]
