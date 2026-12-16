@@ -38,7 +38,9 @@ export const CHECKS_KEY = "checks";         // {company_number: {crm: iso, revie
 // "open": something already ongoing with the company on our side (his own click after his CRM check, nothing copied from
 // it; the site never says why) — not a new prospect. "skip": no finance director found (Zac, 23 Nov 2026)
 // "research": a good lead with no contact info yet — the Research harder list (Zac, 23 Nov 2026)
-export const REVIEWS = ["open", "mine", "abroad", "skip", "research"];
+// "later": a good lead, but the company was contacted in the last year — held off his lists for LATER_DAYS, then back
+// among his good leads (Zac, 16 Dec 2026: "a button which is good lead but been contacted in the last year")
+export const REVIEWS = ["open", "mine", "abroad", "skip", "research", "later"];
 export const MARKS_MAX = 500;   // marks in one bulk save (POST {marks})
 export const NOTES_KEY = "notes";           // {company_number: {text, at}} — Zac's notes, likewise
 export const FILINGS_KEY = "filings";       // {made_at, files_done, months: [{month, count}]} — the Recent FX filings tab's index
