@@ -236,7 +236,7 @@ Each one keeps its country, its currency and the quoted sentence with its page.
 - **The company page:** the FX facts gain a "Going abroad" line with the quote, and the signals panel lists it as a positive.
 
 **The scan (16 Dec 2026).** The nightly finder re-reads only ~100 known companies a night, so on its own the section
-would take weeks to fill. `tools/going_abroad.py` (workflow "Going abroad", every 2 hours) reads every lead's latest
+would take weeks to fill. `tools/going_abroad.py` (workflow "Going abroad", hourly — ~7 companies a minute, so the ~10,400 leads take about a day) reads every lead's latest
 accounts by the same rule: Zac's lists first, then every lead whose accounts were filed in the last ~13 months, biggest
 turnover first (`alerts-store.mjs abroad_candidates`). The text layer, else OCR of the first 14 pages (the strategic and
 directors' reports come first). Kept in the store key `going_abroad` per company — {expanding_abroad, evidence, url,

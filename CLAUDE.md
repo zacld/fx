@@ -102,7 +102,7 @@ fallback behind `gate.yml`):
 | FX filings | 09:23 Tue–Sat | the day's filed accounts scanned for FX |
 | Niche search | hourly | Zac's product-word searches |
 | Finance people | every 2 h | the Mail list's finance decision makers (officers, own website, news) |
-| Going abroad | every 2 h | leads' latest accounts read for a move abroad (Today's Going abroad section) |
+| Going abroad | hourly | leads' latest accounts read for a move abroad (Today's Going abroad section) |
 | FX market moves | 06:07, 15:37 weekdays | ECB rates, the /moves page |
 | FX Discovery | 05:00 weekdays | market events (the event engine) |
 | FX filings cross-check | Sunday | the weekly accuracy audit |
