@@ -1040,3 +1040,20 @@ A ninth mark on Today, key 9 (↻). Zac: "add a button which is good lead but be
 - **What it records:** only his click and its date, never which colleague contacted the company or when.
 
 Code: `laterUntil`, `heldLater`, `LATER_DAYS` and `goodLeadsList({held})` in `format.js`; REVIEWS "later" in `api/accounts.mjs`. Tests: `later.test.js`.
+
+### Email opener (16 Dec 2026)
+
+Zac: "above the CRM we also want a good 1 liner we can add to the email that shows we have taken the time to look at the business, ie if they have had 20% rev growth last year mention that".
+
+Above the "For CRM" button there's now an **Email opener** line, on Today's cards, the lead cards and the company page. It comes with **Copy**, **Another** (the other angles, if there are any) and **Source ↗**, which opens the filing or article it came from.
+
+It's made by rules from one fact each (`src/accounts/opener.js`, no AI), with the newest news first:
+1. **Going abroad**, from the latest accounts: "Congratulations on setting up a new subsidiary in Germany — I saw it in your latest accounts."
+2. **A deal in the last 120 days**, from the alerts and news (an acquisition or an investment), else an acquisition named in the accounts.
+3. **Revenue growth** of 10% or more, from accounts to a date in the last two years: "Congratulations on a strong year — revenue up 24% to £50.5m in the year to March 2026."
+4. **Sales abroad**, from their turnover note. If they're growing: "I noticed international sales have grown to 45% of revenue, with Europe and North America leading the way." Otherwise, if 30% or more: "With 80% of your sales now outside the UK, across ...".
+5. **Subsidiaries abroad**: "I can see the group has operations in Canada and France as well as the UK."
+
+The email's golden rule still holds — researched, not invasive. It only uses good news. It never uses an estimate, a customs-derived country, an FX loss, a lender, a borrowing or a forward contract. A company with nothing to go on shows no line.
+
+On the 16 Dec list, 3,145 of 6,191 leads had a line. Most were growth, then subsidiaries abroad, then sales abroad.
