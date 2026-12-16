@@ -18,7 +18,7 @@ on:
 
 concurrency:
   # one live run at a time; a branch's read-only test run has its own queue, so it never bumps a waiting live run
-  group: going-abroad-${{ github.ref }}
+  group: ${{ github.ref == 'refs/heads/main' && 'going-abroad' || format('going-abroad-{0}', github.ref) }}
   cancel-in-progress: false
 
 permissions:
