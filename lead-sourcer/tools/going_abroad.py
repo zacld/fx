@@ -28,6 +28,8 @@ from sourcer import accounts, companies_house, fx_notes, pdf  # noqa: E402
 from tools.arm_clues import ocr_all  # noqa: E402
 
 RETRY_DAYS = 120
+# bumped when the rule changes: the companies it found are read again by the new rule (non-finds wait their RETRY_DAYS)
+READER = "2026-12-16b"
 
 
 def _load(path: str, default):
@@ -39,8 +41,10 @@ def _load(path: str, default):
 
 
 def due(entry: dict | None, today: date, filed: str = "") -> bool:
-    """Not read yet, read before newer accounts were filed, or read more than RETRY_DAYS ago."""
+    """Not read yet, read before newer accounts were filed, a find made by an older rule, or read more than RETRY_DAYS ago."""
     if not entry:
+        return True
+    if entry.get("expanding_abroad") and entry.get("v") != READER:
         return True
     if filed and entry.get("filed") and filed > entry["filed"]:
         return True
@@ -129,7 +133,7 @@ def main() -> None:
             continue
         read += 1
         got = read_one(pages, url)
-        cache[n] = {**got, "url": url, "filed": filed, "how": how or "none", "read": today.isoformat()}
+        cache[n] = {**got, "url": url, "filed": filed, "how": how or "none", "read": today.isoformat(), "v": READER}
         hows[how or "none"] = hows.get(how or "none", 0) + 1
         if got:
             found_now.append((n, got["expanding_abroad"]))

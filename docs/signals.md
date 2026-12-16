@@ -236,12 +236,19 @@ Each one keeps its country, its currency and the quoted sentence with its page.
 - **The company page:** the FX facts gain a "Going abroad" line with the quote, and the signals panel lists it as a positive.
 
 **The scan (16 Dec 2026).** The nightly finder re-reads only ~100 known companies a night, so on its own the section
-would take weeks to fill. `tools/going_abroad.py` (workflow "Going abroad", hourly — ~7 companies a minute, so the ~10,400 leads take about a day) reads every lead's latest
+would take weeks to fill. `tools/going_abroad.py` (workflow "Going abroad", hourly — ~270 companies an hour, so the ~10,400 leads take about a day and a half) reads every lead's latest
 accounts by the same rule: Zac's lists first, then every lead whose accounts were filed in the last ~13 months, biggest
 turnover first (`alerts-store.mjs abroad_candidates`). The text layer, else OCR of the first 14 pages (the strategic and
 directors' reports come first). Kept in the store key `going_abroad` per company — {expanding_abroad, evidence, url,
 filed, how, read} — and read again when newer accounts are filed or after 120 days. The page's signals view sends the
 finds (`going_abroad`), and `abroadOf` in `format.js` uses the row's own reading first, else the scan's. Companies
 House's free API only; no search, no AI. The log prints counts and the companies found with their countries.
+
+**The first live run (16 Dec 2026)** read 268 leads in 50 minutes (146 with a text layer, 122 scanned and OCR'd)
+and found 3. Checked by hand against their accounts: two were right (a new office in India, a new Indian subsidiary).
+The third was a TV company whose show format "launched in France" and whose brand "launched nationally in Japan" —
+licences and products sold there, not the company moving there. Since then "launched" counts only when the company is
+what launched ("the Group launched in Spain"). A rule version (`READER` in `going_abroad.py`) makes the scan read its
+earlier finds again by the new rule. At ~270 leads an hour the ~10,400 leads take about a day and a half, biggest first.
 
 **Still to come:** the website going international (new language or country versions, prices in €/$) needs a weekly re-check of the sites we know, so it's the next step rather than this one.

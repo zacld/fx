@@ -12,6 +12,14 @@ def read(sentence):
 
 
 class TestGoingAbroad(unittest.TestCase):
+    def test_launched_only_when_the_company_launched(self):
+        # the first live run's false hits (16 Dec 2026): a TV format and a brand launched abroad, not the company
+        self.assertEqual(read("New comedy gameshow format Example Show launched in France on a national channel after "
+                              "deals were signed for three new international licences in 2026."), [])
+        self.assertEqual(read("As the brand launched nationally in Japan in 2026, a series of new collaborations developed."), [])
+        self.assertEqual(read("In 2026 the Group launched in Spain, opening a sales office in Madrid."),
+                         [("Spain", "EUR", "entered the market")])
+
     def test_reads_a_new_setup_abroad(self):
         self.assertEqual(read("During the year the company incorporated a new subsidiary, Acme GmbH, in Germany."),
                          [("Germany", "EUR", "new subsidiary")])
@@ -76,6 +84,10 @@ class TestGoingAbroadScan(unittest.TestCase):
                  "03": {"read": "2026-01-01"}}
         cands = ["01", {"n": "02", "filed": "2026-11-30"}, "03", "04", "04"]
         self.assertEqual([n for n, _ in ga.queue_of(cands, cache, today)], ["02", "03", "04"])
+        # a find made by an older rule is read again; one made by this rule is not
+        old = {"read": "2026-12-15", "filed": "2026-06-01", "expanding_abroad": "France (EUR): entered the market"}
+        self.assertTrue(ga.due(old, today))
+        self.assertFalse(ga.due({**old, "v": ga.READER}, today))
 
     def test_read_one(self):
         from tools import going_abroad as ga
