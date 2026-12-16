@@ -593,6 +593,11 @@ def _expansion_country(m: "re.Match") -> tuple[str, str]:
     return (name.title() if name.upper() != name or len(name) > 4 else name), code
 
 
+# "launched" counts only when the company is what launched ("the Group launched in Spain"), not "the format launched in
+# France on TF1" or "the brand launched nationally in Japan" — a licence or a product sold there, not a move abroad
+_X_SELF = re.compile(r"\b(?:we|the\s+(?:company|group|business)|company|group)\s+(?:(?:has|have|had|also|successfully|recently|then)\s+)*$", re.I)
+
+
 def expansion_items(sentence: str, page: int) -> list[dict]:
     """[{country, code, what, sentence, page}]: where the sentence says the company has just set up abroad or plans to."""
     if _X_NOT.search(sentence):
@@ -608,6 +613,8 @@ def expansion_items(sentence: str, page: int) -> list[dict]:
             continue
         before = sentence[max(0, m.start() - 200):m.start()]
         setup, enter = _X_SETUP.search(before), _X_ENTER.search(before)
+        if enter and re.match(r"launched", enter.group(0), re.I) and not _X_SELF.search(before[:enter.start()]):
+            enter = None   # a show, product or brand launched there, not the company itself (first live run, 16 Dec 2026)
         passive, bought = _X_PASSIVE.search(before), _X_BOUGHT.search(before)
         planned = plan and plan.end() <= m.start() and m.start() - plan.end() < 120 \
             and re.search(r"\b(?:in|into)\s+(?:the\s+)?$", before, re.I)
