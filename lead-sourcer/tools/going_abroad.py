@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import signal
 import sys
 import time
 from datetime import date, timedelta
@@ -28,6 +29,18 @@ from sourcer import accounts, companies_house, fx_notes, pdf  # noqa: E402
 from tools.arm_clues import ocr_all  # noqa: E402
 
 RETRY_DAYS = 120
+# the most one company may take (a scanned filing's OCR, or Companies House's rate-limit waits while another workflow uses
+# the key): past it the company is left for the next run, so a run always ends near --minutes and saves its reads (the
+# first live runs, 16 Dec 2026: one ran past GitHub's limit and was cancelled with nothing saved)
+COMPANY_SECONDS = 240
+
+
+class _TooLong(BaseException):   # not an Exception: the readers' own "except Exception" mustn't swallow it
+    pass
+
+
+def _too_long(signum, frame):
+    raise _TooLong()
 # bumped when the rule changes: the companies it found are read again by the new rule (non-finds wait their RETRY_DAYS)
 READER = "2026-12-16b"
 
@@ -119,32 +132,44 @@ def main() -> None:
         json.dump({"made_at": today.isoformat(), "companies": cache}, open(args.out, "w"))
         return
     started = time.monotonic()
-    read = failed = 0
+    read = failed = slow = 0
     hows: dict = {}
     found_now = []
+    save = lambda: json.dump({"made_at": today.isoformat(), "companies": cache}, open(args.out, "w"))  # noqa: E731
+    # a stop from outside (GitHub's step limit) saves what was read before it goes
+    signal.signal(signal.SIGTERM, lambda *_: (save(), sys.exit(1)))
+    signal.signal(signal.SIGALRM, _too_long)
     for n, _ in queue[:args.max]:
         if time.monotonic() - started > args.minutes * 60:
             break
+        signal.alarm(COMPANY_SECONDS)
         try:
             pages, how, url, filed = accounts_pages(n, key, args.pages)
+        except _TooLong:
+            slow += 1
+            print(f"  left for the next run (over {COMPANY_SECONDS} s)")
+            continue
         except Exception as e:  # noqa: BLE001 — one bad filing never stops the run
             failed += 1
             print(f"  not read ({type(e).__name__})")
             continue
+        finally:
+            signal.alarm(0)
         read += 1
         got = read_one(pages, url)
         cache[n] = {**got, "url": url, "filed": filed, "how": how or "none", "read": today.isoformat(), "v": READER}
         hows[how or "none"] = hows.get(how or "none", 0) + 1
         if got:
             found_now.append((n, got["expanding_abroad"]))
+        if read % 25 == 0:
+            save()   # a cut-off run keeps its reads
         if read % 100 == 0:
             print(f"  {read} read, {len(found_now)} going abroad so far, {round((time.monotonic() - started) / 60, 1)} min")
-            json.dump({"made_at": today.isoformat(), "companies": cache}, open(args.out, "w"))   # a cut-off run keeps its reads
-    json.dump({"made_at": today.isoformat(), "companies": cache}, open(args.out, "w"))
+    save()
     total = sum(1 for e in cache.values() if e.get("expanding_abroad"))
     print(f"Going abroad: {read} read this run ({', '.join(f'{k} {v}' for k, v in sorted(hows.items())) or 'none'}), "
-          f"{failed} failed, {round((time.monotonic() - started) / 60, 1)} min; {len(found_now)} found this run, "
-          f"{total} of {len(cache)} read in all; {max(0, len(queue) - read - failed)} still to read")
+          f"{failed} failed, {slow} left as slow, {round((time.monotonic() - started) / 60, 1)} min; {len(found_now)} found this run, "
+          f"{total} of {len(cache)} read in all; {max(0, len(queue) - read)} still to read")
     for n, what in found_now[:60]:   # company numbers and countries only: public accounts, no people
         print(f"  {n}  {what[:120]}")
 

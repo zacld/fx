@@ -26,7 +26,7 @@ permissions:
 jobs:
   abroad:
     runs-on: ubuntu-latest
-    timeout-minutes: 70
+    timeout-minutes: 75
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -46,6 +46,8 @@ jobs:
       - name: Install pdftotext and Tesseract
         run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr > /dev/null
       - name: Read the leads' latest accounts for moves abroad
+        # its own limit, under the job's: a run that overruns still saves its reads (the next step runs whatever happens)
+        timeout-minutes: 58
         env:
           PYTHONUNBUFFERED: "1"
           COMPANIES_HOUSE_API_KEY: ${{ secrets.COMPANIES_HOUSE_API_KEY }}
@@ -55,7 +57,11 @@ jobs:
           node scripts/alerts-store.mjs abroad_candidates ../../lead-sourcer/abroad_candidates.json
           node scripts/alerts-store.mjs get going_abroad ../../lead-sourcer/going_abroad_cache.json || echo '{}' > ../../lead-sourcer/going_abroad_cache.json
           cd ../../lead-sourcer
-          if [ "$STORE_READ_ONLY" = 1 ]; then LIMIT="--max 8 --minutes 5"; else LIMIT="--minutes 50"; fi
+          if [ "$STORE_READ_ONLY" = 1 ]; then LIMIT="--max 8 --minutes 5"; else LIMIT="--minutes 45"; fi
           python3 tools/going_abroad.py --candidates abroad_candidates.json --cache going_abroad_cache.json \
             --out going_abroad.json $LIMIT
-          cd ../apps/web && node scripts/alerts-store.mjs put going_abroad ../../lead-sourcer/going_abroad.json
+      - name: Save what was read
+        if: always()
+        run: |
+          [ -s lead-sourcer/going_abroad.json ] || { echo "nothing read to save"; exit 0; }
+          cd apps/web && node scripts/alerts-store.mjs put going_abroad ../../lead-sourcer/going_abroad.json
