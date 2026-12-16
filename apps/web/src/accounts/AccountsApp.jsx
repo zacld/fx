@@ -1069,22 +1069,27 @@ const fxSizeLabel = (r) => { const s = fxSizeOf(r); return s ? `FX ~${fxSizeLine
 // The email's opening line (Zac, 16 Dec 2026: "above the CRM … a good 1 liner we can add to the email that shows we have
 // taken the time to look at the business"): the best one from its facts (opener.js), copied in a click, its source linked,
 // and the other angles one click on.
-function EmailOpener({ r }) {
+function EmailOpener({ r, startOpen = false }) {
   const lines = useMemo(() => openingLines(r), [r]);
-  const [i, setI] = useState(0);
-  const [copied, setCopied] = useState(false);
+  const [all, setAll] = useState(startOpen);
+  const [copied, setCopied] = useState(-1);
   if (!lines.length) return null;
-  const x = lines[i % lines.length];
-  const copy = async () => { try { await navigator.clipboard.writeText(x.line); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* no clipboard */ } };
+  const copy = async (i) => { try { await navigator.clipboard.writeText(lines[i].line); setCopied(i); setTimeout(() => setCopied(-1), 1500); } catch { /* no clipboard */ } };
+  const shown = all ? lines : lines.slice(0, 1);
   return (
     <div className="opener">
-      <span className="opener-h">Email opener</span>
-      <span className="opener-line">{x.line}</span>
-      <span className="opener-btns">
-        <button className="btn-sm" onClick={copy} title="Copy this line to paste into your email">{copied ? "Copied ✓" : "Copy"}</button>
-        {lines.length > 1 && <button className="linkish" onClick={() => setI(i + 1)} title="Another angle on the business">Another ({(i % lines.length) + 1}/{lines.length})</button>}
-        {x.url ? <a className="linkish" href={x.url} target="_blank" rel="noreferrer" title={x.basis}>Source ↗</a> : <span className="muted" title={x.basis}>Source</span>}
-      </span>
+      <span className="opener-h">Email opener{lines.length > 1 ? ` — ${lines.length} options` : ""}</span>
+      <ol className="opener-list">
+        {shown.map((x, i) => (
+          <li key={x.line}>
+            <span className="opener-line">{x.line}</span>
+            <span className="opener-btns">
+              <button className="btn-sm" onClick={() => copy(i)} title="Copy this line to paste into your email">{copied === i ? "Copied ✓" : "Copy"}</button>
+              {x.url ? <a className="linkish" href={x.url} target="_blank" rel="noreferrer" title={x.basis}>Source ↗</a> : <span className="muted" title={x.basis}>Source</span>}
+            </span>
+          </li>))}
+      </ol>
+      {lines.length > 1 && <button className="linkish opener-more" onClick={() => setAll(!all)}>{all ? "Show one" : `${lines.length - 1} more option${lines.length > 2 ? "s" : ""}`}</button>}
     </div>
   );
 }
@@ -5092,7 +5097,7 @@ function CompanyPage({ r, number, madeAt, mark, onContact, note, onSaveNote, onB
         </section>
         <section className="panel">
           <h2 className="panel-h">Notes</h2>
-          <EmailOpener r={r} />
+          <EmailOpener r={r} startOpen />
           <CrmNote r={r} note={note} startOpen />
           <Notes note={note} onSave={onSaveNote} />
         </section>
@@ -5507,10 +5512,13 @@ kbd{font:600 11px ui-monospace,monospace;padding:0 4px;border:1px solid var(--li
 .dot-btn:hover,.dot-btn:focus-visible{background:var(--c);color:var(--bg);outline:none}
 .dot-good{--c:#188038}.dot-email{--c:#00796b}.dot-small{--c:#c5221f}.dot-open{--c:#b06000}.dot-call{--c:#1a5fb4}.dot-abroad{--c:#8430ce}.dot-skip{--c:#6f6e69}
 .dot-research{--c:#a87b00}.dot-back{--c:#6f6e69}
-.opener{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:6px 0;padding:6px 10px;border-left:3px solid #188038;background:rgba(24,128,56,.06);border-radius:4px}
+.opener{margin:6px 0;padding:6px 10px;border-left:3px solid #188038;background:rgba(24,128,56,.06);border-radius:4px}
 .opener-h{font-size:12px;font-weight:600;color:#188038;text-transform:uppercase;letter-spacing:.03em}
-.opener-line{flex:1 1 320px}
-.opener-btns{display:inline-flex;gap:10px;align-items:baseline}.dot-later{--c:#0b7a75}
+.opener-list{margin:4px 0 0;padding-left:20px}
+.opener-list li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:3px 0}
+.opener-line{flex:1 1 300px}
+.opener-btns{display:inline-flex;gap:10px;align-items:baseline}
+.opener-more{font-size:13px}.dot-later{--c:#0b7a75}
 .daily-note{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-size:13px;margin-top:2px}
 .daily-note-text{color:var(--text-2);white-space:pre-wrap;overflow-wrap:anywhere;border-left:2px solid var(--line);padding-left:8px}
 .daily-note textarea{width:100%;min-height:64px;resize:vertical;font:13px/1.4 'Inter',sans-serif}

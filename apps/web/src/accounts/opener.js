@@ -1,84 +1,139 @@
 // The email's opening line (Zac, 16 Dec 2026: "a good 1 liner we can add to the email that shows we have taken the time to
-// look at the business ie if they have had 20% rev growth last year mention that"). Rule-based, no AI: each line is made
-// from one fact with a source he can open (the accounts, the register, the article) — never an estimate, and never a
-// forward contract, lender, borrowing or FX loss quoted back (the email's golden rule: researched, not invasive). Only
-// good news, as a congratulation or an observation. [{key, line, basis, url}], best first: what's new beats what's big.
-import { abroadOf, goingAbroad, money, signalsOf, turnoverYears } from "./format.js";
+// look at the business ie if they have had 20% rev growth last year mention that", then, with a set of examples: "we just
+// want a good 1 liner like say its a family run business or increased revenue etc, offer alternatives like this").
+// A genuine compliment that recognises an achievement — not their business explained back to them. Rule-based, no AI:
+// each line rests on one or two facts with a source he can open (the accounts, the register, the article); never an
+// estimate, and never a forward contract, lender, borrowing or FX loss (the email's golden rule: researched, not
+// invasive). Good news only. [{key, line, basis, url}], the most timely first; the page offers them all as options.
+import { abroadOf, chCompanyUrl, foreignOwned, goingAbroad, industryOf, money, signalsOf, turnoverYears } from "./format.js";
 import { naturalCompany, regionsAbroad } from "./email.js";
 
-export const OPENER = { growthMin: 10, recentDays: 120, overseasMin: 30, overseasRiseMin: 5 };
+export const OPENER = { growthMin: 10, bigGrowth: 20, recentDays: 120, overseasMin: 30, overseasRiseMin: 5, yearsMin: 20, max: 5 };
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const listOf = (items) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
-// "2026-03-31" -> "the year to March 2026"
 const yearTo = (day) => {
   const m = /^(\d{4})-(\d\d)-\d\d$/.exec(String(day || ""));
-  return m ? `the year to ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : "your latest accounts";
+  return m ? `the year to ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : "the last year";
 };
 const pct = (v) => parseFloat(String(v ?? "").replace(/[+%]/g, ""));
-// "Germany (EUR): new subsidiary" -> "setting up a new subsidiary in Germany"
-const ABROAD_WORDS = {
-  "new subsidiary": (c) => `setting up a new subsidiary in ${c}`,
-  "new office or site": (c) => `opening in ${c}`,
-  "new operations": (c) => `starting operations in ${c}`,
-  "entered the market": (c) => `expanding into ${c}`,
-  "bought a business there": (c) => `the acquisition in ${c}`,
-  "plans to set up there": (c) => `your plans for ${c}`,
+const THE = /^(?:United Kingdom|Netherlands|Czech Republic|UAE|Philippines)$/i;
+// a place as a sentence says it: "the US", "the Netherlands"; "UK and Europe" is Europe
+const place = (c) => {
+  const s = String(c).replace(/^(?:the\s+)?(?:UK|United Kingdom)\s*(?:&|and)\s*/i, "").trim();
+  if (/^(?:the\s+)?(?:United States(?: of America)?|USA|US|America)$/i.test(s)) return "the US";
+  if (/^(?:the\s+)?Republic of Ireland$/i.test(s)) return "Ireland";
+  return THE.test(s) ? `the ${s}` : s;
 };
-const THE = /^(?:United Kingdom|Netherlands|Czech Republic|UAE|Philippines)$/;
-const place = (c) => (/^(?:United States|USA)$/.test(c) ? "the US" : THE.test(c) ? `the ${c}` : c);
+const capital = (s) => s.replace(/\b(Of|And|The)\b/g, (w) => w.toLowerCase());
+const places = (list) => [...new Set(list.map((c) => capital(place(c))).filter((p) => p && !/^(?:the\s+)?(?:UK|United Kingdom)$/i.test(p)))];
+// £35.7m -> "nearly £36m", £35.2m -> "over £35m", £1.24bn -> "over £1.2bn"
+export function roughly(gbp) {
+  const n = Number(gbp) || 0;
+  if (n >= 1e9) return `over £${Math.floor(n / 1e8) / 10}bn`;
+  if (n < 1e6) return money(n);
+  const m = n / 1e6, up = Math.ceil(m), down = Math.floor(m);
+  return up !== down && up - m <= 0.4 ? `nearly £${up}m` : `over £${down}m`;
+}
+// "particularly in {sector}": the industry from its own sector codes (industryOf), in words a person would use
+const SECTOR = {
+  "Manufacturing: food, drink & tobacco": "food and drink manufacturing", "Wholesale: food, drink & tobacco": "the food and drink trade",
+  "Manufacturing: chemicals, pharma & plastics": "chemicals and plastics", "Manufacturing: metals & minerals": "the metals industry",
+  "Manufacturing: electronics & electrical": "electronics", "Manufacturing: machinery": "engineering",
+  "Manufacturing: textiles & clothing": "textiles and clothing", "Manufacturing: vehicles & transport equipment": "automotive manufacturing",
+  "Manufacturing: wood, paper & print": "print and packaging", "Manufacturing: furniture & other": "manufacturing",
+  "Wholesale: household & consumer goods": "consumer goods", "Wholesale: fuel, metals, chemicals & materials": "the materials trade",
+  "Wholesale: machinery & equipment": "the equipment trade", "Wholesale: IT & electronics": "technology distribution",
+  "Wholesale: agricultural goods & live animals": "the agricultural trade", "Wholesale: general": "wholesale",
+  "Transport, logistics & freight": "logistics", "Construction": "construction", "Retail": "retail", "Motor trade": "the motor trade",
+  "Farming, forestry & fishing": "agriculture", "Hotels & food service": "hospitality", "Energy, water & waste": "the energy sector",
+  "Mining & quarrying": "mining and quarrying", "Media, telecoms & IT": "technology", "Trade agents & brokers": "trading",
+  "Leisure & other services": "leisure", "Professional services": "professional services", "Business support & rental": "business services",
+};
+const ABROAD_WORDS = {
+  "new subsidiary": (c) => `the new subsidiary in ${c}`, "new office or site": (c) => `opening in ${c}`,
+  "new operations": (c) => `starting operations in ${c}`, "entered the market": (c) => `expanding into ${c}`,
+  "bought a business there": (c) => `the acquisition in ${c}`, "plans to set up there": (c) => `the plans for ${c}`,
+};
 
 export function openingLines(r = {}, { signals = signalsOf(r.company_number), today = new Date() } = {}) {
   const out = [];
-  const add = (key, line, basis, url = "") => out.push({ key, line, basis, url });
+  const add = (key, line, basis, url = "") => { if (!out.some((x) => x.line === line)) out.push({ key, line, basis, url }); };
+  // "Mciver" -> "McIver", "Trading CO" -> "Trading Co"
+  const name = (naturalCompany(r.company_name || "") || "the business").replace(/\bMc([a-z])/g, (m, c) => `Mc${c.toUpperCase()}`).replace(/\bCO\b/g, "Co");
   const accounts = r.accounts_url || "";
+  const sector = SECTOR[industryOf(r)] || "";
+  const { now, growth } = turnoverYears(r);
+  const end = String(r.turnover_period_end || r.period_end || "");
+  const freshYear = !/^\d{4}-\d\d-\d\d$/.test(end) || (today - new Date(end)) / 864e5 <= 730;
+  const grew = now && freshYear && growth !== null && growth < 500 ? growth : null;
+  const owners = String(r.owners || "");
+  // independent: owned by people — no company, investor or anything abroad behind it on the register
+  const independent = Boolean(owners) && !/\((?:corporate|other)/i.test(owners) && !r.pe_backed && !foreignOwned(r);
+  const growthUrl = r.turnover_url || accounts, ch = chCompanyUrl(r.company_number);
 
-  // 1. Going abroad: the newest thing their own accounts say
+  // 1. What's new: a move abroad in its latest accounts, a deal in the news lately
   const abroad = abroadOf(r);
-  if (abroad && goingAbroad(r, today).length) {
-    const [first] = goingAbroad(r, today);
-    const m = /^(.+?) \([A-Z]{3}\): (.+)$/.exec(first);
-    const say = m && ABROAD_WORDS[m[2]];
-    if (say) {
-      const plan = m[2] === "plans to set up there";
-      add("abroad", plan ? `I read about ${say(place(m[1]))} in your latest accounts — an exciting next step.`
-        : `Congratulations on ${say(place(m[1]))} — I saw it in your latest accounts.`, `Their accounts: ${abroad.evidence || first}`, abroad.url);
-    }
+  const [move] = abroad ? goingAbroad(r, today) : [];
+  const mm = move && /^(.+?) \([A-Z]{3}\): (.+)$/.exec(move);
+  if (mm && ABROAD_WORDS[mm[2]]) {
+    add("abroad", `Congratulations on ${ABROAD_WORDS[mm[2]](place(mm[1]))} — an exciting step for ${name}.`, `Their accounts: ${abroad.evidence || move}`, abroad.url);
   }
-  // 2. A deal in the news or the register lately (bought a business, raised money)
   const cutoff = new Date(today.getTime() - OPENER.recentDays * 864e5).toISOString().slice(0, 10);
   const recent = (kind) => signals.filter((s) => s.kind === kind && String(s.at || "") >= cutoff && /^https?:\/\//.test(s.url || ""))
     .sort((a, b) => String(b.at).localeCompare(String(a.at)))[0];
-  const bought = recent("acquired");
+  const bought = recent("acquired"), funding = recent("news_funding");
   const named = String(r.acquisitions || "").split("; ").map((x) => x.replace(/ \(abroad\)$/, "").trim()).filter((x) => x && !/^Bought a subsidiary/i.test(x));
-  if (bought) add("deal", named.length ? `Congratulations on the acquisition of ${naturalCompany(named[0])}.` : "Congratulations on the recent acquisition.",
+  if (bought) add("deal", `Congratulations on the ${named.length ? `acquisition of ${naturalCompany(named[0])}` : "recent acquisition"} — an exciting time for ${name}.`,
     `${bought.title} (${String(bought.at).slice(0, 10)})`, bought.url);
-  else if (named.length) add("deal", `I saw the acquisition of ${naturalCompany(named[0])} in your latest accounts — congratulations.`,
-    `Their accounts: ${r.acquisitions_evidence || r.acquisitions}`, accounts);
-  const funding = recent("news_funding");
-  if (funding) add("funding", "Congratulations on the recent investment — exciting times for the business.", `${funding.title} (${String(funding.at).slice(0, 10)})`, funding.url);
+  if (funding) add("funding", `Congratulations on the recent investment — exciting times for ${name}.`, `${funding.title} (${String(funding.at).slice(0, 10)})`, funding.url);
 
-  // 3. Revenue growth (Zac's example): "up 24% to £50.5m in the year to March 2026"
-  const { now, growth } = turnoverYears(r);
-  // only from a recent year: accounts to a date in the last two years
-  const end = String(r.turnover_period_end || r.period_end || "");
-  const fresh = !/^\d{4}-\d\d-\d\d$/.test(end) || (today - new Date(end)) / 864e5 <= 730;
-  if (now && fresh && growth !== null && growth >= OPENER.growthMin && growth < 500) {
-    add("growth", `Congratulations on a strong year — revenue up ${Math.round(growth)}% to ${money(now)} in ${yearTo(end)}.`,
-      `Turnover ${money(now)}, ${r.turnover_growth} on the year before, from their filed accounts`, r.turnover_url || accounts);
+  // 2. Family-run (two or more directors or owners share a surname — the register), with what it has built
+  if (r.family_run) {
+    const basis = `Companies House: ${r.family_run}`;
+    add("family", `It's great to see ${independent ? "an independent, " : "a "}family-run business like ${name} doing so well, particularly in ${sector || "such a competitive industry"}.`, basis, `${ch}/officers`);
+    if (now >= 5e6) add("family", `Building a family-run business to ${roughly(now)} in turnover is a real achievement${sector ? `, particularly in ${sector}` : ""}.`,
+      `${basis}; turnover ${money(now)} in their accounts`, growthUrl);
+    if (grew !== null && grew >= 5) add("family", `It's refreshing to see a family-run business like ${name} continuing to grow${independent ? " whilst keeping its independence" : ""}.`,
+      `${basis}; turnover up ${Math.round(grew)}% in ${yearTo(end)}`, growthUrl);
+    if (/two generations/.test(r.family_run)) add("family", `It's great to see a second-generation family business like ${name} going from strength to strength.`, basis, `${ch}/officers`);
+  } else if (independent && now >= 5e6) {
+    add("independent", `It's great to see an independent business like ${name} doing so well${sector ? ` in ${sector}` : ""}.`,
+      `Owned by individuals, no group or investor behind it on the register; turnover ${money(now)}`, `${ch}/persons-with-significant-control`);
   }
-  // 4. Sales abroad: growing, or a big part of the business — the regions from their own turnover note
+
+  // 3. Revenue growth (Zac's example)
+  if (grew !== null && grew >= OPENER.growthMin) {
+    add("growth", grew >= OPENER.bigGrowth
+      ? `Growing revenue by ${Math.round(grew)}% in a single year is a real achievement — congratulations to the team at ${name}.`
+      : `Congratulations on another strong year, with revenue up ${Math.round(grew)}% to ${roughly(now)}.`,
+      `Turnover ${money(now)}, ${r.turnover_growth} on the year before (${yearTo(end)}), from their filed accounts`, growthUrl);
+  }
+
+  // 4. Built an international business from the UK (their own turnover note), else its own companies abroad
   const share = pct(r.overseas_turnover_share), prior = pct(r.overseas_turnover_share_prior);
-  const regions = regionsAbroad(r.turnover_regions).map(place);
-  if (Number.isFinite(share) && Number.isFinite(prior) && share >= OPENER.overseasMin && share - prior >= OPENER.overseasRiseMin) {
-    add("overseas", `I noticed international sales have grown to ${Math.round(share)}% of revenue${regions.length ? `, with ${listOf(regions.slice(0, 2))} leading the way` : ""}.`,
-      `Sales abroad ${Math.round(share)}% of turnover, from ${Math.round(prior)}% the year before (their turnover note)`, r.turnover_regions_url || accounts);
-  } else if (Number.isFinite(share) && share >= OPENER.overseasMin && regions.length) {
-    add("overseas", `With ${Math.round(share)}% of your sales now outside the UK, across ${listOf(regions)}, the international side of the business clearly matters.`,
-      `Sales abroad ${Math.round(share)}% of turnover (their turnover note): ${r.turnover_regions}`, r.turnover_regions_url || accounts);
+  const regions = places(regionsAbroad(r.turnover_regions));
+  if (Number.isFinite(share) && share >= OPENER.overseasMin && share <= 100) {
+    const rising = Number.isFinite(prior) && share - prior >= OPENER.overseasRiseMin;
+    add("international", `Building such a strong international business from the UK is impressive — ${rising ? "growing to " : ""}${Math.round(share)}% of sales now overseas${regions.length ? `, across ${listOf(regions.slice(0, 3))}` : ""}.`,
+      `Sales abroad ${Math.round(share)}% of turnover${rising ? `, from ${Math.round(prior)}% the year before` : ""} (their turnover note)`, r.turnover_regions_url || accounts);
+  } else {
+    const subs = places(String(r.subsidiaries_abroad || "").split(/,\s*/).map((s) => s.replace(/\s*\([A-Z]{3}\)$/, "").trim()).filter(Boolean));
+    if (subs.length) add("international", `It's impressive to see a UK business like ${name} building a presence in ${listOf(subs.slice(0, 3))}.`,
+      `Subsidiaries abroad in their accounts: ${r.subsidiaries_abroad}`, accounts);
   }
-  // 5. Their own offices abroad
-  const subs = String(r.subsidiaries_abroad || "").split(/,\s*/).map((s) => s.replace(/\s*\([A-Z]{3}\)$/, "").trim()).filter(Boolean).map(place);
-  if (subs.length) add("subsidiaries", `I can see the group has operations in ${listOf([...new Set(subs)].slice(0, 3))} as well as the UK.`,
-    `Subsidiaries abroad in their accounts: ${r.subsidiaries_abroad}`, accounts);
-  return out;
+
+  // 5. Staying power: decades in business
+  const born = /^(\d{4})-\d\d-\d\d$/.exec(String(r.incorporated_on || ""));
+  const years = born ? today.getUTCFullYear() - Number(born[1]) : 0;
+  if (years >= OPENER.yearsMin) {
+    const span = years >= 50 ? `Over ${Math.floor(years / 10) * 10}` : `More than ${Math.floor(years / 5) * 5}`;
+    add("years", `${span} years in business is a real achievement — ${name} has clearly built something that lasts.`, `Incorporated ${r.incorporated_on} (Companies House)`, ch);
+  }
+  // a mix of angles, not five on one: the first line of each kind in order, then the seconds, …
+  const kinds = [...new Set(out.map((x) => x.key))];
+  const mixed = [];
+  for (let round = 0; mixed.length < out.length; round++) {
+    for (const k of kinds) { const x = out.filter((y) => y.key === k)[round]; if (x) mixed.push(x); }
+  }
+  return mixed.slice(0, OPENER.max);
 }
