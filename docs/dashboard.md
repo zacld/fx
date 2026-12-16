@@ -1028,15 +1028,15 @@ A new Today source and moment: companies whose latest accounts say they've just 
 
 Later the same day it became its own section, at the top of Today (Zac: "give it its own section on the dash called going abroad, will review all leads tomorrow"). It claims every unmarked going-abroad lead before any other section, with no cap of 20, and keeps owned-abroad leads and ones with no FX read yet. A new scan (workflow "Going abroad", hourly, `tools/going_abroad.py`) reads all the leads' latest accounts so the section fills now rather than over weeks of nightly re-reads; its finds come with the page's signals (`setKnownAbroad`, `abroadOf`).
 
-### Good lead, contacted in the last year (16 Dec 2026)
+### Good lead, but a colleague contacted them in the last year (16 Dec 2026)
 
-A ninth mark on Today, key 9 (↻). Zac: "add a button which is good lead but been contacted in the last year". It's for a company that's right for the desk but was contacted in the last year, so not one to work now.
+A ninth mark on Today, key 9 (↻). Zac: "add a button which is good lead but been contacted in the last year", then "I meant they have been contacted by a colleague". It's for a company that's right for the desk but a colleague at the bank contacted in the last year, so not his to work now.
 
 - **It counts as a good lead** for the learning (sources, niches, lookalikes), because the company is right.
 - **It's held for 12 months from the mark.** In that time it stays off Today, the Good leads tab, the Top 20 and the send-out.
-- **Where to find them:** the Good leads picker → "Contacted in the last year". Each one shows the date it comes back.
+- **Where to find them:** the Good leads picker → "Contacted by a colleague". Each one shows the date it comes back.
 - **After 12 months** it returns to the good leads, labelled "due again".
-- **Pasting:** a heading "Contacted in the last year:" marks a pasted list the same way.
-- **What it records:** only his click and its date, never who contacted the company or when.
+- **Pasting:** a heading "Contacted by a colleague:" marks a pasted list the same way.
+- **What it records:** only his click and its date, never which colleague contacted the company or when.
 
 Code: `laterUntil`, `heldLater`, `LATER_DAYS` and `goodLeadsList({held})` in `format.js`; REVIEWS "later" in `api/accounts.mjs`. Tests: `later.test.js`.

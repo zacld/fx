@@ -13,7 +13,7 @@ import { touchesOf } from "./followups.js";
 // (no judgement of the company, left out of the rates). Today's list has buttons for most; the rest are marked elsewhere.
 export const OUTCOMES = [
   ["good", "Good lead", "keep"], ["research", "Research harder", "keep"], ["mine", "Added to mine", "keep"],
-  ["later", "Good lead, contacted in the last year", "keep"],
+  ["later", "Good lead, a colleague contacted them in the last year", "keep"],
   ["open", "Open lead (already open)", "taken"], ["call", "Call list (mostly already open)", "taken"],
   ["email", "Email list", "taken"], ["post", "Mail list", "taken"],
   ["smallfx", "Not enough FX (under £5m)", "drop"], ["small", "Not enough revenue", "drop"], ["abroad", "Owned abroad", "drop"],
