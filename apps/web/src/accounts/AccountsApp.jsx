@@ -15,6 +15,7 @@ import { firstName } from "./email.js";
 import { columnsFor, downloadSheet } from "./xlsx.js";
 import { pendingSendout, CEDAR_COLUMNS, DEFAULT_MESSAGE, SENDOUT, addWeeks, addressFlags, cedarRow, companyLabel, contactFor, handWeek, matchSent, sendoutBatch, sendoutCheck, sendoutLive, sentOut, sendoutPick, sendoutWeek, sendTo, splitAddress } from "./sendout.js";
 import { emailDraft } from "./email.js";
+import { openingLines } from "./opener.js";
 import { VERDICT_REASONS, applyEmail } from "../../api/accounts.mjs";
 import { CHANNELS, RESPONSES, STATES, applyContact, followUp, sortFollowUps, touchesOf } from "./followups.js";
 import { OUTCOMES, dayReport, dayWrap, depthTables, localDay, outcomeLabel, reportHtml, reportMarkdown, shiftDay, siteHref, wrapText } from "./wrapped.js";
@@ -1065,6 +1066,29 @@ const fxSizeLabel = (r) => { const s = fxSizeOf(r); return s ? `FX ~${fxSizeLine
 // For CRM (Zac, 24 Nov 2026): the company in plain text to paste into the bank's CRM — a short summary (25 Nov 2026: what
 // it does, size, owner, bank, FX, why now, contact, pitch, then his own note; crm.js crmNote), "Full detail" for every
 // fact (crmDetail) — no links. A button opens it, or open.
+// The email's opening line (Zac, 16 Dec 2026: "above the CRM … a good 1 liner we can add to the email that shows we have
+// taken the time to look at the business"): the best one from its facts (opener.js), copied in a click, its source linked,
+// and the other angles one click on.
+function EmailOpener({ r }) {
+  const lines = useMemo(() => openingLines(r), [r]);
+  const [i, setI] = useState(0);
+  const [copied, setCopied] = useState(false);
+  if (!lines.length) return null;
+  const x = lines[i % lines.length];
+  const copy = async () => { try { await navigator.clipboard.writeText(x.line); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* no clipboard */ } };
+  return (
+    <div className="opener">
+      <span className="opener-h">Email opener</span>
+      <span className="opener-line">{x.line}</span>
+      <span className="opener-btns">
+        <button className="btn-sm" onClick={copy} title="Copy this line to paste into your email">{copied ? "Copied ✓" : "Copy"}</button>
+        {lines.length > 1 && <button className="linkish" onClick={() => setI(i + 1)} title="Another angle on the business">Another ({(i % lines.length) + 1}/{lines.length})</button>}
+        {x.url ? <a className="linkish" href={x.url} target="_blank" rel="noreferrer" title={x.basis}>Source ↗</a> : <span className="muted" title={x.basis}>Source</span>}
+      </span>
+    </div>
+  );
+}
+
 function CrmNote({ r, note, startOpen = false }) {
   const [open, setOpen] = useState(startOpen);
   const [full, setFull] = useState(false);   // the summary first (Zac, 25 Nov 2026: "way more summarised"); every fact one click away
@@ -3215,6 +3239,7 @@ function LineNote({ note, onSave, r = null }) {
   return (
     <div className="daily-note">
       {note?.text && <span className="daily-note-text">{note.text}</span>}
+      {r && <EmailOpener r={r} />}
       <span className="daily-note-acts">
         <button className="linkish" onClick={() => setOpen(true)}>✎ {note?.text ? "Edit note" : "Add note"}</button>
         {r && <CrmNote r={r} note={note} />}
@@ -4975,6 +5000,7 @@ function Account({ r, isNew: fresh, mark, onContact, note, onSaveNote, onOpen, o
       <KeyPoints r={r} />
       <ContactLine r={r} />
       {mark && <FollowUpPanel r={r} mark={mark} onContact={onContact} />}
+      {open && <EmailOpener r={r} />}
       {open && <CrmNote r={r} note={note} />}
       {(open || note?.text) && <Notes note={note} onSave={onSaveNote} />}
       {open && <>
@@ -5066,6 +5092,7 @@ function CompanyPage({ r, number, madeAt, mark, onContact, note, onSaveNote, onB
         </section>
         <section className="panel">
           <h2 className="panel-h">Notes</h2>
+          <EmailOpener r={r} />
           <CrmNote r={r} note={note} startOpen />
           <Notes note={note} onSave={onSaveNote} />
         </section>
@@ -5479,7 +5506,11 @@ kbd{font:600 11px ui-monospace,monospace;padding:0 4px;border:1px solid var(--li
 .dot-btn{--c:#6f6e69;width:36px;height:36px;border-radius:50%;border:2px solid var(--c);background:transparent;color:var(--c);font:700 16px/1 'Inter',sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
 .dot-btn:hover,.dot-btn:focus-visible{background:var(--c);color:var(--bg);outline:none}
 .dot-good{--c:#188038}.dot-email{--c:#00796b}.dot-small{--c:#c5221f}.dot-open{--c:#b06000}.dot-call{--c:#1a5fb4}.dot-abroad{--c:#8430ce}.dot-skip{--c:#6f6e69}
-.dot-research{--c:#a87b00}.dot-back{--c:#6f6e69}.dot-later{--c:#0b7a75}
+.dot-research{--c:#a87b00}.dot-back{--c:#6f6e69}
+.opener{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:6px 0;padding:6px 10px;border-left:3px solid #188038;background:rgba(24,128,56,.06);border-radius:4px}
+.opener-h{font-size:12px;font-weight:600;color:#188038;text-transform:uppercase;letter-spacing:.03em}
+.opener-line{flex:1 1 320px}
+.opener-btns{display:inline-flex;gap:10px;align-items:baseline}.dot-later{--c:#0b7a75}
 .daily-note{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-size:13px;margin-top:2px}
 .daily-note-text{color:var(--text-2);white-space:pre-wrap;overflow-wrap:anywhere;border-left:2px solid var(--line);padding-left:8px}
 .daily-note textarea{width:100%;min-height:64px;resize:vertical;font:13px/1.4 'Inter',sans-serif}

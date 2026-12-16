@@ -1848,6 +1848,7 @@ export const checklistLine = (items) => items.map((i) => `${{ yes: "âœ“", no: "â
 // Each company's signals as the page last loaded them (?view=signals), for the reasons not to progress wherever shown.
 let knownSignals = {};
 export const setKnownSignals = (map) => { knownSignals = map || {}; };
+export const signalsOf = (n) => knownSignals[n] || [];
 export function reasonsNotToProgress(r, { today = new Date(), signals = knownSignals } = {}) {
   const out = [];
   const add = (text, serious = false, kind = "") => out.push({ text, serious, ...(kind ? { kind } : {}) });
