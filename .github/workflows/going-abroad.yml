@@ -17,7 +17,8 @@ on:
       - lead-sourcer/tools/going_abroad.py
 
 concurrency:
-  group: going-abroad
+  # one live run at a time; a branch's read-only test run has its own queue, so it never bumps a waiting live run
+  group: going-abroad-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:

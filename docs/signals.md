@@ -267,6 +267,6 @@ farm sustainability programme in India — a scheme the company runs grew there,
 programme, initiative, scheme, project, partnership or product range expanding somewhere isn't a move abroad
 (`_X_NOT_A_MOVE`), and the rule version moved on so the finds are read again. Also fixed: a few companies were read again
 every hour, because the Accounts list's filing date ran ahead of the filing the scan reads — the scan now keeps the later
-of the two. About 1 lead in 140 is going abroad; the rest of the ~9,000 still to read take about two more days.
+of the two. And a branch's test run no longer shares the live runs' queue (one had bumped the 14:20 run). About 1 lead in 140 is going abroad; the rest of the ~9,000 still to read take about two more days.
 
 **Still to come:** the website going international (new language or country versions, prices in €/$) needs a weekly re-check of the sites we know, so it's the next step rather than this one.
