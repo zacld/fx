@@ -521,7 +521,7 @@ export function leadSource(r) {
 export function markClass(n, { checks = {}, verdicts = {}, lists = {} } = {}) {
   const m = checks[n]?.review, v = verdicts[n]?.verdict;
   if (m === "abroad") return "bad";
-  if (m === "research" || m === "mine") return "good";
+  if (m === "research" || m === "mine" || m === "later") return "good";
   if (m === "open") return "taken";
   if (m === "skip") return "neutral";
   if (v === "good") return "good";
@@ -822,7 +822,8 @@ export function recentPastes({ checks = {}, verdicts = {} } = {}, now = Date.now
 // any heading take `fallback`. [{mark: {review} | {verdict: "not_fit", reason}, label, text}] in the order given.
 export const MARK_HEADINGS = [[/^added to mine$/i, { review: "mine" }, "Added to mine"], [/^open lead$/i, { review: "open" }, "Open lead"],
   [/^owned abroad$/i, { review: "abroad" }, "Owned abroad"], [/^good lead$/i, { verdict: "good" }, "Good lead"],
-  [/^skip(?:ped)?$/i, { review: "skip" }, "Skipped"], [/^research(?: harder)?$/i, { review: "research" }, "Research harder"]];
+  [/^skip(?:ped)?$/i, { review: "skip" }, "Skipped"], [/^research(?: harder)?$/i, { review: "research" }, "Research harder"],
+  [/^(?:good lead,? )?contacted (?:in the last year|recently)$/i, { review: "later" }, "Good lead, contacted in the last year"]];
 export function markSections(text = "", fallback = { review: "mine" }) {
   const out = [];
   let cur = { mark: fallback, label: MARK_HEADINGS.find(([, m]) => JSON.stringify(m) === JSON.stringify(fallback))?.[2] || "Added to mine", text: "" };
@@ -964,6 +965,8 @@ export const TODAYS_MARKS = [
   // just an email (8 Dec 2026, Zac: "if I found companies that would be good for just an email, then just export that list at
   // the end of the day"): on the Email list, exported for Copilot from there
   ["email", "✉", "Email list (just an email)"], ["abroad", "✈\uFE0E", "Owned abroad"], ["skip", "»", "Skip (no FD found)"],
+  // Zac, 16 Dec 2026: "a button which is good lead but been contacted in the last year" — key 9
+  ["later", "↻", "Good lead, contacted in the last year — back in your good leads in 12 months"],
 ];
 // The Research harder list (Zac, 23 Nov 2026: "good lead but no contact info and add it to a research harder section"):
 // marked "research" (a good lead in the feedback loop), not put on a list since, not out; newest mark first.
@@ -974,15 +977,35 @@ export function researchList(rows, { checks = {}, lists = {}, contacted = {} } =
 // The Good leads tab (Zac, 23 Nov 2026): every new prospect he marked — Good lead, Research harder, Added to mine
 // (markClass "good"; a list alone isn't one — mostly already open) — best rated first, then newest mark; each with what
 // put it there.
-export const GOOD_MARKS = { good: "Good lead", research: "Research harder", mine: "Added to mine" };
+export const GOOD_MARKS = { good: "Good lead", research: "Research harder", mine: "Added to mine", later: "Contacted in the last year — due again" };
+// Good lead, contacted in the last year (16 Dec 2026): a good lead — the learning counts it so — held off Today, the Good
+// leads tab, the Top 20 and the send-out for LATER_DAYS from the mark, then back among the good leads as due again.
+// It records only his click: never who contacted it or when.
+export const LATER_DAYS = 365;
+export const laterUntil = (n, checks = {}) => {
+  const c = checks[n];
+  if (c?.review !== "later") return "";
+  const at = Date.parse(c.review_at || "");
+  return Number.isFinite(at) ? new Date(at + LATER_DAYS * 864e5).toISOString().slice(0, 10) : "";
+};
+export const heldLater = (n, checks = {}, today = new Date()) => {
+  const until = laterUntil(n, checks);
+  return checks[n]?.review === "later" && (!until || until > today.toISOString().slice(0, 10));
+};
 export function goodMarkOf(n, { checks = {}, verdicts = {} } = {}) {
   const m = checks[n]?.review;
+  if (m === "later") {
+    const until = laterUntil(n, checks);
+    return { kind: m, label: heldLater(n, checks) ? `Contacted in the last year — back ${until ? `on ${until}` : "in 12 months"}` : GOOD_MARKS.later, at: checks[n].review_at || "", until };
+  }
   if (m === "research" || m === "mine") return { kind: m, label: GOOD_MARKS[m], at: checks[n].review_at || "" };
   return { kind: "good", label: GOOD_MARKS.good, at: verdicts[n]?.at || "" };
 }
-export function goodLeadsList(rows = [], marks = {}) {
+// `held`: false (the default) leaves out the ones still held (Good lead, contacted in the last year); "only" gives just them
+export function goodLeadsList(rows = [], marks = {}, { held = false, today = new Date() } = {}) {
   const seen = new Set();
-  return rows.filter((r) => r.company_number && !seen.has(r.company_number) && seen.add(r.company_number) && markClass(r.company_number, marks) === "good")
+  const keep = (n) => (held === "only" ? heldLater(n, marks.checks, today) : !heldLater(n, marks.checks, today));
+  return rows.filter((r) => r.company_number && !seen.has(r.company_number) && seen.add(r.company_number) && markClass(r.company_number, marks) === "good" && keep(r.company_number))
     .map((r) => ({ r, mark: goodMarkOf(r.company_number, marks), rating: ratingOf(marks.verdicts, r.company_number), contacts: contactPointsOf(marks.verdicts, r.company_number) }))
     .sort((a, b) => b.rating - a.rating || String(b.mark.at).localeCompare(String(a.mark.at)) || (b.r.lead_score || 0) - (a.r.lead_score || 0));
 }
@@ -1399,7 +1422,7 @@ export function searchLeads(rows = [], query = "", { notes = {}, max = 12 } = {}
     .slice(0, max).map(({ r }) => r);
 }
 // How he has marked a lead, in his words: "Good lead ★★ · Call list", "Open lead", "Not marked" …
-const REVIEW_LABEL = { open: "Open lead", mine: "Added to mine", abroad: "Owned abroad", skip: "Skipped (no FD)", research: "Research harder" };
+const REVIEW_LABEL = { open: "Open lead", mine: "Added to mine", abroad: "Owned abroad", skip: "Skipped (no FD)", research: "Research harder", later: "Good lead, contacted in the last year" };
 const LIST_LABEL = { call: "Call list", email: "Email list", post: "Mail list" };
 export function markLabel(n, { contacted = {}, checks = {}, verdicts = {}, lists = {} } = {}) {
   const v = verdicts[n];

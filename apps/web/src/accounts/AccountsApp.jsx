@@ -719,7 +719,8 @@ function Accounts({ data, password }) {
               <select className="input" value={filters.view} onChange={(e) => set({ section: "", view: e.target.value })} aria-label="Which good leads">
                 {GOOD_KINDS.map(([k, label]) => {
                   const n = k === "extragood" ? Object.values(verdicts).filter((v) => Number(v?.rating) === EXTRA_GOOD).length : k === "targeted" ? Object.keys(targets).length
-                    : k === "research" ? researchList(allRows, { checks, lists, contacted }).length : k === "goodleads" ? goodCount : null;
+                    : k === "research" ? researchList(allRows, { checks, lists, contacted }).length : k === "goodleads" ? goodCount
+                    : k === "later" ? goodLeadsList(allRows, { checks, verdicts, lists }, { held: "only" }).length : null;
                   return <option key={k} value={k}>{label}{n !== null ? ` (${n})` : ""}</option>;
                 })}
               </select>
@@ -832,7 +833,7 @@ function Accounts({ data, password }) {
        : filters.view === "wrapped" ? <YourDay rows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} notes={notes}
                                               onOpen={openCompany} onBack={() => set({ section: "", view: "daily" })}
                                               startReport={finishing} onReportClosed={() => setFinishing(false)} />
-       : ["goodleads", "extragood", "base", "notbase", "targeted"].includes(filters.view) ? <GoodLeads key={filters.view} scope={filters.view === "goodleads" ? "" : filters.view}
+       : ["goodleads", "extragood", "base", "notbase", "targeted", "later"].includes(filters.view) ? <GoodLeads key={filters.view} scope={filters.view === "goodleads" ? "" : filters.view}
                                               targets={targets} setTargets={setTargets} onContact={contact}
                                               base={baseSet} baseAt={base.at} setBase={setBase} password={password} setChecks={setChecks} setVerdicts={setVerdicts}
                                               sendoutNow={pendingSendout(sendoutBatches || [])}
@@ -1427,7 +1428,8 @@ function SheetView({ rows, onOpen, contacted, columns = SHEET_COLUMNS, actions =
 const REVIEW_BUTTONS = [["open", "Open lead", "Already open — not a new prospect"], ["mine", "Added to mine", "Added to your own book"],
   ["abroad", "Owned abroad", "Owned from abroad — moves it to the Foreign-owned tab"],
   ["skip", "Skipped", "No finance director found — taken off, no judgement of the company"],
-  ["research", "Research harder", "A good lead with no contact info yet — on the Research harder list"]];
+  ["research", "Research harder", "A good lead with no contact info yet — on the Research harder list"],
+  ["later", "Contacted in last year", "A good lead, but contacted in the last year — held for 12 months, then back in your good leads"]];
 // What Zac's own checks are teaching the lead score (the feedback loop, `reviewLearnings`): new-prospect rate by source,
 // niche and industry, and the lean each gets once 5+ are judged.
 function ReviewLearnings({ reviews }) {
@@ -2631,7 +2633,7 @@ function KeyLines({ r, note = "" }) {
 
 // Today's list: the best leads not marked yet, one line each — the company, its Companies House page, a Google search
 // for it and for its finance director — and four buttons (TODAYS_MARKS); a mark takes it off and the next moves up.
-// Keys on Today (13 Dec 2026, Zac: "day-to-day impacts at number 1" — about 65 marks a day): ↓/↑ or j/k move, 1–8 mark in
+// Keys on Today (13 Dec 2026, Zac: "day-to-day impacts at number 1" — about 65 marks a day): ↓/↑ or j/k move, 1–9 mark in
 // the buttons' order, Enter opens, g Googles it, f searches for its FD, u undoes the last mark, Esc cancels. After ✓ (1):
 // its points of contact by number (1–6, the dropdown's order), then how good, 1–4. Never while typing in a box.
 const TYPING = (el) => el && (el.isContentEditable || /^(?:INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
@@ -2671,7 +2673,7 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
     if (key === "good") setVerdict(n, "good", "", k, points);
     else if (key === "small") setVerdict(n, "not_fit", "Not enough FX");   // the desk's measure: £5m+ FX a year (25 Nov 2026)
     else if (key === "call" || key === "email") setList(n, key);
-    else setReview(n, key);   // research / open / abroad / skip
+    else setReview(n, key);   // research / open / abroad / skip / later
     setLast({ number: n, name: r.company_name, key, rating: k });
   };
   const undo = () => {
@@ -2737,7 +2739,7 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
         else if (Number(k) <= MAX_RATING) { mk(r, "good", Number(k)); next(); }
         return;
       }
-      if (/^[1-8]$/.test(k)) { e.preventDefault(); const key = TODAYS_MARKS[Number(k) - 1]?.[0]; if (!key) return; mk(r, key); if (key !== "good") next(); return; }
+      if (/^[1-9]$/.test(k)) { e.preventDefault(); const key = TODAYS_MARKS[Number(k) - 1]?.[0]; if (!key) return; mk(r, key); if (key !== "good") next(); return; }
       if (k === "Enter") { e.preventDefault(); op(r.company_number); return; }
       if (k === "g") { window.open(googleCompany(r), "_blank", "noopener"); return; }
       if (k === "f") { window.open(googleFd(r), "_blank", "noopener"); return; }
@@ -2801,7 +2803,7 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
         <details className="daily-key-box"><summary>What the buttons mean</summary>
         <span className="daily-key">{TODAYS_MARKS.map(([k, sym, label], i) => (
           <span key={k}><kbd>{i + 1}</kbd><span className={`dot-btn dot-${k} dot-key`} aria-hidden="true">{sym}</span>{label}</span>))}</span>
-        <span className="daily-key">Keys: <kbd>↓</kbd>/<kbd>↑</kbd> move · <kbd>1</kbd>–<kbd>8</kbd> mark · after ✓, contact <kbd>1</kbd>–<kbd>6</kbd> then <kbd>1</kbd>–<kbd>4</kbd> ·
+        <span className="daily-key">Keys: <kbd>↓</kbd>/<kbd>↑</kbd> move · <kbd>1</kbd>–<kbd>9</kbd> mark · after ✓, contact <kbd>1</kbd>–<kbd>6</kbd> then <kbd>1</kbd>–<kbd>4</kbd> ·
           <kbd>Enter</kbd> open · <kbd>g</kbd> Google · <kbd>f</kbd> find FD · <kbd>l</kbd> LinkedIn (note copied) · <kbd>u</kbd> undo · <kbd>Esc</kbd> cancel</span></details>
         <MomentsExport password={password} />
         <ZintButton rows={visible} name="today" />
@@ -2895,7 +2897,7 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
 // told as a few big facts — how many leads, how he marked them, the sectors that worked and didn't, the best find, his
 // pace, the day against the others, and what else got done. Worked out in the browser from his marks' own times
 // (`dayWrap`, src/accounts/wrapped.js); any earlier day by the arrows or by clicking its column.
-const WRAP_ICON = { good: ["✓", "good"], research: ["?", "research"], open: ["●", "open"], call: ["☎", "call"], mine: ["★", "open"],
+const WRAP_ICON = { good: ["✓", "good"], research: ["?", "research"], later: ["↻", "later"], open: ["●", "open"], call: ["☎", "call"], mine: ["★", "open"],
   email: ["✉", "call"], post: ["✉", "call"], smallfx: ["✕", "small"], small: ["✕", "small"], abroad: ["✈︎", "abroad"], notfit: ["✕", "small"], skip: ["»", "skip"] };
 const WRAP_BY = [["sector", "Sectors"], ["niche", "Niches"], ["source", "Where they came from"]];
 function WrapIcon({ kind }) {
@@ -3359,7 +3361,7 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
   const inScope = (n) => (scope === "extragood" ? ratingOf(verdicts, n) === EXTRA_GOOD : scope === "targeted" ? Boolean(targets[n]) : scope === "base" ? base.has(n) && !outNow(n) && !targets[n]
     : scope === "notbase" ? !base.has(n) && !targets[n] : true);
   // a company already sent a gift is on Sent out, not here; every good lead (his base), ranked best first by the Top 20's points
-  const all = useMemo(() => rankGoodLeads(goodLeadsList(rows, { checks, verdicts, lists })
+  const all = useMemo(() => rankGoodLeads(goodLeadsList(rows, { checks, verdicts, lists }, { held: scope === "later" ? "only" : false })
     .filter((x) => !onSendout(x.r.company_number) && inScope(x.r.company_number))), [rows, checks, verdicts, lists, onSendout, base, outNow, scope, targets]);   // eslint-disable-line react-hooks/exhaustive-deps
   // the sheet from his base, pasted: names or numbers, one a line, or the export's rows. Saved as company numbers; any on
   // it not yet a good lead becomes one (he: every lead on it is a good lead), an Open / Skip mark over it cleared.
@@ -3434,6 +3436,8 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
         {scope === "base"
           ? <span className="muted">The open leads on the sheet from your base{baseAt ? ` (pasted ${filedWhen(String(baseAt).slice(0, 10))})` : ""}, ranked best first by the same points as
             the Top {TOP_GOOD.n}: your best {BASE_BEST} first, then the rest. This week's send-out, and any company in the same group, is left off; ones already gifted are on Sent out.</span>
+          : scope === "later" ? <span className="muted">Good leads you marked as contacted in the last year (key 9 on Today). They stay off Today, your good
+            leads, the Top {TOP_GOOD.n} and the send-out for 12 months from the mark, each with the date it comes back; then they return to your good leads as due again.</span>
           : scope === "extragood" ? <span className="muted">The good leads you rated four stars — extra good — ranked by the same points as the Top {TOP_GOOD.n}.
             Give a lead its fourth star on its card or on Today's list; take it off and it goes back to the rest.</span>
           : scope === "targeted" ? <span className="muted">The good leads you're targeting, ranked. Export for Copilot saves the sheet (company, name, subject, email) and
@@ -4487,7 +4491,8 @@ const LEAD_VIEWS = [
 // a tab's place in its section (flex order): the order TAB_SECTIONS lists them
 const tabOrder = (section, view) => { const i = TAB_SECTIONS.find(([k]) => k === section)?.[2].indexOf(view); return i >= 0 ? i : 99; };
 // the kinds of good lead, on one picker under the Good leads tab
-const GOOD_KINDS = [["goodleads", "Every good lead"], ["extragood", "Extra good ★★★★"], ["targeted", "Targeted"], ["notbase", "Not on your sheet"], ["research", "Research harder"]];
+const GOOD_KINDS = [["goodleads", "Every good lead"], ["extragood", "Extra good ★★★★"], ["targeted", "Targeted"], ["notbase", "Not on your sheet"], ["research", "Research harder"],
+  ["later", "Contacted in the last year"]];
 const CALL_LINES_SHOWN = ["Why we're calling", "FX exposure", "Ask", "Your note"];   // the call card's lines shown; the rest on a click
 const LIST_NAMES = { call: "Call list", email: "Email list", post: "Mail list" };   // post: the chocolate / letter mailing
 function ListButtons({ number }) {
@@ -5474,7 +5479,7 @@ kbd{font:600 11px ui-monospace,monospace;padding:0 4px;border:1px solid var(--li
 .dot-btn{--c:#6f6e69;width:36px;height:36px;border-radius:50%;border:2px solid var(--c);background:transparent;color:var(--c);font:700 16px/1 'Inter',sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
 .dot-btn:hover,.dot-btn:focus-visible{background:var(--c);color:var(--bg);outline:none}
 .dot-good{--c:#188038}.dot-email{--c:#00796b}.dot-small{--c:#c5221f}.dot-open{--c:#b06000}.dot-call{--c:#1a5fb4}.dot-abroad{--c:#8430ce}.dot-skip{--c:#6f6e69}
-.dot-research{--c:#a87b00}.dot-back{--c:#6f6e69}
+.dot-research{--c:#a87b00}.dot-back{--c:#6f6e69}.dot-later{--c:#0b7a75}
 .daily-note{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-size:13px;margin-top:2px}
 .daily-note-text{color:var(--text-2);white-space:pre-wrap;overflow-wrap:anywhere;border-left:2px solid var(--line);padding-left:8px}
 .daily-note textarea{width:100%;min-height:64px;resize:vertical;font:13px/1.4 'Inter',sans-serif}
