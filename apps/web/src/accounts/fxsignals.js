@@ -191,6 +191,7 @@ export function fxInsight(r = {}, opts = {}) {
   if (imp >= 6 || exp >= 6) pos("Trades through customs most months — a steady currency flow", has("hmrcTrader")?.evidence || "", has("hmrcTrader")?.url || "");
   if (abroadShare >= 30) pos(`${Math.round(abroadShare)}% of sales abroad`, r.turnover_regions || "", r.turnover_regions_url || r.accounts_url || "");
   if (r.subsidiaries_abroad) pos(`Subsidiaries abroad: ${r.subsidiaries_abroad}`, r.subsidiaries_abroad_evidence || "", r.accounts_url || "");
+  if (r.expanding_abroad) pos(`Going abroad: ${r.expanding_abroad}`, r.expanding_abroad_evidence || "", r.accounts_url || "");
   if (size && size.high >= 5_000_000) pos(`About ${fxSizeLine(size)} of FX a year (estimate)`, size.basis, "", "estimate");
   if (fx.hedging.value) pos("Already hedges — it buys FX products, so there's a conversation to have", fx.hedging.evidence, fx.hedging.url);
   // only with a record behind it: no owner found isn't "UK-owned"

@@ -1021,3 +1021,7 @@ Both now use one rule, `mailRecipient` in `format.js`:
 - **Neither is backed:** the record's.
 
 The lookup now saves its pick's confidence (Confirmed / Likely) with the name, so the rule can weigh it. Tests: `recipient.test.js`, `test_finance_people.py`.
+
+### Going abroad (16 Dec 2026)
+
+A new Today source and moment: companies whose latest accounts say they've just set up abroad (a new subsidiary, office or market) or plan to. It's the FX need before it shows in the figures. The card names the country and currency, and the company page quotes the sentence. Details and rules: `docs/signals.md` ("Going abroad"). Code: `goingAbroad`, `callMoments`, TEST_BLOCKS "abroad" in `format.js`. Tests: `abroad.test.js`, `test_expansion.py`.

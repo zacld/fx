@@ -74,7 +74,7 @@ const LOSS_FIELDS = ["company_number", "company_name", "filed", "period_end", "t
   "fx_gain_loss_gbp", "fx_gain_loss_prior_gbp", "fx_gain_loss_evidence", "accounts_url", "fx_forwards", "fx_today",
   "currency", "currency_source", "currencies_in_accounts", "turnover_regions", "owner", "run_from_abroad", "incumbent_bank",
   "incumbent_bank_url", "lenders", "fd_search_url", "directors", "triggers", "hmrc_trade", "filed_fx_score", "moved_up",
-  "also_filed", "reporting_currency", "subsidiaries_abroad", "fx_borrowings", "turnover_foreign_gbp", "size_estimate_basis"];
+  "also_filed", "reporting_currency", "subsidiaries_abroad", "expanding_abroad", "fx_borrowings", "turnover_foreign_gbp", "size_estimate_basis"];
 
 // A workflow's outcome into the status record the Accounts page's freshness strip reads (scripts/status.mjs).
 export function recordStatus(status, job, entry) {

@@ -196,3 +196,39 @@ two different transactions of the same kind inside the window. The middle count 
 current picks across all sources. It changes as the list refills. The good rate uses non-bulk
 judgements dated on or after the trigger, excluding skips. The source table keeps its usual
 company-level mark history. No new mark or impression history is stored.
+
+## Going abroad: the FX need before it shows (16 Dec 2026)
+
+Zac's predictive brief asked to "identify the commercial event that creates the FX requirement, rather than waiting for the FX requirement to appear in the accounts". This is step 2 of the build order agreed in its review. Step 1 is fixing the Companies House stream key.
+
+**The reader.** It reads the sentences in a company's own accounts that say the company has just set up abroad, or plans to (`sourcer/fx_notes.py`, `expansion_items`). The kinds it reads:
+
+| What the accounts say | What it records |
+|---|---|
+| "During the year the company incorporated a new subsidiary in Germany" | new subsidiary |
+| "Opened its first office in the US" | new office or site |
+| "Expanded its operations into the Netherlands" | entered the market |
+| "After the year end acquired a business in Ireland" | bought a business there |
+| "The directors plan to open a warehouse in Spain" | plans to set up there |
+
+Each one keeps its country, its currency and the quoted sentence with its page.
+
+**What it never counts:**
+- the subsidiaries note's list ("a company incorporated in the USA");
+- a setup dated before 2023, or with no sign it's recent ("during the year", "since the year end", "new", "first", a recent year);
+- closed, sold or wound-up operations;
+- "no plans";
+- the UK and other pound places;
+- "us" in lower case;
+- a UK site that serves customers abroad ("a warehouse in Leeds serving France").
+
+**The fields.** They are `expanding_abroad` ("Germany (EUR): new subsidiary · Canada (CAD): plans to set up there") and `expanding_abroad_evidence`. They're filled by both the nightly finder and the daily FX filings scan, as each reads a company's accounts. The filings run logs every hit with the company's name and the countries (no quotes outside test runs), so the rule can be checked against real filings.
+
+**Where it shows:**
+- **Moment to call:** accounts filed in the last 14 days that say this give a "Going abroad" moment, linked to the accounts.
+- **Today:** a new "Going abroad" source, from accounts filed in the last year. Its card says where.
+  - It is claimed after "Moment to call", so a company with a fresh moment shows as that first.
+  - It earns its places the way every source does, from Zac's good-lead rate on it (`todaysPlan`).
+- **The company page:** the FX facts gain a "Going abroad" line with the quote, and the signals panel lists it as a positive.
+
+**Still to come:** the website going international (new language or country versions, prices in €/$) needs a weekly re-check of the sites we know, so it's the next step rather than this one.
