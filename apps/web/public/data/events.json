@@ -6894,16 +6894,13 @@
   },
   "09b657d32eb2c6fe": {
     "id": "09b657d32eb2c6fe",
+    "headline": "China's new home prices fall for another month as the property slump drags on the economy",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/china-s-new-home-prices-fall-for-another-month-as-the-property-slump-drags-on-the-economy/",
-    "headline": "China's new home prices fall for another month as the property slump drags on the economy",
-    "raw_summary": "A gentler annual decline won't change much on its own, but it's the kind of data that keeps hopes of stabilisation alive in Chinese property stocks. Those hopes tend to fade quickly without policy support. For commodities, the slump in construction matters most for iron ore and steel demand. Petrochemicals, rather than building materials, are now the brighter spot for China's raw-material imports. The Australian dollar remains sensitive to any sign that property-related demand is bottoming. For oil, weak household confidence adds to the evidence of falling road-fuel demand in China. Markets wi",
-    "pre_relevance_score": 5,
-    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b",
     "detected_at": "2026-12-15T05:02:06.550Z",
+    "status": "ready",
     "event_type": "Commodity",
     "event_breadth": "commodity",
-    "summary": "A gentler annual decline won't change much on its own, but it's the kind of data that keeps hopes of stabilisation alive in Chinese property stocks. Those hopes tend to fade quickly without policy support. For commodities, the slump in construction matters most for iron ore and steel demand. Petrochemicals, rather than building materials, are now the brighter spot for China's raw-material imports. The Australian dollar remains sensitive to any sign that property-related demand is bottoming. For oil, weak household confidence adds to the evidence of falling road-fuel demand in China. Markets wi",
     "currency_pairs": [
       "GBP/USD"
     ],
@@ -6919,100 +6916,106 @@
       "UK chemical and industrial-input importers"
     ],
     "why_now": "Recent commodity may affect upcoming overseas payments for UK businesses",
-    "discovery_recommendation": "Limited run — AI fallback, using rule-based segment hypothesis",
     "confidence_level": "low",
     "confidence_reason": "AI fallback used — ai-error: Groq: JSON mode failed and the plain retry did not answer (429). Rule-based segments inferred from headline keywords.",
+    "discovery_recommendation": "Limited run — AI fallback, using rule-based segment hypothesis",
     "what_happened": "China's new home prices fall for another month as the property slump drags on the economy",
     "what_changed_financially": "Market commodity with direct FX implications for UK businesses",
     "who_pays_more": "UK importers with overseas supplier invoices",
     "who_receives_less": "UK exporters with overseas customer revenue (if GBP strengthened)",
-    "margin_risk": "Medium",
-    "payment_timing_risk": "Medium",
     "affected_payment_flow": "GBP revenue vs GBP/USD supplier costs",
     "fx_payment_logic": "Energy and commodity prices are denominated in USD. UK businesses buying commodities or fuel face higher GBP costs when prices rise or GBP weakens against USD.",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
     "business_impact_summary": "UK importers of petroleum, chemicals, and commodity-dependent manufacturers face higher input costs.",
     "sales_angle": "Recent commodity may affect UK businesses with overseas payments. Worth reviewing FX exposure.",
     "overall_sales_angle": "Recent commodity creates FX exposure for UK businesses with international payment flows.",
-    "exposure_types": [
-      "Commodity exposure"
-    ],
-    "status": "ready",
+    "summary": "A gentler annual decline won't change much on its own, but it's the kind of data that keeps hopes of stabilisation alive in Chinese property stocks. Those hopes tend to fade quickly without policy support. For commodities, the slump in construction matters most for iron ore and steel demand. Petrochemicals, rather than building materials, are now the brighter spot for China's raw-material imports. The Australian dollar remains sensitive to any sign that property-related demand is bottoming. For oil, weak household confidence adds to the evidence of falling road-fuel demand in China. Markets wi",
+    "ai_provider": "",
     "fallback_mode": true,
     "target_segments": [
       {
+        "segment_name": "UK petroleum and fuel importers",
         "business_model": "UK distributor buying petroleum products priced in USD, selling to UK trade in GBP",
         "exposure_level": "Very High",
         "exposure_type": "USD commodity pricing exposure",
         "likely_currency_pairs": [
           "GBP/USD"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "Crude/fuel priced in USD → UK importer pays USD → GBP/USD move changes GBP cost of every delivery",
         "margin_risk": "Medium",
         "payment_timing_risk": "Medium",
         "affected_payment_flow": "",
+        "ideal_company_profile": "",
+        "micro_categories": [],
+        "high_intent_search_queries": [
+          "\"fuel importer\" UK",
+          "\"petroleum distributor\" UK",
+          "\"chemical wholesaler\" UK"
+        ],
+        "companies_house_terms": [
+          "petroleum wholesale",
+          "fuel trading",
+          "chemical supplies"
+        ],
         "website_validation_signals": [
           "we import",
           "imported from",
           "overseas supplier",
           "international supplier"
         ],
-        "high_intent_search_queries": [
-          "\"fuel importer\" UK",
-          "\"petroleum distributor\" UK",
-          "\"chemical wholesaler\" UK"
-        ],
-        "sales_angle": "With oil prices moving in USD, any UK business buying petroleum or chemicals faces GBP cost uncertainty.",
-        "exposure_thesis_template": "This company appears to import petroleum/chemicals priced in USD — USD price moves directly affect GBP costs.",
-        "micro_categories": [],
-        "companies_house_terms": [
-          "petroleum wholesale",
-          "fuel trading",
-          "chemical supplies"
-        ],
-        "segment_name": "UK petroleum and fuel importers",
         "segment_signals": [
           "we import",
           "imported from",
           "overseas supplier",
           "international supplier"
-        ]
+        ],
+        "avoid_segments": [],
+        "sales_angle": "With oil prices moving in USD, any UK business buying petroleum or chemicals faces GBP cost uncertainty.",
+        "exposure_thesis_template": "This company appears to import petroleum/chemicals priced in USD — USD price moves directly affect GBP costs."
       },
       {
+        "segment_name": "UK chemical and industrial-input importers",
         "business_model": "UK importer/distributor of industrial chemicals, plastics or raw materials priced in USD",
         "exposure_level": "High",
         "exposure_type": "USD commodity input exposure",
         "likely_currency_pairs": [
           "GBP/USD"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "Commodity inputs priced in USD → USD payment to overseas supplier → GBP cost moves with USD rate",
         "margin_risk": "Medium",
         "payment_timing_risk": "Medium",
         "affected_payment_flow": "",
+        "ideal_company_profile": "",
+        "micro_categories": [],
+        "high_intent_search_queries": [
+          "\"chemical distributor\" UK",
+          "\"industrial chemical\" wholesale UK"
+        ],
+        "companies_house_terms": [
+          "chemicals wholesale",
+          "industrial supplies",
+          "plastics wholesale"
+        ],
         "website_validation_signals": [
           "we import",
           "imported from",
           "overseas supplier",
           "international supplier"
         ],
-        "high_intent_search_queries": [
-          "\"chemical distributor\" UK",
-          "\"industrial chemical\" wholesale UK"
-        ],
-        "sales_angle": "Oil price moves affect the USD cost of chemical inputs — worth reviewing overseas supplier FX exposure.",
-        "exposure_thesis_template": "This company appears to import chemicals/industrial inputs priced in USD — oil moves affect those costs.",
-        "micro_categories": [],
-        "companies_house_terms": [
-          "chemicals wholesale",
-          "industrial supplies",
-          "plastics wholesale"
-        ],
-        "segment_name": "UK chemical and industrial-input importers",
         "segment_signals": [
           "we import",
           "imported from",
           "overseas supplier",
           "international supplier"
-        ]
+        ],
+        "avoid_segments": [],
+        "sales_angle": "Oil price moves affect the USD cost of chemical inputs — worth reviewing overseas supplier FX exposure.",
+        "exposure_thesis_template": "This company appears to import chemicals/industrial inputs priced in USD — oil moves affect those costs."
       }
     ],
     "companies_house_terms": [
@@ -7029,6 +7032,12 @@
       "\"chemical wholesaler\" UK",
       "\"chemical distributor\" UK",
       "\"industrial chemical\" wholesale UK"
+    ],
+    "raw_summary": "A gentler annual decline won't change much on its own, but it's the kind of data that keeps hopes of stabilisation alive in Chinese property stocks. Those hopes tend to fade quickly without policy support. For commodities, the slump in construction matters most for iron ore and steel demand. Petrochemicals, rather than building materials, are now the brighter spot for China's raw-material imports. The Australian dollar remains sensitive to any sign that property-related demand is bottoming. For oil, weak household confidence adds to the evidence of falling road-fuel demand in China. Markets wi",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b",
+    "exposure_types": [
+      "Commodity exposure"
     ]
   },
   "09c108a84a0684f6": {
@@ -13849,6 +13858,132 @@
     "exposure_types": [
       "Macro data exposure"
     ]
+  },
+  "1516beb5be7716a1": {
+    "id": "1516beb5be7716a1",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/us-november-ppi-vs-5-9-expected/",
+    "headline": "US November PPI 5.7% vs 5.9% expected",
+    "raw_summary": "Prior was 6.5% (revised to 6.3%) PPI final demand m/m -0.1% vs -0.2 expected Prior m/m +0.3% (revised to +0.1%) Ex-food and energy y/y +4.9% vs +5.1% expected Prior ex-food and energy 5.0% y/y Ex-food and energy m/m +0.4% vs +0.2% expected Prior ex-food and energy +0.3% m/m Ex-food, energy and trade y/y 4.9% vs +4.9% prior (revised to 4.8%) Ex-food, energy and trade m/m +0.4% vs +0.5% prior The monthly numbers are a touch higher but I think the signals are in the annual number because of the negative revisions. We saw a spike higher in USD and a slump in bonds but that reversed shortly after t",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b",
+    "detected_at": "2026-12-16T00:57:47.807Z",
+    "event_type": "Macro data",
+    "event_breadth": "broad_currency",
+    "summary": "US PPI eased to 5.7% YoY, prompting a brief USD rally that quickly faded. The softer inflation reduces expectations for further Fed tightening, putting downward pressure on the USD. UK businesses with USD‑denominated invoices face higher GBP costs now, making it timely to review hedging",
+    "currency_pairs": [
+      "GBP/USD"
+    ],
+    "urgency_score": 5,
+    "commercial_relevance": 6,
+    "commercial_relevance_reason": "US PPI easing puts downward pressure on the USD, raising GBP costs for UK firms with USD‑denominated supplier invoices and offering a modest benefit to USD‑receiving exporters",
+    "trigger_strength": "medium",
+    "trigger_score": 62,
+    "discovery_mode": "limited",
+    "recommended_query_budget": 12,
+    "likely_affected_businesses": [
+      "UK manufacturers importing US machinery",
+      "UK chemical distributors sourcing US raw materials",
+      "UK tech firms buying US‑based software licences"
+    ],
+    "why_now": "Upcoming USD‑denominated supplier invoices will be settled at the weaker USD rate this week, increasing GBP costs immediately",
+    "discovery_recommendation": "Limited run — two distinct payment‑flow niches (US importers and USD‑receiving exporters) worth targeting",
+    "confidence_level": "medium",
+    "confidence_reason": "The data point is real and caused a brief USD move, but the impact on GBP/USD is moderate and not a surprise policy shift",
+    "what_happened": "US November PPI came in at 5.7% YoY, below the 5.9% consensus, with monthly figures slightly higher than expected",
+    "what_changed_financially": "Producer‑price inflation eased, reducing pressure on the Fed and leading to a modest weakening of the USD against the GBP",
+    "who_pays_more": "UK importers of US‑priced goods such as machinery, chemicals and software licences who must convert GBP to USD for supplier invoices",
+    "who_receives_less": "UK exporters receiving USD revenue see a small increase in GBP value, but the effect is modest",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
+    "affected_payment_flow": "GBP→USD supplier payments and USD→GBP revenue conversions",
+    "fx_payment_logic": "UK importers receive invoices in USD from US suppliers, convert GBP to USD to pay; with the USD weakening after the PPI release, more GBP is needed per USD, eroding margins. Conversely, UK exporters converting USD receipts back to GBP benefit slightly from the weaker USD",
+    "sales_angle": "If you have USD invoices coming due this week, the recent PPI dip means the rate is less favourable than a few days ago",
+    "business_impact_summary": "UK firms buying US machinery, chemicals or software will see higher GBP costs on upcoming payments, while exporters earning in USD get a modest boost. The timing aligns with invoice cycles this month, so it’s urgent to discuss hedging",
+    "exposure_types": [
+      "USD supplier payment exposure",
+      "USD revenue conversion"
+    ],
+    "overall_sales_angle": "The PPI‑driven USD dip means your USD invoices now cost more in GBP — let’s lock in a better rate before they settle",
+    "target_segments": [
+      {
+        "segment_name": "UK importers of US industrial machinery",
+        "category_priority_score": 78,
+        "business_model": "UK wholesaler buying heavy machinery from US manufacturers, paying USD invoices, selling to UK construction firms in GBP",
+        "exposure_level": "High",
+        "exposure_type": "Import cost exposure — USD supplier payments vs GBP revenue",
+        "likely_currency_pairs": [
+          "GBP/USD"
+        ],
+        "fx_payment_logic": "Importer receives invoice in USD from a US machinery maker, converts GBP to USD to pay; weaker USD means more GBP per USD, compressing margin",
+        "margin_risk": "Medium — a 2% USD/GBP move on £1 m annual spend ≈ £20 k extra cost if unhedged",
+        "payment_timing_risk": "Medium — typical 30‑60 day payment terms",
+        "affected_payment_flow": "USD payments to US machinery manufacturers, £200k‑£2 m per order, quarterly",
+        "website_validation_signals": [
+          "US manufacturer",
+          "imported from United States",
+          "machinery supplier",
+          "American"
+        ],
+        "avoid_segments": [
+          "domestic UK machinery makers",
+          "retailers without import operations"
+        ],
+        "sales_angle": "Your upcoming US machinery invoices will cost more in GBP after the recent USD dip",
+        "exposure_thesis_template": "This company imports industrial equipment from the US. The USD weakening after the PPI release raises the GBP cost of upcoming USD invoices.",
+        "micro_categories": [
+          {
+            "name": "US construction equipment importers UK",
+            "why": "Pay USD to US construction‑equipment makers, margin hit by weaker USD",
+            "search_queries": [
+              "\"US construction equipment importer\" UK",
+              "\"American excavator distributor\" UK"
+            ],
+            "companies_house_terms": [
+              "construction equipment",
+              "US importer",
+              "american excavator"
+            ]
+          },
+          {
+            "name": "US aerospace component importers UK",
+            "why": "Buy aerospace parts priced in USD, direct currency mismatch",
+            "search_queries": [
+              "\"US aerospace parts importer\" UK",
+              "\"American aerospace component distributor\" UK"
+            ],
+            "companies_house_terms": [
+              "aerospace imports",
+              "US aerospace",
+              "american parts"
+            ]
+          }
+        ],
+        "segment_signals": [
+          "US manufacturer",
+          "imported from United States",
+          "machinery supplier",
+          "American"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "construction equipment",
+      "US importer",
+      "american excavator",
+      "aerospace imports",
+      "US aerospace",
+      "american parts"
+    ],
+    "all_search_queries": [
+      "\"US construction equipment importer\" UK",
+      "\"American excavator distributor\" UK",
+      "\"US aerospace parts importer\" UK",
+      "\"American aerospace component distributor\" UK"
+    ],
+    "status": "ready",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
   },
   "155e40341f740f70": {
     "id": "155e40341f740f70",
@@ -23758,6 +23893,28 @@
     "pre_relevance_score": 4,
     "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d",
     "ai_model": "llama-3.3-70b-versatile"
+  },
+  "248f49b64a2c2fda": {
+    "id": "248f49b64a2c2fda",
+    "source": "OilPrice.com",
+    "source_url": "https://oilprice.com/Energy/Energy-General/Russias-Fuel-Dominance-in-Tajikistan-Is-Beginning-to-Crack.html",
+    "headline": "Russia’s Fuel Dominance in Tajikistan Is Beginning to Crack",
+    "raw_summary": "Tajikistan, one of Central Asia's most Russia-dependent economies, has sharply reduced its reliance on Russian fuel imports in recent months, turning to regional suppliers as the Kremlin's war against Ukraine exposes the risks of getting more than 90 percent of its petroleum from Moscow. Conflict in the Middle East and export curbs raised by neighboring Kazakhstan and others have choked oil flows, pushing Dushanbe to negotiate with Iran, Turkmenistan, Iraq and others -- while at the same time navigating transit hurdles and US sanctions risks. \"The…",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+4 \\bsanction|\\btrade ban|\\btrade; +3 \\bimport|\\bexport\\b",
+    "detected_at": "2026-12-16T00:59:37.241Z",
+    "status": "low_relevance",
+    "trigger_strength": "reject",
+    "trigger_score": 7,
+    "discovery_mode": "reject",
+    "recommended_query_budget": 0,
+    "urgency_score": 1,
+    "commercial_relevance": 1,
+    "commercial_relevance_reason": "The shift in Tajikistan's fuel sourcing does not create a direct UK B2B foreign‑exchange payment flow or identifiable UK business exposure.",
+    "confidence_level": "high",
+    "confidence_reason": "The event is regional and does not involve UK importers, exporters, or commodity purchases with a clear FX component.",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
   },
   "249084a2e49bdc4a": {
     "id": "249084a2e49bdc4a",
@@ -57757,16 +57914,13 @@
   },
   "5722af0c99ecee54": {
     "id": "5722af0c99ecee54",
+    "headline": "Economic and event calendar in Asia 15 December 2026 - China data preview",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/economic-and-event-calendar-in-asia-15-december-2026-china-data-preview/",
-    "headline": "Economic and event calendar in Asia 15 December 2026 - China data preview",
-    "raw_summary": "Oil traders will watch the industrial output and refinery throughput detail closely. November crude imports ran at their fastest daily pace since February, and firm factory activity would suggest that buying reflects real demand rather than stockpiling. Another weak retail print, meanwhile, would add to the case that China's fuel demand is being carried by industry and trade rather than households. The Australian dollar, iron ore and copper are the most exposed to a disappointment in investment, given how far fixed-asset spending has already fallen. For Hong Kong and mainland equities, a soft ",
-    "pre_relevance_score": 5,
-    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b",
     "detected_at": "2026-12-15T05:02:06.551Z",
+    "status": "ready",
     "event_type": "Commodity",
     "event_breadth": "commodity",
-    "summary": "Oil traders will watch the industrial output and refinery throughput detail closely. November crude imports ran at their fastest daily pace since February, and firm factory activity would suggest that buying reflects real demand rather than stockpiling. Another weak retail print, meanwhile, would add to the case that China's fuel demand is being carried by industry and trade rather than households. The Australian dollar, iron ore and copper are the most exposed to a disappointment in investment, given how far fixed-asset spending has already fallen. For Hong Kong and mainland equities, a soft ",
     "currency_pairs": [
       "GBP/USD"
     ],
@@ -57782,100 +57936,106 @@
       "UK chemical and industrial-input importers"
     ],
     "why_now": "Recent commodity may affect upcoming overseas payments for UK businesses",
-    "discovery_recommendation": "Limited run — AI fallback, using rule-based segment hypothesis",
     "confidence_level": "low",
     "confidence_reason": "AI fallback used — ai-error: Groq: JSON mode failed and the plain retry did not answer (429). Rule-based segments inferred from headline keywords.",
+    "discovery_recommendation": "Limited run — AI fallback, using rule-based segment hypothesis",
     "what_happened": "Economic and event calendar in Asia 15 December 2026 - China data preview",
     "what_changed_financially": "Market commodity with direct FX implications for UK businesses",
     "who_pays_more": "UK importers with overseas supplier invoices",
     "who_receives_less": "UK exporters with overseas customer revenue (if GBP strengthened)",
-    "margin_risk": "Medium",
-    "payment_timing_risk": "Medium",
     "affected_payment_flow": "GBP revenue vs GBP/USD supplier costs",
     "fx_payment_logic": "Energy and commodity prices are denominated in USD. UK businesses buying commodities or fuel face higher GBP costs when prices rise or GBP weakens against USD.",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
     "business_impact_summary": "UK importers of petroleum, chemicals, and commodity-dependent manufacturers face higher input costs.",
     "sales_angle": "Recent commodity may affect UK businesses with overseas payments. Worth reviewing FX exposure.",
     "overall_sales_angle": "Recent commodity creates FX exposure for UK businesses with international payment flows.",
-    "exposure_types": [
-      "Commodity exposure"
-    ],
-    "status": "ready",
+    "summary": "Oil traders will watch the industrial output and refinery throughput detail closely. November crude imports ran at their fastest daily pace since February, and firm factory activity would suggest that buying reflects real demand rather than stockpiling. Another weak retail print, meanwhile, would add to the case that China's fuel demand is being carried by industry and trade rather than households. The Australian dollar, iron ore and copper are the most exposed to a disappointment in investment, given how far fixed-asset spending has already fallen. For Hong Kong and mainland equities, a soft ",
+    "ai_provider": "",
     "fallback_mode": true,
     "target_segments": [
       {
+        "segment_name": "UK petroleum and fuel importers",
         "business_model": "UK distributor buying petroleum products priced in USD, selling to UK trade in GBP",
         "exposure_level": "Very High",
         "exposure_type": "USD commodity pricing exposure",
         "likely_currency_pairs": [
           "GBP/USD"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "Crude/fuel priced in USD → UK importer pays USD → GBP/USD move changes GBP cost of every delivery",
         "margin_risk": "Medium",
         "payment_timing_risk": "Medium",
         "affected_payment_flow": "",
+        "ideal_company_profile": "",
+        "micro_categories": [],
+        "high_intent_search_queries": [
+          "\"fuel importer\" UK",
+          "\"petroleum distributor\" UK",
+          "\"chemical wholesaler\" UK"
+        ],
+        "companies_house_terms": [
+          "petroleum wholesale",
+          "fuel trading",
+          "chemical supplies"
+        ],
         "website_validation_signals": [
           "we import",
           "imported from",
           "overseas supplier",
           "international supplier"
         ],
-        "high_intent_search_queries": [
-          "\"fuel importer\" UK",
-          "\"petroleum distributor\" UK",
-          "\"chemical wholesaler\" UK"
-        ],
-        "sales_angle": "With oil prices moving in USD, any UK business buying petroleum or chemicals faces GBP cost uncertainty.",
-        "exposure_thesis_template": "This company appears to import petroleum/chemicals priced in USD — USD price moves directly affect GBP costs.",
-        "micro_categories": [],
-        "companies_house_terms": [
-          "petroleum wholesale",
-          "fuel trading",
-          "chemical supplies"
-        ],
-        "segment_name": "UK petroleum and fuel importers",
         "segment_signals": [
           "we import",
           "imported from",
           "overseas supplier",
           "international supplier"
-        ]
+        ],
+        "avoid_segments": [],
+        "sales_angle": "With oil prices moving in USD, any UK business buying petroleum or chemicals faces GBP cost uncertainty.",
+        "exposure_thesis_template": "This company appears to import petroleum/chemicals priced in USD — USD price moves directly affect GBP costs."
       },
       {
+        "segment_name": "UK chemical and industrial-input importers",
         "business_model": "UK importer/distributor of industrial chemicals, plastics or raw materials priced in USD",
         "exposure_level": "High",
         "exposure_type": "USD commodity input exposure",
         "likely_currency_pairs": [
           "GBP/USD"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "Commodity inputs priced in USD → USD payment to overseas supplier → GBP cost moves with USD rate",
         "margin_risk": "Medium",
         "payment_timing_risk": "Medium",
         "affected_payment_flow": "",
+        "ideal_company_profile": "",
+        "micro_categories": [],
+        "high_intent_search_queries": [
+          "\"chemical distributor\" UK",
+          "\"industrial chemical\" wholesale UK"
+        ],
+        "companies_house_terms": [
+          "chemicals wholesale",
+          "industrial supplies",
+          "plastics wholesale"
+        ],
         "website_validation_signals": [
           "we import",
           "imported from",
           "overseas supplier",
           "international supplier"
         ],
-        "high_intent_search_queries": [
-          "\"chemical distributor\" UK",
-          "\"industrial chemical\" wholesale UK"
-        ],
-        "sales_angle": "Oil price moves affect the USD cost of chemical inputs — worth reviewing overseas supplier FX exposure.",
-        "exposure_thesis_template": "This company appears to import chemicals/industrial inputs priced in USD — oil moves affect those costs.",
-        "micro_categories": [],
-        "companies_house_terms": [
-          "chemicals wholesale",
-          "industrial supplies",
-          "plastics wholesale"
-        ],
-        "segment_name": "UK chemical and industrial-input importers",
         "segment_signals": [
           "we import",
           "imported from",
           "overseas supplier",
           "international supplier"
-        ]
+        ],
+        "avoid_segments": [],
+        "sales_angle": "Oil price moves affect the USD cost of chemical inputs — worth reviewing overseas supplier FX exposure.",
+        "exposure_thesis_template": "This company appears to import chemicals/industrial inputs priced in USD — oil moves affect those costs."
       }
     ],
     "companies_house_terms": [
@@ -57892,6 +58052,12 @@
       "\"chemical wholesaler\" UK",
       "\"chemical distributor\" UK",
       "\"industrial chemical\" wholesale UK"
+    ],
+    "raw_summary": "Oil traders will watch the industrial output and refinery throughput detail closely. November crude imports ran at their fastest daily pace since February, and firm factory activity would suggest that buying reflects real demand rather than stockpiling. Another weak retail print, meanwhile, would add to the case that China's fuel demand is being carried by industry and trade rather than households. The Australian dollar, iron ore and copper are the most exposed to a disappointment in investment, given how far fixed-asset spending has already fallen. For Hong Kong and mainland equities, a soft ",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b",
+    "exposure_types": [
+      "Commodity exposure"
     ]
   },
   "573106f2570141d1": {
@@ -60079,16 +60245,13 @@
   },
   "59fe99a5073f8b82": {
     "id": "59fe99a5073f8b82",
+    "headline": "China's November data misses across the board as property investment slumps 22%",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/china-s-november-data-misses-across-the-board-as-property-investment-slumps-22/",
-    "headline": "China's November data misses across the board as property investment slumps 22%",
-    "raw_summary": "For oil, weaker industrial output fits with the picture of soft Chinese demand, and today's Sinopec think-tank view that domestic consumption has peaked reinforces it. Strong crude imports look more like stockpiling than consumption. Iron ore and steel are most exposed to the 24.8% drop in new construction starts, which points to weak demand for building materials well into 2027. The Australian dollar, already under pressure from a firm US dollar, tends to trade as a proxy for Chinese activity, so it's likely to stay heavy. In equities, Hong Kong and mainland stocks may find some support from ",
-    "pre_relevance_score": 5,
-    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b",
     "detected_at": "2026-12-15T05:01:26.636Z",
+    "status": "context_only",
     "event_type": "Macro commodity demand",
     "event_breadth": "commodity",
-    "summary": "China's weak November data dampens demand for commodities, keeping the Australian dollar under pressure. UK firms that pay Australian suppliers in AUD may see higher GBP costs on upcoming purchases.",
     "currency_pairs": [
       "AUD/GBP",
       "AUD/USD"
@@ -60106,29 +60269,33 @@
       "UK energy firms with Australian oil contracts"
     ],
     "why_now": "Upcoming quarterly purchases from Australian suppliers will be settled while the AUD remains weak, increasing GBP cost",
-    "discovery_recommendation": "Context only — keep as market colour, no new lead generation",
     "confidence_level": "medium",
     "confidence_reason": "Event is macro commodity data; FX impact is indirect via AUD sentiment, not a direct rate move",
+    "discovery_recommendation": "Context only — keep as market colour, no new lead generation",
     "what_happened": "China's November economic data missed expectations, with property investment down 22% and industrial output falling, signalling weak demand for oil, iron ore and steel",
     "what_changed_financially": "Reduced Chinese demand is expected to pressure commodity prices and keep the Australian dollar under pressure",
     "who_pays_more": "UK companies importing Australian iron ore, steel or other commodities priced in AUD",
     "who_receives_less": "Australian exporters to the UK may receive fewer orders or lower prices",
-    "margin_risk": "Medium",
-    "payment_timing_risk": "Medium",
     "affected_payment_flow": "GBP payments to Australian suppliers (AUD invoicing) for raw materials",
     "fx_payment_logic": "UK importers receive invoices in AUD from Australian commodity suppliers; they must convert GBP to AUD to pay, and a weaker AUD means they need more GBP per AUD, raising costs.",
-    "sales_angle": "If you have upcoming AUD‑denominated supplier invoices, the current AUD weakness could increase your GBP outlay.",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
     "business_impact_summary": "UK importers of Australian iron ore, steel or oil may face higher GBP costs on their next payments, while Australian exporters could see reduced UK demand.",
+    "sales_angle": "If you have upcoming AUD‑denominated supplier invoices, the current AUD weakness could increase your GBP outlay.",
+    "overall_sales_angle": "Australian dollar weakness tied to China's data could raise the GBP cost of your AUD‑priced imports today",
+    "summary": "China's weak November data dampens demand for commodities, keeping the Australian dollar under pressure. UK firms that pay Australian suppliers in AUD may see higher GBP costs on upcoming purchases.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "raw_summary": "For oil, weaker industrial output fits with the picture of soft Chinese demand, and today's Sinopec think-tank view that domestic consumption has peaked reinforces it. Strong crude imports look more like stockpiling than consumption. Iron ore and steel are most exposed to the 24.8% drop in new construction starts, which points to weak demand for building materials well into 2027. The Australian dollar, already under pressure from a firm US dollar, tends to trade as a proxy for Chinese activity, so it's likely to stay heavy. In equities, Hong Kong and mainland stocks may find some support from ",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b",
     "exposure_types": [
       "AUD supplier payment exposure",
       "commodity price pressure"
     ],
-    "overall_sales_angle": "Australian dollar weakness tied to China's data could raise the GBP cost of your AUD‑priced imports today",
-    "target_segments": [],
-    "companies_house_terms": [],
-    "all_search_queries": [],
-    "status": "context_only",
-    "ai_provider": "groq",
     "ai_model": "openai/gpt-oss-120b"
   },
   "5a53b5f8ff8d9bd7": {
@@ -62426,6 +62593,211 @@
     ],
     "web_discovery_done": true,
     "web_discovery_at": "2026-09-02T06:54:52.088Z"
+  },
+  "5ddc80f2a0b94e47": {
+    "id": "5ddc80f2a0b94e47",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/japan-trade-deficit-more-than-doubles-to-1-22-trillion-yen-as-exports-miss-imports-jump/",
+    "headline": "Japan trade deficit more than doubles to 1.22 trillion yen as exports miss, imports jump",
+    "raw_summary": "A wider trade gap is a modest negative for the yen, because importers must sell yen to pay for fuel and other goods. With USD/JPY already near 162, however, the currency is likely to take its main direction from Friday's Bank of Japan decision and the gap between US and Japanese interest rates. Oil could offer some relief: Brent has fallen to around $83 from nearly $118 in October, and lower prices tend to reach Japan's import bill with a delay. For Japanese shares, slower export growth is the bigger concern, particularly for carmakers and chip equipment companies. --- Earlier: Explainer: how ",
+    "pre_relevance_score": 8,
+    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b; +3 \\binterest rate|\\brate decisio; +3 \\boil price|\\bcrude oil|\\bwti|",
+    "detected_at": "2026-12-16T00:54:23.326Z",
+    "event_type": "Trade data",
+    "event_breadth": "broad_currency",
+    "summary": "Japan’s trade deficit surged, putting pressure on the yen. UK businesses that pay Japanese suppliers in yen or receive yen revenue may see cost or margin changes as the yen moves. With the BoJ meeting imminent, the timing is right to discuss hedging options.",
+    "currency_pairs": [
+      "GBP/JPY",
+      "USD/JPY"
+    ],
+    "urgency_score": 5,
+    "commercial_relevance": 6,
+    "commercial_relevance_reason": "GBP/JPY weakening driven by Japan trade deficit — impacts UK importers paying Japanese suppliers and exporters receiving JPY revenue",
+    "trigger_strength": "medium",
+    "trigger_score": 62,
+    "discovery_mode": "limited",
+    "recommended_query_budget": 12,
+    "likely_affected_businesses": [
+      "UK automotive parts importers from Japan",
+      "UK electronics manufacturers sourcing Japanese components",
+      "UK luxury fashion exporters to Japan"
+    ],
+    "why_now": "The trade data signals yen weakness ahead of the Bank of Japan decision this Friday, so upcoming JPY‑denominated invoices could be settled at a less favourable rate",
+    "discovery_recommendation": "Limited run — two distinct payment‑flow niches (UK importers of Japanese components and UK exporters receiving JPY revenue) worth targeting",
+    "confidence_level": "medium",
+    "confidence_reason": "Trade data is concrete, but FX impact is indirect and depends on upcoming BoJ decision",
+    "what_happened": "Japan's trade deficit more than doubled to 1.22 trillion yen as exports missed expectations and imports jumped",
+    "what_changed_financially": "The widening deficit puts downward pressure on the yen, increasing the likelihood of a weaker yen against major currencies",
+    "who_pays_more": "UK importers of Japanese goods such as automotive parts, electronics components and specialised machinery",
+    "who_receives_less": "UK exporters that earn revenue in Japanese yen, for example luxury fashion brands selling to the Japanese market",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
+    "affected_payment_flow": "GBP→JPY payments for imports and JPY→GBP conversions for export revenue",
+    "fx_payment_logic": "UK importers receive invoices from Japanese suppliers in yen, convert GBP to yen to pay, and a weaker yen means they need more GBP per yen, eroding margins; conversely, UK exporters invoicing Japanese customers in yen will convert received yen back to GBP, and a weaker yen reduces the GBP value of those receipts.",
+    "sales_angle": "If you have upcoming payments to Japanese suppliers, the yen is under pressure and could move further this week, making now a good time to lock in rates.",
+    "business_impact_summary": "UK importers of Japanese automotive and electronic parts face higher GBP costs on recent orders, while UK exporters earning in yen see a potential dip in GBP revenue. Both groups should consider hedging ahead of possible yen moves this week.",
+    "exposure_types": [
+      "JPY supplier payment exposure",
+      "JPY revenue conversion exposure"
+    ],
+    "overall_sales_angle": "The yen is likely to weaken after today’s trade data, so any JPY‑denominated invoices or receipts this week could impact your GBP costs or revenue—let’s review how to protect your margin.",
+    "target_segments": [
+      {
+        "segment_name": "UK automotive parts importers from Japan",
+        "category_priority_score": 78,
+        "business_model": "UK wholesaler buying car components from Japanese manufacturers, selling to UK garages and OEMs in GBP. Supplier invoices are in JPY.",
+        "exposure_level": "High",
+        "exposure_type": "Import cost exposure – JPY supplier payments vs GBP revenue",
+        "likely_currency_pairs": [
+          "GBP/JPY"
+        ],
+        "fx_payment_logic": "Importer receives JPY invoice → converts GBP to JPY → a weaker yen means more GBP needed per JPY → margin compression on each part purchased.",
+        "margin_risk": "Medium – a 2% JPY depreciation on £2 m annual spend ≈ £40k extra cost if unhedged",
+        "payment_timing_risk": "Medium – typical 30‑60 day payment terms create an open FX window",
+        "affected_payment_flow": "JPY payments to Japanese parts manufacturers, £100k‑£1 m per shipment, quarterly",
+        "website_validation_signals": [
+          "\"imported from Japan\"",
+          "\"Japanese supplier\"",
+          "\"automotive components\"",
+          "\"wholesale distributor\""
+        ],
+        "avoid_segments": [
+          "pure UK‑made parts distributors",
+          "retail garages without import operations"
+        ],
+        "sales_angle": "Your upcoming Japanese parts invoices could cost more in GBP if the yen keeps falling this week.",
+        "exposure_thesis_template": "This company imports automotive components from Japan. A weaker yen raises the GBP cost of JPY‑denominated supplier invoices.",
+        "micro_categories": [
+          {
+            "name": "Japanese engine component importers UK",
+            "why": "Pay JPY for precision engine parts, sold to UK manufacturers in GBP",
+            "search_queries": [
+              "\"engine component importer\" UK Japan",
+              "\"Japanese engine parts\" UK distributor",
+              "\"importer of Japanese automotive parts\" UK"
+            ],
+            "companies_house_terms": [
+              "engine components",
+              "japanese parts",
+              "automotive imports"
+            ]
+          },
+          {
+            "name": "Japanese electronic control unit (ECU) importers UK",
+            "why": "ECU suppliers invoice in JPY, creating direct FX exposure",
+            "search_queries": [
+              "\"ECU importer\" UK Japan",
+              "\"Japanese electronic control unit\" UK",
+              "\"automotive electronics importer\" UK"
+            ],
+            "companies_house_terms": [
+              "electronic control unit",
+              "japanese electronics",
+              "automotive electronics"
+            ]
+          }
+        ],
+        "segment_signals": [
+          "\"imported from Japan\"",
+          "\"Japanese supplier\"",
+          "\"automotive components\"",
+          "\"wholesale distributor\""
+        ]
+      },
+      {
+        "segment_name": "UK luxury fashion exporters to Japan",
+        "category_priority_score": 70,
+        "business_model": "UK fashion brand selling high‑end clothing to Japanese retailers, invoicing in JPY and converting receipts back to GBP",
+        "exposure_level": "Medium",
+        "exposure_type": "Revenue conversion exposure – JPY receipts vs GBP revenue",
+        "likely_currency_pairs": [
+          "GBP/JPY"
+        ],
+        "fx_payment_logic": "Japanese buyer pays in JPY → UK exporter receives JPY → converts to GBP → a weaker yen delivers fewer GBP per JPY, reducing realised revenue",
+        "margin_risk": "Low‑Medium – £5 m annual JPY sales, 2% yen move ≈ £100k revenue impact if unhedged",
+        "payment_timing_risk": "Medium – collections often 45‑90 days, exposing FX risk over that period",
+        "affected_payment_flow": "JPY receipts from Japanese retailers, £200k‑£2 m per season",
+        "website_validation_signals": [
+          "\"export to Japan\"",
+          "\"Japanese market\"",
+          "\"luxury fashion\"",
+          "\"wholesale\""
+        ],
+        "avoid_segments": [
+          "purely domestic UK fashion brands",
+          "retail boutiques without export activity"
+        ],
+        "sales_angle": "If you’re invoicing Japanese customers, a weaker yen this week could shave off GBP from your expected revenue – let’s lock in a better rate now.",
+        "exposure_thesis_template": "This fashion house sells to Japan in yen; a depreciating yen reduces the GBP value of those sales.",
+        "micro_categories": [
+          {
+            "name": "UK designer clothing exporters to Japan",
+            "why": "Invoices in JPY, conversion risk on high‑margin apparel sales",
+            "search_queries": [
+              "\"designer clothing exporter\" UK Japan",
+              "\"British fashion brand\" Japan wholesale",
+              "\"luxury apparel export\" UK"
+            ],
+            "companies_house_terms": [
+              "designer clothing",
+              "luxury fashion",
+              "export to japan"
+            ]
+          },
+          {
+            "name": "UK footwear brands selling to Japanese retailers",
+            "why": "Footwear contracts priced in JPY, direct exposure to GBP/JPY moves",
+            "search_queries": [
+              "\"footwear exporter\" UK Japan",
+              "\"British shoe brand\" Japan wholesale",
+              "\"footwear export\" UK"
+            ],
+            "companies_house_terms": [
+              "footwear export",
+              "japanese market",
+              "shoe exporter"
+            ]
+          }
+        ],
+        "segment_signals": [
+          "\"export to Japan\"",
+          "\"Japanese market\"",
+          "\"luxury fashion\"",
+          "\"wholesale\""
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "engine components",
+      "japanese parts",
+      "automotive imports",
+      "electronic control unit",
+      "japanese electronics",
+      "automotive electronics",
+      "designer clothing",
+      "luxury fashion",
+      "export to japan",
+      "footwear export",
+      "japanese market",
+      "shoe exporter"
+    ],
+    "all_search_queries": [
+      "\"engine component importer\" UK Japan",
+      "\"Japanese engine parts\" UK distributor",
+      "\"importer of Japanese automotive parts\" UK",
+      "\"ECU importer\" UK Japan",
+      "\"Japanese electronic control unit\" UK",
+      "\"automotive electronics importer\" UK",
+      "\"designer clothing exporter\" UK Japan",
+      "\"British fashion brand\" Japan wholesale",
+      "\"luxury apparel export\" UK",
+      "\"footwear exporter\" UK Japan",
+      "\"British shoe brand\" Japan wholesale",
+      "\"footwear export\" UK"
+    ],
+    "status": "ready",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
   },
   "5df76cf78524f5db": {
     "id": "5df76cf78524f5db",
@@ -73653,6 +74025,61 @@
       "USD supplier payment exposure",
       "Export tariff revenue impact"
     ],
+    "ai_model": "openai/gpt-oss-120b"
+  },
+  "71d0dd426d33de59": {
+    "id": "71d0dd426d33de59",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/australian-business-activity-falls-at-fastest-pace-since-may-2020-as-flash-pmi-hits-42-4/",
+    "headline": "Australian business activity falls at fastest pace since May 2020 as flash PMI hits 42.4",
+    "raw_summary": "The details pull Australian assets in two directions. Weaker activity would normally support short-dated government bonds and weigh on the Australian dollar, but firmer selling prices give the RBA little reason to soften its stance. Australian shares that rely on domestic spending, including retailers and banks, look more exposed than those earning mostly overseas. November jobs data on Thursday is the next test, and a weak result would add weight to the survey's warning on employment. --- Summary: The flash composite output index fell to 42.4 in December from 46.3, its third month below 50 Ex",
+    "pre_relevance_score": 6,
+    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b; +3 \\binterest rate|\\brate decisio; +4 \\bshipping cost|\\bfreight|\\bsu",
+    "detected_at": "2026-12-16T00:56:05.710Z",
+    "event_type": "Economic data",
+    "event_breadth": "broad_macro",
+    "summary": "Australia's PMI fell sharply, hinting at a weaker Aussie dollar. UK businesses that pay Australian suppliers in AUD or receive AUD revenue may see cost or margin changes on upcoming invoices. The event is useful for background but not a direct call driver today.",
+    "currency_pairs": [
+      "GBP/AUD"
+    ],
+    "urgency_score": 4,
+    "commercial_relevance": 5,
+    "commercial_relevance_reason": "Australian PMI drop may weaken AUD, affecting UK importers of Australian goods and exporters receiving AUD revenue",
+    "trigger_strength": "weak",
+    "trigger_score": 32,
+    "discovery_mode": "context_only",
+    "recommended_query_budget": 0,
+    "likely_affected_businesses": [
+      "UK Australian‑wine importers",
+      "UK beef processors importing Australian beef",
+      "UK textile manufacturers using Australian wool",
+      "UK mining equipment distributors buying Australian components",
+      "UK professional services firms with Australian clients"
+    ],
+    "why_now": "Upcoming AUD‑denominated invoices or revenue conversions could be impacted by a potential AUD weakening right now",
+    "discovery_recommendation": "Context only — macro data provides background but no immediate, concrete payment‑flow trigger",
+    "confidence_level": "medium",
+    "confidence_reason": "Macro data suggests FX impact but no concrete rate move yet",
+    "what_happened": "Australia's flash composite PMI fell to 42.4 in December, the sharpest decline since May 2020",
+    "what_changed_financially": "The slowdown signals weaker Australian economic activity, which could pressure the Australian dollar lower against the pound",
+    "who_pays_more": "UK importers of Australian wine, beef, wool and other AUD‑priced commodities",
+    "who_receives_less": "UK exporters or service firms that receive payments in Australian dollars",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
+    "affected_payment_flow": "GBP→AUD payments for Australian imports and AUD→GBP receipts for Australian‑based revenue",
+    "fx_payment_logic": "UK importers receive invoices in Australian dollars for goods such as wine, beef or wool and must convert pounds to AUD; if the AUD weakens after the PMI drop, they will need more pounds per dollar, squeezing margins. Conversely, UK exporters getting paid in AUD will convert fewer pounds per dollar, reducing GBP revenue.",
+    "sales_angle": "If you have Australian‑sourced purchases or revenue, the recent PMI slump could see the Aussie dollar weaken and affect your next invoice.",
+    "business_impact_summary": "UK importers of Australian commodities could face higher GBP costs on upcoming payments, while exporters earning in AUD may see reduced GBP proceeds. The PMI signal makes the potential FX shift imminent, creating a timely reason to review hedging.",
+    "exposure_types": [
+      "AUD supplier payment exposure",
+      "AUD revenue conversion exposure"
+    ],
+    "overall_sales_angle": "Australian PMI slump may push the AUD lower, raising costs for UK importers of Australian goods and reducing GBP value of Australian revenue",
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "status": "context_only",
+    "ai_provider": "groq",
     "ai_model": "openai/gpt-oss-120b"
   },
   "71d659190d5c25aa": {
@@ -132358,6 +132785,60 @@
     "web_discovery_done": true,
     "web_discovery_at": "2026-10-21T09:09:20.317Z"
   },
+  "bf53ce69f2c4ad2f": {
+    "id": "bf53ce69f2c4ad2f",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/spain-inflation-cools-in-november-but-the-ecb-can-t-take-much-comfort-just-yet/",
+    "headline": "Spain inflation cools in November but the ECB can't take much comfort just yet",
+    "raw_summary": "Spain November final CPI +4.0% vs +4.1% y/y prelim Prior +4.9% Spain November final HICP +4.1% vs +4.1% y/y prelim Prior +4.9% Spain November core CPI +2.6% y/y Prior +3.1% The final report here reaffirms some cooling in price pressures in the Spanish economy in November. For households, that will be somewhat of a comfort especially with core prices dropping back below 3%. Of note, core annual inflation dipped back to 2.6% in November - the lowest since January. Looking at the details, falling energy prices were the main culprit in dragging down headline inflation for the month itself. Of note",
+    "pre_relevance_score": 6,
+    "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio; +3 \\benergy price|\\bgas price|\\bf",
+    "detected_at": "2026-12-16T00:56:53.826Z",
+    "event_type": "Inflation data",
+    "event_breadth": "sector_specific",
+    "summary": "Spain's November inflation cooled, especially core CPI, which may nudge the euro lower. UK firms with Euro‑denominated payments could see a modest shift in cost or revenue, but the effect is indirect and low urgency.",
+    "currency_pairs": [
+      "EUR/GBP",
+      "EUR/USD"
+    ],
+    "urgency_score": 3,
+    "commercial_relevance": 3,
+    "commercial_relevance_reason": "Modest Euro‑zone inflation data may shift EUR rates, affecting UK firms with EUR invoices or receipts but the link is indirect",
+    "trigger_strength": "weak",
+    "trigger_score": 32,
+    "discovery_mode": "context_only",
+    "recommended_query_budget": 0,
+    "likely_affected_businesses": [
+      "UK manufacturers importing EU components",
+      "UK food and beverage importers sourcing Spanish produce",
+      "UK tourism operators receiving Euro payments from EU guests"
+    ],
+    "why_now": "Any upcoming Euro‑denominated invoices or receipts may be impacted by a short‑term EUR move triggered by the inflation release",
+    "discovery_recommendation": "Context only — the event provides macro background but no immediate, clear FX hook for new lead generation",
+    "confidence_level": "medium",
+    "confidence_reason": "Data is factual but its impact on the euro is limited and market expectations were already priced in",
+    "what_happened": "Spain's November CPI fell to 4.0% y/y, with core CPI dropping to 2.6% y/y, down from 4.1% and 3.1% respectively in the prior month",
+    "what_changed_financially": "Headline inflation cooled slightly and core inflation fell below 3%, driven mainly by lower energy prices",
+    "who_pays_more": "UK importers paying EUR‑denominated supplier invoices could face higher GBP costs if the euro strengthens on the data",
+    "who_receives_less": "UK exporters receiving EUR revenue could see lower GBP proceeds if the euro weakens on the data",
+    "margin_risk": "Low",
+    "payment_timing_risk": "Low",
+    "affected_payment_flow": "GBP↔EUR payments for imports and exports",
+    "fx_payment_logic": "UK companies that owe suppliers in euros must convert pounds to euros; if the euro moves after the Spanish CPI release, the amount of pounds needed changes. Conversely, firms receiving euros must convert them back to pounds, so a euro move alters the GBP value they receive.",
+    "sales_angle": "If you have any Euro‑denominated invoices or receipts coming up, the recent Spain inflation numbers could shift the exchange rate and affect your bottom line today.",
+    "business_impact_summary": "UK importers of Spanish goods may see slightly higher pound costs on pending euro invoices, while exporters earning euros might get a modest boost or hit depending on the euro's direction. The impact is limited but worth a quick check before settling payments.",
+    "exposure_types": [
+      "EUR supplier payment exposure",
+      "EUR revenue conversion"
+    ],
+    "overall_sales_angle": "Spain's cooler inflation may move the euro, so any upcoming Euro‑denominated payments could be more expensive or cheaper – worth a quick rate check now",
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "status": "context_only",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
+  },
   "bf5914a137a3e5cc": {
     "id": "bf5914a137a3e5cc",
     "headline": "Canada August manufacturing sales +1.5% vs +1.1% expected",
@@ -133882,6 +134363,60 @@
     ],
     "web_discovery_done": true,
     "web_discovery_at": "2026-08-19T22:16:18.797Z"
+  },
+  "c0f944ea1c0a96dc": {
+    "id": "c0f944ea1c0a96dc",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/uk-labour-market-continues-to-cool-but-data-concerns-linger/",
+    "headline": "UK labour market continues to cool but data concerns linger",
+    "raw_summary": "UK October ILO unemployment rate 4.7% vs 4.6% expected Prior 4.6% UK October employment change 114k vs 170k expected Prior 156k UK October average weekly earnings +3.3% vs +3.4% 3m/y expected Prior +3.6%; revised to +3.7% UK October average weekly earnings (ex bonus) +3.4% vs +3.4% 3m/y expected Prior +3.5%; revised to +3.6% UK November payrolls change 1k Prior -34k; revised to 1k At first glance, this isn't a good look with the jobless rate ticking higher to 4.7% but then again at least it is still down by 0.4 percentage points compared to last year. Data quality issues are still a considerat",
+    "pre_relevance_score": 7,
+    "pre_relevance_reason": "+4 \\bgbp\\b|\\bpound\\b|\\bsterling\\b; +4 \\bbank of england|\\bboe\\b|\\bba; +3 \\binterest rate|\\brate decisio",
+    "detected_at": "2026-12-16T00:55:01.319Z",
+    "event_type": "Economic data",
+    "event_breadth": "broad_macro",
+    "summary": "UK labour market data showed a higher unemployment rate and slower wage growth, which may weaken the pound. A weaker GBP raises the GBP cost of foreign‑currency invoices for importers and reduces the conversion benefit for exporters. The effect is indirect, so use it as a conversation starter rather than a hard trigger.",
+    "currency_pairs": [
+      "GBP/USD",
+      "GBP/EUR"
+    ],
+    "urgency_score": 4,
+    "commercial_relevance": 4,
+    "commercial_relevance_reason": "Labour data may move GBP, creating a vague FX impact for importers/exporters but no concrete payment‑flow hook.",
+    "trigger_strength": "weak",
+    "trigger_score": 32,
+    "discovery_mode": "context_only",
+    "recommended_query_budget": 0,
+    "likely_affected_businesses": [
+      "UK importers of US‑priced raw materials",
+      "UK exporters to the EU",
+      "UK manufacturers sourcing components in EUR"
+    ],
+    "why_now": "The data just hit the market and could move GBP in the next session, affecting any FX conversions scheduled in the coming days.",
+    "discovery_recommendation": "Context only — keep as background for broader outreach, no immediate lead generation.",
+    "confidence_level": "medium",
+    "confidence_reason": "The data release is factual; however the link to specific UK B2B FX exposure is indirect.",
+    "what_happened": "UK October unemployment rose to 4.7% and average weekly earnings grew slower than expected, while payrolls missed forecasts.",
+    "what_changed_financially": "Weaker labour market expectations could pressure the pound lower against major currencies.",
+    "who_pays_more": "UK firms that pay suppliers in USD or EUR (e.g., importers of raw materials) may need more GBP to settle invoices if the pound falls.",
+    "who_receives_less": "UK exporters converting foreign‑currency revenue back to GBP could see a smaller upside if the pound strengthens.",
+    "margin_risk": "Low to medium",
+    "payment_timing_risk": "Low",
+    "affected_payment_flow": "GBP revenue vs foreign‑currency supplier payments (USD/EUR)",
+    "fx_payment_logic": "If a UK company has upcoming EUR or USD invoices, a weaker pound means they will need to spend more GBP to buy the required foreign currency, compressing margins.",
+    "sales_angle": "With the pound under pressure after the latest labour data, any EUR or USD invoices you have coming up could cost more in GBP.",
+    "business_impact_summary": "Importers of US‑priced raw materials or EU‑sourced components may see higher landed‑costs if the pound falls, while exporters converting EUR revenue may see a modest upside. The timing is immediate as markets react to the data, making it a useful background point for a call.",
+    "exposure_types": [
+      "Foreign‑currency supplier payment exposure",
+      "Revenue conversion exposure"
+    ],
+    "overall_sales_angle": "The recent labour‑market weakness could push the pound lower, so upcoming foreign‑currency payments may be more expensive today.",
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "status": "context_only",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
   },
   "c16ea93f339d948c": {
     "id": "c16ea93f339d948c",
@@ -166690,6 +167225,52 @@
     ],
     "web_discovery_done": true,
     "web_discovery_at": "2026-09-22T00:26:25.679Z"
+  },
+  "fb4c76436abc40c2": {
+    "id": "fb4c76436abc40c2",
+    "source": "The Guardian Biz",
+    "source_url": "https://www.theguardian.com/business/2026/dec/15/uk-wage-growth-unemployment-interest-rates",
+    "headline": "UK wage growth grinds to halt and unemployment rises",
+    "raw_summary": "Data comes in week Bank of England is expected to raise interest rates to combat rising inflation Wage growth after inflation has ground to a halt and unemployment has risen, underlining the tough winter ahead for the UK’s consumers, according to the latest official snapshot of the jobs market. Figures from the Office for National Statistics (ONS) show average growth in total earnings, including bonuses, fell to 3.3% in the three months to October, down from 3.6% in the three months to September. Continue reading...",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+4 \\bbank of england|\\bboe\\b|\\bba; +3 \\binterest rate|\\brate decisio",
+    "detected_at": "2026-12-16T00:58:48.382Z",
+    "event_type": "Economic data",
+    "event_breadth": "sector_specific",
+    "summary": "UK wage growth stalled and unemployment rose, signalling inflation pressure and possible BoE tightening, which could affect GBP rates for businesses with foreign currency exposure",
+    "currency_pairs": [],
+    "urgency_score": 3,
+    "commercial_relevance": 3,
+    "commercial_relevance_reason": "Wage data may influence BoE rate outlook, affecting GBP rates for UK importers/exporters",
+    "trigger_strength": "weak",
+    "trigger_score": 32,
+    "discovery_mode": "context_only",
+    "recommended_query_budget": 0,
+    "likely_affected_businesses": [],
+    "why_now": "Potential upcoming BoE rate decision may move GBP rates soon",
+    "discovery_recommendation": "Context only — no immediate payment‑flow hook",
+    "confidence_level": "medium",
+    "confidence_reason": "Data is factual but FX impact is indirect and future",
+    "what_happened": "UK wage growth slowed to 3.3% YoY in the three months to October and unemployment rose",
+    "what_changed_financially": "Slower earnings growth and higher joblessness could pressure inflation and prompt a BoE rate hike",
+    "who_pays_more": "none directly",
+    "who_receives_less": "none directly",
+    "margin_risk": "Low",
+    "payment_timing_risk": "Low",
+    "affected_payment_flow": "none directly",
+    "fx_payment_logic": "If GBP strengthens after a rate hike, UK importers paying in EUR or USD would need fewer GBP per foreign currency, while exporters would receive fewer GBP per foreign revenue",
+    "sales_angle": "With the BoE likely to raise rates after the latest wage data, now is a good time to review how a stronger GBP could affect your FX costs",
+    "business_impact_summary": "Businesses that import goods priced in foreign currencies may see lower GBP costs if GBP rises, while exporters could see reduced GBP revenue; the impact hinges on upcoming rate moves",
+    "exposure_types": [
+      "Potential GBP rate movement"
+    ],
+    "overall_sales_angle": "Upcoming BoE rate hike could shift GBP rates, affecting import and export FX costs",
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "status": "context_only",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
   },
   "fbd7991baef93f8d": {
     "id": "fbd7991baef93f8d",
