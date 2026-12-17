@@ -939,7 +939,10 @@ Zac: "I want this scanner to be a 10, with day-to-day impacts at number 1". He m
 
 **Keys on Today** (`TodaysList`, never while typing in a box):
 - **Moving:** ↓/↑ (or j/k); the first press only shows the highlight.
-- **Marking:** 1–8 in the buttons' order. After ✓ (1), its points of contact by number (1–6, the dropdown's order), then how good, 1–4. Esc cancels. The highlight moves to the next lead after each mark.
+- **Marking:** 1–9 in the buttons' order. After ✓ (1), its points of contact by number (1–6, the dropdown's order), then how good, 1–4. Esc cancels. The highlight moves to the next lead after each mark.
+  The ✓ picker (points of contact, then how good) opens on its own line under the company (17 Dec 2026). Zac: the tick
+  "completely messes up the formatting". The picker is wider than the round buttons and couldn't shrink, so on a
+  laptop-width window it squeezed the company's details into a column a word wide.
 - **Other keys:** Enter opens the company, g Googles it, f searches for its finance director, u undoes the last mark.
 - "What the buttons mean" now numbers the buttons and lists the keys.
 

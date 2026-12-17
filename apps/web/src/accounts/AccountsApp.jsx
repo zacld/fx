@@ -2780,7 +2780,7 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
   }, []);
   // a company the customs records show trading the kit but not on the lists yet: the same row, from what the search knows
   const traderRow = (r, i) => (
-          <li className={`daily-row${keys && focused === r.company_number ? " kb-focus" : ""}`} key={r.company_number} id={`today-${r.company_number}`}>
+          <li className={`daily-row${keys && focused === r.company_number ? " kb-focus" : ""}${rating === r.company_number ? " rating" : ""}`} key={r.company_number} id={`today-${r.company_number}`}>
             <span className="daily-n">{i + 1}</span>
             <div className="daily-main">
               <span className="daily-name">
@@ -2801,7 +2801,7 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
           </li>
   );
   const row = (r, i, why = null) => (
-          <li className={`daily-row${keys && focused === r.company_number ? " kb-focus" : ""}`} key={r.company_number} id={`today-${r.company_number}`}>
+          <li className={`daily-row${keys && focused === r.company_number ? " kb-focus" : ""}${rating === r.company_number ? " rating" : ""}`} key={r.company_number} id={`today-${r.company_number}`}>
             <span className="daily-n">{i + 1}</span>
             <div className="daily-main">
               <span className="daily-name">
@@ -5528,6 +5528,9 @@ kbd{font:600 11px ui-monospace,monospace;padding:0 4px;border:1px solid var(--li
 .daily-why{font-size:13px;color:var(--text);font-weight:500;line-height:1.35}
 .report-stars{color:#a87b00;letter-spacing:1px}
 .rate-ask{align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+/* ✓'s picker (points of contact, how good 1–4) is wider than the round buttons: on its own line under the company, so the
+   company's details keep their width (Zac, 17 Dec 2026: the tick "completely messes up the formatting") */
+.daily-row.rating{flex-wrap:wrap}.daily-row.rating .rate-ask{flex:1 1 100%;padding-top:8px;border-top:1px dashed var(--line-soft)}
 .rate-btn:disabled{opacity:.35;cursor:not-allowed}
 .moments-export{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
 .contact-points{font-size:12.5px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text)}
