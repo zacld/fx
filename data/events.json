@@ -9540,6 +9540,148 @@
       "Commodity exposure"
     ]
   },
+  "0fb50ccc98043657": {
+    "id": "0fb50ccc98043657",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/australian-unemployment-falls-to-4-8-but-42-000-full-time-jobs-disappear/",
+    "headline": "Australian unemployment falls to 4.8%, but 42,000 full-time jobs disappear",
+    "raw_summary": "The Australian dollar rose modestly, to around 0.6405 against the US dollar from about 0.6392 before the release. It had gone into the report at an 18-month low, so some of the gain may simply reflect traders closing out bets against it. The figures are unlikely to settle the debate over interest rates, which leaves inflation data and US rate expectations as stronger influences on the currency. Short-dated Australian bonds would be more sensitive to a clear rise in unemployment towards 5% than to a small move like this one. --- Earlier: Australia jobs data: Unemployment rate 4.8% (expected 4.9",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio",
+    "detected_at": "2026-12-17T05:01:40.256Z",
+    "event_type": "Rate decision",
+    "event_breadth": "broad_macro",
+    "summary": "The Australian dollar rose modestly, to around 0.6405 against the US dollar from about 0.6392 before the release. It had gone into the report at an 18-month low, so some of the gain may simply reflect traders closing out bets against it. The figures are unlikely to settle the debate over interest rates, which leaves inflation data and US rate expectations as stronger influences on the currency. Short-dated Australian bonds would be more sensitive to a clear rise in unemployment towards 5% than to a small move like this one. --- Earlier: Australia jobs data: Unemployment rate 4.8% (expected 4.9",
+    "currency_pairs": [
+      "GBP/USD",
+      "GBP/EUR"
+    ],
+    "urgency_score": 6,
+    "commercial_relevance": 4,
+    "commercial_relevance_reason": "Fallback event — ai-error: Groq: JSON mode failed and the plain retry did not answer (429)",
+    "trigger_strength": "weak",
+    "trigger_score": 30,
+    "discovery_mode": "context_only",
+    "recommended_query_budget": 0,
+    "likely_affected_businesses": [
+      "UK importers with upcoming supplier payments",
+      "UK exporters receiving overseas revenue"
+    ],
+    "why_now": "Recent rate decision may affect upcoming overseas payments for UK businesses",
+    "discovery_recommendation": "Context only — pre-relevance was weak and AI was unavailable",
+    "confidence_level": "low",
+    "confidence_reason": "AI fallback used — ai-error: Groq: JSON mode failed and the plain retry did not answer (429). Rule-based segments inferred from headline keywords.",
+    "what_happened": "Australian unemployment falls to 4.8%, but 42,000 full-time jobs disappear",
+    "what_changed_financially": "Market rate decision with direct FX implications for UK businesses",
+    "who_pays_more": "UK importers with overseas supplier invoices",
+    "who_receives_less": "UK exporters with overseas customer revenue (if GBP strengthened)",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
+    "affected_payment_flow": "GBP revenue vs GBP/USD/GBP/EUR supplier costs",
+    "fx_payment_logic": "Interest rate decisions shift currency values. UK businesses with overseas supplier payments or overseas customer revenue face changed FX costs/receipts.",
+    "business_impact_summary": "Rate decisions move exchange rates — importers face changed costs, exporters face changed GBP revenue.",
+    "sales_angle": "Recent rate decision may affect UK businesses with overseas payments. Worth reviewing FX exposure.",
+    "overall_sales_angle": "Recent rate decision creates FX exposure for UK businesses with international payment flows.",
+    "exposure_types": [
+      "Rate decision exposure"
+    ],
+    "status": "ready",
+    "fallback_mode": true,
+    "target_segments": [
+      {
+        "business_model": "UK distributor or wholesaler with regular EUR or USD supplier invoices due for payment",
+        "exposure_level": "High",
+        "exposure_type": "Interest-rate / currency-move exposure",
+        "likely_currency_pairs": [
+          "GBP/USD",
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Rate decision moves GBP → pending supplier invoice now costs more/less GBP → margin impact on goods already ordered",
+        "margin_risk": "High for businesses with near-term invoices due",
+        "payment_timing_risk": "High — invoices due in 30-60 days are immediately exposed",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"food importer\" UK",
+          "\"wine importer\" UK",
+          "\"wholesale importer\" UK"
+        ],
+        "sales_angle": "Rate-driven currency moves mean upcoming overseas supplier invoices now cost more in GBP than when orders were placed.",
+        "exposure_thesis_template": "This company appears to import goods invoiced in EUR/USD — rate-driven currency moves affect the GBP cost of upcoming payments.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "food international",
+          "wines wholesale",
+          "seafood wholesale"
+        ],
+        "segment_name": "UK importers with upcoming supplier payments",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      },
+      {
+        "business_model": "UK business exporting goods/services, receiving payment in EUR or USD",
+        "exposure_level": "High",
+        "exposure_type": "Export revenue FX exposure",
+        "likely_currency_pairs": [
+          "GBP/USD",
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Overseas customer pays EUR/USD → UK exporter converts to GBP → rate move changes GBP value of that receipt",
+        "margin_risk": "Medium — revenue in GBP terms changes without cost-structure change",
+        "payment_timing_risk": "Medium",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"uk exporter\" international customers",
+          "\"manufacturer\" UK export"
+        ],
+        "sales_angle": "Currency moves from rate decisions affect the GBP value of any outstanding overseas customer invoices.",
+        "exposure_thesis_template": "This company appears to export with revenue in EUR/USD — rate-driven moves affect how much GBP they receive.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "exports international",
+          "trading international",
+          "manufacturing exports"
+        ],
+        "segment_name": "UK exporters receiving overseas revenue",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "food international",
+      "wines wholesale",
+      "seafood wholesale",
+      "exports international",
+      "trading international",
+      "manufacturing exports"
+    ],
+    "all_search_queries": [
+      "\"food importer\" UK",
+      "\"wine importer\" UK",
+      "\"wholesale importer\" UK",
+      "\"uk exporter\" international customers",
+      "\"manufacturer\" UK export"
+    ]
+  },
   "0fc5b5b27403a047": {
     "id": "0fc5b5b27403a047",
     "headline": "Trump administration proposes 25% tariffs on Brazil despite US trade surplus",
@@ -11063,6 +11205,148 @@
     "ai_model": "openai/gpt-oss-120b",
     "web_discovery_done": true,
     "web_discovery_at": "2026-10-22T09:12:01.146Z"
+  },
+  "1199150129096494": {
+    "id": "1199150129096494",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/uk-inflation-to-offer-one-last-test-for-the-boe-before-tomorrow/",
+    "headline": "UK inflation to offer one last test for the BOE before tomorrow",
+    "raw_summary": "The main item on the agenda in European trading later will be the UK CPI report for November. This will be the final piece of the puzzle for the BOE before policymakers meet and decide on what to do tomorrow.&nbsp;Here’s a look at what is expected: Headline CPI:&nbsp;-0.1% m/m (Prior +0.5%) Headline CPI: +3.7% y/y (Prior +3.6%) Core CPI: -0.1% m/m (Prior +0.3%) Core CPI:&nbsp;+2.9% y/y (Prior +2.8%) While the monthly estimates are expected to fall in November, the annual inflation estimates are anticipated to climb further relative to the same month last year. So, what gives? Well, that very m",
+    "pre_relevance_score": 8,
+    "pre_relevance_reason": "+4 \\bgbp\\b|\\bpound\\b|\\bsterling\\b; +3 \\bimport|\\bexport\\b; +4 \\bbank of england|\\bboe\\b|\\bba",
+    "detected_at": "2026-12-17T05:01:40.252Z",
+    "event_type": "Rate decision",
+    "event_breadth": "broad_macro",
+    "summary": "The main item on the agenda in European trading later will be the UK CPI report for November. This will be the final piece of the puzzle for the BOE before policymakers meet and decide on what to do tomorrow.&nbsp;Here’s a look at what is expected: Headline CPI:&nbsp;-0.1% m/m (Prior +0.5%) Headline CPI: +3.7% y/y (Prior +3.6%) Core CPI: -0.1% m/m (Prior +0.3%) Core CPI:&nbsp;+2.9% y/y (Prior +2.8%) While the monthly estimates are expected to fall in November, the annual inflation estimates are anticipated to climb further relative to the same month last year. So, what gives? Well, that very m",
+    "currency_pairs": [
+      "GBP/USD",
+      "GBP/EUR"
+    ],
+    "urgency_score": 6,
+    "commercial_relevance": 8,
+    "commercial_relevance_reason": "Fallback event — ai-error: Groq: JSON mode failed and the plain retry did not answer (429)",
+    "trigger_strength": "medium",
+    "trigger_score": 55,
+    "discovery_mode": "limited",
+    "recommended_query_budget": 12,
+    "likely_affected_businesses": [
+      "UK importers with upcoming supplier payments",
+      "UK exporters receiving overseas revenue"
+    ],
+    "why_now": "Recent rate decision may affect upcoming overseas payments for UK businesses",
+    "discovery_recommendation": "Limited run — AI fallback, using rule-based segment hypothesis",
+    "confidence_level": "low",
+    "confidence_reason": "AI fallback used — ai-error: Groq: JSON mode failed and the plain retry did not answer (429). Rule-based segments inferred from headline keywords.",
+    "what_happened": "UK inflation to offer one last test for the BOE before tomorrow",
+    "what_changed_financially": "Market rate decision with direct FX implications for UK businesses",
+    "who_pays_more": "UK importers with overseas supplier invoices",
+    "who_receives_less": "UK exporters with overseas customer revenue (if GBP strengthened)",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
+    "affected_payment_flow": "GBP revenue vs GBP/USD/GBP/EUR supplier costs",
+    "fx_payment_logic": "Interest rate decisions shift currency values. UK businesses with overseas supplier payments or overseas customer revenue face changed FX costs/receipts.",
+    "business_impact_summary": "Rate decisions move exchange rates — importers face changed costs, exporters face changed GBP revenue.",
+    "sales_angle": "Recent rate decision may affect UK businesses with overseas payments. Worth reviewing FX exposure.",
+    "overall_sales_angle": "Recent rate decision creates FX exposure for UK businesses with international payment flows.",
+    "exposure_types": [
+      "Rate decision exposure"
+    ],
+    "status": "ready",
+    "fallback_mode": true,
+    "target_segments": [
+      {
+        "business_model": "UK distributor or wholesaler with regular EUR or USD supplier invoices due for payment",
+        "exposure_level": "High",
+        "exposure_type": "Interest-rate / currency-move exposure",
+        "likely_currency_pairs": [
+          "GBP/USD",
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Rate decision moves GBP → pending supplier invoice now costs more/less GBP → margin impact on goods already ordered",
+        "margin_risk": "High for businesses with near-term invoices due",
+        "payment_timing_risk": "High — invoices due in 30-60 days are immediately exposed",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"food importer\" UK",
+          "\"wine importer\" UK",
+          "\"wholesale importer\" UK"
+        ],
+        "sales_angle": "Rate-driven currency moves mean upcoming overseas supplier invoices now cost more in GBP than when orders were placed.",
+        "exposure_thesis_template": "This company appears to import goods invoiced in EUR/USD — rate-driven currency moves affect the GBP cost of upcoming payments.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "food international",
+          "wines wholesale",
+          "seafood wholesale"
+        ],
+        "segment_name": "UK importers with upcoming supplier payments",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      },
+      {
+        "business_model": "UK business exporting goods/services, receiving payment in EUR or USD",
+        "exposure_level": "High",
+        "exposure_type": "Export revenue FX exposure",
+        "likely_currency_pairs": [
+          "GBP/USD",
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Overseas customer pays EUR/USD → UK exporter converts to GBP → rate move changes GBP value of that receipt",
+        "margin_risk": "Medium — revenue in GBP terms changes without cost-structure change",
+        "payment_timing_risk": "Medium",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"uk exporter\" international customers",
+          "\"manufacturer\" UK export"
+        ],
+        "sales_angle": "Currency moves from rate decisions affect the GBP value of any outstanding overseas customer invoices.",
+        "exposure_thesis_template": "This company appears to export with revenue in EUR/USD — rate-driven moves affect how much GBP they receive.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "exports international",
+          "trading international",
+          "manufacturing exports"
+        ],
+        "segment_name": "UK exporters receiving overseas revenue",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "food international",
+      "wines wholesale",
+      "seafood wholesale",
+      "exports international",
+      "trading international",
+      "manufacturing exports"
+    ],
+    "all_search_queries": [
+      "\"food importer\" UK",
+      "\"wine importer\" UK",
+      "\"wholesale importer\" UK",
+      "\"uk exporter\" international customers",
+      "\"manufacturer\" UK export"
+    ]
   },
   "11bd746428d3709d": {
     "id": "11bd746428d3709d",
@@ -16694,6 +16978,148 @@
     "web_discovery_done": true,
     "web_discovery_at": "2026-09-17T23:49:22.934Z"
   },
+  "1a79b88666617619": {
+    "id": "1a79b88666617619",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/us-november-industrial-production-0-1-vs-0-1-expected/",
+    "headline": "US November industrial production -0.1% vs +0.1% expected",
+    "raw_summary": "Priorwas -0.4% Capacity utilization 76.7% sv 76.8% expected Prior was 76.4% (revised to 76.9%) Manufacturing output -0.2% vs +0.2% exp For background, the Federal Reserve publishes its Industrial Production and Capacity Utilization report, known as the G.17 release, monthly at 9:15 am ET, usually around the middle of the month. It measures the real output of US factories, mines and utilities, and it's one of the few major economic reports the Fed produces itself. The headline industrial production index combines three sectors. Manufacturing makes up roughly three-quarters of the total. Mining ",
+    "pre_relevance_score": 8,
+    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\bimport|\\bexport\\b; +3 \\benergy price|\\bgas price|\\bf",
+    "detected_at": "2026-12-17T05:01:40.252Z",
+    "event_type": "Rate decision",
+    "event_breadth": "broad_macro",
+    "summary": "Priorwas -0.4% Capacity utilization 76.7% sv 76.8% expected Prior was 76.4% (revised to 76.9%) Manufacturing output -0.2% vs +0.2% exp For background, the Federal Reserve publishes its Industrial Production and Capacity Utilization report, known as the G.17 release, monthly at 9:15 am ET, usually around the middle of the month. It measures the real output of US factories, mines and utilities, and it's one of the few major economic reports the Fed produces itself. The headline industrial production index combines three sectors. Manufacturing makes up roughly three-quarters of the total. Mining ",
+    "currency_pairs": [
+      "GBP/USD",
+      "GBP/EUR"
+    ],
+    "urgency_score": 6,
+    "commercial_relevance": 8,
+    "commercial_relevance_reason": "Fallback event — ai-error: Groq: JSON mode failed and the plain retry did not answer (429)",
+    "trigger_strength": "medium",
+    "trigger_score": 55,
+    "discovery_mode": "limited",
+    "recommended_query_budget": 12,
+    "likely_affected_businesses": [
+      "UK importers with upcoming supplier payments",
+      "UK exporters receiving overseas revenue"
+    ],
+    "why_now": "Recent rate decision may affect upcoming overseas payments for UK businesses",
+    "discovery_recommendation": "Limited run — AI fallback, using rule-based segment hypothesis",
+    "confidence_level": "low",
+    "confidence_reason": "AI fallback used — ai-error: Groq: JSON mode failed and the plain retry did not answer (429). Rule-based segments inferred from headline keywords.",
+    "what_happened": "US November industrial production -0.1% vs +0.1% expected",
+    "what_changed_financially": "Market rate decision with direct FX implications for UK businesses",
+    "who_pays_more": "UK importers with overseas supplier invoices",
+    "who_receives_less": "UK exporters with overseas customer revenue (if GBP strengthened)",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
+    "affected_payment_flow": "GBP revenue vs GBP/USD/GBP/EUR supplier costs",
+    "fx_payment_logic": "Interest rate decisions shift currency values. UK businesses with overseas supplier payments or overseas customer revenue face changed FX costs/receipts.",
+    "business_impact_summary": "Rate decisions move exchange rates — importers face changed costs, exporters face changed GBP revenue.",
+    "sales_angle": "Recent rate decision may affect UK businesses with overseas payments. Worth reviewing FX exposure.",
+    "overall_sales_angle": "Recent rate decision creates FX exposure for UK businesses with international payment flows.",
+    "exposure_types": [
+      "Rate decision exposure"
+    ],
+    "status": "ready",
+    "fallback_mode": true,
+    "target_segments": [
+      {
+        "business_model": "UK distributor or wholesaler with regular EUR or USD supplier invoices due for payment",
+        "exposure_level": "High",
+        "exposure_type": "Interest-rate / currency-move exposure",
+        "likely_currency_pairs": [
+          "GBP/USD",
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Rate decision moves GBP → pending supplier invoice now costs more/less GBP → margin impact on goods already ordered",
+        "margin_risk": "High for businesses with near-term invoices due",
+        "payment_timing_risk": "High — invoices due in 30-60 days are immediately exposed",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"food importer\" UK",
+          "\"wine importer\" UK",
+          "\"wholesale importer\" UK"
+        ],
+        "sales_angle": "Rate-driven currency moves mean upcoming overseas supplier invoices now cost more in GBP than when orders were placed.",
+        "exposure_thesis_template": "This company appears to import goods invoiced in EUR/USD — rate-driven currency moves affect the GBP cost of upcoming payments.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "food international",
+          "wines wholesale",
+          "seafood wholesale"
+        ],
+        "segment_name": "UK importers with upcoming supplier payments",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      },
+      {
+        "business_model": "UK business exporting goods/services, receiving payment in EUR or USD",
+        "exposure_level": "High",
+        "exposure_type": "Export revenue FX exposure",
+        "likely_currency_pairs": [
+          "GBP/USD",
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Overseas customer pays EUR/USD → UK exporter converts to GBP → rate move changes GBP value of that receipt",
+        "margin_risk": "Medium — revenue in GBP terms changes without cost-structure change",
+        "payment_timing_risk": "Medium",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"uk exporter\" international customers",
+          "\"manufacturer\" UK export"
+        ],
+        "sales_angle": "Currency moves from rate decisions affect the GBP value of any outstanding overseas customer invoices.",
+        "exposure_thesis_template": "This company appears to export with revenue in EUR/USD — rate-driven moves affect how much GBP they receive.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "exports international",
+          "trading international",
+          "manufacturing exports"
+        ],
+        "segment_name": "UK exporters receiving overseas revenue",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "food international",
+      "wines wholesale",
+      "seafood wholesale",
+      "exports international",
+      "trading international",
+      "manufacturing exports"
+    ],
+    "all_search_queries": [
+      "\"food importer\" UK",
+      "\"wine importer\" UK",
+      "\"wholesale importer\" UK",
+      "\"uk exporter\" international customers",
+      "\"manufacturer\" UK export"
+    ]
+  },
   "1ab3cf82eeadfede": {
     "id": "1ab3cf82eeadfede",
     "headline": "UK and Gulf strike historic multi-billion-pound trade deal",
@@ -20743,6 +21169,102 @@
     ],
     "ai_model": "llama-3.3-70b-versatile"
   },
+  "201644aea9f26e18": {
+    "id": "201644aea9f26e18",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/rbc-cardholder-data-shows-an-acceleration-in-canadian-consumer-spending/",
+    "headline": "RBC cardholder data shows an acceleration in Canadian consumer spending",
+    "raw_summary": "Where are Canadians getting all this money? I've been increasingly impressed with the resilience of the Canadian economy in the past few months but the latest RBC consumer spending tracker is something else. RBC estimates that Canadian core retail sales rose 2.9% month-over-month in November and were up 9.9% year-over-year. That strips out gasoline and automotive spending and is similar to the core measure from Statistics Canada. Those are some blockbuster numbers. Here is the breakdown of November spending on a month-over-month basis: Total spending +1.8% Core retail sales +2.9% Essentials +1",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\benergy price|\\bgas price|\\bf",
+    "detected_at": "2026-12-17T05:01:40.255Z",
+    "event_type": "Macro data",
+    "event_breadth": "broad_macro",
+    "summary": "Where are Canadians getting all this money? I've been increasingly impressed with the resilience of the Canadian economy in the past few months but the latest RBC consumer spending tracker is something else. RBC estimates that Canadian core retail sales rose 2.9% month-over-month in November and were up 9.9% year-over-year. That strips out gasoline and automotive spending and is similar to the core measure from Statistics Canada. Those are some blockbuster numbers. Here is the breakdown of November spending on a month-over-month basis: Total spending +1.8% Core retail sales +2.9% Essentials +1",
+    "currency_pairs": [
+      "GBP/USD",
+      "GBP/EUR"
+    ],
+    "urgency_score": 6,
+    "commercial_relevance": 5,
+    "commercial_relevance_reason": "Fallback event — ai-error: Groq: JSON mode failed and the plain retry did not answer (429)",
+    "trigger_strength": "medium",
+    "trigger_score": 55,
+    "discovery_mode": "limited",
+    "recommended_query_budget": 12,
+    "likely_affected_businesses": [
+      "UK businesses with regular overseas payments"
+    ],
+    "why_now": "Recent macro data may affect upcoming overseas payments for UK businesses",
+    "discovery_recommendation": "Limited run — AI fallback, using rule-based segment hypothesis",
+    "confidence_level": "low",
+    "confidence_reason": "AI fallback used — ai-error: Groq: JSON mode failed and the plain retry did not answer (429). Rule-based segments inferred from headline keywords.",
+    "what_happened": "RBC cardholder data shows an acceleration in Canadian consumer spending",
+    "what_changed_financially": "Market macro data with direct FX implications for UK businesses",
+    "who_pays_more": "UK importers with overseas supplier invoices",
+    "who_receives_less": "UK exporters with overseas customer revenue (if GBP strengthened)",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
+    "affected_payment_flow": "GBP revenue vs GBP/USD/GBP/EUR supplier costs",
+    "fx_payment_logic": "Macro events can shift currency values and affect UK businesses with overseas payment obligations or overseas revenue.",
+    "business_impact_summary": "Macro data may move GBP — UK businesses with overseas supplier payments or overseas customer revenue could be affected.",
+    "sales_angle": "Recent macro data may affect UK businesses with overseas payments. Worth reviewing FX exposure.",
+    "overall_sales_angle": "Recent macro data creates FX exposure for UK businesses with international payment flows.",
+    "exposure_types": [
+      "Macro data exposure"
+    ],
+    "status": "ready",
+    "fallback_mode": true,
+    "target_segments": [
+      {
+        "business_model": "UK importer or exporter with recurring FX payments or receipts",
+        "exposure_level": "High",
+        "exposure_type": "Currency exposure — GBP vs overseas currencies",
+        "likely_currency_pairs": [
+          "GBP/USD",
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Macro data shifts GBP expectations → currency moves → GBP cost of overseas payments or GBP value of overseas receipts changes",
+        "margin_risk": "Medium",
+        "payment_timing_risk": "Medium",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"importer\" UK",
+          "\"exporter\" UK international"
+        ],
+        "sales_angle": "Macro uncertainty affecting GBP is a good time to review FX exposure on upcoming international payments.",
+        "exposure_thesis_template": "This company appears to have overseas payment obligations or international revenue — macro-driven GBP moves affect those FX transactions.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "food international",
+          "import trading",
+          "international trading"
+        ],
+        "segment_name": "UK businesses with regular overseas payments",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "food international",
+      "import trading",
+      "international trading"
+    ],
+    "all_search_queries": [
+      "\"importer\" UK",
+      "\"exporter\" UK international"
+    ]
+  },
   "2019e42ae8137a7d": {
     "id": "2019e42ae8137a7d",
     "headline": "US CPI: Energy prices expected to lift headline inflation. Will core stay contained?",
@@ -22165,6 +22687,148 @@
     ],
     "web_discovery_done": true,
     "web_discovery_at": "2026-09-01T23:42:25.782Z"
+  },
+  "21415755d76f3f94": {
+    "id": "21415755d76f3f94",
+    "source": "GOV.UK Trade",
+    "source_url": "https://www.gov.uk/government/news/provisional-tariff-imposed-on-us-imports-of-lldpe",
+    "headline": "Provisional tariff imposed on US imports of LLDPE",
+    "raw_summary": "The TRA has imposed a provisional anti-dumping measure on imports of Linear Low-Density Polyethylene (LLDPE) from the USA",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\bimport|\\bexport\\b",
+    "detected_at": "2026-12-17T05:01:40.257Z",
+    "event_type": "Tariff",
+    "event_breadth": "tariff",
+    "summary": "The TRA has imposed a provisional anti-dumping measure on imports of Linear Low-Density Polyethylene (LLDPE) from the USA",
+    "currency_pairs": [
+      "GBP/USD",
+      "GBP/EUR"
+    ],
+    "urgency_score": 6,
+    "commercial_relevance": 4,
+    "commercial_relevance_reason": "Fallback event — ai-error: Groq: JSON mode failed and the plain retry did not answer (429)",
+    "trigger_strength": "weak",
+    "trigger_score": 30,
+    "discovery_mode": "context_only",
+    "recommended_query_budget": 0,
+    "likely_affected_businesses": [
+      "UK importers of US/EU goods",
+      "UK manufacturers importing raw materials"
+    ],
+    "why_now": "Recent tariff may affect upcoming overseas payments for UK businesses",
+    "discovery_recommendation": "Context only — pre-relevance was weak and AI was unavailable",
+    "confidence_level": "low",
+    "confidence_reason": "AI fallback used — ai-error: Groq: JSON mode failed and the plain retry did not answer (429). Rule-based segments inferred from headline keywords.",
+    "what_happened": "Provisional tariff imposed on US imports of LLDPE",
+    "what_changed_financially": "Market tariff with direct FX implications for UK businesses",
+    "who_pays_more": "UK importers with overseas supplier invoices",
+    "who_receives_less": "UK exporters with overseas customer revenue (if GBP strengthened)",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
+    "affected_payment_flow": "GBP revenue vs GBP/USD/GBP/EUR supplier costs",
+    "fx_payment_logic": "New or increased tariffs raise the cost of imported goods. UK businesses buying stock from overseas suppliers face higher landed costs and margin pressure immediately.",
+    "business_impact_summary": "UK importers with US or EU suppliers now face higher input costs. Businesses that priced stock before the tariff announcement will see margin compression on committed orders.",
+    "sales_angle": "Recent tariff may affect UK businesses with overseas payments. Worth reviewing FX exposure.",
+    "overall_sales_angle": "Recent tariff creates FX exposure for UK businesses with international payment flows.",
+    "exposure_types": [
+      "Tariff exposure"
+    ],
+    "status": "ready",
+    "fallback_mode": true,
+    "target_segments": [
+      {
+        "business_model": "UK distributor or retailer sourcing stock from US or European suppliers, selling domestically in GBP",
+        "exposure_level": "Very High",
+        "exposure_type": "Tariff cost exposure",
+        "likely_currency_pairs": [
+          "GBP/USD",
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Tariff added to import invoice → higher total cost in foreign currency → more GBP needed to pay → margin compressed",
+        "margin_risk": "High — tariff applies directly to cost of goods",
+        "payment_timing_risk": "High — goods already ordered now cost more",
+        "affected_payment_flow": "USD/EUR payments to overseas suppliers, monthly or per-shipment",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"food importer\" UK",
+          "\"product distributor\" UK wholesale",
+          "\"import trading\" UK"
+        ],
+        "sales_angle": "With tariffs increasing import costs, businesses may want to review upcoming USD/EUR supplier payments.",
+        "exposure_thesis_template": "This company appears to import goods from overseas and sell in GBP — tariffs increase the GBP cost of upcoming orders.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "import trading",
+          "distribution international",
+          "foods wholesale"
+        ],
+        "segment_name": "UK importers of US/EU goods",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      },
+      {
+        "business_model": "UK manufacturer sourcing raw materials or components from US/EU, selling finished goods in GBP",
+        "exposure_level": "High",
+        "exposure_type": "Input cost exposure",
+        "likely_currency_pairs": [
+          "GBP/USD",
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Tariff on imported components/materials → higher cost per unit → margin compressed on GBP-priced finished goods",
+        "margin_risk": "Medium",
+        "payment_timing_risk": "Medium",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"manufacturer\" UK international supply",
+          "\"components distributor\" UK"
+        ],
+        "sales_angle": "Tariffs on imported components are increasing production costs for UK manufacturers with overseas supply chains.",
+        "exposure_thesis_template": "This company appears to manufacture using imported materials/components — tariffs raise hard-to-pass-on input costs.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "manufacturing international",
+          "components wholesale",
+          "industrial trading"
+        ],
+        "segment_name": "UK manufacturers importing raw materials",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "import trading",
+      "distribution international",
+      "foods wholesale",
+      "manufacturing international",
+      "components wholesale",
+      "industrial trading"
+    ],
+    "all_search_queries": [
+      "\"food importer\" UK",
+      "\"product distributor\" UK wholesale",
+      "\"import trading\" UK",
+      "\"manufacturer\" UK international supply",
+      "\"components distributor\" UK"
+    ]
   },
   "21e824156e14675d": {
     "id": "21e824156e14675d",
@@ -24355,16 +25019,13 @@
   },
   "2623cef3ca43b4fe": {
     "id": "2623cef3ca43b4fe",
+    "headline": "Australia jobs preview: employment seen rebounding, unemployment tipped at 4.9%",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/australia-jobs-preview-employment-seen-rebounding-unemployment-tipped-at-4-9/",
-    "headline": "Australia jobs preview: employment seen rebounding, unemployment tipped at 4.9%",
-    "raw_summary": "With the Australian dollar near a 13-month low around US64 cents, a weak report may find sellers ready but also plenty of bad news already in the price. A rate of 5.0% would probably weigh on the currency and short-dated yields, especially if full-time jobs fall too. A solid employment gain with unemployment at 4.8% or 4.9% would support the case for the RBA to stay on hold and could prompt a short-covering bounce. An employment rise driven only by part-time work would be less convincing. --- Earlier: AMP forecasts mild Australian recession in 2027, with house prices falling 18% from peak Aust",
-    "pre_relevance_score": 5,
-    "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio",
     "detected_at": "2026-12-16T05:03:17.994Z",
+    "status": "ready",
     "event_type": "Rate decision",
     "event_breadth": "broad_macro",
-    "summary": "With the Australian dollar near a 13-month low around US64 cents, a weak report may find sellers ready but also plenty of bad news already in the price. A rate of 5.0% would probably weigh on the currency and short-dated yields, especially if full-time jobs fall too. A solid employment gain with unemployment at 4.8% or 4.9% would support the case for the RBA to stay on hold and could prompt a short-covering bounce. An employment rise driven only by part-time work would be less convincing. --- Earlier: AMP forecasts mild Australian recession in 2027, with house prices falling 18% from peak Aust",
     "currency_pairs": [
       "GBP/USD",
       "GBP/EUR"
@@ -24381,27 +25042,26 @@
       "UK exporters receiving overseas revenue"
     ],
     "why_now": "Recent rate decision may affect upcoming overseas payments for UK businesses",
-    "discovery_recommendation": "Limited run — AI fallback, using rule-based segment hypothesis",
     "confidence_level": "low",
     "confidence_reason": "AI fallback used — ai-error: Groq: JSON mode failed and the plain retry did not answer (429). Rule-based segments inferred from headline keywords.",
+    "discovery_recommendation": "Limited run — AI fallback, using rule-based segment hypothesis",
     "what_happened": "Australia jobs preview: employment seen rebounding, unemployment tipped at 4.9%",
     "what_changed_financially": "Market rate decision with direct FX implications for UK businesses",
     "who_pays_more": "UK importers with overseas supplier invoices",
     "who_receives_less": "UK exporters with overseas customer revenue (if GBP strengthened)",
-    "margin_risk": "Medium",
-    "payment_timing_risk": "Medium",
     "affected_payment_flow": "GBP revenue vs GBP/USD/GBP/EUR supplier costs",
     "fx_payment_logic": "Interest rate decisions shift currency values. UK businesses with overseas supplier payments or overseas customer revenue face changed FX costs/receipts.",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
     "business_impact_summary": "Rate decisions move exchange rates — importers face changed costs, exporters face changed GBP revenue.",
     "sales_angle": "Recent rate decision may affect UK businesses with overseas payments. Worth reviewing FX exposure.",
     "overall_sales_angle": "Recent rate decision creates FX exposure for UK businesses with international payment flows.",
-    "exposure_types": [
-      "Rate decision exposure"
-    ],
-    "status": "ready",
+    "summary": "With the Australian dollar near a 13-month low around US64 cents, a weak report may find sellers ready but also plenty of bad news already in the price. A rate of 5.0% would probably weigh on the currency and short-dated yields, especially if full-time jobs fall too. A solid employment gain with unemployment at 4.8% or 4.9% would support the case for the RBA to stay on hold and could prompt a short-covering bounce. An employment rise driven only by part-time work would be less convincing. --- Earlier: AMP forecasts mild Australian recession in 2027, with house prices falling 18% from peak Aust",
+    "ai_provider": "",
     "fallback_mode": true,
     "target_segments": [
       {
+        "segment_name": "UK importers with upcoming supplier payments",
         "business_model": "UK distributor or wholesaler with regular EUR or USD supplier invoices due for payment",
         "exposure_level": "High",
         "exposure_type": "Interest-rate / currency-move exposure",
@@ -24409,38 +25069,42 @@
           "GBP/USD",
           "GBP/EUR"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "Rate decision moves GBP → pending supplier invoice now costs more/less GBP → margin impact on goods already ordered",
         "margin_risk": "High for businesses with near-term invoices due",
         "payment_timing_risk": "High — invoices due in 30-60 days are immediately exposed",
         "affected_payment_flow": "",
+        "ideal_company_profile": "",
+        "micro_categories": [],
+        "high_intent_search_queries": [
+          "\"food importer\" UK",
+          "\"wine importer\" UK",
+          "\"wholesale importer\" UK"
+        ],
+        "companies_house_terms": [
+          "food international",
+          "wines wholesale",
+          "seafood wholesale"
+        ],
         "website_validation_signals": [
           "we import",
           "imported from",
           "overseas supplier",
           "international supplier"
         ],
-        "high_intent_search_queries": [
-          "\"food importer\" UK",
-          "\"wine importer\" UK",
-          "\"wholesale importer\" UK"
-        ],
-        "sales_angle": "Rate-driven currency moves mean upcoming overseas supplier invoices now cost more in GBP than when orders were placed.",
-        "exposure_thesis_template": "This company appears to import goods invoiced in EUR/USD — rate-driven currency moves affect the GBP cost of upcoming payments.",
-        "micro_categories": [],
-        "companies_house_terms": [
-          "food international",
-          "wines wholesale",
-          "seafood wholesale"
-        ],
-        "segment_name": "UK importers with upcoming supplier payments",
         "segment_signals": [
           "we import",
           "imported from",
           "overseas supplier",
           "international supplier"
-        ]
+        ],
+        "avoid_segments": [],
+        "sales_angle": "Rate-driven currency moves mean upcoming overseas supplier invoices now cost more in GBP than when orders were placed.",
+        "exposure_thesis_template": "This company appears to import goods invoiced in EUR/USD — rate-driven currency moves affect the GBP cost of upcoming payments."
       },
       {
+        "segment_name": "UK exporters receiving overseas revenue",
         "business_model": "UK business exporting goods/services, receiving payment in EUR or USD",
         "exposure_level": "High",
         "exposure_type": "Export revenue FX exposure",
@@ -24448,35 +25112,38 @@
           "GBP/USD",
           "GBP/EUR"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "Overseas customer pays EUR/USD → UK exporter converts to GBP → rate move changes GBP value of that receipt",
         "margin_risk": "Medium — revenue in GBP terms changes without cost-structure change",
         "payment_timing_risk": "Medium",
         "affected_payment_flow": "",
+        "ideal_company_profile": "",
+        "micro_categories": [],
+        "high_intent_search_queries": [
+          "\"uk exporter\" international customers",
+          "\"manufacturer\" UK export"
+        ],
+        "companies_house_terms": [
+          "exports international",
+          "trading international",
+          "manufacturing exports"
+        ],
         "website_validation_signals": [
           "we import",
           "imported from",
           "overseas supplier",
           "international supplier"
         ],
-        "high_intent_search_queries": [
-          "\"uk exporter\" international customers",
-          "\"manufacturer\" UK export"
-        ],
-        "sales_angle": "Currency moves from rate decisions affect the GBP value of any outstanding overseas customer invoices.",
-        "exposure_thesis_template": "This company appears to export with revenue in EUR/USD — rate-driven moves affect how much GBP they receive.",
-        "micro_categories": [],
-        "companies_house_terms": [
-          "exports international",
-          "trading international",
-          "manufacturing exports"
-        ],
-        "segment_name": "UK exporters receiving overseas revenue",
         "segment_signals": [
           "we import",
           "imported from",
           "overseas supplier",
           "international supplier"
-        ]
+        ],
+        "avoid_segments": [],
+        "sales_angle": "Currency moves from rate decisions affect the GBP value of any outstanding overseas customer invoices.",
+        "exposure_thesis_template": "This company appears to export with revenue in EUR/USD — rate-driven moves affect how much GBP they receive."
       }
     ],
     "companies_house_terms": [
@@ -24493,6 +25160,12 @@
       "\"wholesale importer\" UK",
       "\"uk exporter\" international customers",
       "\"manufacturer\" UK export"
+    ],
+    "raw_summary": "With the Australian dollar near a 13-month low around US64 cents, a weak report may find sellers ready but also plenty of bad news already in the price. A rate of 5.0% would probably weigh on the currency and short-dated yields, especially if full-time jobs fall too. A solid employment gain with unemployment at 4.8% or 4.9% would support the case for the RBA to stay on hold and could prompt a short-covering bounce. An employment rise driven only by part-time work would be less convincing. --- Earlier: AMP forecasts mild Australian recession in 2027, with house prices falling 18% from peak Aust",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio",
+    "exposure_types": [
+      "Rate decision exposure"
     ]
   },
   "2669cccae92ef0c2": {
@@ -25858,6 +26531,102 @@
     ],
     "web_discovery_done": true,
     "web_discovery_at": "2026-09-07T09:57:20.960Z"
+  },
+  "28316668d2cb8cf0": {
+    "id": "28316668d2cb8cf0",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/germany-december-flash-manufacturing-pmi-52-1-vs-54-6-expected/",
+    "headline": "Germany December flash manufacturing PMI 52.1 vs 54.6 expected",
+    "raw_summary": "Prior 55.1 Services PMI 52.3 vs 54.5 expected Prior 55.1 Composite PMI 53.1 vs 55.4 expected Prior 55.9 Comment: Phil Smith, Economics Associate Director at S&amp;P Global Market Intelligence says \"the manufacturing sector lost momentum in December as the survey's new orders index signalled contraction for the first time in seven months. A sustained improvement in business expectations towards the coming year does provide some encouragement that this setback might be more a blip than an outright stalling of the recovery in the manufacturing sector. \"The service sector was likewise unable to su",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b; +3 \\binterest rate|\\brate decisio; -3 \\bdow jones|\\bs&p 500|\\bnasdaq",
+    "detected_at": "2026-12-17T05:01:40.257Z",
+    "event_type": "Macro data",
+    "event_breadth": "broad_macro",
+    "summary": "Prior 55.1 Services PMI 52.3 vs 54.5 expected Prior 55.1 Composite PMI 53.1 vs 55.4 expected Prior 55.9 Comment: Phil Smith, Economics Associate Director at S&amp;P Global Market Intelligence says \"the manufacturing sector lost momentum in December as the survey's new orders index signalled contraction for the first time in seven months. A sustained improvement in business expectations towards the coming year does provide some encouragement that this setback might be more a blip than an outright stalling of the recovery in the manufacturing sector. \"The service sector was likewise unable to su",
+    "currency_pairs": [
+      "GBP/USD",
+      "GBP/EUR"
+    ],
+    "urgency_score": 6,
+    "commercial_relevance": 4,
+    "commercial_relevance_reason": "Fallback event — ai-error: Groq: JSON mode failed and the plain retry did not answer (429)",
+    "trigger_strength": "weak",
+    "trigger_score": 30,
+    "discovery_mode": "context_only",
+    "recommended_query_budget": 0,
+    "likely_affected_businesses": [
+      "UK businesses with regular overseas payments"
+    ],
+    "why_now": "Recent macro data may affect upcoming overseas payments for UK businesses",
+    "discovery_recommendation": "Context only — pre-relevance was weak and AI was unavailable",
+    "confidence_level": "low",
+    "confidence_reason": "AI fallback used — ai-error: Groq: JSON mode failed and the plain retry did not answer (429). Rule-based segments inferred from headline keywords.",
+    "what_happened": "Germany December flash manufacturing PMI 52.1 vs 54.6 expected",
+    "what_changed_financially": "Market macro data with direct FX implications for UK businesses",
+    "who_pays_more": "UK importers with overseas supplier invoices",
+    "who_receives_less": "UK exporters with overseas customer revenue (if GBP strengthened)",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
+    "affected_payment_flow": "GBP revenue vs GBP/USD/GBP/EUR supplier costs",
+    "fx_payment_logic": "Macro events can shift currency values and affect UK businesses with overseas payment obligations or overseas revenue.",
+    "business_impact_summary": "Macro data may move GBP — UK businesses with overseas supplier payments or overseas customer revenue could be affected.",
+    "sales_angle": "Recent macro data may affect UK businesses with overseas payments. Worth reviewing FX exposure.",
+    "overall_sales_angle": "Recent macro data creates FX exposure for UK businesses with international payment flows.",
+    "exposure_types": [
+      "Macro data exposure"
+    ],
+    "status": "ready",
+    "fallback_mode": true,
+    "target_segments": [
+      {
+        "business_model": "UK importer or exporter with recurring FX payments or receipts",
+        "exposure_level": "High",
+        "exposure_type": "Currency exposure — GBP vs overseas currencies",
+        "likely_currency_pairs": [
+          "GBP/USD",
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Macro data shifts GBP expectations → currency moves → GBP cost of overseas payments or GBP value of overseas receipts changes",
+        "margin_risk": "Medium",
+        "payment_timing_risk": "Medium",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"importer\" UK",
+          "\"exporter\" UK international"
+        ],
+        "sales_angle": "Macro uncertainty affecting GBP is a good time to review FX exposure on upcoming international payments.",
+        "exposure_thesis_template": "This company appears to have overseas payment obligations or international revenue — macro-driven GBP moves affect those FX transactions.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "food international",
+          "import trading",
+          "international trading"
+        ],
+        "segment_name": "UK businesses with regular overseas payments",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "food international",
+      "import trading",
+      "international trading"
+    ],
+    "all_search_queries": [
+      "\"importer\" UK",
+      "\"exporter\" UK international"
+    ]
   },
   "284623066fbc8ceb": {
     "id": "284623066fbc8ceb",
@@ -42558,6 +43327,148 @@
     "web_discovery_done": true,
     "web_discovery_at": "2026-10-28T10:57:31.122Z"
   },
+  "4102f2f6e0d052e3": {
+    "id": "4102f2f6e0d052e3",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/nz-gdp-miss-kiwi-falls-and-a-former-labour-candidate-blames-government-policy/",
+    "headline": "NZ GDP miss: kiwi falls and a former Labour candidate blames government policy",
+    "raw_summary": "The kiwi's fall shows traders responding first to the growth miss rather than the stronger spending-based measure. The next move may depend on whether bank economists push back their forecasts for RBNZ rate rises, which would add to pressure on the currency and on short-dated New Zealand yields. Political criticism is unlikely to move markets by itself. A coalition deal that changed spending plans or the RBNZ's instructions would be a different matter, though there is no sign of the latter so far. ---- The kiwi fell, the statisticians called it mixed and a Labour-aligned economist blamed the g",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+3 \\boil price|\\bcrude oil|\\bwti|",
+    "detected_at": "2026-12-17T05:01:40.254Z",
+    "event_type": "Rate decision",
+    "event_breadth": "broad_macro",
+    "summary": "The kiwi's fall shows traders responding first to the growth miss rather than the stronger spending-based measure. The next move may depend on whether bank economists push back their forecasts for RBNZ rate rises, which would add to pressure on the currency and on short-dated New Zealand yields. Political criticism is unlikely to move markets by itself. A coalition deal that changed spending plans or the RBNZ's instructions would be a different matter, though there is no sign of the latter so far. ---- The kiwi fell, the statisticians called it mixed and a Labour-aligned economist blamed the g",
+    "currency_pairs": [
+      "GBP/USD",
+      "GBP/EUR"
+    ],
+    "urgency_score": 6,
+    "commercial_relevance": 5,
+    "commercial_relevance_reason": "Fallback event — ai-error: Groq: JSON mode failed and the plain retry did not answer (429)",
+    "trigger_strength": "medium",
+    "trigger_score": 55,
+    "discovery_mode": "limited",
+    "recommended_query_budget": 12,
+    "likely_affected_businesses": [
+      "UK importers with upcoming supplier payments",
+      "UK exporters receiving overseas revenue"
+    ],
+    "why_now": "Recent rate decision may affect upcoming overseas payments for UK businesses",
+    "discovery_recommendation": "Limited run — AI fallback, using rule-based segment hypothesis",
+    "confidence_level": "low",
+    "confidence_reason": "AI fallback used — ai-error: Groq: JSON mode failed and the plain retry did not answer (429). Rule-based segments inferred from headline keywords.",
+    "what_happened": "NZ GDP miss: kiwi falls and a former Labour candidate blames government policy",
+    "what_changed_financially": "Market rate decision with direct FX implications for UK businesses",
+    "who_pays_more": "UK importers with overseas supplier invoices",
+    "who_receives_less": "UK exporters with overseas customer revenue (if GBP strengthened)",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
+    "affected_payment_flow": "GBP revenue vs GBP/USD/GBP/EUR supplier costs",
+    "fx_payment_logic": "Interest rate decisions shift currency values. UK businesses with overseas supplier payments or overseas customer revenue face changed FX costs/receipts.",
+    "business_impact_summary": "Rate decisions move exchange rates — importers face changed costs, exporters face changed GBP revenue.",
+    "sales_angle": "Recent rate decision may affect UK businesses with overseas payments. Worth reviewing FX exposure.",
+    "overall_sales_angle": "Recent rate decision creates FX exposure for UK businesses with international payment flows.",
+    "exposure_types": [
+      "Rate decision exposure"
+    ],
+    "status": "ready",
+    "fallback_mode": true,
+    "target_segments": [
+      {
+        "business_model": "UK distributor or wholesaler with regular EUR or USD supplier invoices due for payment",
+        "exposure_level": "High",
+        "exposure_type": "Interest-rate / currency-move exposure",
+        "likely_currency_pairs": [
+          "GBP/USD",
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Rate decision moves GBP → pending supplier invoice now costs more/less GBP → margin impact on goods already ordered",
+        "margin_risk": "High for businesses with near-term invoices due",
+        "payment_timing_risk": "High — invoices due in 30-60 days are immediately exposed",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"food importer\" UK",
+          "\"wine importer\" UK",
+          "\"wholesale importer\" UK"
+        ],
+        "sales_angle": "Rate-driven currency moves mean upcoming overseas supplier invoices now cost more in GBP than when orders were placed.",
+        "exposure_thesis_template": "This company appears to import goods invoiced in EUR/USD — rate-driven currency moves affect the GBP cost of upcoming payments.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "food international",
+          "wines wholesale",
+          "seafood wholesale"
+        ],
+        "segment_name": "UK importers with upcoming supplier payments",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      },
+      {
+        "business_model": "UK business exporting goods/services, receiving payment in EUR or USD",
+        "exposure_level": "High",
+        "exposure_type": "Export revenue FX exposure",
+        "likely_currency_pairs": [
+          "GBP/USD",
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Overseas customer pays EUR/USD → UK exporter converts to GBP → rate move changes GBP value of that receipt",
+        "margin_risk": "Medium — revenue in GBP terms changes without cost-structure change",
+        "payment_timing_risk": "Medium",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"uk exporter\" international customers",
+          "\"manufacturer\" UK export"
+        ],
+        "sales_angle": "Currency moves from rate decisions affect the GBP value of any outstanding overseas customer invoices.",
+        "exposure_thesis_template": "This company appears to export with revenue in EUR/USD — rate-driven moves affect how much GBP they receive.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "exports international",
+          "trading international",
+          "manufacturing exports"
+        ],
+        "segment_name": "UK exporters receiving overseas revenue",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "food international",
+      "wines wholesale",
+      "seafood wholesale",
+      "exports international",
+      "trading international",
+      "manufacturing exports"
+    ],
+    "all_search_queries": [
+      "\"food importer\" UK",
+      "\"wine importer\" UK",
+      "\"wholesale importer\" UK",
+      "\"uk exporter\" international customers",
+      "\"manufacturer\" UK export"
+    ]
+  },
   "4127914d06790338": {
     "id": "4127914d06790338",
     "headline": "British Pound craters as Warsh’s guidance void fuels US Dollar rally",
@@ -45939,6 +46850,148 @@
     "web_discovery_done": true,
     "web_discovery_at": "2026-07-28T07:36:21.328Z"
   },
+  "460c90d5987a2a4a": {
+    "id": "460c90d5987a2a4a",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/new-zealand-gdp-preview-a-0-5-rise-may-still-fall-short-of-the-rbnz-s-estimate/",
+    "headline": "New Zealand GDP preview: a 0.5% rise may still fall short of the RBNZ's estimate",
+    "raw_summary": "The gap between market and central bank forecasts makes an in-line GDP number less neutral than it looks. A result of 0.6% or better would support the case for a February rate rise and could give a heavily sold kiwi room to recover, with Wednesday's high near US$0.5390 the first test. A print of 0.4% or lower would leave this week's low exposed and could push rate rise expectations towards March. AUD/NZD faces two tests in under three hours, with Australian jobs data close behind ( Australia jobs preview: employment seen rebounding, unemployment tipped at 4.9% ). --- New Zealand's economy prob",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio",
+    "detected_at": "2026-12-17T05:01:40.254Z",
+    "event_type": "Rate decision",
+    "event_breadth": "broad_macro",
+    "summary": "The gap between market and central bank forecasts makes an in-line GDP number less neutral than it looks. A result of 0.6% or better would support the case for a February rate rise and could give a heavily sold kiwi room to recover, with Wednesday's high near US$0.5390 the first test. A print of 0.4% or lower would leave this week's low exposed and could push rate rise expectations towards March. AUD/NZD faces two tests in under three hours, with Australian jobs data close behind ( Australia jobs preview: employment seen rebounding, unemployment tipped at 4.9% ). --- New Zealand's economy prob",
+    "currency_pairs": [
+      "GBP/USD",
+      "GBP/EUR"
+    ],
+    "urgency_score": 6,
+    "commercial_relevance": 5,
+    "commercial_relevance_reason": "Fallback event — ai-error: Groq: JSON mode failed and the plain retry did not answer (429)",
+    "trigger_strength": "medium",
+    "trigger_score": 55,
+    "discovery_mode": "limited",
+    "recommended_query_budget": 12,
+    "likely_affected_businesses": [
+      "UK importers with upcoming supplier payments",
+      "UK exporters receiving overseas revenue"
+    ],
+    "why_now": "Recent rate decision may affect upcoming overseas payments for UK businesses",
+    "discovery_recommendation": "Limited run — AI fallback, using rule-based segment hypothesis",
+    "confidence_level": "low",
+    "confidence_reason": "AI fallback used — ai-error: Groq: JSON mode failed and the plain retry did not answer (429). Rule-based segments inferred from headline keywords.",
+    "what_happened": "New Zealand GDP preview: a 0.5% rise may still fall short of the RBNZ's estimate",
+    "what_changed_financially": "Market rate decision with direct FX implications for UK businesses",
+    "who_pays_more": "UK importers with overseas supplier invoices",
+    "who_receives_less": "UK exporters with overseas customer revenue (if GBP strengthened)",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
+    "affected_payment_flow": "GBP revenue vs GBP/USD/GBP/EUR supplier costs",
+    "fx_payment_logic": "Interest rate decisions shift currency values. UK businesses with overseas supplier payments or overseas customer revenue face changed FX costs/receipts.",
+    "business_impact_summary": "Rate decisions move exchange rates — importers face changed costs, exporters face changed GBP revenue.",
+    "sales_angle": "Recent rate decision may affect UK businesses with overseas payments. Worth reviewing FX exposure.",
+    "overall_sales_angle": "Recent rate decision creates FX exposure for UK businesses with international payment flows.",
+    "exposure_types": [
+      "Rate decision exposure"
+    ],
+    "status": "ready",
+    "fallback_mode": true,
+    "target_segments": [
+      {
+        "business_model": "UK distributor or wholesaler with regular EUR or USD supplier invoices due for payment",
+        "exposure_level": "High",
+        "exposure_type": "Interest-rate / currency-move exposure",
+        "likely_currency_pairs": [
+          "GBP/USD",
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Rate decision moves GBP → pending supplier invoice now costs more/less GBP → margin impact on goods already ordered",
+        "margin_risk": "High for businesses with near-term invoices due",
+        "payment_timing_risk": "High — invoices due in 30-60 days are immediately exposed",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"food importer\" UK",
+          "\"wine importer\" UK",
+          "\"wholesale importer\" UK"
+        ],
+        "sales_angle": "Rate-driven currency moves mean upcoming overseas supplier invoices now cost more in GBP than when orders were placed.",
+        "exposure_thesis_template": "This company appears to import goods invoiced in EUR/USD — rate-driven currency moves affect the GBP cost of upcoming payments.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "food international",
+          "wines wholesale",
+          "seafood wholesale"
+        ],
+        "segment_name": "UK importers with upcoming supplier payments",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      },
+      {
+        "business_model": "UK business exporting goods/services, receiving payment in EUR or USD",
+        "exposure_level": "High",
+        "exposure_type": "Export revenue FX exposure",
+        "likely_currency_pairs": [
+          "GBP/USD",
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Overseas customer pays EUR/USD → UK exporter converts to GBP → rate move changes GBP value of that receipt",
+        "margin_risk": "Medium — revenue in GBP terms changes without cost-structure change",
+        "payment_timing_risk": "Medium",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"uk exporter\" international customers",
+          "\"manufacturer\" UK export"
+        ],
+        "sales_angle": "Currency moves from rate decisions affect the GBP value of any outstanding overseas customer invoices.",
+        "exposure_thesis_template": "This company appears to export with revenue in EUR/USD — rate-driven moves affect how much GBP they receive.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "exports international",
+          "trading international",
+          "manufacturing exports"
+        ],
+        "segment_name": "UK exporters receiving overseas revenue",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "food international",
+      "wines wholesale",
+      "seafood wholesale",
+      "exports international",
+      "trading international",
+      "manufacturing exports"
+    ],
+    "all_search_queries": [
+      "\"food importer\" UK",
+      "\"wine importer\" UK",
+      "\"wholesale importer\" UK",
+      "\"uk exporter\" international customers",
+      "\"manufacturer\" UK export"
+    ]
+  },
   "4626d6fea5085e3a": {
     "id": "4626d6fea5085e3a",
     "headline": "Houthi Red Sea Blockade Could Shatter Hopes for Lower Oil Prices",
@@ -46053,6 +47106,148 @@
     "ai_model": "llama-3.3-70b-versatile",
     "web_discovery_done": true,
     "web_discovery_at": "2026-07-22T22:55:39.400Z"
+  },
+  "4628369410dcaa32": {
+    "id": "4628369410dcaa32",
+    "source": "CityAM",
+    "source_url": "https://www.cityam.com/bank-of-england-told-to-hold-interest-rates-in-shock-call-from-top-economists/",
+    "headline": "Bank of England told to hold interest rates in shock call from top economists",
+    "raw_summary": "The Bank of England has been advised to hold interest rates in a surprise call by a panel of top economists that conflicts with market expectations.&#160; City AM&#8216;s Shadow Monetary Policy Committee, a group of leading economists across industry and academia, has urged the Bank’s Monetary Policy Committee to leave interest rates unchanged at four [...]",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+4 \\bbank of england|\\bboe\\b|\\bba; +3 \\binterest rate|\\brate decisio",
+    "detected_at": "2026-12-17T05:01:40.258Z",
+    "event_type": "Rate decision",
+    "event_breadth": "broad_macro",
+    "summary": "The Bank of England has been advised to hold interest rates in a surprise call by a panel of top economists that conflicts with market expectations.&#160; City AM&#8216;s Shadow Monetary Policy Committee, a group of leading economists across industry and academia, has urged the Bank’s Monetary Policy Committee to leave interest rates unchanged at four [...]",
+    "currency_pairs": [
+      "GBP/USD",
+      "GBP/EUR"
+    ],
+    "urgency_score": 6,
+    "commercial_relevance": 4,
+    "commercial_relevance_reason": "Fallback event — ai-error: Groq: JSON mode failed and the plain retry did not answer (429)",
+    "trigger_strength": "weak",
+    "trigger_score": 30,
+    "discovery_mode": "context_only",
+    "recommended_query_budget": 0,
+    "likely_affected_businesses": [
+      "UK importers with upcoming supplier payments",
+      "UK exporters receiving overseas revenue"
+    ],
+    "why_now": "Recent rate decision may affect upcoming overseas payments for UK businesses",
+    "discovery_recommendation": "Context only — pre-relevance was weak and AI was unavailable",
+    "confidence_level": "low",
+    "confidence_reason": "AI fallback used — ai-error: Groq: JSON mode failed and the plain retry did not answer (429). Rule-based segments inferred from headline keywords.",
+    "what_happened": "Bank of England told to hold interest rates in shock call from top economists",
+    "what_changed_financially": "Market rate decision with direct FX implications for UK businesses",
+    "who_pays_more": "UK importers with overseas supplier invoices",
+    "who_receives_less": "UK exporters with overseas customer revenue (if GBP strengthened)",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
+    "affected_payment_flow": "GBP revenue vs GBP/USD/GBP/EUR supplier costs",
+    "fx_payment_logic": "Interest rate decisions shift currency values. UK businesses with overseas supplier payments or overseas customer revenue face changed FX costs/receipts.",
+    "business_impact_summary": "Rate decisions move exchange rates — importers face changed costs, exporters face changed GBP revenue.",
+    "sales_angle": "Recent rate decision may affect UK businesses with overseas payments. Worth reviewing FX exposure.",
+    "overall_sales_angle": "Recent rate decision creates FX exposure for UK businesses with international payment flows.",
+    "exposure_types": [
+      "Rate decision exposure"
+    ],
+    "status": "ready",
+    "fallback_mode": true,
+    "target_segments": [
+      {
+        "business_model": "UK distributor or wholesaler with regular EUR or USD supplier invoices due for payment",
+        "exposure_level": "High",
+        "exposure_type": "Interest-rate / currency-move exposure",
+        "likely_currency_pairs": [
+          "GBP/USD",
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Rate decision moves GBP → pending supplier invoice now costs more/less GBP → margin impact on goods already ordered",
+        "margin_risk": "High for businesses with near-term invoices due",
+        "payment_timing_risk": "High — invoices due in 30-60 days are immediately exposed",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"food importer\" UK",
+          "\"wine importer\" UK",
+          "\"wholesale importer\" UK"
+        ],
+        "sales_angle": "Rate-driven currency moves mean upcoming overseas supplier invoices now cost more in GBP than when orders were placed.",
+        "exposure_thesis_template": "This company appears to import goods invoiced in EUR/USD — rate-driven currency moves affect the GBP cost of upcoming payments.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "food international",
+          "wines wholesale",
+          "seafood wholesale"
+        ],
+        "segment_name": "UK importers with upcoming supplier payments",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      },
+      {
+        "business_model": "UK business exporting goods/services, receiving payment in EUR or USD",
+        "exposure_level": "High",
+        "exposure_type": "Export revenue FX exposure",
+        "likely_currency_pairs": [
+          "GBP/USD",
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Overseas customer pays EUR/USD → UK exporter converts to GBP → rate move changes GBP value of that receipt",
+        "margin_risk": "Medium — revenue in GBP terms changes without cost-structure change",
+        "payment_timing_risk": "Medium",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"uk exporter\" international customers",
+          "\"manufacturer\" UK export"
+        ],
+        "sales_angle": "Currency moves from rate decisions affect the GBP value of any outstanding overseas customer invoices.",
+        "exposure_thesis_template": "This company appears to export with revenue in EUR/USD — rate-driven moves affect how much GBP they receive.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "exports international",
+          "trading international",
+          "manufacturing exports"
+        ],
+        "segment_name": "UK exporters receiving overseas revenue",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "food international",
+      "wines wholesale",
+      "seafood wholesale",
+      "exports international",
+      "trading international",
+      "manufacturing exports"
+    ],
+    "all_search_queries": [
+      "\"food importer\" UK",
+      "\"wine importer\" UK",
+      "\"wholesale importer\" UK",
+      "\"uk exporter\" international customers",
+      "\"manufacturer\" UK export"
+    ]
   },
   "46681d679809c543": {
     "id": "46681d679809c543",
@@ -47079,6 +48274,145 @@
       "Trade relationship exposure"
     ],
     "ai_model": "llama-3.3-70b-versatile"
+  },
+  "47942d79e0fb5be3": {
+    "id": "47942d79e0fb5be3",
+    "source": "The Guardian Biz",
+    "source_url": "https://www.theguardian.com/business/2026/dec/16/uk-inflation-steady-fuel-and-energy-prices-cpi-interest-rates",
+    "headline": "UK inflation holds at 3.6% despite pressure from fuel and energy prices",
+    "raw_summary": "Latest CPI figure comes before Bank of England officials meet to decide whether to raise interest rates Inflation remained steady at 3.6% in November despite pressure from rising fuel and energy prices over the last year. The annual rate of prices growth as measured by the consumer prices index (CPI) was in line with October’s reading , and was below the expectations of City economists, who had forecast a rise to 3.7%. Continue reading...",
+    "pre_relevance_score": 6,
+    "pre_relevance_reason": "+4 \\bbank of england|\\bboe\\b|\\bba; +3 \\binterest rate|\\brate decisio; +3 \\benergy price|\\bgas price|\\bf",
+    "detected_at": "2026-12-17T05:01:40.253Z",
+    "event_type": "Commodity",
+    "event_breadth": "commodity",
+    "summary": "Latest CPI figure comes before Bank of England officials meet to decide whether to raise interest rates Inflation remained steady at 3.6% in November despite pressure from rising fuel and energy prices over the last year. The annual rate of prices growth as measured by the consumer prices index (CPI) was in line with October’s reading , and was below the expectations of City economists, who had forecast a rise to 3.7%. Continue reading...",
+    "currency_pairs": [
+      "GBP/USD"
+    ],
+    "urgency_score": 6,
+    "commercial_relevance": 6,
+    "commercial_relevance_reason": "Fallback event — ai-error: Groq: JSON mode failed and the plain retry did not answer (429)",
+    "trigger_strength": "medium",
+    "trigger_score": 55,
+    "discovery_mode": "limited",
+    "recommended_query_budget": 12,
+    "likely_affected_businesses": [
+      "UK petroleum and fuel importers",
+      "UK chemical and industrial-input importers"
+    ],
+    "why_now": "Recent commodity may affect upcoming overseas payments for UK businesses",
+    "discovery_recommendation": "Limited run — AI fallback, using rule-based segment hypothesis",
+    "confidence_level": "low",
+    "confidence_reason": "AI fallback used — ai-error: Groq: JSON mode failed and the plain retry did not answer (429). Rule-based segments inferred from headline keywords.",
+    "what_happened": "UK inflation holds at 3.6% despite pressure from fuel and energy prices",
+    "what_changed_financially": "Market commodity with direct FX implications for UK businesses",
+    "who_pays_more": "UK importers with overseas supplier invoices",
+    "who_receives_less": "UK exporters with overseas customer revenue (if GBP strengthened)",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
+    "affected_payment_flow": "GBP revenue vs GBP/USD supplier costs",
+    "fx_payment_logic": "Energy and commodity prices are denominated in USD. UK businesses buying commodities or fuel face higher GBP costs when prices rise or GBP weakens against USD.",
+    "business_impact_summary": "UK importers of petroleum, chemicals, and commodity-dependent manufacturers face higher input costs.",
+    "sales_angle": "Recent commodity may affect UK businesses with overseas payments. Worth reviewing FX exposure.",
+    "overall_sales_angle": "Recent commodity creates FX exposure for UK businesses with international payment flows.",
+    "exposure_types": [
+      "Commodity exposure"
+    ],
+    "status": "ready",
+    "fallback_mode": true,
+    "target_segments": [
+      {
+        "business_model": "UK distributor buying petroleum products priced in USD, selling to UK trade in GBP",
+        "exposure_level": "Very High",
+        "exposure_type": "USD commodity pricing exposure",
+        "likely_currency_pairs": [
+          "GBP/USD"
+        ],
+        "fx_payment_logic": "Crude/fuel priced in USD → UK importer pays USD → GBP/USD move changes GBP cost of every delivery",
+        "margin_risk": "Medium",
+        "payment_timing_risk": "Medium",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"fuel importer\" UK",
+          "\"petroleum distributor\" UK",
+          "\"chemical wholesaler\" UK"
+        ],
+        "sales_angle": "With oil prices moving in USD, any UK business buying petroleum or chemicals faces GBP cost uncertainty.",
+        "exposure_thesis_template": "This company appears to import petroleum/chemicals priced in USD — USD price moves directly affect GBP costs.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "petroleum wholesale",
+          "fuel trading",
+          "chemical supplies"
+        ],
+        "segment_name": "UK petroleum and fuel importers",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      },
+      {
+        "business_model": "UK importer/distributor of industrial chemicals, plastics or raw materials priced in USD",
+        "exposure_level": "High",
+        "exposure_type": "USD commodity input exposure",
+        "likely_currency_pairs": [
+          "GBP/USD"
+        ],
+        "fx_payment_logic": "Commodity inputs priced in USD → USD payment to overseas supplier → GBP cost moves with USD rate",
+        "margin_risk": "Medium",
+        "payment_timing_risk": "Medium",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"chemical distributor\" UK",
+          "\"industrial chemical\" wholesale UK"
+        ],
+        "sales_angle": "Oil price moves affect the USD cost of chemical inputs — worth reviewing overseas supplier FX exposure.",
+        "exposure_thesis_template": "This company appears to import chemicals/industrial inputs priced in USD — oil moves affect those costs.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "chemicals wholesale",
+          "industrial supplies",
+          "plastics wholesale"
+        ],
+        "segment_name": "UK chemical and industrial-input importers",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "petroleum wholesale",
+      "fuel trading",
+      "chemical supplies",
+      "chemicals wholesale",
+      "industrial supplies",
+      "plastics wholesale"
+    ],
+    "all_search_queries": [
+      "\"fuel importer\" UK",
+      "\"petroleum distributor\" UK",
+      "\"chemical wholesaler\" UK",
+      "\"chemical distributor\" UK",
+      "\"industrial chemical\" wholesale UK"
+    ]
   },
   "47d5568bcdd30384": {
     "id": "47d5568bcdd30384",
@@ -55231,6 +56565,152 @@
       "Indirect commodity price exposure"
     ],
     "ai_model": "llama-3.3-70b-versatile"
+  },
+  "5204a27b00ecddff": {
+    "id": "5204a27b00ecddff",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/new-zealand-q3-gdp-grows-just-0-3-half-the-rbnz-s-estimate-as-q2-is-revised-to-zero/",
+    "headline": "New Zealand Q3 GDP grows just 0.3%, half the RBNZ's estimate, as Q2 is revised to zero",
+    "raw_summary": "New Zealand Q3 GDP rises 0.3% q/q, below the 0.5% expected GDP 0.3% q/q expected 0.5%, prior 0.0% (revised from 0.2%) GDP 1.7% y/y expected 2.1%, prior 2.3% (revised from 2.6%) Expenditure-based GDP 0.6% q/q expected 0.5%, prior 0.3% (revised from 0.4%) ---- NZD/USD has lost some ground on the data, dipping to circa 0.5316 ------------ The result leaves the kiwi without the growth support it needed, and a break of this week's low near US$0.53 puts NZD/USD at fresh levels not seen since 2009. Short-dated New Zealand yields look most exposed if traders scale back expectations for February. The s",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b",
+    "detected_at": "2026-12-17T05:01:40.254Z",
+    "event_type": "Currency move",
+    "event_breadth": "broad_currency",
+    "summary": "New Zealand Q3 GDP rises 0.3% q/q, below the 0.5% expected GDP 0.3% q/q expected 0.5%, prior 0.0% (revised from 0.2%) GDP 1.7% y/y expected 2.1%, prior 2.3% (revised from 2.6%) Expenditure-based GDP 0.6% q/q expected 0.5%, prior 0.3% (revised from 0.4%) ---- NZD/USD has lost some ground on the data, dipping to circa 0.5316 ------------ The result leaves the kiwi without the growth support it needed, and a break of this week's low near US$0.53 puts NZD/USD at fresh levels not seen since 2009. Short-dated New Zealand yields look most exposed if traders scale back expectations for February. The s",
+    "currency_pairs": [
+      "GBP/USD",
+      "GBP/EUR"
+    ],
+    "urgency_score": 6,
+    "commercial_relevance": 5,
+    "commercial_relevance_reason": "Fallback event — ai-error: Groq: JSON mode failed and the plain retry did not answer (429)",
+    "trigger_strength": "medium",
+    "trigger_score": 55,
+    "discovery_mode": "limited",
+    "recommended_query_budget": 12,
+    "likely_affected_businesses": [
+      "UK food and drink importers",
+      "UK furniture and homeware importers"
+    ],
+    "why_now": "Recent currency move may affect upcoming overseas payments for UK businesses",
+    "discovery_recommendation": "Limited run — AI fallback, using rule-based segment hypothesis",
+    "confidence_level": "low",
+    "confidence_reason": "AI fallback used — ai-error: Groq: JSON mode failed and the plain retry did not answer (429). Rule-based segments inferred from headline keywords.",
+    "what_happened": "New Zealand Q3 GDP grows just 0.3%, half the RBNZ's estimate, as Q2 is revised to zero",
+    "what_changed_financially": "Market currency move with direct FX implications for UK businesses",
+    "who_pays_more": "UK importers with overseas supplier invoices",
+    "who_receives_less": "UK exporters with overseas customer revenue (if GBP strengthened)",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
+    "affected_payment_flow": "GBP revenue vs GBP/USD/GBP/EUR supplier costs",
+    "fx_payment_logic": "A currency move directly affects the GBP cost of any overseas supplier invoice or the GBP value of any overseas customer receipt. UK businesses with recurring international payments are immediately exposed.",
+    "business_impact_summary": "UK businesses with overseas supplier invoices or overseas customer revenue are directly affected — importers face changed input costs, exporters face changed GBP revenue.",
+    "sales_angle": "Recent currency move may affect UK businesses with overseas payments. Worth reviewing FX exposure.",
+    "overall_sales_angle": "Recent currency move creates FX exposure for UK businesses with international payment flows.",
+    "exposure_types": [
+      "Currency move exposure"
+    ],
+    "status": "ready",
+    "fallback_mode": true,
+    "target_segments": [
+      {
+        "business_model": "UK importer/distributor buying food/drink from European or international suppliers, selling in GBP",
+        "exposure_level": "Very High",
+        "exposure_type": "Import cost exposure — EUR/USD supplier payments vs GBP revenue",
+        "likely_currency_pairs": [
+          "GBP/USD",
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Supplier invoice in EUR/USD → convert GBP to pay → currency move changes GBP cost vs when the order was placed",
+        "margin_risk": "High — thin food-distribution margins amplify FX impact",
+        "payment_timing_risk": "High — invoices due monthly, often 30-60 day terms",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"food importer\" UK",
+          "\"wine importer\" UK",
+          "\"seafood importer\" UK"
+        ],
+        "sales_angle": "Currency move means upcoming overseas food supplier payments now cost more in GBP than when orders were placed.",
+        "exposure_thesis_template": "This company appears to import food/drink from overseas — currency moves affect the GBP cost of upcoming supplier payments.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "food international",
+          "wines wholesale",
+          "seafood wholesale",
+          "foods import"
+        ],
+        "segment_name": "UK food and drink importers",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      },
+      {
+        "business_model": "UK wholesaler/distributor importing furniture, homeware or consumer goods from Europe/Asia, selling to UK trade in GBP",
+        "exposure_level": "Very High",
+        "exposure_type": "Import cost exposure — EUR/USD vs GBP",
+        "likely_currency_pairs": [
+          "GBP/USD",
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Furniture/homeware invoice from European/Asian supplier in EUR/USD → GBP conversion at payment → adverse move compresses margin on stock already ordered",
+        "margin_risk": "High — furniture margins 25-40% but currency moves can take 10-20% of that",
+        "payment_timing_risk": "High — 60-120 day lead times create a long FX window",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"furniture importer\" UK",
+          "\"homeware wholesaler\" UK",
+          "\"furniture distributor\" UK"
+        ],
+        "sales_angle": "Currency moves affect the GBP cost of furniture/homeware importers' overseas stock orders.",
+        "exposure_thesis_template": "This company appears to import furniture/homeware — currency moves affect the GBP cost of upcoming stock orders, especially with long lead times.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "furniture wholesale",
+          "furniture import",
+          "homeware wholesale"
+        ],
+        "segment_name": "UK furniture and homeware importers",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "food international",
+      "wines wholesale",
+      "seafood wholesale",
+      "foods import",
+      "furniture wholesale",
+      "furniture import",
+      "homeware wholesale"
+    ],
+    "all_search_queries": [
+      "\"food importer\" UK",
+      "\"wine importer\" UK",
+      "\"seafood importer\" UK",
+      "\"furniture importer\" UK",
+      "\"homeware wholesaler\" UK",
+      "\"furniture distributor\" UK"
+    ]
   },
   "5257a4fe491c199f": {
     "id": "5257a4fe491c199f",
@@ -64404,6 +65884,100 @@
     ],
     "ai_model": "llama-3.3-70b-versatile"
   },
+  "5fad39e0e5f61b21": {
+    "id": "5fad39e0e5f61b21",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/us-october-business-inventories-0-7-vs-0-7-expected/",
+    "headline": "US October business inventories +0.7% vs +0.7% expected",
+    "raw_summary": "Prior was +0.7% Retail inventories +0.6% vs +0.6% prior This is an important input into GDP and the strong start to Q4 will be reflected in tracking estimates. The revision to September should also be incorporated into Q3 revisions. For background, the Census Bureau's business inventories report, formally Manufacturing and Trade Inventories and Sales, is released monthly at 10 am ET, about six weeks after the reference month ends. It combines inventories and sales from the three main stages of the goods supply chain: manufacturers, merchant wholesalers and retailers. Most of the report is alre",
+    "pre_relevance_score": 6,
+    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\bimport|\\bexport\\b; +3 \\benergy price|\\bgas price|\\bf",
+    "detected_at": "2026-12-17T05:01:40.252Z",
+    "event_type": "Supply chain",
+    "event_breadth": "commodity",
+    "summary": "Prior was +0.7% Retail inventories +0.6% vs +0.6% prior This is an important input into GDP and the strong start to Q4 will be reflected in tracking estimates. The revision to September should also be incorporated into Q3 revisions. For background, the Census Bureau's business inventories report, formally Manufacturing and Trade Inventories and Sales, is released monthly at 10 am ET, about six weeks after the reference month ends. It combines inventories and sales from the three main stages of the goods supply chain: manufacturers, merchant wholesalers and retailers. Most of the report is alre",
+    "currency_pairs": [
+      "GBP/USD"
+    ],
+    "urgency_score": 6,
+    "commercial_relevance": 6,
+    "commercial_relevance_reason": "Fallback event — ai-error: Groq: JSON mode failed and the plain retry did not answer (429)",
+    "trigger_strength": "medium",
+    "trigger_score": 55,
+    "discovery_mode": "limited",
+    "recommended_query_budget": 12,
+    "likely_affected_businesses": [
+      "UK importers dependent on sea freight"
+    ],
+    "why_now": "Recent supply chain may affect upcoming overseas payments for UK businesses",
+    "discovery_recommendation": "Limited run — AI fallback, using rule-based segment hypothesis",
+    "confidence_level": "low",
+    "confidence_reason": "AI fallback used — ai-error: Groq: JSON mode failed and the plain retry did not answer (429). Rule-based segments inferred from headline keywords.",
+    "what_happened": "US October business inventories +0.7% vs +0.7% expected",
+    "what_changed_financially": "Market supply chain with direct FX implications for UK businesses",
+    "who_pays_more": "UK importers with overseas supplier invoices",
+    "who_receives_less": "UK exporters with overseas customer revenue (if GBP strengthened)",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
+    "affected_payment_flow": "GBP revenue vs GBP/USD supplier costs",
+    "fx_payment_logic": "Shipping and freight costs are denominated in USD. UK importers face both higher freight bills and possible stock delays, compressing landed-cost margins.",
+    "business_impact_summary": "UK importers dependent on sea freight face higher logistics costs in USD; manufacturers with overseas suppliers face higher freight + supply uncertainty.",
+    "sales_angle": "Recent supply chain may affect UK businesses with overseas payments. Worth reviewing FX exposure.",
+    "overall_sales_angle": "Recent supply chain creates FX exposure for UK businesses with international payment flows.",
+    "exposure_types": [
+      "Supply chain exposure"
+    ],
+    "status": "ready",
+    "fallback_mode": true,
+    "target_segments": [
+      {
+        "business_model": "UK importer shipping stock from Asia/US by container, paying freight in USD",
+        "exposure_level": "Very High",
+        "exposure_type": "Freight cost exposure in USD",
+        "likely_currency_pairs": [
+          "GBP/USD"
+        ],
+        "fx_payment_logic": "Freight booked in USD → UK importer pays USD freight → GBP/USD move affects total landed cost",
+        "margin_risk": "Medium",
+        "payment_timing_risk": "Medium",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"importer\" UK wholesale",
+          "\"import trading\" UK"
+        ],
+        "sales_angle": "With shipping costs rising in USD, UK importers face higher landed costs on every container.",
+        "exposure_thesis_template": "This company appears to import goods by sea — rising USD freight + disruption increase landed costs.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "import trading",
+          "food wholesale",
+          "wholesale international"
+        ],
+        "segment_name": "UK importers dependent on sea freight",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "import trading",
+      "food wholesale",
+      "wholesale international"
+    ],
+    "all_search_queries": [
+      "\"importer\" UK wholesale",
+      "\"import trading\" UK"
+    ]
+  },
   "5fada7b9df6ee4cd": {
     "id": "5fada7b9df6ee4cd",
     "headline": "US July ISM services index 54.1 vs 54.5 expected",
@@ -66478,16 +68052,13 @@
   },
   "62b3d95ce3e7c26b": {
     "id": "62b3d95ce3e7c26b",
+    "headline": "AMP forecasts mild Australian recession in 2027, with house prices falling 18% from peak",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/amp-forecasts-mild-australian-recession-in-2027-with-house-prices-falling-18-from-peak/",
-    "headline": "AMP forecasts mild Australian recession in 2027, with house prices falling 18% from peak",
-    "raw_summary": "The call adds to pressure on the Australian dollar, because forecasts of RBA cuts are building while the US Federal Reserve is still raising rates. It also supports Australian government bonds, which have already rallied as investors price in an earlier start to easing. Bank shares look the most exposed to AMP's scenario, since falling house prices and higher unemployment would hurt both loan growth and credit quality. A strong jobs report on Thursday could quickly unwind some of those moves. - Earlier: Australia set for slower growth into 2027 as Westpac Leading Index stays below trend Austra",
-    "pre_relevance_score": 6,
-    "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio",
     "detected_at": "2026-12-16T05:00:55.728Z",
+    "status": "context_only",
     "event_type": "Currency forecast",
     "event_breadth": "broad_currency",
-    "summary": "AMP’s 2027 recession outlook for Australia suggests the RBA will cut rates, putting downward pressure on the Australian dollar. This expectation can affect UK firms that pay Australian suppliers in AUD or receive AUD revenue. The impact is indirect and longer‑term, making it a background signal rather than an immediate sales trigger.",
     "currency_pairs": [
       "GBP/AUD"
     ],
@@ -66505,29 +68076,33 @@
       "UK mining equipment exporters to Australian miners"
     ],
     "why_now": "Although the recession forecast is for 2027, the implied RBA easing is already influencing AUD pricing today",
-    "discovery_recommendation": "Context only — useful for messaging but not enough to justify new lead generation",
     "confidence_level": "medium",
     "confidence_reason": "The event is a forward‑looking economic forecast, not an immediate rate move, so the FX impact is speculative",
+    "discovery_recommendation": "Context only — useful for messaging but not enough to justify new lead generation",
     "what_happened": "AMP forecasted a mild Australian recession in 2027 with house prices expected to fall 18% from peak, signalling likely RBA rate cuts and added pressure on the Australian dollar",
     "what_changed_financially": "Market expectations now price a weaker AUD as the RBA is seen easing while the Fed stays tight",
     "who_pays_more": "UK importers of Australian goods (e.g., wine, beef, wool) may face lower GBP costs per AUD, but UK exporters with AUD‑denominated revenue will receive fewer GBP",
     "who_receives_less": "UK exporters earning in AUD will see reduced GBP conversion value",
-    "margin_risk": "Low to medium",
-    "payment_timing_risk": "Low",
     "affected_payment_flow": "GBP payments to AUD‑priced Australian suppliers and AUD receipts from Australian customers",
     "fx_payment_logic": "UK businesses that invoice Australian suppliers in AUD must convert GBP to AUD; a weaker AUD means fewer GBP are needed, improving import margins, while UK exporters converting AUD receipts back to GBP will get fewer pounds per AUD, reducing revenue.",
-    "sales_angle": "If you have AUD‑denominated invoices or revenue, the market is already pricing in a weaker Australian dollar as the RBA is expected to ease.",
+    "margin_risk": "Low to medium",
+    "payment_timing_risk": "Low",
     "business_impact_summary": "UK importers of Australian wine, beef or wool could see modest cost savings if the AUD weakens, while exporters with Australian customers may see a slight dip in GBP value of their receipts. The effect is modest and more relevant for firms with ongoing AUD exposure.",
+    "sales_angle": "If you have AUD‑denominated invoices or revenue, the market is already pricing in a weaker Australian dollar as the RBA is expected to ease.",
+    "overall_sales_angle": "The market is pricing in a weaker Australian dollar, so now is a good time to review any AUD exposure you have, whether on the buy or sell side.",
+    "summary": "AMP’s 2027 recession outlook for Australia suggests the RBA will cut rates, putting downward pressure on the Australian dollar. This expectation can affect UK firms that pay Australian suppliers in AUD or receive AUD revenue. The impact is indirect and longer‑term, making it a background signal rather than an immediate sales trigger.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "raw_summary": "The call adds to pressure on the Australian dollar, because forecasts of RBA cuts are building while the US Federal Reserve is still raising rates. It also supports Australian government bonds, which have already rallied as investors price in an earlier start to easing. Bank shares look the most exposed to AMP's scenario, since falling house prices and higher unemployment would hurt both loan growth and credit quality. A strong jobs report on Thursday could quickly unwind some of those moves. - Earlier: Australia set for slower growth into 2027 as Westpac Leading Index stays below trend Austra",
+    "pre_relevance_score": 6,
+    "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio",
     "exposure_types": [
       "AUD supplier payment exposure",
       "AUD revenue conversion exposure"
     ],
-    "overall_sales_angle": "The market is pricing in a weaker Australian dollar, so now is a good time to review any AUD exposure you have, whether on the buy or sell side.",
-    "target_segments": [],
-    "companies_house_terms": [],
-    "all_search_queries": [],
-    "status": "context_only",
-    "ai_provider": "groq",
     "ai_model": "openai/gpt-oss-120b"
   },
   "62f2928e2970558c": {
@@ -72396,6 +73971,148 @@
     ],
     "web_discovery_done": true,
     "web_discovery_at": "2026-09-04T07:02:24.598Z"
+  },
+  "6faf4f51c64cb78b": {
+    "id": "6faf4f51c64cb78b",
+    "source": "GOV.UK Tariffs",
+    "source_url": "https://www.gov.uk/government/news/provisional-tariff-imposed-on-us-imports-of-lldpe",
+    "headline": "Provisional tariff imposed on US imports of LLDPE",
+    "raw_summary": "The TRA has imposed a provisional anti-dumping measure on imports of Linear Low-Density Polyethylene (LLDPE) from the USA",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\bimport|\\bexport\\b",
+    "detected_at": "2026-12-17T05:01:40.257Z",
+    "event_type": "Tariff",
+    "event_breadth": "tariff",
+    "summary": "The TRA has imposed a provisional anti-dumping measure on imports of Linear Low-Density Polyethylene (LLDPE) from the USA",
+    "currency_pairs": [
+      "GBP/USD",
+      "GBP/EUR"
+    ],
+    "urgency_score": 6,
+    "commercial_relevance": 4,
+    "commercial_relevance_reason": "Fallback event — ai-error: Groq: JSON mode failed and the plain retry did not answer (429)",
+    "trigger_strength": "weak",
+    "trigger_score": 30,
+    "discovery_mode": "context_only",
+    "recommended_query_budget": 0,
+    "likely_affected_businesses": [
+      "UK importers of US/EU goods",
+      "UK manufacturers importing raw materials"
+    ],
+    "why_now": "Recent tariff may affect upcoming overseas payments for UK businesses",
+    "discovery_recommendation": "Context only — pre-relevance was weak and AI was unavailable",
+    "confidence_level": "low",
+    "confidence_reason": "AI fallback used — ai-error: Groq: JSON mode failed and the plain retry did not answer (429). Rule-based segments inferred from headline keywords.",
+    "what_happened": "Provisional tariff imposed on US imports of LLDPE",
+    "what_changed_financially": "Market tariff with direct FX implications for UK businesses",
+    "who_pays_more": "UK importers with overseas supplier invoices",
+    "who_receives_less": "UK exporters with overseas customer revenue (if GBP strengthened)",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
+    "affected_payment_flow": "GBP revenue vs GBP/USD/GBP/EUR supplier costs",
+    "fx_payment_logic": "New or increased tariffs raise the cost of imported goods. UK businesses buying stock from overseas suppliers face higher landed costs and margin pressure immediately.",
+    "business_impact_summary": "UK importers with US or EU suppliers now face higher input costs. Businesses that priced stock before the tariff announcement will see margin compression on committed orders.",
+    "sales_angle": "Recent tariff may affect UK businesses with overseas payments. Worth reviewing FX exposure.",
+    "overall_sales_angle": "Recent tariff creates FX exposure for UK businesses with international payment flows.",
+    "exposure_types": [
+      "Tariff exposure"
+    ],
+    "status": "ready",
+    "fallback_mode": true,
+    "target_segments": [
+      {
+        "business_model": "UK distributor or retailer sourcing stock from US or European suppliers, selling domestically in GBP",
+        "exposure_level": "Very High",
+        "exposure_type": "Tariff cost exposure",
+        "likely_currency_pairs": [
+          "GBP/USD",
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Tariff added to import invoice → higher total cost in foreign currency → more GBP needed to pay → margin compressed",
+        "margin_risk": "High — tariff applies directly to cost of goods",
+        "payment_timing_risk": "High — goods already ordered now cost more",
+        "affected_payment_flow": "USD/EUR payments to overseas suppliers, monthly or per-shipment",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"food importer\" UK",
+          "\"product distributor\" UK wholesale",
+          "\"import trading\" UK"
+        ],
+        "sales_angle": "With tariffs increasing import costs, businesses may want to review upcoming USD/EUR supplier payments.",
+        "exposure_thesis_template": "This company appears to import goods from overseas and sell in GBP — tariffs increase the GBP cost of upcoming orders.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "import trading",
+          "distribution international",
+          "foods wholesale"
+        ],
+        "segment_name": "UK importers of US/EU goods",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      },
+      {
+        "business_model": "UK manufacturer sourcing raw materials or components from US/EU, selling finished goods in GBP",
+        "exposure_level": "High",
+        "exposure_type": "Input cost exposure",
+        "likely_currency_pairs": [
+          "GBP/USD",
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Tariff on imported components/materials → higher cost per unit → margin compressed on GBP-priced finished goods",
+        "margin_risk": "Medium",
+        "payment_timing_risk": "Medium",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"manufacturer\" UK international supply",
+          "\"components distributor\" UK"
+        ],
+        "sales_angle": "Tariffs on imported components are increasing production costs for UK manufacturers with overseas supply chains.",
+        "exposure_thesis_template": "This company appears to manufacture using imported materials/components — tariffs raise hard-to-pass-on input costs.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "manufacturing international",
+          "components wholesale",
+          "industrial trading"
+        ],
+        "segment_name": "UK manufacturers importing raw materials",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "import trading",
+      "distribution international",
+      "foods wholesale",
+      "manufacturing international",
+      "components wholesale",
+      "industrial trading"
+    ],
+    "all_search_queries": [
+      "\"food importer\" UK",
+      "\"product distributor\" UK wholesale",
+      "\"import trading\" UK",
+      "\"manufacturer\" UK international supply",
+      "\"components distributor\" UK"
+    ]
   },
   "6fe72ea0f90470b4": {
     "id": "6fe72ea0f90470b4",
@@ -91859,16 +93576,13 @@
   },
   "861cf89743d3a670": {
     "id": "861cf89743d3a670",
+    "headline": "Japan flash PMI rises to four-month high of 53.0, but confidence is weakest since 2020",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/japan-flash-pmi-rises-to-four-month-high-of-53-0-but-confidence-is-weakest-since-2020/",
-    "headline": "Japan flash PMI rises to four-month high of 53.0, but confidence is weakest since 2020",
-    "raw_summary": "The survey supports the case for a Bank of Japan rate rise on Friday, but that move is almost fully priced in, so it offers the yen little on its own. USD/JPY went above 162 this week for the first time since July, and strong Japanese data have recently done little to help the currency. The bank's guidance on 2027 is more likely to move it. For shares, the figures favour electronics makers and factory suppliers over retailers and other companies that rely on Japanese households. --- Earlier: Japan trade deficit more than doubles to 1.22 trillion yen as exports miss, imports jump --- Japanese c",
-    "pre_relevance_score": 6,
-    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b; +3 \\binterest rate|\\brate decisio",
     "detected_at": "2026-12-16T05:02:17.877Z",
+    "status": "context_only",
     "event_type": "Currency move",
     "event_breadth": "broad_currency",
-    "summary": "Japan's flash PMI hit a four‑month high, reviving talk of a BoJ rate rise, and the yen fell sharply, pushing USD/JPY above 162. The weaker yen lowers the GBP cost of Japanese‑sourced goods but reduces the pound value of yen receipts for UK exporters. The move is already priced in, so it is mainly useful for market context today.",
     "currency_pairs": [
       "USD/JPY"
     ],
@@ -91885,29 +93599,33 @@
       "UK luxury goods exporters to Japan"
     ],
     "why_now": "The yen's recent weakness means any JPY‑denominated invoices or receipts due this week will be settled at a less favorable rate for exporters and a better rate for importers",
-    "discovery_recommendation": "Context only – keep as market colour, not a fresh lead source",
     "confidence_level": "medium",
     "confidence_reason": "Currency move is real but not a GBP pair and the payment‑flow link requires an extra conversion step",
+    "discovery_recommendation": "Context only – keep as market colour, not a fresh lead source",
     "what_happened": "Japan's flash PMI rose to 53.0, reviving expectations of a BoJ rate hike, and the USD/JPY pair climbed above 162, its highest level since July",
     "what_changed_financially": "The yen weakened sharply against the dollar, pushing USD/JPY above 162",
     "who_pays_more": "UK exporters that receive payments in yen now get fewer pounds per yen",
     "who_receives_less": "UK importers of Japanese goods benefit from cheaper yen, so they pay fewer pounds per invoice",
-    "margin_risk": "Low to medium",
-    "payment_timing_risk": "Low",
     "affected_payment_flow": "GBP↔JPY payments for UK importers and exporters dealing with Japan",
     "fx_payment_logic": "UK firms that import Japanese products receive invoices in yen and must convert pounds to yen; a weaker yen means they need fewer pounds to settle each invoice. Conversely, UK exporters invoicing Japanese customers in yen will receive fewer pounds when they convert the yen proceeds back to GBP.",
-    "sales_angle": "If you have upcoming JPY‑denominated invoices or receipts, the recent yen weakness changes the GBP amount you’ll pay or receive.",
+    "margin_risk": "Low to medium",
+    "payment_timing_risk": "Low",
     "business_impact_summary": "UK importers of Japanese automotive parts and electronics now face lower GBP costs on their pending yen invoices, while exporters selling to Japan see a modest reduction in the pound value of their yen‑priced sales. The effect is immediate but modest, given the move is already reflected in market rates.",
+    "sales_angle": "If you have upcoming JPY‑denominated invoices or receipts, the recent yen weakness changes the GBP amount you’ll pay or receive.",
+    "overall_sales_angle": "The recent yen weakness means your JPY‑denominated costs are cheaper (or your JPY receipts are worth less) – a quick check could confirm any margin impact today",
+    "summary": "Japan's flash PMI hit a four‑month high, reviving talk of a BoJ rate rise, and the yen fell sharply, pushing USD/JPY above 162. The weaker yen lowers the GBP cost of Japanese‑sourced goods but reduces the pound value of yen receipts for UK exporters. The move is already priced in, so it is mainly useful for market context today.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "raw_summary": "The survey supports the case for a Bank of Japan rate rise on Friday, but that move is almost fully priced in, so it offers the yen little on its own. USD/JPY went above 162 this week for the first time since July, and strong Japanese data have recently done little to help the currency. The bank's guidance on 2027 is more likely to move it. For shares, the figures favour electronics makers and factory suppliers over retailers and other companies that rely on Japanese households. --- Earlier: Japan trade deficit more than doubles to 1.22 trillion yen as exports miss, imports jump --- Japanese c",
+    "pre_relevance_score": 6,
+    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b; +3 \\binterest rate|\\brate decisio",
     "exposure_types": [
       "JPY supplier payment exposure",
       "JPY revenue conversion"
     ],
-    "overall_sales_angle": "The recent yen weakness means your JPY‑denominated costs are cheaper (or your JPY receipts are worth less) – a quick check could confirm any margin impact today",
-    "target_segments": [],
-    "companies_house_terms": [],
-    "all_search_queries": [],
-    "status": "context_only",
-    "ai_provider": "groq",
     "ai_model": "openai/gpt-oss-120b"
   },
   "869fabfac7ad47c0": {
@@ -102001,6 +103719,102 @@
     "web_discovery_done": true,
     "web_discovery_at": "2026-09-09T07:10:32.161Z"
   },
+  "937ef67f568cce2f": {
+    "id": "937ef67f568cce2f",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/uk-december-flash-services-pmi-50-5-vs-52-9-expected/",
+    "headline": "UK December flash services PMI 50.5 vs 52.9 expected",
+    "raw_summary": "Prior 53.3 Manufacturing PMI 51.5 vs 52.8 expected Prior 53.0 Composite PMI 50.5 vs 52.7 expected Prior 53.4 Comment: Chris Williamson, Chief Business Economist at S&amp;P Global Market Intelligence, said “businesses reported a worryingly sharp slowing of output growth amid a deterioration of order books in December. For some, Christmas has come early, but not in a good way, reflecting an earlier than expected drop-off in customer orders for the time of year. A heightened reluctance to spend among customers was often linked to the demand-sapping impact of high costs and inflation, but also bec",
+    "pre_relevance_score": 6,
+    "pre_relevance_reason": "+4 \\bbank of england|\\bboe\\b|\\bba; +3 \\binterest rate|\\brate decisio; +3 \\boil price|\\bcrude oil|\\bwti|",
+    "detected_at": "2026-12-17T05:01:40.253Z",
+    "event_type": "Macro data",
+    "event_breadth": "broad_macro",
+    "summary": "Prior 53.3 Manufacturing PMI 51.5 vs 52.8 expected Prior 53.0 Composite PMI 50.5 vs 52.7 expected Prior 53.4 Comment: Chris Williamson, Chief Business Economist at S&amp;P Global Market Intelligence, said “businesses reported a worryingly sharp slowing of output growth amid a deterioration of order books in December. For some, Christmas has come early, but not in a good way, reflecting an earlier than expected drop-off in customer orders for the time of year. A heightened reluctance to spend among customers was often linked to the demand-sapping impact of high costs and inflation, but also bec",
+    "currency_pairs": [
+      "GBP/USD",
+      "GBP/EUR"
+    ],
+    "urgency_score": 6,
+    "commercial_relevance": 6,
+    "commercial_relevance_reason": "Fallback event — ai-error: Groq: JSON mode failed and the plain retry did not answer (429)",
+    "trigger_strength": "medium",
+    "trigger_score": 55,
+    "discovery_mode": "limited",
+    "recommended_query_budget": 12,
+    "likely_affected_businesses": [
+      "UK businesses with regular overseas payments"
+    ],
+    "why_now": "Recent macro data may affect upcoming overseas payments for UK businesses",
+    "discovery_recommendation": "Limited run — AI fallback, using rule-based segment hypothesis",
+    "confidence_level": "low",
+    "confidence_reason": "AI fallback used — ai-error: Groq: JSON mode failed and the plain retry did not answer (429). Rule-based segments inferred from headline keywords.",
+    "what_happened": "UK December flash services PMI 50.5 vs 52.9 expected",
+    "what_changed_financially": "Market macro data with direct FX implications for UK businesses",
+    "who_pays_more": "UK importers with overseas supplier invoices",
+    "who_receives_less": "UK exporters with overseas customer revenue (if GBP strengthened)",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
+    "affected_payment_flow": "GBP revenue vs GBP/USD/GBP/EUR supplier costs",
+    "fx_payment_logic": "Macro events can shift currency values and affect UK businesses with overseas payment obligations or overseas revenue.",
+    "business_impact_summary": "Macro data may move GBP — UK businesses with overseas supplier payments or overseas customer revenue could be affected.",
+    "sales_angle": "Recent macro data may affect UK businesses with overseas payments. Worth reviewing FX exposure.",
+    "overall_sales_angle": "Recent macro data creates FX exposure for UK businesses with international payment flows.",
+    "exposure_types": [
+      "Macro data exposure"
+    ],
+    "status": "ready",
+    "fallback_mode": true,
+    "target_segments": [
+      {
+        "business_model": "UK importer or exporter with recurring FX payments or receipts",
+        "exposure_level": "High",
+        "exposure_type": "Currency exposure — GBP vs overseas currencies",
+        "likely_currency_pairs": [
+          "GBP/USD",
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Macro data shifts GBP expectations → currency moves → GBP cost of overseas payments or GBP value of overseas receipts changes",
+        "margin_risk": "Medium",
+        "payment_timing_risk": "Medium",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"importer\" UK",
+          "\"exporter\" UK international"
+        ],
+        "sales_angle": "Macro uncertainty affecting GBP is a good time to review FX exposure on upcoming international payments.",
+        "exposure_thesis_template": "This company appears to have overseas payment obligations or international revenue — macro-driven GBP moves affect those FX transactions.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "food international",
+          "import trading",
+          "international trading"
+        ],
+        "segment_name": "UK businesses with regular overseas payments",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "food international",
+      "import trading",
+      "international trading"
+    ],
+    "all_search_queries": [
+      "\"importer\" UK",
+      "\"exporter\" UK international"
+    ]
+  },
   "93d9a39ac0284ad5": {
     "id": "93d9a39ac0284ad5",
     "headline": "Mexican Peso dips as US Core PCE renew Fed hawkish bets",
@@ -105222,6 +107036,148 @@
     "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +4 \\bred sea|\\bsuez|\\bpanama cana; +3 \\boil price|\\bcrude oil|\\bwti|",
     "exposure_types": [],
     "ai_model": "llama-3.3-70b-versatile"
+  },
+  "9851bc510674facb": {
+    "id": "9851bc510674facb",
+    "source": "GOV.UK Export",
+    "source_url": "https://www.gov.uk/government/news/provisional-tariff-imposed-on-us-imports-of-lldpe",
+    "headline": "Provisional tariff imposed on US imports of LLDPE",
+    "raw_summary": "The TRA has imposed a provisional anti-dumping measure on imports of Linear Low-Density Polyethylene (LLDPE) from the USA",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\bimport|\\bexport\\b",
+    "detected_at": "2026-12-17T05:01:40.258Z",
+    "event_type": "Tariff",
+    "event_breadth": "tariff",
+    "summary": "The TRA has imposed a provisional anti-dumping measure on imports of Linear Low-Density Polyethylene (LLDPE) from the USA",
+    "currency_pairs": [
+      "GBP/USD",
+      "GBP/EUR"
+    ],
+    "urgency_score": 6,
+    "commercial_relevance": 4,
+    "commercial_relevance_reason": "Fallback event — ai-error: Groq: JSON mode failed and the plain retry did not answer (429)",
+    "trigger_strength": "weak",
+    "trigger_score": 30,
+    "discovery_mode": "context_only",
+    "recommended_query_budget": 0,
+    "likely_affected_businesses": [
+      "UK importers of US/EU goods",
+      "UK manufacturers importing raw materials"
+    ],
+    "why_now": "Recent tariff may affect upcoming overseas payments for UK businesses",
+    "discovery_recommendation": "Context only — pre-relevance was weak and AI was unavailable",
+    "confidence_level": "low",
+    "confidence_reason": "AI fallback used — ai-error: Groq: JSON mode failed and the plain retry did not answer (429). Rule-based segments inferred from headline keywords.",
+    "what_happened": "Provisional tariff imposed on US imports of LLDPE",
+    "what_changed_financially": "Market tariff with direct FX implications for UK businesses",
+    "who_pays_more": "UK importers with overseas supplier invoices",
+    "who_receives_less": "UK exporters with overseas customer revenue (if GBP strengthened)",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
+    "affected_payment_flow": "GBP revenue vs GBP/USD/GBP/EUR supplier costs",
+    "fx_payment_logic": "New or increased tariffs raise the cost of imported goods. UK businesses buying stock from overseas suppliers face higher landed costs and margin pressure immediately.",
+    "business_impact_summary": "UK importers with US or EU suppliers now face higher input costs. Businesses that priced stock before the tariff announcement will see margin compression on committed orders.",
+    "sales_angle": "Recent tariff may affect UK businesses with overseas payments. Worth reviewing FX exposure.",
+    "overall_sales_angle": "Recent tariff creates FX exposure for UK businesses with international payment flows.",
+    "exposure_types": [
+      "Tariff exposure"
+    ],
+    "status": "ready",
+    "fallback_mode": true,
+    "target_segments": [
+      {
+        "business_model": "UK distributor or retailer sourcing stock from US or European suppliers, selling domestically in GBP",
+        "exposure_level": "Very High",
+        "exposure_type": "Tariff cost exposure",
+        "likely_currency_pairs": [
+          "GBP/USD",
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Tariff added to import invoice → higher total cost in foreign currency → more GBP needed to pay → margin compressed",
+        "margin_risk": "High — tariff applies directly to cost of goods",
+        "payment_timing_risk": "High — goods already ordered now cost more",
+        "affected_payment_flow": "USD/EUR payments to overseas suppliers, monthly or per-shipment",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"food importer\" UK",
+          "\"product distributor\" UK wholesale",
+          "\"import trading\" UK"
+        ],
+        "sales_angle": "With tariffs increasing import costs, businesses may want to review upcoming USD/EUR supplier payments.",
+        "exposure_thesis_template": "This company appears to import goods from overseas and sell in GBP — tariffs increase the GBP cost of upcoming orders.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "import trading",
+          "distribution international",
+          "foods wholesale"
+        ],
+        "segment_name": "UK importers of US/EU goods",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      },
+      {
+        "business_model": "UK manufacturer sourcing raw materials or components from US/EU, selling finished goods in GBP",
+        "exposure_level": "High",
+        "exposure_type": "Input cost exposure",
+        "likely_currency_pairs": [
+          "GBP/USD",
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Tariff on imported components/materials → higher cost per unit → margin compressed on GBP-priced finished goods",
+        "margin_risk": "Medium",
+        "payment_timing_risk": "Medium",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"manufacturer\" UK international supply",
+          "\"components distributor\" UK"
+        ],
+        "sales_angle": "Tariffs on imported components are increasing production costs for UK manufacturers with overseas supply chains.",
+        "exposure_thesis_template": "This company appears to manufacture using imported materials/components — tariffs raise hard-to-pass-on input costs.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "manufacturing international",
+          "components wholesale",
+          "industrial trading"
+        ],
+        "segment_name": "UK manufacturers importing raw materials",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "import trading",
+      "distribution international",
+      "foods wholesale",
+      "manufacturing international",
+      "components wholesale",
+      "industrial trading"
+    ],
+    "all_search_queries": [
+      "\"food importer\" UK",
+      "\"product distributor\" UK wholesale",
+      "\"import trading\" UK",
+      "\"manufacturer\" UK international supply",
+      "\"components distributor\" UK"
+    ]
   },
   "9869c22d358246ea": {
     "id": "9869c22d358246ea",
@@ -110454,6 +112410,102 @@
     "web_discovery_done": true,
     "web_discovery_at": "2026-07-20T22:50:00.616Z"
   },
+  "9fa2e192868de33f": {
+    "id": "9fa2e192868de33f",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/us-december-s-p-global-flash-services-pmi-51-7-vs-54-4-expected/",
+    "headline": "US December S&P Global flash services PMI 51.7 vs 54.4 expected",
+    "raw_summary": "Prior was 53.8 Manufacturing 52.2 vs 54.0 expected Prior was 54.5 Composite PMI 51.3 vs 53.7 prior Both manufacturing and services slowdown \"reflects weakened customer demand\" Business confidence about the outlook for the year ahead meanwhile slipped to one of the lowest levels seen since the pandemic This is a disappointing reading but is still positive. In general, this is a solid economic indicator and points to a slower start to 2027. The comments from Chris Williamson, Chief Business Economist at S&amp;P Global Market Intelligence aren't encouraging. “The early PMI data for December point",
+    "pre_relevance_score": 8,
+    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\binterest rate|\\brate decisio; +3 \\benergy price|\\bgas price|\\bf",
+    "detected_at": "2026-12-17T05:01:40.251Z",
+    "event_type": "Macro data",
+    "event_breadth": "broad_macro",
+    "summary": "Prior was 53.8 Manufacturing 52.2 vs 54.0 expected Prior was 54.5 Composite PMI 51.3 vs 53.7 prior Both manufacturing and services slowdown \"reflects weakened customer demand\" Business confidence about the outlook for the year ahead meanwhile slipped to one of the lowest levels seen since the pandemic This is a disappointing reading but is still positive. In general, this is a solid economic indicator and points to a slower start to 2027. The comments from Chris Williamson, Chief Business Economist at S&amp;P Global Market Intelligence aren't encouraging. “The early PMI data for December point",
+    "currency_pairs": [
+      "GBP/USD",
+      "GBP/EUR"
+    ],
+    "urgency_score": 6,
+    "commercial_relevance": 8,
+    "commercial_relevance_reason": "Fallback event — ai-error: Groq: JSON mode failed and the plain retry did not answer (429)",
+    "trigger_strength": "medium",
+    "trigger_score": 55,
+    "discovery_mode": "limited",
+    "recommended_query_budget": 12,
+    "likely_affected_businesses": [
+      "UK businesses with regular overseas payments"
+    ],
+    "why_now": "Recent macro data may affect upcoming overseas payments for UK businesses",
+    "discovery_recommendation": "Limited run — AI fallback, using rule-based segment hypothesis",
+    "confidence_level": "low",
+    "confidence_reason": "AI fallback used — ai-error: Groq: JSON mode failed and the plain retry did not answer (429). Rule-based segments inferred from headline keywords.",
+    "what_happened": "US December S&P Global flash services PMI 51.7 vs 54.4 expected",
+    "what_changed_financially": "Market macro data with direct FX implications for UK businesses",
+    "who_pays_more": "UK importers with overseas supplier invoices",
+    "who_receives_less": "UK exporters with overseas customer revenue (if GBP strengthened)",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
+    "affected_payment_flow": "GBP revenue vs GBP/USD/GBP/EUR supplier costs",
+    "fx_payment_logic": "Macro events can shift currency values and affect UK businesses with overseas payment obligations or overseas revenue.",
+    "business_impact_summary": "Macro data may move GBP — UK businesses with overseas supplier payments or overseas customer revenue could be affected.",
+    "sales_angle": "Recent macro data may affect UK businesses with overseas payments. Worth reviewing FX exposure.",
+    "overall_sales_angle": "Recent macro data creates FX exposure for UK businesses with international payment flows.",
+    "exposure_types": [
+      "Macro data exposure"
+    ],
+    "status": "ready",
+    "fallback_mode": true,
+    "target_segments": [
+      {
+        "business_model": "UK importer or exporter with recurring FX payments or receipts",
+        "exposure_level": "High",
+        "exposure_type": "Currency exposure — GBP vs overseas currencies",
+        "likely_currency_pairs": [
+          "GBP/USD",
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Macro data shifts GBP expectations → currency moves → GBP cost of overseas payments or GBP value of overseas receipts changes",
+        "margin_risk": "Medium",
+        "payment_timing_risk": "Medium",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"importer\" UK",
+          "\"exporter\" UK international"
+        ],
+        "sales_angle": "Macro uncertainty affecting GBP is a good time to review FX exposure on upcoming international payments.",
+        "exposure_thesis_template": "This company appears to have overseas payment obligations or international revenue — macro-driven GBP moves affect those FX transactions.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "food international",
+          "import trading",
+          "international trading"
+        ],
+        "segment_name": "UK businesses with regular overseas payments",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "food international",
+      "import trading",
+      "international trading"
+    ],
+    "all_search_queries": [
+      "\"importer\" UK",
+      "\"exporter\" UK international"
+    ]
+  },
   "9fee71d67eaac930": {
     "id": "9fee71d67eaac930",
     "headline": "South Korea Eyes $22.3 Billion Texas Gas Plant to Power AI Data Centers",
@@ -111539,6 +113591,61 @@
       "USD revenue conversion"
     ],
     "ai_model": "llama-3.3-70b-versatile"
+  },
+  "a2766591df8a52a1": {
+    "id": "a2766591df8a52a1",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/uk-inflation-comes-in-a-touch-softer-in-november-but-the-boe-is-unlikely-to-budge/",
+    "headline": "UK inflation comes in a touch softer in November but the BOE is unlikely to budge",
+    "raw_summary": "UK November CPI +3.6% vs +3.7% y/y expected Prior +3.6% UK November core CPI +2.8% vs +2.9% y/y expected Prior +2.8% The monthly estimates showed a bit more of a steeper decline than estimated, with headline inflation falling by 0.3% in November (vs -0.1% expected). Meanwhile, core inflation also fell by 0.2% on the month (vs -0.1% expected). As such, the annual estimates are also a touch softer than expected but are holding as per what we saw in October. Both headline and core annual inflation estimates remain unchanged at 3.6% and 2.8% respectively. Meanwhile, services inflation is also seei",
+    "pre_relevance_score": 10,
+    "pre_relevance_reason": "+4 \\bgbp\\b|\\bpound\\b|\\bsterling\\b; +3 \\bimport|\\bexport\\b; +4 \\bbank of england|\\bboe\\b|\\bba",
+    "detected_at": "2026-12-17T05:00:54.089Z",
+    "event_type": "Macro data",
+    "event_breadth": "broad_macro",
+    "summary": "UK inflation eased slightly in November, with CPI at 3.6% and core at 2.8%, prompting expectations that the Bank of England will hold rates. The modest data may cause only a small shift in GBP/EUR and GBP/USD rates. UK businesses with EUR or USD payment flows should be aware but the urgency is low today.",
+    "currency_pairs": [
+      "GBP/EUR",
+      "GBP/USD"
+    ],
+    "urgency_score": 3,
+    "commercial_relevance": 4,
+    "commercial_relevance_reason": "Modest CPI softening may nudge GBP/EUR and GBP/USD rates, affecting importers and exporters but the impact is limited",
+    "trigger_strength": "weak",
+    "trigger_score": 32,
+    "discovery_mode": "context_only",
+    "recommended_query_budget": 0,
+    "likely_affected_businesses": [
+      "UK importers of European goods",
+      "UK exporters to the EU",
+      "UK firms buying USD‑priced raw materials"
+    ],
+    "why_now": "December invoice cycles may be settled at current rates, which are marginally less favourable than a few weeks earlier",
+    "discovery_recommendation": "Context only — keep as background for future outreach, not a fresh lead driver",
+    "confidence_level": "medium",
+    "confidence_reason": "The data release is factual and the FX move is expected to be modest, so the relevance is clear but not urgent",
+    "what_happened": "UK November CPI was 3.6% y/y, slightly below the 3.7% forecast, and core CPI was 2.8% versus 2.9% expected",
+    "what_changed_financially": "A small softening of inflation reduces pressure on the Bank of England to cut rates, keeping GBP relatively stable and limiting any sharp FX move",
+    "who_pays_more": "UK importers with EUR‑denominated supplier invoices may face slightly higher GBP costs if the pound weakens modestly",
+    "who_receives_less": "UK exporters receiving EUR revenue see a modest gain, but overall benefit is limited",
+    "margin_risk": "Low",
+    "payment_timing_risk": "Low",
+    "affected_payment_flow": "GBP revenue versus EUR or USD supplier costs, and EUR/USD revenue conversion for exporters",
+    "fx_payment_logic": "Importers receive invoices in euros or dollars, convert GBP to the foreign currency to pay suppliers, and exporters receive foreign currency receipts that they later convert back to GBP. A slight weakening of the pound after the data means importers need a few extra pounds per euro or dollar, while exporters get a marginally better rate on their foreign receipts.",
+    "sales_angle": "If you have upcoming euro‑denominated supplier invoices, the current GBP rate is a touch less favourable than it was a few weeks ago.",
+    "business_impact_summary": "UK importers of European goods may see a small increase in landed‑costs on December invoices, while exporters earning in euros or dollars get a modest upside on conversion. The overall margin effect is limited, making it a background consideration rather than an immediate priority.",
+    "exposure_types": [
+      "EUR supplier payment exposure",
+      "USD raw‑material cost exposure",
+      "EUR revenue conversion"
+    ],
+    "overall_sales_angle": "The latest CPI dip keeps the pound steady, so any FX impact on euro or dollar invoices is modest – worth noting but not a pressing call driver today.",
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "status": "context_only",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
   },
   "a2c406d1742824cf": {
     "id": "a2c406d1742824cf",
@@ -119483,16 +121590,13 @@
   },
   "ac740a8f8debd725": {
     "id": "ac740a8f8debd725",
+    "headline": "Australia set for slower growth into 2027 as Westpac Leading Index stays below trend",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/australia-set-for-slower-growth-into-2027-as-westpac-leading-index-stays-below-trend/",
-    "headline": "Australia set for slower growth into 2027 as Westpac Leading Index stays below trend",
-    "raw_summary": "The index rarely moves markets by itself, but it adds to evidence that higher interest rates are slowing the Australian economy. That makes another rate rise harder to justify, which may limit support for the Australian dollar, although inflation leaves the RBA little room to relax. Shares tied to housing and household spending look the most sensitive if jobs begin to weaken. Thursday's employment report will show whether that process has started. -- Earlier: Australian business activity falls at fastest pace since May 2020 as flash PMI hits 42.4 -- Australia has coped with the worst of the gl",
-    "pre_relevance_score": 6,
-    "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio; +3 \\benergy price|\\bgas price|\\bf",
     "detected_at": "2026-12-16T05:01:38.597Z",
+    "status": "context_only",
     "event_type": "Currency outlook",
     "event_breadth": "broad_currency",
-    "summary": "The Westpac Leading Index points to slower Australian growth, which may keep pressure on the AUD. UK firms that pay Australian suppliers in AUD could see higher GBP costs, while exporters receiving AUD may get fewer pounds on conversion. The effect is likely to unfold over the next weeks rather than today.",
     "currency_pairs": [
       "AUD/GBP"
     ],
@@ -119509,29 +121613,33 @@
       "UK commodity traders buying Australian iron ore or coal"
     ],
     "why_now": "If the AUD slides in the coming days, invoices already priced in AUD will become more expensive in GBP.",
-    "discovery_recommendation": "Context only — the story provides macro background but no immediate, concrete payment‑flow trigger for new outreach.",
     "confidence_level": "medium",
     "confidence_reason": "The event is a forecast commentary, not an actual rate move, so the FX hook is plausible but weak",
+    "discovery_recommendation": "Context only — the story provides macro background but no immediate, concrete payment‑flow trigger for new outreach.",
     "what_happened": "The Westpac Leading Index for Australia stayed below trend, signalling slower growth and suggesting limited support for the Australian dollar.",
     "what_changed_financially": "Market expectations of a weaker AUD as Australian growth slows and interest rates stay high.",
     "who_pays_more": "UK importers of Australian goods priced in AUD (e.g., wine, beef, minerals) may need more GBP to settle upcoming invoices.",
     "who_receives_less": "UK exporters receiving revenue in AUD could see reduced GBP proceeds if the AUD weakens further.",
-    "margin_risk": "Low to medium",
-    "payment_timing_risk": "Low",
     "affected_payment_flow": "GBP → AUD supplier payments and AUD → GBP revenue conversions",
     "fx_payment_logic": "UK businesses that import Australian products receive invoices in AUD, so they must convert GBP to AUD to pay suppliers. A weaker AUD means each GBP buys fewer AUD, raising the GBP amount required for the same invoice. Conversely, UK exporters invoicing Australian customers receive AUD, which they later convert back to GBP; a weaker AUD reduces the GBP they receive.",
-    "sales_angle": "If you have upcoming AUD‑denominated supplier invoices, the current market outlook suggests they could cost more in GBP than they did last week.",
+    "margin_risk": "Low to medium",
+    "payment_timing_risk": "Low",
     "business_impact_summary": "UK importers of Australian wine, beef or minerals may face higher landed‑costs as the AUD weakens, squeezing margins on recent orders. Exporters earning in AUD could see a modest reduction in GBP proceeds, though the effect is less urgent.",
+    "sales_angle": "If you have upcoming AUD‑denominated supplier invoices, the current market outlook suggests they could cost more in GBP than they did last week.",
+    "overall_sales_angle": "The AUD outlook hints at higher GBP costs for any Australian‑priced invoices due soon, making it worth a quick rate‑check call.",
+    "summary": "The Westpac Leading Index points to slower Australian growth, which may keep pressure on the AUD. UK firms that pay Australian suppliers in AUD could see higher GBP costs, while exporters receiving AUD may get fewer pounds on conversion. The effect is likely to unfold over the next weeks rather than today.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "raw_summary": "The index rarely moves markets by itself, but it adds to evidence that higher interest rates are slowing the Australian economy. That makes another rate rise harder to justify, which may limit support for the Australian dollar, although inflation leaves the RBA little room to relax. Shares tied to housing and household spending look the most sensitive if jobs begin to weaken. Thursday's employment report will show whether that process has started. -- Earlier: Australian business activity falls at fastest pace since May 2020 as flash PMI hits 42.4 -- Australia has coped with the worst of the gl",
+    "pre_relevance_score": 6,
+    "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio; +3 \\benergy price|\\bgas price|\\bf",
     "exposure_types": [
       "AUD supplier payment exposure",
       "AUD revenue conversion risk"
     ],
-    "overall_sales_angle": "The AUD outlook hints at higher GBP costs for any Australian‑priced invoices due soon, making it worth a quick rate‑check call.",
-    "target_segments": [],
-    "companies_house_terms": [],
-    "all_search_queries": [],
-    "status": "context_only",
-    "ai_provider": "groq",
     "ai_model": "openai/gpt-oss-120b"
   },
   "ac7e25f658505ed4": {
@@ -138123,6 +140231,149 @@
     "web_discovery_done": true,
     "web_discovery_at": "2026-08-25T03:00:23.609Z"
   },
+  "c76a5912a832e5bf": {
+    "id": "c76a5912a832e5bf",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/eurozone-pmi-disappoints-as-economic-momentum-loses-traction-in-december/",
+    "headline": "Eurozone PMI disappoints as economic momentum loses traction in December",
+    "raw_summary": "Eurozone December flash services PMI 50.9 vs 51.5 expected Prior 51.4 Eurozone December flash manufacturing PMI 52.1 vs 52.9 expected Prior 53.0 Eurozone December flash composite PMI 51.3 vs 52.0 expected Prior 51.9 After the more disappointing French and German numbers from earlier, the softer estimates here are not surprising to see. Both the services and manufacturing sectors are still keeping in growth territory but the pace of expansion has narrowed, especially in the former. Of note, the services print is the softest in six months with the manufacturing one being the weakest in five mont",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio",
+    "detected_at": "2026-12-17T05:01:40.255Z",
+    "event_type": "Currency move",
+    "event_breadth": "broad_currency",
+    "summary": "Eurozone December flash services PMI 50.9 vs 51.5 expected Prior 51.4 Eurozone December flash manufacturing PMI 52.1 vs 52.9 expected Prior 53.0 Eurozone December flash composite PMI 51.3 vs 52.0 expected Prior 51.9 After the more disappointing French and German numbers from earlier, the softer estimates here are not surprising to see. Both the services and manufacturing sectors are still keeping in growth territory but the pace of expansion has narrowed, especially in the former. Of note, the services print is the softest in six months with the manufacturing one being the weakest in five mont",
+    "currency_pairs": [
+      "GBP/EUR"
+    ],
+    "urgency_score": 6,
+    "commercial_relevance": 5,
+    "commercial_relevance_reason": "Fallback event — ai-error: Groq: JSON mode failed and the plain retry did not answer (429)",
+    "trigger_strength": "medium",
+    "trigger_score": 55,
+    "discovery_mode": "limited",
+    "recommended_query_budget": 12,
+    "likely_affected_businesses": [
+      "UK food and drink importers",
+      "UK furniture and homeware importers"
+    ],
+    "why_now": "Recent currency move may affect upcoming overseas payments for UK businesses",
+    "discovery_recommendation": "Limited run — AI fallback, using rule-based segment hypothesis",
+    "confidence_level": "low",
+    "confidence_reason": "AI fallback used — ai-error: Groq: JSON mode failed and the plain retry did not answer (429). Rule-based segments inferred from headline keywords.",
+    "what_happened": "Eurozone PMI disappoints as economic momentum loses traction in December",
+    "what_changed_financially": "Market currency move with direct FX implications for UK businesses",
+    "who_pays_more": "UK importers with overseas supplier invoices",
+    "who_receives_less": "UK exporters with overseas customer revenue (if GBP strengthened)",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
+    "affected_payment_flow": "GBP revenue vs GBP/EUR supplier costs",
+    "fx_payment_logic": "A currency move directly affects the GBP cost of any overseas supplier invoice or the GBP value of any overseas customer receipt. UK businesses with recurring international payments are immediately exposed.",
+    "business_impact_summary": "UK businesses with overseas supplier invoices or overseas customer revenue are directly affected — importers face changed input costs, exporters face changed GBP revenue.",
+    "sales_angle": "Recent currency move may affect UK businesses with overseas payments. Worth reviewing FX exposure.",
+    "overall_sales_angle": "Recent currency move creates FX exposure for UK businesses with international payment flows.",
+    "exposure_types": [
+      "Currency move exposure"
+    ],
+    "status": "ready",
+    "fallback_mode": true,
+    "target_segments": [
+      {
+        "business_model": "UK importer/distributor buying food/drink from European or international suppliers, selling in GBP",
+        "exposure_level": "Very High",
+        "exposure_type": "Import cost exposure — EUR/USD supplier payments vs GBP revenue",
+        "likely_currency_pairs": [
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Supplier invoice in EUR/USD → convert GBP to pay → currency move changes GBP cost vs when the order was placed",
+        "margin_risk": "High — thin food-distribution margins amplify FX impact",
+        "payment_timing_risk": "High — invoices due monthly, often 30-60 day terms",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"food importer\" UK",
+          "\"wine importer\" UK",
+          "\"seafood importer\" UK"
+        ],
+        "sales_angle": "Currency move means upcoming overseas food supplier payments now cost more in GBP than when orders were placed.",
+        "exposure_thesis_template": "This company appears to import food/drink from overseas — currency moves affect the GBP cost of upcoming supplier payments.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "food international",
+          "wines wholesale",
+          "seafood wholesale",
+          "foods import"
+        ],
+        "segment_name": "UK food and drink importers",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      },
+      {
+        "business_model": "UK wholesaler/distributor importing furniture, homeware or consumer goods from Europe/Asia, selling to UK trade in GBP",
+        "exposure_level": "Very High",
+        "exposure_type": "Import cost exposure — EUR/USD vs GBP",
+        "likely_currency_pairs": [
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Furniture/homeware invoice from European/Asian supplier in EUR/USD → GBP conversion at payment → adverse move compresses margin on stock already ordered",
+        "margin_risk": "High — furniture margins 25-40% but currency moves can take 10-20% of that",
+        "payment_timing_risk": "High — 60-120 day lead times create a long FX window",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"furniture importer\" UK",
+          "\"homeware wholesaler\" UK",
+          "\"furniture distributor\" UK"
+        ],
+        "sales_angle": "Currency moves affect the GBP cost of furniture/homeware importers' overseas stock orders.",
+        "exposure_thesis_template": "This company appears to import furniture/homeware — currency moves affect the GBP cost of upcoming stock orders, especially with long lead times.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "furniture wholesale",
+          "furniture import",
+          "homeware wholesale"
+        ],
+        "segment_name": "UK furniture and homeware importers",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "food international",
+      "wines wholesale",
+      "seafood wholesale",
+      "foods import",
+      "furniture wholesale",
+      "furniture import",
+      "homeware wholesale"
+    ],
+    "all_search_queries": [
+      "\"food importer\" UK",
+      "\"wine importer\" UK",
+      "\"seafood importer\" UK",
+      "\"furniture importer\" UK",
+      "\"homeware wholesaler\" UK",
+      "\"furniture distributor\" UK"
+    ]
+  },
   "c7bda08f769799ea": {
     "id": "c7bda08f769799ea",
     "headline": "investingLive European news wrap: Risk sentiment improves as oil prices ease",
@@ -153753,6 +156004,148 @@
     ],
     "ai_model": "llama-3.3-70b-versatile"
   },
+  "e2a89d7fdc8bfd5a": {
+    "id": "e2a89d7fdc8bfd5a",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/french-economy-stumbles-further-in-december-as-services-activity-deteriorates-pmi-data/",
+    "headline": "French economy stumbles further in December as services activity deteriorates - PMI data",
+    "raw_summary": "France December flash services PMI 45.9 vs 48.0 expected Prior 47.7 France December flash manufacturing PMI 48.7 vs 48.0 expected Prior 47.6 France December flash composite PMI 46.0 vs 47.7 expected Prior 47.1 Well, there's no escaping it. France is in a rut and that is going to be a bit of a headache for the euro area economy and the ECB heading into next year. The PMI readings above reaffirm the sharpest decline in French economic output since May, as both the services and composite readings hit a seven-month low. The only bright spot is that manufacturing activity is seen holding up on the ",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio",
+    "detected_at": "2026-12-17T05:01:40.255Z",
+    "event_type": "Rate decision",
+    "event_breadth": "broad_macro",
+    "summary": "France December flash services PMI 45.9 vs 48.0 expected Prior 47.7 France December flash manufacturing PMI 48.7 vs 48.0 expected Prior 47.6 France December flash composite PMI 46.0 vs 47.7 expected Prior 47.1 Well, there's no escaping it. France is in a rut and that is going to be a bit of a headache for the euro area economy and the ECB heading into next year. The PMI readings above reaffirm the sharpest decline in French economic output since May, as both the services and composite readings hit a seven-month low. The only bright spot is that manufacturing activity is seen holding up on the ",
+    "currency_pairs": [
+      "GBP/USD",
+      "GBP/EUR"
+    ],
+    "urgency_score": 6,
+    "commercial_relevance": 5,
+    "commercial_relevance_reason": "Fallback event — ai-error: Groq: JSON mode failed and the plain retry did not answer (429)",
+    "trigger_strength": "medium",
+    "trigger_score": 55,
+    "discovery_mode": "limited",
+    "recommended_query_budget": 12,
+    "likely_affected_businesses": [
+      "UK importers with upcoming supplier payments",
+      "UK exporters receiving overseas revenue"
+    ],
+    "why_now": "Recent rate decision may affect upcoming overseas payments for UK businesses",
+    "discovery_recommendation": "Limited run — AI fallback, using rule-based segment hypothesis",
+    "confidence_level": "low",
+    "confidence_reason": "AI fallback used — ai-error: Groq: JSON mode failed and the plain retry did not answer (429). Rule-based segments inferred from headline keywords.",
+    "what_happened": "French economy stumbles further in December as services activity deteriorates - PMI data",
+    "what_changed_financially": "Market rate decision with direct FX implications for UK businesses",
+    "who_pays_more": "UK importers with overseas supplier invoices",
+    "who_receives_less": "UK exporters with overseas customer revenue (if GBP strengthened)",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
+    "affected_payment_flow": "GBP revenue vs GBP/USD/GBP/EUR supplier costs",
+    "fx_payment_logic": "Interest rate decisions shift currency values. UK businesses with overseas supplier payments or overseas customer revenue face changed FX costs/receipts.",
+    "business_impact_summary": "Rate decisions move exchange rates — importers face changed costs, exporters face changed GBP revenue.",
+    "sales_angle": "Recent rate decision may affect UK businesses with overseas payments. Worth reviewing FX exposure.",
+    "overall_sales_angle": "Recent rate decision creates FX exposure for UK businesses with international payment flows.",
+    "exposure_types": [
+      "Rate decision exposure"
+    ],
+    "status": "ready",
+    "fallback_mode": true,
+    "target_segments": [
+      {
+        "business_model": "UK distributor or wholesaler with regular EUR or USD supplier invoices due for payment",
+        "exposure_level": "High",
+        "exposure_type": "Interest-rate / currency-move exposure",
+        "likely_currency_pairs": [
+          "GBP/USD",
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Rate decision moves GBP → pending supplier invoice now costs more/less GBP → margin impact on goods already ordered",
+        "margin_risk": "High for businesses with near-term invoices due",
+        "payment_timing_risk": "High — invoices due in 30-60 days are immediately exposed",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"food importer\" UK",
+          "\"wine importer\" UK",
+          "\"wholesale importer\" UK"
+        ],
+        "sales_angle": "Rate-driven currency moves mean upcoming overseas supplier invoices now cost more in GBP than when orders were placed.",
+        "exposure_thesis_template": "This company appears to import goods invoiced in EUR/USD — rate-driven currency moves affect the GBP cost of upcoming payments.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "food international",
+          "wines wholesale",
+          "seafood wholesale"
+        ],
+        "segment_name": "UK importers with upcoming supplier payments",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      },
+      {
+        "business_model": "UK business exporting goods/services, receiving payment in EUR or USD",
+        "exposure_level": "High",
+        "exposure_type": "Export revenue FX exposure",
+        "likely_currency_pairs": [
+          "GBP/USD",
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Overseas customer pays EUR/USD → UK exporter converts to GBP → rate move changes GBP value of that receipt",
+        "margin_risk": "Medium — revenue in GBP terms changes without cost-structure change",
+        "payment_timing_risk": "Medium",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"uk exporter\" international customers",
+          "\"manufacturer\" UK export"
+        ],
+        "sales_angle": "Currency moves from rate decisions affect the GBP value of any outstanding overseas customer invoices.",
+        "exposure_thesis_template": "This company appears to export with revenue in EUR/USD — rate-driven moves affect how much GBP they receive.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "exports international",
+          "trading international",
+          "manufacturing exports"
+        ],
+        "segment_name": "UK exporters receiving overseas revenue",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "food international",
+      "wines wholesale",
+      "seafood wholesale",
+      "exports international",
+      "trading international",
+      "manufacturing exports"
+    ],
+    "all_search_queries": [
+      "\"food importer\" UK",
+      "\"wine importer\" UK",
+      "\"wholesale importer\" UK",
+      "\"uk exporter\" international customers",
+      "\"manufacturer\" UK export"
+    ]
+  },
   "e2ef16ae48f78170": {
     "id": "e2ef16ae48f78170",
     "headline": "Mortgage blow deepens for UK homeowners as new deal rates tick higher",
@@ -159639,6 +162032,102 @@
     "ai_model": "llama-3.3-70b-versatile",
     "web_discovery_done": true,
     "web_discovery_at": "2026-06-12T23:10:01.125Z"
+  },
+  "edaa7d95ac1ae76b": {
+    "id": "edaa7d95ac1ae76b",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/us-november-advance-retail-sales-vs-0-0-expected/",
+    "headline": "US November advance retail sales +0.0% vs +0.0% expected",
+    "raw_summary": "Unrounded at +0.006% Prior was +0.2% (revised to +0.3%) Ex autos 0.0% vs -0.1% expected Prior ex-autos +0.6% Retail sales control group +0.7% vs +0.4% expected Prior control was +0.6% (revised to +0.4%) Ex autos and gas +0.7% vs +0.5% prior (revised to +0.4%) Retail sales y/y nominal 6.25% vs +6.89% prior Details: Gasoline -5.3% m/m vs +1.9% m/m prior Nonstore retailers +0.9% m/m vs +0.8% m/m prior Electronics and appliances +1.1% m/m vs 0.0% m/m prior Sporting goods and hobbies +1.9% m/m vs&nbsp; +0.1% m/m prior Restaurants and bars +0.8% m/m vs +0.5% m/m prior Building materials -0.1% vs +0.",
+    "pre_relevance_score": 6,
+    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d",
+    "detected_at": "2026-12-17T05:01:40.253Z",
+    "event_type": "Macro data",
+    "event_breadth": "broad_macro",
+    "summary": "Unrounded at +0.006% Prior was +0.2% (revised to +0.3%) Ex autos 0.0% vs -0.1% expected Prior ex-autos +0.6% Retail sales control group +0.7% vs +0.4% expected Prior control was +0.6% (revised to +0.4%) Ex autos and gas +0.7% vs +0.5% prior (revised to +0.4%) Retail sales y/y nominal 6.25% vs +6.89% prior Details: Gasoline -5.3% m/m vs +1.9% m/m prior Nonstore retailers +0.9% m/m vs +0.8% m/m prior Electronics and appliances +1.1% m/m vs 0.0% m/m prior Sporting goods and hobbies +1.9% m/m vs&nbsp; +0.1% m/m prior Restaurants and bars +0.8% m/m vs +0.5% m/m prior Building materials -0.1% vs +0.",
+    "currency_pairs": [
+      "GBP/USD",
+      "GBP/EUR"
+    ],
+    "urgency_score": 6,
+    "commercial_relevance": 6,
+    "commercial_relevance_reason": "Fallback event — ai-error: Groq: JSON mode failed and the plain retry did not answer (429)",
+    "trigger_strength": "medium",
+    "trigger_score": 55,
+    "discovery_mode": "limited",
+    "recommended_query_budget": 12,
+    "likely_affected_businesses": [
+      "UK businesses with regular overseas payments"
+    ],
+    "why_now": "Recent macro data may affect upcoming overseas payments for UK businesses",
+    "discovery_recommendation": "Limited run — AI fallback, using rule-based segment hypothesis",
+    "confidence_level": "low",
+    "confidence_reason": "AI fallback used — ai-error: Groq: JSON mode failed and the plain retry did not answer (429). Rule-based segments inferred from headline keywords.",
+    "what_happened": "US November advance retail sales +0.0% vs +0.0% expected",
+    "what_changed_financially": "Market macro data with direct FX implications for UK businesses",
+    "who_pays_more": "UK importers with overseas supplier invoices",
+    "who_receives_less": "UK exporters with overseas customer revenue (if GBP strengthened)",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
+    "affected_payment_flow": "GBP revenue vs GBP/USD/GBP/EUR supplier costs",
+    "fx_payment_logic": "Macro events can shift currency values and affect UK businesses with overseas payment obligations or overseas revenue.",
+    "business_impact_summary": "Macro data may move GBP — UK businesses with overseas supplier payments or overseas customer revenue could be affected.",
+    "sales_angle": "Recent macro data may affect UK businesses with overseas payments. Worth reviewing FX exposure.",
+    "overall_sales_angle": "Recent macro data creates FX exposure for UK businesses with international payment flows.",
+    "exposure_types": [
+      "Macro data exposure"
+    ],
+    "status": "ready",
+    "fallback_mode": true,
+    "target_segments": [
+      {
+        "business_model": "UK importer or exporter with recurring FX payments or receipts",
+        "exposure_level": "High",
+        "exposure_type": "Currency exposure — GBP vs overseas currencies",
+        "likely_currency_pairs": [
+          "GBP/USD",
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Macro data shifts GBP expectations → currency moves → GBP cost of overseas payments or GBP value of overseas receipts changes",
+        "margin_risk": "Medium",
+        "payment_timing_risk": "Medium",
+        "affected_payment_flow": "",
+        "website_validation_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ],
+        "high_intent_search_queries": [
+          "\"importer\" UK",
+          "\"exporter\" UK international"
+        ],
+        "sales_angle": "Macro uncertainty affecting GBP is a good time to review FX exposure on upcoming international payments.",
+        "exposure_thesis_template": "This company appears to have overseas payment obligations or international revenue — macro-driven GBP moves affect those FX transactions.",
+        "micro_categories": [],
+        "companies_house_terms": [
+          "food international",
+          "import trading",
+          "international trading"
+        ],
+        "segment_name": "UK businesses with regular overseas payments",
+        "segment_signals": [
+          "we import",
+          "imported from",
+          "overseas supplier",
+          "international supplier"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "food international",
+      "import trading",
+      "international trading"
+    ],
+    "all_search_queries": [
+      "\"importer\" UK",
+      "\"exporter\" UK international"
+    ]
   },
   "edc590372785e2e7": {
     "id": "edc590372785e2e7",
