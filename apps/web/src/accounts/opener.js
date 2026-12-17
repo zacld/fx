@@ -5,7 +5,7 @@
 // each line rests on one or two facts with a source he can open (the accounts, the register, the article); never an
 // estimate, and never a forward contract, lender, borrowing or FX loss (the email's golden rule: researched, not
 // invasive). Good news only. [{key, line, basis, url}], the most timely first; the page offers them all as options.
-import { abroadOf, chCompanyUrl, foreignOwned, goingAbroad, industryOf, money, signalsOf, turnoverYears } from "./format.js";
+import { abroadOf, chCompanyUrl, familyRun, foreignOwned, goingAbroad, industryOf, money, signalsOf, turnoverYears } from "./format.js";
 import { naturalCompany, regionsAbroad } from "./email.js";
 
 export const OPENER = { growthMin: 10, bigGrowth: 20, recentDays: 120, overseasMin: 30, overseasRiseMin: 5, yearsMin: 20, max: 5 };
@@ -96,14 +96,15 @@ export function openingLines(r = {}, { signals = signalsOf(r.company_number), to
   if (funding) add("funding", `Congratulations on the recent investment — exciting times for ${name}.`, `${funding.title} (${String(funding.at).slice(0, 10)})`, funding.url);
 
   // 2. Family-run (two or more directors or owners share a surname — the register), with what it has built
-  if (r.family_run) {
-    const basis = `Companies House: ${r.family_run}`;
+  const family = familyRun(r);
+  if (family) {
+    const basis = `Companies House: ${family}`;
     add("family", `It's great to see ${independent ? "an independent, " : "a "}family-run business like ${name} doing so well, particularly in ${sector || "such a competitive industry"}.`, basis, `${ch}/officers`);
     if (now >= 5e6) add("family", `Building a family-run business to ${roughly(now)} in turnover is a real achievement${sector ? `, particularly in ${sector}` : ""}.`,
       `${basis}; turnover ${money(now)} in their accounts`, growthUrl);
     if (grew !== null && grew >= 5) add("family", `It's refreshing to see a family-run business like ${name} continuing to grow${independent ? " whilst keeping its independence" : ""}.`,
       `${basis}; turnover up ${Math.round(grew)}% in ${yearTo(end)}`, growthUrl);
-    if (/two generations/.test(r.family_run)) add("family", `It's great to see a second-generation family business like ${name} going from strength to strength.`, basis, `${ch}/officers`);
+    if (/two generations/.test(family)) add("family", `It's great to see a second-generation family business like ${name} going from strength to strength.`, basis, `${ch}/officers`);
   } else if (independent && now >= 5e6) {
     add("independent", `It's great to see an independent business like ${name} doing so well${sector ? ` in ${sector}` : ""}.`,
       `Owned by individuals, no group or investor behind it on the register; turnover ${money(now)}`, `${ch}/persons-with-significant-control`);
