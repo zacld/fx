@@ -14,6 +14,14 @@ describe("The email's opening line: a compliment, with options, each from a sour
     expect(got).toContain("It's refreshing to see a family-run business like Acme Steels continuing to grow whilst keeping its independence.");
   });
 
+  it("never family-run when another company owns it — from abroad or here", () => {
+    const fam = { family_run: "2 directors/owners named Whitfield", turnover_gbp: "35700000" };
+    const keys = (r) => lines({ ...fam, ...r }).map((x) => x.key);
+    expect(keys({ owners: "Acme Holdings Inc (corporate, United States)", ultimate_parent: "Acme Holdings Inc", ultimate_parent_country: "United States" })).not.toContain("family");
+    expect(keys({ owners: "Acme Group Limited (corporate, England)" })).not.toContain("family");
+    expect(keys({ owners: "Sam Whitfield (individual, England); Jo Whitfield (individual, England)" })).toContain("family");
+  });
+
   it("revenue growth (Zac's first example), and a mix of angles first", () => {
     const got = lines({ turnover_gbp: "50471434", turnover_growth: "+24%", turnover_period_end: "2026-03-31", turnover_url: "https://example.org/p5",
       family_run: "2 directors/owners named Whitfield", incorporated_on: "1985-04-01" });

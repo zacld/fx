@@ -1021,6 +1021,9 @@ class TestSignals(unittest.TestCase):
                      {"name": "Sam Jones", "birth_year": 1970}]
         self.assertEqual(signals.family_run(directors, []), (True, "2 directors/owners named Patel across two generations"))
         self.assertEqual(signals.family_run(directors[2:], []), (False, ""))
+        # a group's subsidiary: directors sharing a surname, owned by a company — not family-run
+        parent = [{"kind": "corporate", "name": "ACME HOLDINGS INC", "country": "United States", "nationality": ""}]
+        self.assertEqual(signals.family_run(directors, parent), (False, ""))
 
     def test_untapped(self):
         score, level, reasons = signals.untapped(

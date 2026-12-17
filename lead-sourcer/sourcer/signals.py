@@ -63,8 +63,11 @@ def family_run(directors: list[dict], owners: list[dict]) -> tuple[bool, str]:
     """
     (is_family, reason): two or more of the directors / individual owners
     share a surname. Birth years 20+ years apart within that surname mark a
-    second generation.
+    second generation. Never a company owned by another company with no person among its owners: a group's
+    subsidiary whose directors share a surname isn't a family business (17 Dec 2026, a US group's UK arm was).
     """
+    if owners and not any(o["kind"] == "individual" for o in owners):
+        return False, ""
     people: dict[str, dict] = {}
     for d in directors:
         people[_person_key(d["name"])] = {"surname": surname(d["name"]), "year": d.get("birth_year")}

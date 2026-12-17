@@ -2770,6 +2770,14 @@ let knownOwnerSearch = {};
 export const setKnownOwnerSearch = (map) => { knownOwnerSearch = map || {}; };
 // owned from abroad by any source (accounts, LEI register, Companies House, the owner search): the Foreign-owned tab
 export const foreignOwned = (r) => ownership(r).status === "foreign";
+// Family-run (two directors or owners share a surname, the finder's flag), but never a company owned from abroad, by
+// private equity, or by another company with no person among its owners — a US group's UK arm whose directors shared a
+// surname was called "a family-run business" in its email opener (Zac, 17 Dec 2026)
+export const familyRun = (r) => {
+  if (!r?.family_run || r.pe_backed || foreignOwned(r)) return "";
+  const owners = String(r.owners || "");
+  return owners && /\((?:corporate|other)/i.test(owners) && !/\(individual/i.test(owners) ? "" : r.family_run;
+};
 // in a tab of its own, out of every other list
 export const elsewhere = (r) => ukNamed(r) || foreignOwned(r);
 export const ownership = (r) => ownershipOf(withParent(r), groupOf(r), knownLei[r.company_number] || null, knownOwnerSearch[r.company_number] || null);

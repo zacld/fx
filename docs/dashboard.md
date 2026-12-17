@@ -1056,6 +1056,10 @@ Zac first asked: "above the CRM we also want a good 1 liner we can add to the em
   acquisition". (16 Dec 2026: Zac found a line congratulating a company on an older deal, taken from its list of
   acquisitions, beside a Source link to an article about a newer one. The name and the link now come from the same
   article.)
+  Family-run (17 Dec 2026): never said of a company owned from abroad, by private equity, or by another company with
+  no person among its owners. Zac's screenshot: a US group's UK arm, whose directors happened to share a surname, was
+  "a family-run business". The finder's own flag (`signals.family_run`) drops it for company-owned companies too, and
+  the card's "Family-run" chip follows the same rule.
 - **Family-run.** The register says two or more directors or owners share a surname (`family_run`). "Independent" is added only when the company is owned by people, with no company, investor or foreign parent behind it:
   - "It's great to see an independent, family-run business like Acme doing so well, particularly in the metals industry."
   - "Building a family-run business to nearly £36m in turnover is a real achievement …"
