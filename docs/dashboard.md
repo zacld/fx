@@ -1044,6 +1044,29 @@ A ninth mark on Today, key 9 (↻). Zac: "add a button which is good lead but be
 
 Code: `laterUntil`, `heldLater`, `LATER_DAYS` and `goodLeadsList({held})` in `format.js`; REVIEWS "later" in `api/accounts.mjs`. Tests: `later.test.js`.
 
+### Commands in the Find a lead box (18 Dec 2026)
+
+Zac: "an AI agent on the website … I just put, change this to this, change that to that, like this is meeting booked".
+He chose fixed command words over an AI reader. That keeps it instant and free, and nothing typed leaves the page (an AI
+would mean an outside call per command, against the cost rule, and his notes could name clients). The box at the top of
+every tab reads the line (`src/accounts/commands.js`). It does nothing until he clicks **Do it** (or presses Enter) on a
+preview that names the company and each change.
+
+- **Words it knows:** meeting (booked) · opportunity · replied · not interested · emailed / called / spoke to / LinkedIn /
+  sent a letter (a logged touch) · call back / follow up / chase + a day (today, tomorrow, Tuesday, next week, in 2
+  weeks, 22 Dec, 22/12) · good lead (+ 1–4 stars, extra good, direct / switchboard / email only / phone only) · not
+  enough FX · research harder · open lead · added to mine · owned abroad · colleague · skip · call list · email list ·
+  note … : text. Anything after a colon is added to the company's note with the date; a meeting's day ("meeting booked
+  Tuesday") goes in the note too.
+- **The company:** the words left over, searched like the box's own search. If nothing matches, the last words are
+  dropped one at a time ("Acme spoke to Sam" finds Acme). When the words fit several companies, a dropdown picks one.
+  The preview also shows how it's marked now.
+- **Same saves as the buttons:** a meeting on a company not yet contacted marks it contacted, as the Meeting button
+  does. A good lead still needs its points of contact; the preview asks for them when the words didn't say.
+- **Undo:** the green line after a command has Undo (or type "undo"). It puts back the reply, the next date, the verdict,
+  the review, the list and the note. A touch logged on a company that was already contacted stays in its history, and
+  the undo says so.
+
 ### Email opener (16 Dec 2026)
 
 Zac first asked: "above the CRM we also want a good 1 liner we can add to the email that shows we have taken the time to look at the business, ie if they have had 20% rev growth last year mention that". After the first version he sent examples and said: "we just want a good 1 liner like say its a family run business or increased revenue etc, offer alternatives like this". So each line is a genuine compliment that recognises an achievement, not their business explained back to them.
