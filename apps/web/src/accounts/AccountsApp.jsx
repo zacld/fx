@@ -16,6 +16,7 @@ import { columnsFor, downloadSheet } from "./xlsx.js";
 import { pendingSendout, CEDAR_COLUMNS, DEFAULT_MESSAGE, SENDOUT, addWeeks, addressFlags, cedarRow, companyLabel, contactFor, handWeek, matchSent, sendoutBatch, sendoutCheck, sendoutLive, sentOut, sendoutPick, sendoutWeek, sendTo, splitAddress } from "./sendout.js";
 import { emailDraft } from "./email.js";
 import { openingLines } from "./opener.js";
+import { actionLabel, addToNote, commandCompanies, readCommand } from "./commands.js";
 import { VERDICT_REASONS, applyEmail } from "../../api/accounts.mjs";
 import { CHANNELS, RESPONSES, STATES, applyContact, followUp, sortFollowUps, touchesOf } from "./followups.js";
 import { OUTCOMES, dayReport, dayWrap, depthTables, localDay, outcomeLabel, reportHtml, reportMarkdown, shiftDay, siteHref, wrapText } from "./wrapped.js";
@@ -639,7 +640,8 @@ function Accounts({ data, password }) {
       </>}
 
       <div className="controls">
-        <LeadSearch rows={allRows} notes={notes} marks={{ contacted, checks, verdicts, lists }} onOpen={openCompany} />
+        <LeadSearch rows={allRows} notes={notes} marks={{ contacted, checks, verdicts, lists }} onOpen={openCompany}
+                    act={{ contact, setVerdict, setReview, setList, saveNote }} />
         <nav className="sections" aria-label="Sections">
           {TAB_SECTIONS.map(([k, label]) => (
             <button key={k} aria-pressed={tabSection === k} className={`section-btn${tabSection === k ? " on" : ""}`} onClick={() => pickSection(k)}>{label}</button>
@@ -2548,16 +2550,120 @@ function FitTiming({ mode, rows, onOpen, onContact, onEmail, links }) {
 // Search every lead from any tab (Zac, 1 Dec 2026: "a search function on the dash where I can search for specific
 // leads"): name, number, contact, niche, bank, owner, postcode or his note (format.js searchLeads); each result with its
 // score and how he has marked it; Enter or a click opens the company, Escape clears.
-function LeadSearch({ rows, notes, marks, onOpen }) {
+function LeadSearch({ rows, notes, marks, onOpen, act }) {
   const [q, setQ] = useState("");
+  const [pick, setPick] = useState("");       // the company picked when the command's words fit more than one
+  const [points, setPoints] = useState("");   // a Good lead's points of contact, when the words didn't say
+  const [done, setDone] = useState(null);     // the last command carried out: {n, name, labels, before}
+  const [busy, setBusy] = useState(false);
   const found = useMemo(() => searchLeads(rows, q, { notes }), [rows, q, notes]);
-  const open = (n) => { setQ(""); onOpen(n); };
+  // a command (commands.js): Zac, 18 Dec 2026 — "just put … change this to this … like this is meeting booked"
+  const cmd = useMemo(() => readCommand(q), [q]);
+  const options = useMemo(() => (cmd && !cmd.undo ? commandCompanies(rows, cmd.query, { notes }) : []), [cmd, rows, notes]);
+  const target = options.find((r) => r.company_number === pick) || options[0];
+  const good = cmd?.actions.find((a) => a.kind === "verdict" && a.verdict === "good");
+  const needPoints = Boolean(target && good && !good.contacts && !contactPointsOf(marks.verdicts, target.company_number));
+  const ready = Boolean(target && cmd?.actions.length && (!needPoints || points)) && !busy;
+  const clear = () => { setQ(""); setPick(""); setPoints(""); };
+  const open = (n) => { clear(); onOpen(n); };
+  const run = async () => {
+    if (!ready) return;
+    const n = target.company_number, name = target.company_name;
+    const { contacted, verdicts, checks, lists } = marks;
+    const before = { mark: contacted[n] || null, verdict: verdicts[n] || null, review: checks[n]?.review || "", list: lists[n]?.list || "", note: notes[n]?.text || "" };
+    setBusy(true);
+    // one follow-up change for the touches, reply and next date (the Meeting button's own way: first contact if new)
+    const change = {};
+    for (const a of cmd.actions) {
+      if (a.kind === "touch") Object.assign(change, { contacted: true, channel: a.channel });
+      if (a.kind === "response") change.response = a.value;
+      if (a.kind === "follow") change.follow_up_at = a.day;
+    }
+    if (Object.keys(change).length) {
+      if (!contacted[n] && !change.contacted) change.contacted = true;
+      await act.contact(n, { ...change, company_name: name });
+    }
+    for (const a of cmd.actions) {
+      if (a.kind === "verdict") await act.setVerdict(n, a.verdict, a.reason || "", a.rating || 0, a.verdict === "good" ? (a.contacts || points) : "");
+      if (a.kind === "review" && checks[n]?.review !== a.value) await act.setReview(n, a.value);
+      if (a.kind === "list" && lists[n]?.list !== a.value) await act.setList(n, a.value);
+    }
+    const lines = cmd.actions.filter((a) => a.kind === "note").map((a) => a.text);
+    if (lines.length) await act.saveNote(n, lines.reduce((text, line) => addToNote(text, line), before.note));
+    setDone({ n, name, labels: cmd.actions.map(actionLabel), actions: cmd.actions, before });
+    setBusy(false);
+    clear();
+  };
+  // back to how it was: the reply, next date, verdict, review, list and note; a touch it logged on a company already
+  // contacted stays in that company's history (said so)
+  const undo = async () => {
+    if (!done) return;
+    const { n, before, actions } = done;
+    setBusy(true);
+    if (actions.some((a) => ["touch", "response", "follow"].includes(a.kind))) {
+      await act.contact(n, before.mark ? { response: before.mark.response || "", follow_up_at: before.mark.follow_up_at || "" } : { contacted: false });
+    }
+    if (actions.some((a) => a.kind === "verdict")) {
+      const v = before.verdict;
+      await act.setVerdict(n, v?.verdict || null, v?.reason || "", v?.rating || 0, v?.contacts || "");
+    }
+    const review = actions.find((a) => a.kind === "review");
+    if (review && before.review !== review.value) await act.setReview(n, before.review || review.value);   // the same review again clears it
+    if (actions.some((a) => a.kind === "list")) await act.setList(n, before.list || null);
+    if (actions.some((a) => a.kind === "note")) await act.saveNote(n, before.note);
+    setDone({ ...done, undone: true, keptTouch: Boolean(before.mark && actions.some((a) => a.kind === "touch")) });
+    setBusy(false);
+    clear();
+  };
+  const onKey = (e) => {
+    if (e.key === "Escape") { clear(); return; }
+    if (e.key !== "Enter") return;
+    if (cmd?.undo) undo();
+    else if (cmd) run();
+    else if (found[0]) open(found[0].company_number);
+  };
   return (
     <div className="lead-search">
-      <input type="search" className="input lead-search-input" value={q} onChange={(e) => setQ(e.target.value)}
-             placeholder="Find a lead — company name, number, FD, niche, bank, postcode…" aria-label="Find a lead"
-             onKeyDown={(e) => { if (e.key === "Enter" && found[0]) open(found[0].company_number); if (e.key === "Escape") setQ(""); }} />
-      {q.trim().length >= 2 && (
+      <input type="search" className="input lead-search-input" value={q} onChange={(e) => { setQ(e.target.value); setPick(""); }}
+             placeholder="Find a lead — or tell it what happened: “Acme meeting booked”, “Bramble call back Tuesday”…" aria-label="Find a lead, or type a command"
+             onKeyDown={onKey} />
+      {cmd?.undo && (
+        <div className="cmd" role="dialog" aria-label="Undo">
+          {done && !done.undone ? <><span>Undo <b>{done.labels.join(" · ")}</b> on {done.name}?</span>
+            <span className="cmd-btns"><button className="btn-sm" onClick={undo} disabled={busy}>Undo it</button><button className="linkish" onClick={clear}>Cancel</button></span></>
+            : <span className="muted">Nothing to undo — only the last command typed here can be undone this way.</span>}
+        </div>)}
+      {cmd && !cmd.undo && (
+        <div className="cmd" role="dialog" aria-label="Do this?">
+          {target ? <>
+            <div className="cmd-what">
+              <span className="cmd-h">Do this?</span>
+              {options.length > 1
+                ? <select className="input cmd-co" value={target.company_number} onChange={(e) => setPick(e.target.value)} aria-label="Which company">
+                    {options.map((r) => <option key={r.company_number} value={r.company_number}>{r.company_name} · {r.company_number}</option>)}
+                  </select>
+                : <b>{target.company_name} <span className="muted">· {target.company_number}</span></b>}
+              <span className="cmd-marked muted">now: {markLabel(target.company_number, marks)}</span>
+            </div>
+            <ul className="cmd-acts">{cmd.actions.map((a, i) => <li key={i} className="chip">{actionLabel(a)}</li>)}</ul>
+            {needPoints && <ContactPoints value={points} onChange={(k) => setPoints(k || "")} name={target.company_name} placeholder="Points of contact first…" />}
+            <span className="cmd-btns">
+              <button className="btn-sm cmd-go" onClick={run} disabled={!ready}>{busy ? "Saving…" : "Do it"}</button>
+              <button className="linkish" onClick={clear}>Cancel</button>
+              <span className="muted cmd-keys">Enter does it · Esc cancels</span>
+            </span>
+          </> : <span className="muted">No lead matches “{cmd.query || q.trim()}” — type more of the company's name or its number.</span>}
+        </div>)}
+      {!q && done && (
+        <div className={`cmd-done${done.undone ? " undone" : ""}`} role="status">
+          {done.undone
+            ? <span>Undone on {done.name}{done.keptTouch ? " — the touch it logged stays in the company's history" : ""}.</span>
+            : <><span>✓ {done.name}: {done.labels.join(" · ")}</span>
+                <button className="linkish" onClick={undo} disabled={busy}>Undo</button>
+                <button className="linkish" onClick={() => open(done.n)}>Open company</button></>}
+          <button className="linkish cmd-x" onClick={() => setDone(null)} aria-label="Close">×</button>
+        </div>)}
+      {!cmd && q.trim().length >= 2 && (
         <ul className="lead-search-results" role="listbox" aria-label="Leads found">
           {found.map((r) => (
             <li key={r.company_number} role="option" aria-selected="false">
@@ -5613,7 +5719,7 @@ body .daily-row:hover{background:#fafaf8}
 .fact-chip b{font-weight:700;font-size:11px;color:#6f6e69}
 .daily-mode{margin:6px 0 10px;align-self:flex-start}.block-results .seg{display:inline-flex}.block-results{margin:0 0 14px}.block-results>summary{cursor:pointer;font-weight:700;margin-bottom:8px}
 .block-table{margin:8px 0}.block-table td,.block-table th{padding:6px 10px;text-align:right}.block-table td:first-child,.block-table th:first-child{text-align:left}
-.daily-block{margin:16px 0 6px}.block-h{font:700 15px 'Inter',sans-serif;margin:0 0 6px;color:var(--text)}.block-note{margin:-2px 0 8px;font-size:12.5px}.lead-search{position:relative;margin:0 0 10px}.lead-search-input{width:100%;box-sizing:border-box;font-size:15px;padding:9px 12px}.lead-search-results{position:absolute;z-index:30;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);max-height:60vh;overflow:auto}.lead-search-hit{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:left;background:none;border:0;padding:8px 10px;border-radius:6px;cursor:pointer;color:var(--text)}.lead-search-hit:hover,.lead-search-hit:focus{background:#f3f3f1;outline:none}.lsh-name{font-weight:600}.lsh-meta{grid-column:1;color:var(--muted);font-size:12.5px}.lsh-mark{grid-column:2;grid-row:1 / span 2;align-self:center;font-size:12px;color:var(--muted);white-space:nowrap}.lsh-mark.marked{color:#137333;font-weight:600}.lsh-none{padding:10px;color:var(--muted);font-size:13px}@media(max-width:560px){.lead-search-hit{grid-template-columns:1fr}.lsh-mark{grid-column:1;grid-row:auto}}.call-sheet{margin:8px 0 6px;padding:10px 12px 10px 28px;background:#f6f6f4;border-radius:6px;font-size:13.5px;line-height:1.5}.call-sheet li{margin:2px 0}.call-sheet b{color:var(--text)}.chip-keep{background:#e6f4ea;color:#137333}.chip-double{background:#fef3c7;color:#a87b00;font-weight:600}.daily-trigger{display:block;margin:3px 0 2px;font-size:13px;color:var(--text-2);line-height:1.4}.daily-trigger b{color:var(--text)}.trigger-focus{background:#e8f0fe;border-left:3px solid #1a5fb4;padding:4px 8px;border-radius:4px}.trigger-focus b{color:#174ea6}.fx-items{list-style:none;margin:6px 0;padding:0}.fx-items li{margin:6px 0;line-height:1.5}.fx-items .chip{margin-left:6px}.chip.recorded{background:#e6f4ea;color:#137333}.chip.estimate{background:#fef3c7;color:#8a6500}.conf-high{background:#e6f4ea;color:#137333}.conf-medium{background:#e8f0fe;color:#174ea6}.conf-low{background:#f1f1ef;color:var(--muted)}.fx-more{margin:2px 0 4px 34px;font-size:13px}.fx-more summary{cursor:pointer;color:var(--muted)}.fx-more blockquote{margin:6px 0;padding:6px 10px;border-left:3px solid var(--line);background:#f6f6f4;border-radius:4px}.group-tree{list-style:none;margin:8px 0;padding:0}.group-tree li{position:relative;margin:0;padding:4px 0 4px 18px;border-left:2px solid var(--line)}.group-tree li::before{content:'';position:absolute;left:0;top:13px;width:12px;border-top:2px solid var(--line)}.group-tree li.self b,.group-tree li.self a{font-weight:700}.find-phrase{display:block;margin-top:3px;font-size:12.5px;color:var(--muted);font-weight:400}.find-phrase q{color:var(--text);font-style:italic}.btn-xs{font-size:11.5px;padding:1px 7px;margin-left:4px;border:1px solid var(--line);border-radius:5px;background:var(--surface,#fff);cursor:pointer}.glance{padding:14px 16px}.glance-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px 20px;margin:0}.glance-grid dt{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.glance-grid dd{margin:2px 0 0;font-size:17px;line-height:1.35}.glance-grid dd b{color:var(--text)}.glance-grid dd a{color:inherit}.glance-grid .missing dd b{color:var(--muted);font-weight:500}.glance-sub{display:block;font-size:12.5px;color:var(--muted);font-weight:400}.full-detail{margin-top:14px}.full-detail>summary{cursor:pointer;font-weight:600;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#f6f6f4}.full-detail[open]>summary{margin-bottom:10px}.fx-summary{font-size:15px;line-height:1.55;margin:6px 0 10px;color:var(--text)}.fx-factor-cols{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}.fx-factor-cols h4{margin:4px 0}.fx-factors{list-style:none;margin:0;padding:0}.fx-factors li{margin:5px 0;line-height:1.45}.fx-factors .chip{margin-left:6px}.fx-yes{color:#137333;font-weight:700}.fx-no{color:#b3261e;font-weight:700}@media(max-width:640px){.fx-factor-cols{grid-template-columns:1fr}}.structure{margin-top:10px}.st-tree{list-style:none;margin:6px 0;padding:0}.st-tree li{margin:3px 0;line-height:1.5}.st-branch{color:var(--muted);margin-right:6px}.st-box.self a,.st-box.self b{font-weight:700}.st-ours{margin-left:6px;cursor:pointer;border:0}.ogl-credit{margin:24px 16px 16px;font-size:11.5px;color:var(--muted);text-align:center}
+.daily-block{margin:16px 0 6px}.block-h{font:700 15px 'Inter',sans-serif;margin:0 0 6px;color:var(--text)}.block-note{margin:-2px 0 8px;font-size:12.5px}.lead-search{position:relative;margin:0 0 10px}.cmd{position:absolute;z-index:30;left:0;right:0;top:100%;margin:4px 0 0;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-left:3px solid #1a5fb4;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:8px;font-size:14px}.cmd-what{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.cmd-h{font-weight:700;color:#174ea6}.cmd-co{max-width:100%;font-size:14px;padding:4px 8px}.cmd-marked{font-size:12.5px}.cmd-acts{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.cmd-acts .chip{background:#e8f0fe;color:#174ea6;font-size:13px}.cmd-btns{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.cmd-go{background:#1a5fb4;color:#fff;border-color:#1a5fb4}.cmd-go:disabled{opacity:.5}.cmd-keys{font-size:12px}.cmd-done{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:6px 0 0;padding:8px 12px;border-radius:6px;background:#e6f4ea;color:#137333;font-size:13.5px}.cmd-done.undone{background:#f1f1ef;color:var(--text-2)}.cmd-x{margin-left:auto;font-size:16px}.lead-search-input{width:100%;box-sizing:border-box;font-size:15px;padding:9px 12px}.lead-search-results{position:absolute;z-index:30;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);max-height:60vh;overflow:auto}.lead-search-hit{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:left;background:none;border:0;padding:8px 10px;border-radius:6px;cursor:pointer;color:var(--text)}.lead-search-hit:hover,.lead-search-hit:focus{background:#f3f3f1;outline:none}.lsh-name{font-weight:600}.lsh-meta{grid-column:1;color:var(--muted);font-size:12.5px}.lsh-mark{grid-column:2;grid-row:1 / span 2;align-self:center;font-size:12px;color:var(--muted);white-space:nowrap}.lsh-mark.marked{color:#137333;font-weight:600}.lsh-none{padding:10px;color:var(--muted);font-size:13px}@media(max-width:560px){.lead-search-hit{grid-template-columns:1fr}.lsh-mark{grid-column:1;grid-row:auto}}.call-sheet{margin:8px 0 6px;padding:10px 12px 10px 28px;background:#f6f6f4;border-radius:6px;font-size:13.5px;line-height:1.5}.call-sheet li{margin:2px 0}.call-sheet b{color:var(--text)}.chip-keep{background:#e6f4ea;color:#137333}.chip-double{background:#fef3c7;color:#a87b00;font-weight:600}.daily-trigger{display:block;margin:3px 0 2px;font-size:13px;color:var(--text-2);line-height:1.4}.daily-trigger b{color:var(--text)}.trigger-focus{background:#e8f0fe;border-left:3px solid #1a5fb4;padding:4px 8px;border-radius:4px}.trigger-focus b{color:#174ea6}.fx-items{list-style:none;margin:6px 0;padding:0}.fx-items li{margin:6px 0;line-height:1.5}.fx-items .chip{margin-left:6px}.chip.recorded{background:#e6f4ea;color:#137333}.chip.estimate{background:#fef3c7;color:#8a6500}.conf-high{background:#e6f4ea;color:#137333}.conf-medium{background:#e8f0fe;color:#174ea6}.conf-low{background:#f1f1ef;color:var(--muted)}.fx-more{margin:2px 0 4px 34px;font-size:13px}.fx-more summary{cursor:pointer;color:var(--muted)}.fx-more blockquote{margin:6px 0;padding:6px 10px;border-left:3px solid var(--line);background:#f6f6f4;border-radius:4px}.group-tree{list-style:none;margin:8px 0;padding:0}.group-tree li{position:relative;margin:0;padding:4px 0 4px 18px;border-left:2px solid var(--line)}.group-tree li::before{content:'';position:absolute;left:0;top:13px;width:12px;border-top:2px solid var(--line)}.group-tree li.self b,.group-tree li.self a{font-weight:700}.find-phrase{display:block;margin-top:3px;font-size:12.5px;color:var(--muted);font-weight:400}.find-phrase q{color:var(--text);font-style:italic}.btn-xs{font-size:11.5px;padding:1px 7px;margin-left:4px;border:1px solid var(--line);border-radius:5px;background:var(--surface,#fff);cursor:pointer}.glance{padding:14px 16px}.glance-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px 20px;margin:0}.glance-grid dt{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.glance-grid dd{margin:2px 0 0;font-size:17px;line-height:1.35}.glance-grid dd b{color:var(--text)}.glance-grid dd a{color:inherit}.glance-grid .missing dd b{color:var(--muted);font-weight:500}.glance-sub{display:block;font-size:12.5px;color:var(--muted);font-weight:400}.full-detail{margin-top:14px}.full-detail>summary{cursor:pointer;font-weight:600;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#f6f6f4}.full-detail[open]>summary{margin-bottom:10px}.fx-summary{font-size:15px;line-height:1.55;margin:6px 0 10px;color:var(--text)}.fx-factor-cols{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}.fx-factor-cols h4{margin:4px 0}.fx-factors{list-style:none;margin:0;padding:0}.fx-factors li{margin:5px 0;line-height:1.45}.fx-factors .chip{margin-left:6px}.fx-yes{color:#137333;font-weight:700}.fx-no{color:#b3261e;font-weight:700}@media(max-width:640px){.fx-factor-cols{grid-template-columns:1fr}}.structure{margin-top:10px}.st-tree{list-style:none;margin:6px 0;padding:0}.st-tree li{margin:3px 0;line-height:1.5}.st-branch{color:var(--muted);margin-right:6px}.st-box.self a,.st-box.self b{font-weight:700}.st-ours{margin-left:6px;cursor:pointer;border:0}.ogl-credit{margin:24px 16px 16px;font-size:11.5px;color:var(--muted);text-align:center}
 .fact-now{background:#e8f0fe;border-color:#aecbfa;color:#174ea6}.fact-now b{color:#174ea6}
 .fact-minus{background:#fce8e6;border-color:#f6aea9;color:#a50e0e}.fact-minus b{color:#a50e0e}
 body .co{color:var(--text)}body a.co:hover{color:var(--accent)}
