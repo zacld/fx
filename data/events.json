@@ -7544,6 +7544,28 @@
     "web_discovery_done": true,
     "web_discovery_at": "2026-10-26T08:59:10.528Z"
   },
+  "0a05a5a4802d5809": {
+    "id": "0a05a5a4802d5809",
+    "source": "OilPrice.com",
+    "source_url": "https://oilprice.com/Latest-Energy-News/World-News/Washington-Moves-Against-Cubas-Solar-Supply.html",
+    "headline": "Washington Moves Against Cuba's Solar Supply",
+    "raw_summary": "The State Department on Friday sanctioned two companies that import Chinese solar panels into Cuba, where solar has kept roughly a fifth of the island's electricity running through nearly a year of U.S. fuel blockade. In the same week, defense officials confirmed plans to send hundreds of troops to Guantánamo Bay, and Havana forecast a fall of about 12% in GDP. ALBUS, a Cuban wholesale trader, set up SUMAI in 2025 as a joint venture with a Chinese company to import panels, which SUMAI sells from storefronts in Havana, Holguín and…",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+4 \\bsanction|\\btrade ban|\\btrade; +3 \\bimport|\\bexport\\b",
+    "detected_at": "2026-12-22T05:05:49.580Z",
+    "status": "low_relevance",
+    "trigger_strength": "reject",
+    "trigger_score": 5,
+    "discovery_mode": "reject",
+    "recommended_query_budget": 0,
+    "urgency_score": 1,
+    "commercial_relevance": 1,
+    "commercial_relevance_reason": "The sanctions target companies importing Chinese solar panels into Cuba; there is no identifiable UK B2B payment flow or currency exposure.",
+    "confidence_level": "high",
+    "confidence_reason": "The event is confined to Cuba and Chinese exporters with US sanctions, lacking any UK business or FX link.",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
+  },
   "0a4016a6e5eff7f5": {
     "id": "0a4016a6e5eff7f5",
     "headline": "‘From liabilities to goldmines’: refineries eye record profits from diesel shortage",
@@ -8795,16 +8817,13 @@
   },
   "0de535f76c470d26": {
     "id": "0de535f76c470d26",
+    "headline": "US PCE preview: core inflation near a peak or still climbing, as Fed hike path is tested",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/us-pce-preview-core-inflation-near-a-peak-or-still-climbing-as-fed-hike-path-is-tested/",
-    "headline": "US PCE preview: core inflation near a peak or still climbing, as Fed hike path is tested",
-    "raw_summary": "The main event of the week is this data.&nbsp; The year-on-year core figure is where the risk sits, because forecasts are split. A 3.4% print would back the Fed's hiking path and could lift the dollar and front-end yields, while 3.2% would feed the idea that inflation is close to peaking heading into 2027. With November CPI and PPI already out, forecasters can map the result fairly closely, so a big miss would be unusual. Holiday-thinned trading means the move on even a small surprise could be larger than usual. --- Wednesday's PCE report is the Fed's first inflation check since its December h",
-    "pre_relevance_score": 6,
-    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d",
     "detected_at": "2026-12-21T05:01:57.353Z",
+    "status": "ready",
     "event_type": "Macro data release",
     "event_breadth": "broad_currency",
-    "summary": "US core PCE data is set to be released Wednesday. A surprise in the number could move the dollar, raising costs for UK firms that pay US suppliers in USD and slightly benefiting exporters that receive USD revenue. The timing aligns with upcoming invoice windows, making it a timely call.",
     "currency_pairs": [
       "GBP/USD"
     ],
@@ -8820,51 +8839,40 @@
       "UK exporters of professional services to US clients"
     ],
     "why_now": "The PCE release is imminent, so any surprise could shift the dollar before upcoming invoice settlements",
-    "discovery_recommendation": "Limited run — two distinct payment‑flow niches worth targeting",
     "confidence_level": "medium",
     "confidence_reason": "The event is a data preview, not an actual rate move, but the potential surprise makes the FX impact plausible",
+    "discovery_recommendation": "Limited run — two distinct payment‑flow niches worth targeting",
     "what_happened": "US core PCE inflation data is due Wednesday, with forecasts split between 3.2% and 3.4%",
     "what_changed_financially": "The upcoming number could cause the US dollar to strengthen or weaken against the pound, moving GBP/USD",
     "who_pays_more": "UK businesses that pay US‑based suppliers in USD",
     "who_receives_less": "None directly, though UK exporters receiving USD could see a modest benefit",
-    "margin_risk": "Medium",
-    "payment_timing_risk": "Medium",
     "affected_payment_flow": "GBP revenue vs USD supplier costs (importers) and USD receipts to GBP (exporters)",
     "fx_payment_logic": "UK importers receive USD invoices from US manufacturers, convert GBP to USD at spot, and pay the supplier; a stronger dollar means they need more GBP per USD, eroding margins. Conversely, UK exporters invoice US customers in USD and later convert receipts to GBP; a stronger dollar can increase the GBP they receive, but volatility adds risk.",
-    "sales_angle": "If you have USD invoices coming due this week, the PCE data could swing the dollar and affect your costs.",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
     "business_impact_summary": "UK importers of US‑priced electronics and components may see higher GBP costs on upcoming payments, while UK firms earning USD from US clients could see a modest upside but face conversion timing risk. The PCE release creates a short‑term window to review hedging before rates settle.",
-    "exposure_types": [
-      "USD supplier payment exposure",
-      "USD revenue conversion"
-    ],
+    "sales_angle": "If you have USD invoices coming due this week, the PCE data could swing the dollar and affect your costs.",
     "overall_sales_angle": "The PCE release could move the dollar sharply, so any USD‑denominated invoices or receipts due now are at risk of cost changes.",
+    "summary": "US core PCE data is set to be released Wednesday. A surprise in the number could move the dollar, raising costs for UK firms that pay US suppliers in USD and slightly benefiting exporters that receive USD revenue. The timing aligns with upcoming invoice windows, making it a timely call.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
     "target_segments": [
       {
         "segment_name": "UK importers of US electronics and technology components",
-        "category_priority_score": 85,
         "business_model": "UK wholesaler/distributor buying semiconductors, PCBs and consumer electronics from US manufacturers, paying USD invoices, selling to UK OEMs in GBP",
         "exposure_level": "Very High",
         "exposure_type": "Import cost exposure — USD supplier payments vs GBP revenue",
         "likely_currency_pairs": [
           "GBP/USD"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "Importer receives a USD invoice, converts GBP to USD at spot; a stronger dollar means more GBP needed per USD, compressing margins",
         "margin_risk": "High — a 2% GBP/USD move on £1 m annual spend ≈ £20 k extra cost if unhedged",
         "payment_timing_risk": "High — typical 30‑60 day payment terms create an open FX window",
         "affected_payment_flow": "USD payments to US suppliers, typically £100 k‑£1 m per shipment, monthly or quarterly",
-        "website_validation_signals": [
-          "imported from the United States",
-          "US‑based manufacturer",
-          "sourced from US",
-          "exclusive US distributor",
-          "American supplier"
-        ],
-        "avoid_segments": [
-          "retail electronics stores without own import operations",
-          "pure UK manufacturers"
-        ],
-        "sales_angle": "Your upcoming USD payments for US components could cost significantly more if the dollar strengthens after the PCE release.",
-        "exposure_thesis_template": "This company imports US electronics; a stronger USD after the PCE report raises GBP cost of upcoming USD invoices.",
+        "ideal_company_profile": "",
+        "category_priority_score": 85,
         "micro_categories": [
           {
             "name": "US semiconductor importers UK",
@@ -8909,13 +8917,28 @@
             ]
           }
         ],
+        "high_intent_search_queries": [],
+        "companies_house_terms": [],
+        "website_validation_signals": [
+          "imported from the United States",
+          "US‑based manufacturer",
+          "sourced from US",
+          "exclusive US distributor",
+          "American supplier"
+        ],
         "segment_signals": [
           "imported from the United States",
           "US‑based manufacturer",
           "sourced from US",
           "exclusive US distributor",
           "American supplier"
-        ]
+        ],
+        "avoid_segments": [
+          "retail electronics stores without own import operations",
+          "pure UK manufacturers"
+        ],
+        "sales_angle": "Your upcoming USD payments for US components could cost significantly more if the dollar strengthens after the PCE release.",
+        "exposure_thesis_template": "This company imports US electronics; a stronger USD after the PCE report raises GBP cost of upcoming USD invoices."
       }
     ],
     "companies_house_terms": [
@@ -8940,8 +8963,13 @@
       "\"US aerospace\" supplier UK",
       "\"aircraft components\" USA UK"
     ],
-    "status": "ready",
-    "ai_provider": "groq",
+    "raw_summary": "The main event of the week is this data.&nbsp; The year-on-year core figure is where the risk sits, because forecasts are split. A 3.4% print would back the Fed's hiking path and could lift the dollar and front-end yields, while 3.2% would feed the idea that inflation is close to peaking heading into 2027. With November CPI and PPI already out, forecasters can map the result fairly closely, so a big miss would be unusual. Holiday-thinned trading means the move on even a small surprise could be larger than usual. --- Wednesday's PCE report is the Fed's first inflation check since its December h",
+    "pre_relevance_score": 6,
+    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d",
+    "exposure_types": [
+      "USD supplier payment exposure",
+      "USD revenue conversion"
+    ],
     "ai_model": "openai/gpt-oss-120b"
   },
   "0e4b436adf60ca81": {
@@ -11922,16 +11950,13 @@
   },
   "12271036edf029fa": {
     "id": "12271036edf029fa",
+    "headline": "ECB policymakers keep another rate hike on the table as inflation concerns persist, but data will have the final say",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/ecb-policymakers-keep-another-rate-hike-on-the-table-as-inflation-concerns-persist-but-data-will-have-the-final-say/",
-    "headline": "ECB policymakers keep another rate hike on the table as inflation concerns persist, but data will have the final say",
-    "raw_summary": "As it's usually the case after an ECB rate decision, several ECB policymakers shared their thoughts on monetary policy this morning following yesterday’s 25 bps rate hike to 2.75%. The overall message remains cautiously hawkish, with policymakers leaving the door open to further tightening in 2027 despite the recent decline in energy prices.&nbsp; ECB’s Kažimír The latest inflation outlook suggests further tightening may be required. Sees no reason to challenge market pricing for another rate hike in the first half of 2027. Actual inflation data have yet to show a broad acceleration in prices ",
-    "pre_relevance_score": 7,
-    "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio; +3 \\benergy price|\\bgas price|\\bf",
     "detected_at": "2026-12-21T05:01:14.108Z",
+    "status": "ready",
     "event_type": "Monetary policy",
     "event_breadth": "broad_currency",
-    "summary": "The ECB lifted rates and left the door open for more tightening, bolstering the euro. UK firms that pay European suppliers in euros now face higher GBP costs, while exporters receiving euros see a modest conversion benefit. With invoices due in the next weeks, the timing is ripe for a call.",
     "currency_pairs": [
       "GBP/EUR"
     ],
@@ -11948,50 +11973,40 @@
       "UK manufacturers exporting to EU markets"
     ],
     "why_now": "The ECB’s hawkish stance is likely to keep the EUR strong in the coming weeks, so any EUR invoices due soon will be more expensive in GBP",
-    "discovery_recommendation": "Limited run — two distinct payment‑flow niches worth targeting",
     "confidence_level": "medium",
     "confidence_reason": "Policy move is real but expected; impact is clear on GBP/EUR payment flows",
+    "discovery_recommendation": "Limited run — two distinct payment‑flow niches worth targeting",
     "what_happened": "ECB raised its policy rate by 25 basis points to 2.75% and signalled that further hikes remain possible",
     "what_changed_financially": "Higher euro‑linked rates support the EUR, putting upward pressure on GBP/EUR exchange rates",
     "who_pays_more": "UK importers that settle EUR‑denominated supplier invoices",
     "who_receives_less": "none",
-    "margin_risk": "Medium to High",
-    "payment_timing_risk": "Medium",
     "affected_payment_flow": "GBP‑funded payments to EUR‑denominated suppliers and EUR receipts from EU customers",
     "fx_payment_logic": "UK importers order goods priced in euros, receive an invoice in EUR, then convert GBP to EUR to pay; a stronger euro means more GBP are needed per euro, squeezing margins. Conversely, UK exporters invoicing EU customers in euros convert those receipts back to GBP; a stronger euro can increase the GBP amount received, but the benefit is limited compared with the cost pressure on importers.",
-    "sales_angle": "If you have EUR‑denominated supplier invoices coming due, the current ECB‑driven euro strength means they’ll cost more in GBP than a week ago.",
+    "margin_risk": "Medium to High",
+    "payment_timing_risk": "Medium",
     "business_impact_summary": "Importers of European goods will see higher landed‑costs on recent orders, tightening margins. Exporters earning in euros enjoy a slight upside on conversion but may face pricing pressure on future sales. Both groups should review their FX strategy now.",
-    "exposure_types": [
-      "EUR supplier payment exposure",
-      "EUR revenue conversion exposure"
-    ],
+    "sales_angle": "If you have EUR‑denominated supplier invoices coming due, the current ECB‑driven euro strength means they’ll cost more in GBP than a week ago.",
     "overall_sales_angle": "The ECB’s hawkish tone is pushing the euro higher, so upcoming EUR invoices will hit UK importers harder today.",
+    "summary": "The ECB lifted rates and left the door open for more tightening, bolstering the euro. UK firms that pay European suppliers in euros now face higher GBP costs, while exporters receiving euros see a modest conversion benefit. With invoices due in the next weeks, the timing is ripe for a call.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
     "target_segments": [
       {
         "segment_name": "UK exporters receiving EUR revenue",
-        "category_priority_score": 71,
         "business_model": "UK manufacturer or service firm selling high‑value goods or services to EU customers, invoicing in EUR and converting receipts to GBP",
         "exposure_level": "Medium",
         "exposure_type": "Revenue conversion — EUR receipts vs GBP reporting currency",
         "likely_currency_pairs": [
           "GBP/EUR"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "EU customer pays in EUR, the UK exporter holds the EUR and later converts to GBP; a stronger EUR delivers more GBP per euro, providing a modest upside.",
         "margin_risk": "Low to Medium — a 2% EUR/GBP move on £800k annual EUR revenue ≈ £16k extra GBP if unhedged",
         "payment_timing_risk": "Medium — receipts may sit for 15‑45 days before conversion",
         "affected_payment_flow": "EUR receipts from EU customers, typically £100k‑£1m per quarter",
-        "website_validation_signals": [
-          "export to Europe",
-          "EU customers",
-          "sold across the EU",
-          "European market"
-        ],
-        "avoid_segments": [
-          "purely domestic UK sellers",
-          "businesses with no EU customer base"
-        ],
-        "sales_angle": "If you receive EUR payments from EU buyers, the current euro strength can improve your GBP conversion rate.",
-        "exposure_thesis_template": "This company exports to EU customers in EUR. ECB‑driven euro strength increases the GBP value of incoming EUR receipts.",
+        "ideal_company_profile": "",
+        "category_priority_score": 71,
         "micro_categories": [
           {
             "name": "UK aerospace parts exporters to EU",
@@ -12022,12 +12037,26 @@
             ]
           }
         ],
+        "high_intent_search_queries": [],
+        "companies_house_terms": [],
+        "website_validation_signals": [
+          "export to Europe",
+          "EU customers",
+          "sold across the EU",
+          "European market"
+        ],
         "segment_signals": [
           "export to Europe",
           "EU customers",
           "sold across the EU",
           "European market"
-        ]
+        ],
+        "avoid_segments": [
+          "purely domestic UK sellers",
+          "businesses with no EU customer base"
+        ],
+        "sales_angle": "If you receive EUR payments from EU buyers, the current euro strength can improve your GBP conversion rate.",
+        "exposure_thesis_template": "This company exports to EU customers in EUR. ECB‑driven euro strength increases the GBP value of incoming EUR receipts."
       }
     ],
     "companies_house_terms": [
@@ -12046,8 +12075,13 @@
       "\"British fashion\" \"export to Europe\"",
       "\"clothing\" \"European market\" UK"
     ],
-    "status": "ready",
-    "ai_provider": "groq",
+    "raw_summary": "As it's usually the case after an ECB rate decision, several ECB policymakers shared their thoughts on monetary policy this morning following yesterday’s 25 bps rate hike to 2.75%. The overall message remains cautiously hawkish, with policymakers leaving the door open to further tightening in 2027 despite the recent decline in energy prices.&nbsp; ECB’s Kažimír The latest inflation outlook suggests further tightening may be required. Sees no reason to challenge market pricing for another rate hike in the first half of 2027. Actual inflation data have yet to show a broad acceleration in prices ",
+    "pre_relevance_score": 7,
+    "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio; +3 \\benergy price|\\bgas price|\\bf",
+    "exposure_types": [
+      "EUR supplier payment exposure",
+      "EUR revenue conversion exposure"
+    ],
     "ai_model": "openai/gpt-oss-120b"
   },
   "124f4e62e086a6a2": {
@@ -15739,16 +15773,13 @@
   },
   "17b2020b1e075e54": {
     "id": "17b2020b1e075e54",
+    "headline": "US UMich final December consumer sentiment 56.4 vs 55.7 expected",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/us-umich-final-december-consumer-sentiment-vs-55-7-expected/",
-    "headline": "US UMich final December consumer sentiment 56.4 vs 55.7 expected",
-    "raw_summary": "Prelim was 55.7 Final November was 51.5 Current conditions 52.9 vs 51.4 expected Expectations 58.7 vs 58.2 expected 1-year inflation 3.5% vs 3.5% prelim 5-year inflation 3.2% vs 3.2% prelim The reading jumped in December in the preliminary print and it's up further in the final revisions. There are plenty of signs of consumer strenght but this is coming off a very low base and I take it more as a political barometer than a spending one. For background, this is the final December reading from the University of Michigan's Surveys of Consumers. It updates the preliminary figure published earlier ",
-    "pre_relevance_score": 5,
-    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d",
     "detected_at": "2026-12-21T05:03:00.913Z",
+    "status": "context_only",
     "event_type": "Consumer sentiment",
     "event_breadth": "sector_specific",
-    "summary": "The final December US consumer sentiment reading beat expectations, suggesting modest US economic optimism. While this could eventually affect USD pricing, there is no clear, immediate impact on UK businesses' foreign‑exchange exposure today.",
     "currency_pairs": [],
     "urgency_score": 2,
     "commercial_relevance": 3,
@@ -15759,26 +15790,30 @@
     "recommended_query_budget": 0,
     "likely_affected_businesses": [],
     "why_now": "No immediate invoice or payment window is tied to this sentiment reading",
-    "discovery_recommendation": "Context only — the event provides macro background but no specific UK B2B FX hook for outreach",
     "confidence_level": "medium",
     "confidence_reason": "Indicator is real but its FX impact is indirect and speculative",
+    "discovery_recommendation": "Context only — the event provides macro background but no specific UK B2B FX hook for outreach",
     "what_happened": "The University of Michigan final December consumer sentiment index rose to 56.4, above the 55.7 forecast",
     "what_changed_financially": "Higher US consumer confidence could support a stronger USD, but no immediate currency move is reported",
     "who_pays_more": "None identified directly",
     "who_receives_less": "None identified directly",
-    "margin_risk": "Low",
-    "payment_timing_risk": "Low",
     "affected_payment_flow": "None concrete",
     "fx_payment_logic": "There is no specific FX transaction linked to this sentiment data; any effect on UK firms would be indirect through potential USD moves over a longer horizon.",
-    "sales_angle": "If you’re watching USD trends, this sentiment lift hints at possible USD strength, but it’s not yet a concrete reason to act today.",
+    "margin_risk": "Low",
+    "payment_timing_risk": "Low",
     "business_impact_summary": "UK companies with USD‑denominated costs or revenues may see gradual FX effects, but the current sentiment data does not create an urgent need to review hedging or pricing.",
-    "exposure_types": [],
+    "sales_angle": "If you’re watching USD trends, this sentiment lift hints at possible USD strength, but it’s not yet a concrete reason to act today.",
     "overall_sales_angle": "The sentiment rise is a macro signal, not a direct trigger for immediate FX action for UK firms",
+    "summary": "The final December US consumer sentiment reading beat expectations, suggesting modest US economic optimism. While this could eventually affect USD pricing, there is no clear, immediate impact on UK businesses' foreign‑exchange exposure today.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
     "target_segments": [],
     "companies_house_terms": [],
     "all_search_queries": [],
-    "status": "context_only",
-    "ai_provider": "groq",
+    "raw_summary": "Prelim was 55.7 Final November was 51.5 Current conditions 52.9 vs 51.4 expected Expectations 58.7 vs 58.2 expected 1-year inflation 3.5% vs 3.5% prelim 5-year inflation 3.2% vs 3.2% prelim The reading jumped in December in the preliminary print and it's up further in the final revisions. There are plenty of signs of consumer strenght but this is coming off a very low base and I take it more as a political barometer than a spending one. For background, this is the final December reading from the University of Michigan's Surveys of Consumers. It updates the preliminary figure published earlier ",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d",
+    "exposure_types": [],
     "ai_model": "openai/gpt-oss-120b"
   },
   "17eab7c46ba9d987": {
@@ -25533,16 +25568,13 @@
   },
   "25e6c51766739cd1": {
     "id": "25e6c51766739cd1",
+    "headline": "Pakistan’s Solar Boom Is Shielding It From the Hormuz Crisis",
     "source": "OilPrice.com",
     "source_url": "https://oilprice.com/Alternative-Energy/Solar-Energy/Pakistans-Solar-Boom-Is-Shielding-It-From-the-Hormuz-Crisis.html",
-    "headline": "Pakistan’s Solar Boom Is Shielding It From the Hormuz Crisis",
-    "raw_summary": "Pakistan is pursuing a national energy security strategy through greater diversification to reduce its heavy reliance on fuel imports and bolster national security. After almost a year of energy trade restrictions following the U.S.-Israeli attack on Iran in February and subsequent restrictions on transit through the key Strait of Hormuz, Pakistan is aiming to transition away from fossil fuel imports by expanding its renewable energy capacity. For Pakistan, it has become clear that energy security equates to national security. The government now…",
-    "pre_relevance_score": 4,
-    "pre_relevance_reason": "+4 \\bsanction|\\btrade ban|\\btrade; +3 \\bimport|\\bexport\\b",
     "detected_at": "2026-12-21T05:05:18.448Z",
+    "status": "context_only",
     "event_type": "Commodity / geopolitical",
     "event_breadth": "commodity",
-    "summary": "Pakistan is expanding solar capacity to reduce its oil imports after the Hormuz crisis, leaving global oil demand tight and keeping USD‑priced fuel costly for UK importers.",
     "currency_pairs": [
       "USD/GBP"
     ],
@@ -25559,29 +25591,33 @@
       "UK fuel distributors"
     ],
     "why_now": "Oil invoices due in the next weeks will be settled at current elevated USD rates after the Hormuz supply shock.",
-    "discovery_recommendation": "Context only — keep as background for broader market commentary, not a fresh lead source.",
     "confidence_level": "medium",
     "confidence_reason": "Event is real but its impact on UK FX exposure is indirect and uncertain.",
+    "discovery_recommendation": "Context only — keep as background for broader market commentary, not a fresh lead source.",
     "what_happened": "Pakistan announced accelerated solar projects to offset reduced oil imports after the Hormuz crisis disrupted fuel shipments.",
     "what_changed_financially": "Potential reduction in Pakistani oil demand, but global oil markets remain tight, keeping USD‑priced fuel costs high for importers.",
     "who_pays_more": "UK airlines, shipping companies and fuel distributors that purchase oil in USD.",
     "who_receives_less": "none",
-    "margin_risk": "Medium",
-    "payment_timing_risk": "Medium",
     "affected_payment_flow": "GBP revenue vs USD oil purchase payments",
     "fx_payment_logic": "UK companies that buy crude or refined fuel pay in USD; a tighter oil market sustains high USD rates, meaning more GBP is needed to settle each USD invoice.",
-    "sales_angle": "If you have upcoming fuel purchases, the current USD strength means higher GBP costs per barrel.",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
     "business_impact_summary": "Airlines, shipping and fuel distributors face higher conversion costs on oil purchases, squeezing margins, while exporters receiving USD see a small upside.",
+    "sales_angle": "If you have upcoming fuel purchases, the current USD strength means higher GBP costs per barrel.",
+    "overall_sales_angle": "Tight oil supply after Hormuz keeps USD‑priced fuel expensive – UK importers should review hedging now.",
+    "summary": "Pakistan is expanding solar capacity to reduce its oil imports after the Hormuz crisis, leaving global oil demand tight and keeping USD‑priced fuel costly for UK importers.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "raw_summary": "Pakistan is pursuing a national energy security strategy through greater diversification to reduce its heavy reliance on fuel imports and bolster national security. After almost a year of energy trade restrictions following the U.S.-Israeli attack on Iran in February and subsequent restrictions on transit through the key Strait of Hormuz, Pakistan is aiming to transition away from fossil fuel imports by expanding its renewable energy capacity. For Pakistan, it has become clear that energy security equates to national security. The government now…",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+4 \\bsanction|\\btrade ban|\\btrade; +3 \\bimport|\\bexport\\b",
     "exposure_types": [
       "USD fuel purchase exposure",
       "oil price‑driven margin pressure"
     ],
-    "overall_sales_angle": "Tight oil supply after Hormuz keeps USD‑priced fuel expensive – UK importers should review hedging now.",
-    "target_segments": [],
-    "companies_house_terms": [],
-    "all_search_queries": [],
-    "status": "context_only",
-    "ai_provider": "groq",
     "ai_model": "openai/gpt-oss-120b"
   },
   "2623cef3ca43b4fe": {
@@ -32074,24 +32110,46 @@
   },
   "30962eda1bc35fcf": {
     "id": "30962eda1bc35fcf",
+    "headline": "UK retail sales surprise to the upside in November but Black Friday flatters the figures",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/uk-retail-sales-surprise-to-the-upside-in-november-but-black-friday-flatters-the-figures/",
-    "headline": "UK retail sales surprise to the upside in November but Black Friday flatters the figures",
-    "raw_summary": "UK November retail sales +0.3% vs -0.2% m/m expected Prior +0.7%; revised to +0.6% UK November retail sales +2.7% vs +2.4% y/y expected Prior +2.3%; revised to +1.9% UK November retail sales (ex autos, fuel) +0.1% vs -0.5% m/m expected Prior +0.9% UK November retail sales (ex autos, fuel) +2.9% vs +2.7% y/y expected Prior +2.5%; revised to +2.1% The readings here are better than estimated, as UK retail sales show a surprise rise in November. However, it comes with an important caveat. Just be wary that Black Friday fell on 27 November this year and that is captured within the ONS' November rep",
-    "pre_relevance_score": 4,
-    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b; +4 \\bbank of england|\\bboe\\b|\\bba",
     "detected_at": "2026-12-21T05:05:07.978Z",
     "status": "low_relevance",
+    "event_type": "",
+    "event_breadth": "sector_specific",
+    "currency_pairs": [],
+    "urgency_score": 1,
+    "commercial_relevance": 1,
+    "commercial_relevance_reason": "Retail sales data is a consumer metric with no direct foreign currency payment flow for UK B2B businesses",
     "trigger_strength": "reject",
     "trigger_score": 5,
     "discovery_mode": "reject",
     "recommended_query_budget": 0,
-    "urgency_score": 1,
-    "commercial_relevance": 1,
-    "commercial_relevance_reason": "Retail sales data is a consumer metric with no direct foreign currency payment flow for UK B2B businesses",
+    "likely_affected_businesses": [],
+    "why_now": "",
     "confidence_level": "high",
     "confidence_reason": "The event is purely domestic consumer data and does not involve FX or cross‑border payments",
+    "discovery_recommendation": "",
+    "what_happened": "",
+    "what_changed_financially": "",
+    "who_pays_more": "",
+    "who_receives_less": "",
+    "affected_payment_flow": "",
+    "fx_payment_logic": "",
+    "margin_risk": "",
+    "payment_timing_risk": "",
+    "business_impact_summary": "",
+    "sales_angle": "",
+    "overall_sales_angle": "",
+    "summary": "",
     "ai_provider": "groq",
+    "fallback_mode": false,
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "raw_summary": "UK November retail sales +0.3% vs -0.2% m/m expected Prior +0.7%; revised to +0.6% UK November retail sales +2.7% vs +2.4% y/y expected Prior +2.3%; revised to +1.9% UK November retail sales (ex autos, fuel) +0.1% vs -0.5% m/m expected Prior +0.9% UK November retail sales (ex autos, fuel) +2.9% vs +2.7% y/y expected Prior +2.5%; revised to +2.1% The readings here are better than estimated, as UK retail sales show a surprise rise in November. However, it comes with an important caveat. Just be wary that Black Friday fell on 27 November this year and that is captured within the ONS' November rep",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b; +4 \\bbank of england|\\bboe\\b|\\bba",
     "ai_model": "openai/gpt-oss-120b"
   },
   "30a37b9bdc3d55fd": {
@@ -44422,6 +44480,203 @@
       "Rate decision exposure"
     ]
   },
+  "41240a8ddf3fcd37": {
+    "id": "41240a8ddf3fcd37",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/investinglive-asia-pacific-market-news-asian-stocks-rallied/",
+    "headline": "investingLive Asia-Pacific market news: Asian stocks rallied",
+    "raw_summary": "Gold, copper and power: 3 commodity calls from Goldman's desk as AI and the Fed collide RBA minutes preview: 5 things to watch as the debate turns from hikes to cuts RBA cuts as soon as May? PwC's Lomas drops hike call for a long pause, then easing BOJ's quarterly hiking path to continue: Goldman sees 1.75% in March, 2% by June UBS sees copper at $15,500 by end-2027 as grid and AI demand outpace supply Oil's $30 slide may have gone too far as Goldman sees risks skewed higher into 2027 China holds lending rates for 19th month, but the overnight rate is now the one to watch PBOC sets USD/ CNY re",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio; +4 \\bshipping cost|\\bfreight|\\bsu; +3 \\boil price|\\bcrude oil|\\bwti|",
+    "detected_at": "2026-12-22T05:04:31.308Z",
+    "event_type": "Currency move",
+    "event_breadth": "broad_currency",
+    "summary": "The PBOC set a new USD/CNY reference rate, shifting the cost of converting GBP to CNY and vice‑versa. UK businesses that pay Chinese suppliers in CNY or receive CNY revenue now face altered margins, especially for invoices due in the next few weeks.",
+    "currency_pairs": [
+      "USD/CNY"
+    ],
+    "urgency_score": 6,
+    "commercial_relevance": 7,
+    "commercial_relevance_reason": "PBOC USD/CNY rate setting can shift CNY cost for UK importers and affect UK exporters receiving CNY revenue",
+    "trigger_strength": "medium",
+    "trigger_score": 66,
+    "discovery_mode": "limited",
+    "recommended_query_budget": 12,
+    "likely_affected_businesses": [
+      "UK Chinese electronics component importers",
+      "UK UK textile importers sourcing from China",
+      "UK manufacturers exporting to China"
+    ],
+    "why_now": "Upcoming CNY‑denominated supplier invoices or receivables will be settled at the new rate, affecting cash‑flow this month",
+    "discovery_recommendation": "Limited run — two distinct payment‑flow niches worth targeting",
+    "confidence_level": "medium",
+    "confidence_reason": "Central bank action is concrete, but magnitude not disclosed; still clear payment‑flow impact",
+    "what_happened": "The People's Bank of China announced its daily reference rate for USD/CNY",
+    "what_changed_financially": "The official USD/CNY rate moved, altering the GBP‑CNY conversion cost for UK firms dealing in Chinese yuan",
+    "who_pays_more": "UK importers buying goods priced in CNY (electronics, textiles, machinery)",
+    "who_receives_less": "UK exporters invoicing Chinese customers in CNY see reduced GBP value when converting",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
+    "affected_payment_flow": "GBP→CNY payments to Chinese suppliers and CNY→GBP receipts from Chinese customers",
+    "fx_payment_logic": "A UK importer receives a CNY invoice from a Chinese supplier, converts GBP to CNY at the market rate, and pays; a weaker CNY or stronger USD raises the GBP amount needed. Conversely, a UK exporter receives CNY from a Chinese buyer and converts to GBP, where a stronger CNY yields more GBP.",
+    "sales_angle": "If you have CNY‑priced invoices coming due this month, the new PBOC rate could change your GBP cost by several percent.",
+    "business_impact_summary": "UK importers of Chinese goods will see higher GBP costs on upcoming CNY invoices, while exporters earning in CNY may gain a modest upside on conversion. Both groups should review hedging or timing now.",
+    "exposure_types": [
+      "CNY supplier payment exposure",
+      "CNY revenue conversion"
+    ],
+    "overall_sales_angle": "The fresh PBOC rate means your next CNY invoice or receipt could cost more (or less) in GBP than expected—let's lock in a better rate today.",
+    "target_segments": [
+      {
+        "segment_name": "UK importers of Chinese electronics components",
+        "category_priority_score": 82,
+        "business_model": "UK distributor buying semiconductors, PCBs, and other components from Chinese factories, selling to UK OEMs in GBP. Supplier invoices are in CNY.",
+        "exposure_level": "High",
+        "exposure_type": "Import cost exposure – CNY supplier payments vs GBP revenue",
+        "likely_currency_pairs": [
+          "USD/CNY",
+          "GBP/CNY"
+        ],
+        "fx_payment_logic": "Importer receives CNY invoice → converts GBP to CNY at market rate → new PBOC rate changes GBP needed per CNY → margin compressed if CNY strengthens",
+        "margin_risk": "High — a 2% CNY move on £1 m annual spend ≈ £20k margin impact if unhedged",
+        "payment_timing_risk": "High — typical 30‑60 day payment terms create an open FX window",
+        "affected_payment_flow": "CNY payments to Chinese component manufacturers, £100k‑£1 m per shipment, quarterly",
+        "website_validation_signals": [
+          "imported from China",
+          "electronics components",
+          "CNY invoiced",
+          "manufacturer in Shenzhen",
+          "sourced from"
+        ],
+        "avoid_segments": [
+          "UK retailers selling finished goods",
+          "domestic component makers"
+        ],
+        "sales_angle": "Your upcoming CNY component invoices will cost more in GBP after the PBOC rate change.",
+        "exposure_thesis_template": "This company imports electronic components from China. The new USD/CNY rate raises the GBP cost of CNY‑denominated supplier invoices.",
+        "micro_categories": [
+          {
+            "name": "UK PCB importers",
+            "why": "Pay CNY for printed circuit boards from Chinese fabs, margin directly hit by CNY moves",
+            "search_queries": [
+              "\"PCB importer\" UK",
+              "\"printed circuit board\" supplier China UK"
+            ],
+            "companies_house_terms": [
+              "pcb",
+              "circuit board",
+              "import"
+            ]
+          },
+          {
+            "name": "UK semiconductor component distributors",
+            "why": "CNY‑priced semiconductor parts from China increase GBP outlay when CNY strengthens",
+            "search_queries": [
+              "\"semiconductor importer\" UK",
+              "\"chip components\" China UK"
+            ],
+            "companies_house_terms": [
+              "semiconductor",
+              "chip",
+              "import"
+            ]
+          }
+        ],
+        "segment_signals": [
+          "imported from China",
+          "electronics components",
+          "CNY invoiced",
+          "manufacturer in Shenzhen",
+          "sourced from"
+        ]
+      },
+      {
+        "segment_name": "UK exporters receiving CNY revenue",
+        "category_priority_score": 78,
+        "business_model": "UK manufacturer or service provider selling to Chinese customers, invoicing in CNY, converting receipts to GBP",
+        "exposure_level": "Medium",
+        "exposure_type": "Revenue conversion – CNY receipts vs GBP revenue",
+        "likely_currency_pairs": [
+          "USD/CNY",
+          "GBP/CNY"
+        ],
+        "fx_payment_logic": "Chinese buyer pays CNY → UK exporter holds CNY → converts to GBP; the new PBOC rate determines GBP per CNY received",
+        "margin_risk": "Medium — a 2% CNY appreciation on £500k annual CNY revenue adds ≈ £10k GBP benefit if unhedged",
+        "payment_timing_risk": "Medium — cash may sit for 15‑45 days before conversion",
+        "affected_payment_flow": "CNY receipts from Chinese customers, £50k‑£500k per quarter",
+        "website_validation_signals": [
+          "export to China",
+          "CNY invoiced",
+          "Chinese market",
+          "sell to China"
+        ],
+        "avoid_segments": [
+          "companies with no China sales"
+        ],
+        "sales_angle": "Your CNY receipts could fetch more GBP now that the PBOC rate has shifted—let's capture the upside.",
+        "exposure_thesis_template": "This company exports goods/services to China and invoices in CNY. The new USD/CNY rate changes the GBP value of those receipts.",
+        "micro_categories": [
+          {
+            "name": "UK manufacturers of industrial equipment selling to China",
+            "why": "Invoice Chinese buyers in CNY; conversion rate directly impacts GBP earnings",
+            "search_queries": [
+              "\"industrial equipment\" exporter UK China",
+              "\"UK manufacturer\" \"China\""
+            ],
+            "companies_house_terms": [
+              "industrial equipment",
+              "export",
+              "china"
+            ]
+          },
+          {
+            "name": "UK education providers with Chinese student tuition in CNY",
+            "why": "Student fees paid in CNY are converted to GBP; rate shift alters net tuition revenue",
+            "search_queries": [
+              "\"UK university\" \"Chinese students\" tuition CNY",
+              "\"education provider\" China payments UK"
+            ],
+            "companies_house_terms": [
+              "education",
+              "tuition",
+              "china"
+            ]
+          }
+        ],
+        "segment_signals": [
+          "export to China",
+          "CNY invoiced",
+          "Chinese market",
+          "sell to China"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "pcb",
+      "circuit board",
+      "import",
+      "semiconductor",
+      "chip",
+      "industrial equipment",
+      "export",
+      "china",
+      "education",
+      "tuition"
+    ],
+    "all_search_queries": [
+      "\"PCB importer\" UK",
+      "\"printed circuit board\" supplier China UK",
+      "\"semiconductor importer\" UK",
+      "\"chip components\" China UK",
+      "\"industrial equipment\" exporter UK China",
+      "\"UK manufacturer\" \"China\"",
+      "\"UK university\" \"Chinese students\" tuition CNY",
+      "\"education provider\" China payments UK"
+    ],
+    "status": "ready",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
+  },
   "4127914d06790338": {
     "id": "4127914d06790338",
     "headline": "British Pound craters as Warsh’s guidance void fuels US Dollar rally",
@@ -55345,6 +55600,136 @@
     "raw_summary": "CBC News reported, citing sources familiar with Thursday’s meeting between Canada-U.S. Trade Minister Dominic LeBlanc and the federal government’s Canada-U.S. economic advisory committee, that Ottawa is aiming for an interim tariff agreement with the Trump administration. CBC News Prime Minister Mark Carney said Canada still wants a U.S. deal and is pursuing other trade opportunities. On his latest trip, Canada reached free trade deals with the Philippines and ASEAN and secured greater access to China for Canadian commodities. Carney met with U.S. President Donald Trump on the sidelines of the",
     "pre_relevance_score": 5,
     "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d",
+    "ai_model": "openai/gpt-oss-120b"
+  },
+  "500ac0139dbc0598": {
+    "id": "500ac0139dbc0598",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/market-radar-the-three-market-risks-that-aren-t-taking-a-christmas-break/",
+    "headline": "Market radar: The three market risks that aren't taking a Christmas break",
+    "raw_summary": "You better watch out, you better not cry. You better not pout, I'm telling you why.. Santa might be coming to town soon but before we get too comfortable with our Christmas plans, there are still a few things worth keeping an eye out for in markets this week. Let's take a quick dive straight into that. A Christmas stocking full of intervention risks The BOJ already handed the yen an early Christmas present by raising interest rates to 1.50% last week, its highest since 1995. However, it wasn't quite enough to lift the doom and gloom for the currency. USD/JPY is still lingering around the 162 m",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+3 \\binterest rate|\\brate decisio; +3 \\boil price|\\bcrude oil|\\bwti|",
+    "detected_at": "2026-12-22T05:03:29.282Z",
+    "event_type": "Central bank rate hike",
+    "event_breadth": "sector_specific",
+    "summary": "The BOJ’s surprise rate hike to 1.5% pushes the yen higher, moving GBP/JPY. UK importers of Japanese goods now face higher GBP costs for pending JPY invoices, while exporters receiving JPY revenue see a shift in conversion value. Both groups have immediate exposure and should review hedging options today.",
+    "currency_pairs": [
+      "GBP/JPY"
+    ],
+    "urgency_score": 7,
+    "commercial_relevance": 8,
+    "commercial_relevance_reason": "BOJ rate hike moves JPY, directly impacting UK importers paying Japanese suppliers and UK exporters receiving JPY revenue",
+    "trigger_strength": "strong",
+    "trigger_score": 80,
+    "discovery_mode": "full",
+    "recommended_query_budget": 30,
+    "likely_affected_businesses": [
+      "UK Japanese electronics importers",
+      "UK automotive parts importers from Japan",
+      "UK software/consultancy firms with Japanese clients"
+    ],
+    "why_now": "The BOJ decision just occurred and many firms have pending JPY invoices or upcoming JPY receipts, making the rate move immediately relevant",
+    "discovery_recommendation": "Full run — clear JPY payment flows, multiple identifiable UK business niches, public websites should show Japan import/export language",
+    "confidence_level": "high",
+    "confidence_reason": "Central bank decision is concrete and the GBP/JPY payment flow is explicit",
+    "what_happened": "The Bank of Japan raised its short‑term policy rate to 1.50%, the highest level since 1995",
+    "what_changed_financially": "Higher Japanese rates put upward pressure on the yen, shifting GBP/JPY rates and altering the cost of JPY‑denominated transactions",
+    "who_pays_more": "UK companies that import goods from Japan and settle invoices in JPY",
+    "who_receives_less": "UK firms that earn revenue in JPY may see pricing pressure despite a stronger GBP conversion",
+    "margin_risk": "High for importers (margin compression on large JPY purchases), medium for exporters (conversion benefit but pricing risk)",
+    "payment_timing_risk": "High for importers (30‑60 day invoice windows), medium for exporters (30‑90 day receipt windows)",
+    "affected_payment_flow": "GBP→JPY supplier payments and JPY→GBP revenue conversions",
+    "fx_payment_logic": "UK importers order electronics or automotive components from Japanese manufacturers, receive invoices in JPY, and convert GBP to JPY to pay – a stronger yen means more GBP per JPY, inflating costs. Conversely, UK firms that bill Japanese customers in JPY receive those receipts and convert back to GBP – a stronger yen can increase GBP proceeds but also creates pricing volatility for future contracts.",
+    "sales_angle": "If you have upcoming JPY invoices or receive JPY payments, the BOJ’s rate hike just changed the conversion rate – let’s lock in a better deal now.",
+    "business_impact_summary": "Japanese‑component importers will see higher landed‑costs on recent orders, squeezing margins. Companies earning in JPY will see a swing in GBP receipts and may need to adjust pricing or hedging. Both face immediate FX risk that can be managed today.",
+    "exposure_types": [
+      "JPY supplier payment exposure",
+      "JPY revenue conversion exposure"
+    ],
+    "overall_sales_angle": "The BOJ’s surprise rate hike means your JPY‑denominated invoices or receipts are now priced differently – let’s secure a favourable rate before the market settles.",
+    "target_segments": [
+      {
+        "segment_name": "UK importers of Japanese electronics and automotive components",
+        "category_priority_score": 88,
+        "business_model": "UK wholesaler/distributor buying electronics or auto parts from Japanese manufacturers, paying invoices in JPY and selling finished goods in GBP",
+        "exposure_level": "Very High",
+        "exposure_type": "Import cost exposure — JPY supplier payments vs GBP revenue",
+        "likely_currency_pairs": [
+          "GBP/JPY"
+        ],
+        "fx_payment_logic": "Importer receives a JPY invoice from a Japanese supplier, converts GBP to JPY at the spot rate, and pays the invoice – the BOJ hike strengthens the yen, so more GBP is needed per JPY, eroding margins",
+        "margin_risk": "High — a 2% move in GBP/JPY on £1 m annual spend ≈ £20 k extra cost if unhedged",
+        "payment_timing_risk": "High — typical 30‑60 day payment terms create an open FX window",
+        "affected_payment_flow": "JPY payments to Japanese suppliers, usually £100k‑£2 m per shipment, quarterly",
+        "website_validation_signals": [
+          "imported from Japan",
+          "Japanese manufacturer",
+          "sourced from Japan",
+          "exclusive distributor Japan"
+        ],
+        "avoid_segments": [
+          "retail electronics stores without import operations",
+          "online marketplaces"
+        ],
+        "sales_angle": "Your upcoming JPY invoices for Japanese components are now costing more in GBP after the BOJ rate hike.",
+        "exposure_thesis_template": "This company imports Japanese electronics/auto parts. BOJ’s rate hike and the resulting JPY move increase the GBP cost of upcoming JPY supplier invoices.",
+        "micro_categories": [
+          {
+            "name": "Japanese consumer electronics importers UK",
+            "why": "Pay JPY to Japanese producers of smartphones, TVs, etc., creating direct currency mismatch",
+            "search_queries": [
+              "\"Japanese electronics importer\" UK",
+              "\"consumer electronics\" Japan importer UK",
+              "\"Japanese TV distributor\" UK"
+            ],
+            "companies_house_terms": [
+              "japanese electronics",
+              "japan importer",
+              "electronics japan"
+            ]
+          },
+          {
+            "name": "Japanese automotive parts importers UK",
+            "why": "Import JPY‑priced auto components from Japan, exposing margin to GBP/JPY moves",
+            "search_queries": [
+              "\"Japanese automotive parts\" importer UK",
+              "\"Japan car parts\" distributor UK",
+              "\"Japanese engine components\" UK"
+            ],
+            "companies_house_terms": [
+              "japanese automotive",
+              "japan parts",
+              "auto parts japan"
+            ]
+          }
+        ],
+        "segment_signals": [
+          "imported from Japan",
+          "Japanese manufacturer",
+          "sourced from Japan",
+          "exclusive distributor Japan"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "japanese electronics",
+      "japan importer",
+      "electronics japan",
+      "japanese automotive",
+      "japan parts",
+      "auto parts japan"
+    ],
+    "all_search_queries": [
+      "\"Japanese electronics importer\" UK",
+      "\"consumer electronics\" Japan importer UK",
+      "\"Japanese TV distributor\" UK",
+      "\"Japanese automotive parts\" importer UK",
+      "\"Japan car parts\" distributor UK",
+      "\"Japanese engine components\" UK"
+    ],
+    "status": "ready",
+    "ai_provider": "groq",
     "ai_model": "openai/gpt-oss-120b"
   },
   "50103d467e9b9fba": {
@@ -115291,16 +115676,13 @@
   },
   "a287931addad2de7": {
     "id": "a287931addad2de7",
+    "headline": "investingLive European news wrap: BoJ Ueda disappoints hawks, ECB policymakers keep 2027 hike on the table",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/investinglive-european-news-wrap-boj-ueda-disappoints-hawks-ecb-policymakers-keep-2027-hike-on-the-table/",
-    "headline": "investingLive European news wrap: BoJ Ueda disappoints hawks, ECB policymakers keep 2027 hike on the table",
-    "raw_summary": "Articles: MetaTrader 5 (MT5) Explained: Features, Setup &amp; First Trade Nasdaq futures jumped 3.7%. Is it too late to buy? Key levels for prop traders &amp; day traders today How have interest rate expectations changed after this week's events? ECB policymakers keep another rate hike on the table as inflation concerns persist, but data will have the final say Zcash upgrades its quantum defences, but macro headwinds persist. What's next? Crude oil gets a double boost as growth concerns ease and geopolitical tensions flare up Bitcoin rebounds amid a better risk sentiment, but the Fed remains a",
-    "pre_relevance_score": 4,
-    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b; +3 \\binterest rate|\\brate decisio; +3 \\boil price|\\bcrude oil|\\bwti|",
     "detected_at": "2026-12-21T05:03:58.960Z",
+    "status": "ready",
     "event_type": "Policy signal",
     "event_breadth": "broad_currency",
-    "summary": "ECB policymakers signalled another possible rate hike, nudging the euro higher. UK businesses that pay European suppliers in euros now face higher GBP costs on upcoming invoices, while exporters see a modest upside. The move creates a timely FX conversation for import‑heavy SMEs.",
     "currency_pairs": [
       "GBP/EUR"
     ],
@@ -115317,51 +115699,40 @@
       "UK professional services firms billing EU clients in EUR"
     ],
     "why_now": "Upcoming EUR‑denominated invoices will be settled at the now‑weaker GBP, increasing costs for importers immediately.",
-    "discovery_recommendation": "Limited run — two distinct payment‑flow niches worth targeting.",
     "confidence_level": "medium",
     "confidence_reason": "The policy hint is clear and recent, but it is a forward‑looking comment rather than an immediate rate change.",
+    "discovery_recommendation": "Limited run — two distinct payment‑flow niches worth targeting.",
     "what_happened": "ECB policymakers kept a further rate hike on the table for 2027 as inflation remains above target.",
     "what_changed_financially": "The prospect of tighter euro‑zone policy lifts expectations for a stronger euro against the pound.",
     "who_pays_more": "UK importers that settle invoices with European suppliers in euros.",
     "who_receives_less": "None – UK exporters receiving euros may actually gain slightly, but the focus is on import cost pressure.",
-    "margin_risk": "Medium",
-    "payment_timing_risk": "Medium",
     "affected_payment_flow": "GBP → EUR supplier payments and EUR → GBP revenue conversions.",
     "fx_payment_logic": "A UK importer orders goods priced in euros, receives an invoice in EUR, and must convert GBP to EUR to pay. Because the euro is expected to strengthen, more GBP is needed per euro, compressing margins. Conversely, a UK exporter receiving EUR revenue converts it back to GBP and benefits from the same move, but the immediate pain is on the import side.",
-    "sales_angle": "If you have EUR invoices due this month, the euro’s recent strength means you’ll pay more GBP than you expected.",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
     "business_impact_summary": "UK importers of European industrial goods will see higher landed‑costs on orders placed before the euro’s rise, eroding margins unless hedged. Exporters invoicing EU customers in euros enjoy a small upside but may need to re‑price future contracts. The timing aligns with typical 30‑90‑day payment windows, making today a good moment to review FX strategy.",
-    "exposure_types": [
-      "EUR supplier payment exposure",
-      "EUR revenue conversion exposure"
-    ],
+    "sales_angle": "If you have EUR invoices due this month, the euro’s recent strength means you’ll pay more GBP than you expected.",
     "overall_sales_angle": "The ECB’s hawkish hint means any EUR invoices you’re about to settle will cost more in GBP – worth a quick FX check today.",
+    "summary": "ECB policymakers signalled another possible rate hike, nudging the euro higher. UK businesses that pay European suppliers in euros now face higher GBP costs on upcoming invoices, while exporters see a modest upside. The move creates a timely FX conversation for import‑heavy SMEs.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
     "target_segments": [
       {
         "segment_name": "UK importers of EU industrial components",
-        "category_priority_score": 85,
         "business_model": "UK manufacturers/distributors buying electronic or precision components from EU suppliers, selling finished goods in GBP domestically.",
         "exposure_level": "High",
         "exposure_type": "Import cost exposure – EUR supplier payments vs GBP revenue",
         "likely_currency_pairs": [
           "GBP/EUR"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "Invoice arrives in EUR → UK buyer converts GBP to EUR → weaker GBP means higher GBP outlay per EUR → margin compression.",
         "margin_risk": "High — a 2% EUR/GBP move on £1m annual purchases ≈ £20k extra cost if unhedged.",
         "payment_timing_risk": "High — typical 30‑60 day payment terms create an open FX window.",
         "affected_payment_flow": "EUR payments to German, Italian, French component manufacturers, usually £50k‑£500k per shipment, quarterly.",
-        "website_validation_signals": [
-          "imported from",
-          "European supplier",
-          "precision engineering",
-          "electronic components",
-          "sourced from"
-        ],
-        "avoid_segments": [
-          "pure UK‑made component producers",
-          "retail distributors without own import operations"
-        ],
-        "sales_angle": "Your upcoming EUR component invoices will cost more GBP than when you placed the orders.",
-        "exposure_thesis_template": "This company imports industrial components from the EU. A stronger euro raises the GBP cost of those EUR invoices.",
+        "ideal_company_profile": "",
+        "category_priority_score": 85,
         "micro_categories": [
           {
             "name": "German electronic components importers UK",
@@ -115392,40 +115763,45 @@
             ]
           }
         ],
+        "high_intent_search_queries": [],
+        "companies_house_terms": [],
+        "website_validation_signals": [
+          "imported from",
+          "European supplier",
+          "precision engineering",
+          "electronic components",
+          "sourced from"
+        ],
         "segment_signals": [
           "imported from",
           "European supplier",
           "precision engineering",
           "electronic components",
           "sourced from"
-        ]
+        ],
+        "avoid_segments": [
+          "pure UK‑made component producers",
+          "retail distributors without own import operations"
+        ],
+        "sales_angle": "Your upcoming EUR component invoices will cost more GBP than when you placed the orders.",
+        "exposure_thesis_template": "This company imports industrial components from the EU. A stronger euro raises the GBP cost of those EUR invoices."
       },
       {
         "segment_name": "UK professional services firms billing EU clients in EUR",
-        "category_priority_score": 78,
         "business_model": "UK consultancy, legal or accounting firms delivering services to EU clients, invoicing in euros and converting receipts to GBP.",
         "exposure_level": "Medium",
         "exposure_type": "Revenue conversion exposure – EUR receipts vs GBP reporting",
         "likely_currency_pairs": [
           "GBP/EUR"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "EU client pays EUR → firm holds EUR until conversion → a stronger euro yields more GBP per EUR, but future pricing may need adjustment.",
         "margin_risk": "Medium — a 2% EUR/GBP move on £500k annual revenue ≈ £10k extra GBP if converted at spot.",
         "payment_timing_risk": "Medium — invoices typically net 30‑45 days, leaving FX risk between invoicing and conversion.",
         "affected_payment_flow": "EUR receipts from EU corporate clients, usually £20k‑£200k per project, converted to GBP monthly.",
-        "website_validation_signals": [
-          "serving European clients",
-          "EU market",
-          "billing in euros",
-          "international consultancy",
-          "European projects"
-        ],
-        "avoid_segments": [
-          "purely UK‑only service firms",
-          "retail agencies without EU contracts"
-        ],
-        "sales_angle": "If you invoice EU clients in euros, the current euro strength means you’ll receive more GBP on each payment.",
-        "exposure_thesis_template": "This firm bills EU customers in EUR. A stronger euro boosts the GBP value of those receipts.",
+        "ideal_company_profile": "",
+        "category_priority_score": 78,
         "micro_categories": [
           {
             "name": "UK legal firms with EU corporate clients",
@@ -115456,13 +115832,28 @@
             ]
           }
         ],
+        "high_intent_search_queries": [],
+        "companies_house_terms": [],
+        "website_validation_signals": [
+          "serving European clients",
+          "EU market",
+          "billing in euros",
+          "international consultancy",
+          "European projects"
+        ],
         "segment_signals": [
           "serving European clients",
           "EU market",
           "billing in euros",
           "international consultancy",
           "European projects"
-        ]
+        ],
+        "avoid_segments": [
+          "purely UK‑only service firms",
+          "retail agencies without EU contracts"
+        ],
+        "sales_angle": "If you invoice EU clients in euros, the current euro strength means you’ll receive more GBP on each payment.",
+        "exposure_thesis_template": "This firm bills EU customers in EUR. A stronger euro boosts the GBP value of those receipts."
       }
     ],
     "companies_house_terms": [
@@ -115492,8 +115883,13 @@
       "\"consultancy\" \"European market\" UK",
       "\"consulting\" \"billing in euros\" UK"
     ],
-    "status": "ready",
-    "ai_provider": "groq",
+    "raw_summary": "Articles: MetaTrader 5 (MT5) Explained: Features, Setup &amp; First Trade Nasdaq futures jumped 3.7%. Is it too late to buy? Key levels for prop traders &amp; day traders today How have interest rate expectations changed after this week's events? ECB policymakers keep another rate hike on the table as inflation concerns persist, but data will have the final say Zcash upgrades its quantum defences, but macro headwinds persist. What's next? Crude oil gets a double boost as growth concerns ease and geopolitical tensions flare up Bitcoin rebounds amid a better risk sentiment, but the Fed remains a",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b; +3 \\binterest rate|\\brate decisio; +3 \\boil price|\\bcrude oil|\\bwti|",
+    "exposure_types": [
+      "EUR supplier payment exposure",
+      "EUR revenue conversion exposure"
+    ],
     "ai_model": "openai/gpt-oss-120b"
   },
   "a2c406d1742824cf": {
@@ -140511,6 +140907,225 @@
     ],
     "ai_model": "llama-3.3-70b-versatile"
   },
+  "c4e7469b19170d77": {
+    "id": "c4e7469b19170d77",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/us-chip-bill-puts-asml-in-the-firing-line-four-ways-china-could-hit-back/",
+    "headline": "US chip bill puts ASML in the firing line: four ways China could hit back",
+    "raw_summary": "ASML and Tokyo Electron carry the most direct risk, facing possible lost sales in China on one side and supply trouble on the other. Any move on minerals would spread wider, to carmakers, defence firms and electronics producers that rely on Chinese rare earths, while non-Chinese miners could benefit. A presidential veto would probably bring relief for equipment shares, whereas a signature would shift attention to Beijing's reply. A serious threat to the trade truce would weigh on Asian equities and trade-sensitive currencies such as the Australian dollar. --- Earlier: Congress sends Trump Chin",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\bimport|\\bexport\\b",
+    "detected_at": "2026-12-22T05:02:28.036Z",
+    "event_type": "Policy / tariff announcement",
+    "event_breadth": "tariff",
+    "summary": "US lawmakers are pushing a chip bill that could restrict semiconductor equipment exports to China and spark Chinese retaliation on rare‑earth minerals. This creates a near‑term risk of higher USD‑priced costs for UK firms that import these items, prompting a timely review of FX hedging strategies.",
+    "currency_pairs": [
+      "GBP/USD",
+      "GBP/EUR"
+    ],
+    "urgency_score": 6,
+    "commercial_relevance": 7,
+    "commercial_relevance_reason": "US chip bill may trigger tariffs on semiconductor equipment and Chinese retaliation on rare‑earths, raising USD/EUR costs for UK importers.",
+    "trigger_strength": "medium",
+    "trigger_score": 62,
+    "discovery_mode": "limited",
+    "recommended_query_budget": 12,
+    "likely_affected_businesses": [
+      "UK electronics manufacturers",
+      "UK automotive manufacturers",
+      "UK defence and aerospace suppliers"
+    ],
+    "why_now": "Companies with upcoming equipment or rare‑earth orders could see costs rise as soon as tariffs are enacted, making hedging decisions urgent.",
+    "discovery_recommendation": "Limited run — two distinct import‑cost niches (semiconductor equipment and rare‑earth minerals) are worth targeting.",
+    "confidence_level": "medium",
+    "confidence_reason": "The bill is a concrete legislative proposal with clear trade‑policy implications, but the exact tariff details are still pending.",
+    "what_happened": "US Congress introduced a chip bill that could impose export controls on semiconductor equipment to China, prompting possible Chinese retaliation on rare‑earth mineral exports.",
+    "what_changed_financially": "Potential new tariffs or export restrictions would increase the USD‑priced cost of semiconductor tools and the USD‑priced cost of rare‑earth minerals for UK buyers.",
+    "who_pays_more": [
+      "UK electronics manufacturers importing semiconductor equipment",
+      "UK automotive makers buying rare‑earth magnets",
+      "UK defence contractors sourcing high‑tech components"
+    ],
+    "who_receives_less": [
+      "UK exporters of semiconductor equipment to China (possible loss of sales)",
+      "UK firms that sell rare‑earth‑based products to Chinese customers"
+    ],
+    "margin_risk": "Medium‑High",
+    "payment_timing_risk": "Medium",
+    "affected_payment_flow": "GBP → USD/EUR for equipment and raw‑material purchases",
+    "fx_payment_logic": "UK manufacturers order semiconductor tools or rare‑earth magnets priced in USD/EUR, receive invoices in those currencies, and must convert GBP to pay. If tariffs raise the USD/EUR price, more GBP is required per unit, compressing margins unless hedged.",
+    "sales_angle": "If you have upcoming equipment or rare‑earth purchases, the new US chip bill could make those costs higher in GBP today.",
+    "business_impact_summary": "UK electronics, automotive and defence firms that import semiconductor equipment or rare‑earth components face higher purchase costs if the bill leads to tariffs. Exporters to China may also lose sales. The timing is critical for any pending orders, so firms should assess FX exposure now.",
+    "exposure_types": [
+      "Semiconductor equipment import cost exposure",
+      "Rare‑earth mineral import cost exposure"
+    ],
+    "overall_sales_angle": "The US chip bill could lift the USD price of key equipment and raw materials, meaning any GBP‑denominated payments you make soon may cost more than expected.",
+    "target_segments": [
+      {
+        "segment_name": "UK electronics manufacturers importing semiconductor equipment",
+        "category_priority_score": 80,
+        "business_model": "UK OEMs and contract manufacturers buying lithography, testing and assembly tools from ASML, Tokyo Electron and other EU/US suppliers, paying in EUR or USD, selling finished electronics in GBP.",
+        "exposure_level": "High",
+        "exposure_type": "Import cost exposure — USD/EUR equipment payments vs GBP revenue",
+        "likely_currency_pairs": [
+          "GBP/USD",
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Invoice from ASML in EUR → convert GBP to EUR → weaker GBP or higher EUR price due to tariffs → more GBP needed → margin compression.",
+        "margin_risk": "Medium‑High — a 5% rise in EUR equipment price on a £2 m annual spend ≈ £100k extra cost if unhedged.",
+        "payment_timing_risk": "Medium — typical 30‑90 day payment terms create an FX window.",
+        "affected_payment_flow": "EUR/USD payments to semiconductor equipment suppliers, usually £200k‑£5 m per order, quarterly.",
+        "website_validation_signals": [
+          "semiconductor equipment",
+          "lithography",
+          "test and measurement",
+          "imported from",
+          "ASML",
+          "Tokyo Electron"
+        ],
+        "avoid_segments": [
+          "pure software firms",
+          "retail electronics sellers without own import operations"
+        ],
+        "sales_angle": "Your upcoming semiconductor tool orders could cost more in GBP if the chip bill triggers tariffs.",
+        "exposure_thesis_template": "This company imports semiconductor equipment from EU/US suppliers. New US policy could raise EUR/USD prices, increasing GBP cost of those invoices.",
+        "micro_categories": [
+          {
+            "name": "UK fab equipment importers (ASML, EU suppliers)",
+            "why": "Pay EUR for high‑precision lithography tools; tariffs would lift EUR prices.",
+            "search_queries": [
+              "\"semiconductor equipment importer\" UK",
+              "\"ASML distributor\" UK",
+              "\"lithography tool\" UK supplier"
+            ],
+            "companies_house_terms": [
+              "semiconductor equipment",
+              "lithography",
+              "EU importer"
+            ]
+          },
+          {
+            "name": "UK test‑and‑measurement equipment buyers",
+            "why": "Purchase USD‑priced test rigs; tariff risk raises USD cost.",
+            "search_queries": [
+              "\"test equipment importer\" UK",
+              "\"measurement instruments\" UK",
+              "\"electronics test\" supplier UK"
+            ],
+            "companies_house_terms": [
+              "test equipment",
+              "measurement instruments",
+              "electronics testing"
+            ]
+          }
+        ],
+        "segment_signals": [
+          "semiconductor equipment",
+          "lithography",
+          "test and measurement",
+          "imported from",
+          "ASML",
+          "Tokyo Electron"
+        ]
+      },
+      {
+        "segment_name": "UK automotive and defence firms buying rare‑earth magnets",
+        "category_priority_score": 78,
+        "business_model": "UK car makers and defence contractors source neodymium‑iron‑boron magnets and other rare‑earth components from Chinese suppliers, paying in USD, and embed them in high‑value products sold in GBP.",
+        "exposure_level": "High",
+        "exposure_type": "Import cost exposure — USD rare‑earth payments vs GBP revenue",
+        "likely_currency_pairs": [
+          "GBP/USD"
+        ],
+        "fx_payment_logic": "Invoice from Chinese rare‑earth producer in USD → convert GBP to USD → Chinese retaliation could raise USD price → more GBP needed per unit → margin hit.",
+        "margin_risk": "High — a 7% increase in USD rare‑earth price on a £5 m annual spend ≈ £350k extra cost if unhedged.",
+        "payment_timing_risk": "Medium — 45‑60 day terms, with some inventory held before conversion.",
+        "affected_payment_flow": "USD payments to Chinese rare‑earth suppliers, typically £500k‑£10 m per year, semi‑annual.",
+        "website_validation_signals": [
+          "rare earth",
+          "neodymium magnet",
+          "imported from China",
+          "magnet supplier",
+          "automotive component"
+        ],
+        "avoid_segments": [
+          "purely UK‑sourced component makers",
+          "companies without magnet usage"
+        ],
+        "sales_angle": "If you have upcoming magnet purchases, Chinese retaliation could push USD prices higher, raising your GBP costs now.",
+        "exposure_thesis_template": "This company imports rare‑earth magnets from China. New US‑China tensions could increase USD prices, raising GBP cost of those purchases.",
+        "micro_categories": [
+          {
+            "name": "UK car manufacturers using electric‑motor magnets",
+            "why": "Buy neodymium magnets in USD; price spikes hit vehicle cost base.",
+            "search_queries": [
+              "\"electric motor magnet\" UK supplier",
+              "\"neodymium magnet\" importer UK",
+              "\"automotive magnet\" UK"
+            ],
+            "companies_house_terms": [
+              "magnet supplier",
+              "electric motor",
+              "automotive components"
+            ]
+          },
+          {
+            "name": "UK defence contractors sourcing guidance systems",
+            "why": "Rare‑earth components priced in USD are critical for avionics; tariff risk raises costs.",
+            "search_queries": [
+              "\"defence contractor\" UK rare earth",
+              "\"avionics supplier\" UK",
+              "\"magnet\" defence UK"
+            ],
+            "companies_house_terms": [
+              "defence",
+              "avionics",
+              "rare earth"
+            ]
+          }
+        ],
+        "segment_signals": [
+          "rare earth",
+          "neodymium magnet",
+          "imported from China",
+          "magnet supplier",
+          "automotive component"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "semiconductor equipment",
+      "lithography",
+      "EU importer",
+      "test equipment",
+      "measurement instruments",
+      "electronics testing",
+      "magnet supplier",
+      "electric motor",
+      "automotive components",
+      "defence",
+      "avionics",
+      "rare earth"
+    ],
+    "all_search_queries": [
+      "\"semiconductor equipment importer\" UK",
+      "\"ASML distributor\" UK",
+      "\"lithography tool\" UK supplier",
+      "\"test equipment importer\" UK",
+      "\"measurement instruments\" UK",
+      "\"electronics test\" supplier UK",
+      "\"electric motor magnet\" UK supplier",
+      "\"neodymium magnet\" importer UK",
+      "\"automotive magnet\" UK",
+      "\"defence contractor\" UK rare earth",
+      "\"avionics supplier\" UK",
+      "\"magnet\" defence UK"
+    ],
+    "status": "ready",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
+  },
   "c4ecb0d629ab74ca": {
     "id": "c4ecb0d629ab74ca",
     "headline": "China's SAIC Motor to build first EU electric vehicle factory in Europe (Spain)",
@@ -164195,6 +164810,192 @@
     ],
     "ai_model": "llama-3.3-70b-versatile"
   },
+  "ed22dd19f2fe7bfc": {
+    "id": "ed22dd19f2fe7bfc",
+    "source": "The Guardian Biz",
+    "source_url": "https://www.theguardian.com/business/2026/dec/21/eu-uk-suspend-tariffs-ev-exports-car-industry-brexit",
+    "headline": "EU and UK agree to suspend tariffs on each other’s EV exports",
+    "raw_summary": "European car industry hails two-year delay of levies required under Brexit deal as it battles Chinese rivals The EU and the UK have agreed to suspend tariffs on each other’s electric vehicle exports in a change to Brexit trading conditions the industry said was desperately needed to prevent Chinese rivals further eating into European markets. A blanket 10% tariff on EV imports and exports in each other’s territories was due to come into force on 1 January as part of the original Brexit trade and cooperation agreement in 2020. Continue reading...",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\bimport|\\bexport\\b",
+    "detected_at": "2026-12-22T05:04:51.833Z",
+    "event_type": "Tariff change",
+    "event_breadth": "tariff",
+    "summary": "The EU and UK have delayed a 10% tariff on electric‑vehicle trade for two years. This removes a cost for UK firms buying EU EVs and a revenue stream for UK EV exporters, creating immediate FX exposure on GBP/EUR transactions. Companies with upcoming EV invoices should review their rates today",
+    "currency_pairs": [
+      "GBP/EUR"
+    ],
+    "urgency_score": 7,
+    "commercial_relevance": 8,
+    "commercial_relevance_reason": "Suspension of the 10% EV tariff creates immediate cost changes for UK firms paying or receiving EUR on electric‑vehicle trade",
+    "trigger_strength": "strong",
+    "trigger_score": 81,
+    "discovery_mode": "full",
+    "recommended_query_budget": 32,
+    "likely_affected_businesses": [
+      "UK EV manufacturers (e.g., Arrival, Nissan UK, Jaguar Land Rover EV division)",
+      "UK EV importers and distributors (e.g., Electric Vehicle Imports Ltd, EV Fleet Solutions)",
+      "UK battery‑pack component importers (e.g., UK Battery Components Ltd)",
+      "UK EV charging‑equipment importers (e.g., ChargePoint UK)",
+      "UK automotive parts distributors importing EU EV parts"
+    ],
+    "why_now": "Invoices for EV shipments placed before the tariff suspension will now be settled without the 10% levy, affecting cash‑flow and pricing decisions immediately",
+    "discovery_recommendation": "Full run – clear payment‑flow impact, multiple identifiable importer and exporter niches, public websites should show EV import/export language",
+    "confidence_level": "high",
+    "confidence_reason": "The tariff change is explicit and the payment flows (GBP→EUR for imports, EUR→GBP for exports) are concrete",
+    "what_happened": "The EU and the UK announced they will suspend the 10% tariff on electric‑vehicle exports between them for two years, delaying its start from 1 January",
+    "what_changed_financially": "The 10% levy on EV shipments is removed, eliminating a direct cost on EUR‑priced EV imports and a revenue stream on EUR‑priced EV exports",
+    "who_pays_more": "None – UK importers avoid the extra 10% cost; UK exporters lose the potential tariff revenue but benefit from lower EU component costs",
+    "who_receives_less": "EU importers would have collected the tariff from UK exporters, but the suspension means they receive no levy",
+    "margin_risk": "High",
+    "payment_timing_risk": "High",
+    "affected_payment_flow": "GBP payments to EUR‑priced EV imports and EUR receipts from EU buyers for UK EV exports",
+    "fx_payment_logic": "UK EV importers receive an invoice in EUR from a European manufacturer, convert GBP to EUR to pay and would have added a 10% tariff cost – the suspension means the conversion now reflects only the spot rate. Conversely UK EV exporters invoice EU buyers in EUR and would have received the tariff from the buyer – the suspension removes that extra EUR income, so the net GBP value of EUR receipts is now purely rate‑driven",
+    "sales_angle": "If you have upcoming EV supplier invoices in euros, the tariff suspension means you’ll pay 10% less than expected – let’s lock in the best rate now",
+    "business_impact_summary": "UK EV manufacturers exporting to the EU lose a potential 10% tariff revenue but avoid higher costs on EU‑sourced components; UK importers of EU EVs avoid the extra levy, improving margins; both groups face GBP/EUR FX risk on the remaining cash flows, making today’s rate crucial",
+    "exposure_types": [
+      "EV import tariff cost exposure",
+      "EV export tariff revenue exposure"
+    ],
+    "overall_sales_angle": "The two‑year tariff suspension changes the cost structure of every euro‑denominated EV transaction – a perfect moment to discuss rate protection",
+    "target_segments": [
+      {
+        "segment_name": "UK EV manufacturers/exporters to the EU",
+        "category_priority_score": 90,
+        "business_model": "UK EV makers sell finished vehicles to EU customers, invoicing in EUR; revenue converted back to GBP",
+        "exposure_level": "Very High",
+        "exposure_type": "Export revenue exposure – EUR receipts vs GBP conversion",
+        "likely_currency_pairs": [
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "EU buyer pays EUR invoice → UK exporter receives EUR → converts to GBP; without the tariff, the EUR amount is unchanged but the net GBP value now depends solely on the spot rate",
+        "margin_risk": "High — a 2% GBP/EUR move on £50 m annual EUR sales ≈ £1 m margin impact if unhedged",
+        "payment_timing_risk": "Medium — conversion often delayed 30‑60 days after invoice",
+        "affected_payment_flow": "EUR receipts from EU buyers, typically £5‑50 m per quarter",
+        "website_validation_signals": [
+          "export",
+          "European market",
+          "electric vehicle",
+          "EU customers"
+        ],
+        "avoid_segments": [
+          "purely domestic EV projects",
+          "companies without EU sales"
+        ],
+        "sales_angle": "Your upcoming EUR‑priced EU orders will now convert at the current rate without a 10% tariff drag",
+        "exposure_thesis_template": "This company exports electric vehicles to the EU. The tariff suspension removes a 10% levy, so the GBP value of EUR receipts now depends only on the FX rate.",
+        "micro_categories": [
+          {
+            "name": "UK electric‑bus manufacturers exporting to EU transit agencies",
+            "why": "Bus contracts are invoiced in EUR; the tariff removal means only FX risk remains",
+            "search_queries": [
+              "\"electric bus manufacturer\" UK",
+              "\"bus exporter\" UK EU",
+              "\"electric bus\" export UK"
+            ],
+            "companies_house_terms": [
+              "electric bus",
+              "bus export",
+              "electric vehicle"
+            ]
+          },
+          {
+            "name": "UK premium EV car makers selling to EU dealerships",
+            "why": "Vehicle sales are EUR‑priced; the tariff suspension eliminates a cost layer",
+            "search_queries": [
+              "\"electric car manufacturer\" UK EU",
+              "\"EV exporter\" UK",
+              "\"premium electric vehicle\" UK"
+            ],
+            "companies_house_terms": [
+              "electric car",
+              "EV manufacturer",
+              "premium EV"
+            ]
+          }
+        ],
+        "segment_signals": [
+          "export",
+          "European market",
+          "electric vehicle",
+          "EU customers"
+        ]
+      },
+      {
+        "segment_name": "UK EV importers and distributors of EU‑made vehicles",
+        "category_priority_score": 85,
+        "business_model": "UK firms import electric cars and vans from EU manufacturers, paying EUR invoices and selling in GBP",
+        "exposure_level": "High",
+        "exposure_type": "Import cost exposure – EUR payments vs GBP revenue",
+        "likely_currency_pairs": [
+          "GBP/EUR"
+        ],
+        "fx_payment_logic": "Importer receives EUR invoice → converts GBP to EUR to pay; the suspended 10% tariff means the conversion now reflects only the spot rate, reducing cash outflow",
+        "margin_risk": "High — a 2% GBP/EUR shift on £30 m annual EUR purchases ≈ £600k extra cost if unhedged",
+        "payment_timing_risk": "High — 30‑90 day payment terms create a sizable FX window",
+        "affected_payment_flow": "EUR payments to EU EV manufacturers, typically £2‑20 m per shipment",
+        "website_validation_signals": [
+          "imported from",
+          "European supplier",
+          "electric vehicle",
+          "EU manufacturer"
+        ],
+        "avoid_segments": [
+          "retail dealers without import operations",
+          "companies that source only UK‑built EVs"
+        ],
+        "sales_angle": "Your next batch of EU‑sourced electric vans will now cost 10% less in GBP – let’s lock in a rate before the market moves again",
+        "exposure_thesis_template": "This company imports electric vehicles from the EU. The tariff suspension removes a 10% cost, leaving only FX exposure on EUR payments.",
+        "micro_categories": [
+          {
+            "name": "UK importers of German electric cars",
+            "why": "German EVs are invoiced in EUR; the tariff removal directly cuts purchase cost",
+            "search_queries": [
+              "\"German electric car importer\" UK",
+              "\"import electric vehicle\" Germany UK",
+              "\"EV importer\" UK Germany"
+            ],
+            "companies_house_terms": [
+              "german electric",
+              "e‑car import",
+              "german EV"
+            ]
+          }
+        ],
+        "segment_signals": [
+          "imported from",
+          "European supplier",
+          "electric vehicle",
+          "EU manufacturer"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "electric bus",
+      "bus export",
+      "electric vehicle",
+      "electric car",
+      "EV manufacturer",
+      "premium EV",
+      "german electric",
+      "e‑car import",
+      "german EV"
+    ],
+    "all_search_queries": [
+      "\"electric bus manufacturer\" UK",
+      "\"bus exporter\" UK EU",
+      "\"electric bus\" export UK",
+      "\"electric car manufacturer\" UK EU",
+      "\"EV exporter\" UK",
+      "\"premium electric vehicle\" UK",
+      "\"German electric car importer\" UK",
+      "\"import electric vehicle\" Germany UK",
+      "\"EV importer\" UK Germany"
+    ],
+    "status": "ready",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
+  },
   "ed3cc9ff75ec9a33": {
     "id": "ed3cc9ff75ec9a33",
     "headline": "Euro supported by hawkish ECB rhetoric as British Pound struggles after weak GDP",
@@ -174144,16 +174945,13 @@
   },
   "fe4c037c41e2c414": {
     "id": "fe4c037c41e2c414",
+    "headline": "investingLive Asia-pacific market news wrap: Japan raises rates to a 31-year high",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/investinglive-asia-pacific-market-news-wrap-japan-raises-rates-to-a-31-year-high/",
-    "headline": "investingLive Asia-pacific market news wrap: Japan raises rates to a 31-year high",
-    "raw_summary": "Why is the yen still weak when Japan keeps raising interest rates? Bank of Japan signals more rate hikes after 7-2 vote: how soon is the next one? Alt headlines: Japan plans higher company taxes by 2031 to help pay for a record defence buildup Bank of Japan raises interest rates to 1.50%, as widely expected ECB raises rates to 2.75%: why its own forecasts leave room for one more hike Bitcoin ETF short interest hits a record as quantum fears deepen, JPMorgan says AI's next bottleneck is heat and power: why CICC likes liquid cooling for 2027 PBOC sets USD/ CNY reference rate for today at 6.7060 ",
-    "pre_relevance_score": 5,
-    "pre_relevance_reason": "+4 \\bbank of england|\\bboe\\b|\\bba; +3 \\binterest rate|\\brate decisio; +4 \\bshipping cost|\\bfreight|\\bsu",
     "detected_at": "2026-12-21T05:03:50.092Z",
+    "status": "ready",
     "event_type": "Rate hike",
     "event_breadth": "broad_currency",
-    "summary": "The BoJ lifted rates to 1.5%, likely strengthening the yen. UK firms that pay Japanese suppliers in yen will see higher GBP costs on pending invoices, while exporters invoicing Japanese customers will convert yen to more pounds. The move creates an immediate FX consideration for any upcoming JPY payments or receipts.",
     "currency_pairs": [
       "GBP/JPY"
     ],
@@ -174171,50 +174969,40 @@
       "UK consultancy firms with Japanese clients"
     ],
     "why_now": "Upcoming JPY‑denominated invoices or revenue conversions will be settled at the new, stronger yen rate.",
-    "discovery_recommendation": "Limited run — two distinct payment‑flow niches worth targeting",
     "confidence_level": "medium",
     "confidence_reason": "Rate hike confirmed but expected; still creates a clear JPY exposure for specific UK payment flows",
+    "discovery_recommendation": "Limited run — two distinct payment‑flow niches worth targeting",
     "what_happened": "The Bank of Japan raised its policy rate to 1.50%, the highest level in 31 years.",
     "what_changed_financially": "Higher Japanese interest rates support a potential appreciation of the yen against the pound.",
     "who_pays_more": "UK importers of Japanese components and goods priced in yen",
     "who_receives_less": "none (UK exporters receiving yen will actually receive more GBP per yen)",
-    "margin_risk": "Medium",
-    "payment_timing_risk": "Medium",
     "affected_payment_flow": "GBP→JPY payments for imports and JPY→GBP conversions for export revenue",
     "fx_payment_logic": "UK importers receive invoices from Japanese manufacturers in JPY, convert GBP to JPY to pay, and a stronger yen means they need more GBP per yen, eroding margins. Conversely, UK exporters invoice Japanese customers in JPY; when they convert those receipts back to GBP, a stronger yen yields more pounds per yen, improving revenue.",
-    "sales_angle": "If you have upcoming yen‑priced supplier invoices or Japanese customer receipts, the BoJ rate hike means the exchange rate has moved against you today.",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
     "business_impact_summary": "UK importers of Japanese electronics, automotive parts and other goods will face higher GBP costs on their next JPY invoices, tightening margins. UK exporters that earn in yen will see a boost in GBP value of those receipts, but may need to reprice future contracts. Both groups should review their FX hedging now.",
-    "exposure_types": [
-      "JPY import payment exposure",
-      "JPY revenue conversion exposure"
-    ],
+    "sales_angle": "If you have upcoming yen‑priced supplier invoices or Japanese customer receipts, the BoJ rate hike means the exchange rate has moved against you today.",
     "overall_sales_angle": "The BoJ rate hike is pushing the yen higher, so any pending JPY payments or receipts will affect your GBP cash flow today.",
+    "summary": "The BoJ lifted rates to 1.5%, likely strengthening the yen. UK firms that pay Japanese suppliers in yen will see higher GBP costs on pending invoices, while exporters invoicing Japanese customers will convert yen to more pounds. The move creates an immediate FX consideration for any upcoming JPY payments or receipts.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
     "target_segments": [
       {
         "segment_name": "UK importers of Japanese electronics components",
-        "category_priority_score": 82,
         "business_model": "UK wholesaler buying semiconductor and electronic parts from Japanese manufacturers, selling to UK OEMs in GBP. Supplier invoices are in JPY.",
         "exposure_level": "High",
         "exposure_type": "Import cost exposure — JPY supplier payments vs GBP revenue",
         "likely_currency_pairs": [
           "GBP/JPY"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "Importer receives a JPY invoice, converts GBP to JPY to pay; a stronger yen after the rate hike means more GBP is needed per yen, compressing margins.",
         "margin_risk": "High — a 2% JPY appreciation on £1 m annual spend ≈ £20 k extra cost if unhedged",
         "payment_timing_risk": "High — typical 30‑60 day payment terms create an open FX window",
         "affected_payment_flow": "JPY payments to Japanese suppliers, usually £200k‑£2 m per quarter",
-        "website_validation_signals": [
-          "imported from Japan",
-          "Japanese supplier",
-          "electronics components",
-          "wholesale distributor"
-        ],
-        "avoid_segments": [
-          "retail electronics stores",
-          "online marketplaces"
-        ],
-        "sales_angle": "Your upcoming JPY‑priced component orders will cost more in GBP after the BoJ rate hike.",
-        "exposure_thesis_template": "This company imports electronic components from Japan. The BoJ rate hike may strengthen the yen, increasing GBP cost of JPY invoices.",
+        "ideal_company_profile": "",
+        "category_priority_score": 82,
         "micro_categories": [
           {
             "name": "Japanese semiconductor importers UK",
@@ -174245,12 +175033,26 @@
             ]
           }
         ],
+        "high_intent_search_queries": [],
+        "companies_house_terms": [],
+        "website_validation_signals": [
+          "imported from Japan",
+          "Japanese supplier",
+          "electronics components",
+          "wholesale distributor"
+        ],
         "segment_signals": [
           "imported from Japan",
           "Japanese supplier",
           "electronics components",
           "wholesale distributor"
-        ]
+        ],
+        "avoid_segments": [
+          "retail electronics stores",
+          "online marketplaces"
+        ],
+        "sales_angle": "Your upcoming JPY‑priced component orders will cost more in GBP after the BoJ rate hike.",
+        "exposure_thesis_template": "This company imports electronic components from Japan. The BoJ rate hike may strengthen the yen, increasing GBP cost of JPY invoices."
       }
     ],
     "companies_house_terms": [
@@ -174267,8 +175069,13 @@
       "\"Japan auto parts\" distributor UK",
       "\"automotive components\" Japan UK"
     ],
-    "status": "ready",
-    "ai_provider": "groq",
+    "raw_summary": "Why is the yen still weak when Japan keeps raising interest rates? Bank of Japan signals more rate hikes after 7-2 vote: how soon is the next one? Alt headlines: Japan plans higher company taxes by 2031 to help pay for a record defence buildup Bank of Japan raises interest rates to 1.50%, as widely expected ECB raises rates to 2.75%: why its own forecasts leave room for one more hike Bitcoin ETF short interest hits a record as quantum fears deepen, JPMorgan says AI's next bottleneck is heat and power: why CICC likes liquid cooling for 2027 PBOC sets USD/ CNY reference rate for today at 6.7060 ",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+4 \\bbank of england|\\bboe\\b|\\bba; +3 \\binterest rate|\\brate decisio; +4 \\bshipping cost|\\bfreight|\\bsu",
+    "exposure_types": [
+      "JPY import payment exposure",
+      "JPY revenue conversion exposure"
+    ],
     "ai_model": "openai/gpt-oss-120b"
   },
   "feaa23bf8fd649df": {
