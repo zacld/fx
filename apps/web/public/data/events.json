@@ -16287,6 +16287,58 @@
     "web_discovery_done": true,
     "web_discovery_at": "2026-09-11T23:43:53.534Z"
   },
+  "188cbb68dae77917": {
+    "id": "188cbb68dae77917",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/japan-factory-output-rises-just-0-2-in-november-missing-forecasts-as-retail-sales-lag/",
+    "headline": "Japan factory output rises just 0.2% in November, missing forecasts as retail sales lag",
+    "raw_summary": "Market impact: The double miss is a mild negative for the yen, as it slightly weakens the case for a quick follow-up rate rise, though the BOJ's Summary of Opinions was due at the same time and is likely to carry more weight. A softer yen would normally cushion Japanese exporters' shares, while weak output is less helpful for machinery and industrial names. Japanese government bonds could find modest support. The strong production plans for coming months may limit any reaction, and thin year-end trading can distort early moves. --- Also: BOJ opinions: weak yen bolstered case for December hike,",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b; +3 \\binterest rate|\\brate decisio",
+    "detected_at": "2026-12-28T05:01:07.498Z",
+    "event_type": "Currency move",
+    "event_breadth": "broad_currency",
+    "summary": "Japan's factory output barely rose in November, missing expectations and nudging the yen lower. The weaker yen means UK businesses that pay Japanese suppliers in yen will need more pounds for upcoming invoices. The impact is modest, so it is mainly a background note for outreach.",
+    "currency_pairs": [
+      "GBP/JPY"
+    ],
+    "urgency_score": 3,
+    "commercial_relevance": 4,
+    "commercial_relevance_reason": "Modest yen weakening affects UK importers paying Japanese suppliers in yen",
+    "trigger_strength": "weak",
+    "trigger_score": 28,
+    "discovery_mode": "context_only",
+    "recommended_query_budget": 0,
+    "likely_affected_businesses": [
+      "UK automotive parts importers from Japan",
+      "UK electronics component importers",
+      "UK fashion retailers importing Japanese textiles"
+    ],
+    "why_now": "Upcoming JPY invoices due in the next weeks will be settled at the weaker yen rate",
+    "discovery_recommendation": "Context only — the yen move is modest and not urgent, suitable for messaging but not new lead generation",
+    "confidence_level": "medium",
+    "confidence_reason": "Currency move is real but small and driven by soft economic data, not a policy shock",
+    "what_happened": "Japan's factory output rose only 0.2% in November, missing forecasts and contributing to a modest weakening of the yen",
+    "what_changed_financially": "The yen slipped slightly against the pound, raising the GBP/JPY rate",
+    "who_pays_more": "UK importers of Japanese goods priced in yen (e.g., electronics components, automotive parts) will need more GBP to settle invoices",
+    "who_receives_less": "None – UK exporters receiving yen see a marginal gain rather than a loss",
+    "margin_risk": "Low",
+    "payment_timing_risk": "Low",
+    "affected_payment_flow": "GBP payments to Japanese suppliers invoiced in JPY",
+    "fx_payment_logic": "UK importers receive an invoice from a Japanese supplier in yen, convert pounds to yen to pay, and because the yen has weakened, they must spend more pounds than when the order was placed, compressing margins slightly.",
+    "sales_angle": "If you have upcoming payments to Japanese suppliers, the yen is a bit weaker now, so those invoices will cost more in pounds than they did last week.",
+    "business_impact_summary": "UK companies importing electronics, automotive parts or textiles from Japan face a small increase in the GBP cost of their yen‑denominated invoices. The margin hit is modest, but it is immediate for any invoices due in the next few weeks. Exporters receiving yen actually benefit slightly, but the overall story is a slight cost rise for importers.",
+    "exposure_types": [
+      "JPY supplier payment exposure"
+    ],
+    "overall_sales_angle": "The yen’s modest slide means your next Japanese‑supplier invoice will cost a few pounds more – worth checking your conversion rate now.",
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "status": "context_only",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
+  },
   "189f9392a1f8a8b5": {
     "id": "189f9392a1f8a8b5",
     "headline": "Euro area economic growth revised down to reflect a contraction in Q1 2026",
@@ -28500,24 +28552,46 @@
   },
   "2b693e304850f4af": {
     "id": "2b693e304850f4af",
+    "headline": "Trump 1.0 vs. Biden vs. Trump 2.0 — How do GDP growth and inflation stack up?",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/trump-1-0-vs-biden-vs-trump-2-0-how-do-gdp-growth-and-inflation-stack-up/",
-    "headline": "Trump 1.0 vs. Biden vs. Trump 2.0 — How do GDP growth and inflation stack up?",
-    "raw_summary": "The US economy grew at a 4.3% annualized pace in the third quarter. Recall, the US (and some other countries), take the quarter on quarter GDP and annualize it. So 4.3% is really something like 1.07% for the quarter.&nbsp; The question from that strong quarter was how much of that momentum would carry into year-end. The latest Atlanta Fed GDPNow estimate released yesterday suggests a good deal of it has faded. bea.gov On December 23, the model cut its Q4 growth estimate to 0.8% from 1.5%. The high estimate for the current quarter peaked at 3.7% shortly after the end of the 3rd quarter. Accordi",
-    "pre_relevance_score": 6,
-    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\bimport|\\bexport\\b",
     "detected_at": "2026-12-25T05:01:05.228Z",
     "status": "low_relevance",
+    "event_type": "",
+    "event_breadth": "sector_specific",
+    "currency_pairs": [],
+    "urgency_score": 1,
+    "commercial_relevance": 1,
+    "commercial_relevance_reason": "US GDP growth data has no direct impact on UK B2B FX payment flows",
     "trigger_strength": "reject",
     "trigger_score": 8,
     "discovery_mode": "reject",
     "recommended_query_budget": 0,
-    "urgency_score": 1,
-    "commercial_relevance": 1,
-    "commercial_relevance_reason": "US GDP growth data has no direct impact on UK B2B FX payment flows",
+    "likely_affected_businesses": [],
+    "why_now": "",
     "confidence_level": "high",
     "confidence_reason": "Event is purely US macro with no currency movement or tariff impact affecting UK businesses",
+    "discovery_recommendation": "",
+    "what_happened": "",
+    "what_changed_financially": "",
+    "who_pays_more": "",
+    "who_receives_less": "",
+    "affected_payment_flow": "",
+    "fx_payment_logic": "",
+    "margin_risk": "",
+    "payment_timing_risk": "",
+    "business_impact_summary": "",
+    "sales_angle": "",
+    "overall_sales_angle": "",
+    "summary": "",
     "ai_provider": "groq",
+    "fallback_mode": false,
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "raw_summary": "The US economy grew at a 4.3% annualized pace in the third quarter. Recall, the US (and some other countries), take the quarter on quarter GDP and annualize it. So 4.3% is really something like 1.07% for the quarter.&nbsp; The question from that strong quarter was how much of that momentum would carry into year-end. The latest Atlanta Fed GDPNow estimate released yesterday suggests a good deal of it has faded. bea.gov On December 23, the model cut its Q4 growth estimate to 0.8% from 1.5%. The high estimate for the current quarter peaked at 3.7% shortly after the end of the 3rd quarter. Accordi",
+    "pre_relevance_score": 6,
+    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\bimport|\\bexport\\b",
     "ai_model": "openai/gpt-oss-120b"
   },
   "2b72ced44d9bbd2f": {
@@ -152741,16 +152815,13 @@
   },
   "d53f72a881ee5607": {
     "id": "d53f72a881ee5607",
+    "headline": "US and China agree to extend trade truce for another six months",
     "source": "The Guardian Biz",
     "source_url": "https://www.theguardian.com/us-news/2026/dec/23/us-china-extend-trade-truce",
-    "headline": "US and China agree to extend trade truce for another six months",
-    "raw_summary": "Busan agreement, which keeps tariff rate low and eases export restrictions, now to expire in July 2027 The United States and China have agreed to extend a trade truce for another six months, the Trump administration announced on Wednesday, weeks before it had been due to expire. The Busan agreement, first struck in October 2025 following a bilateral meeting between Donald Trump and Xi Jinping in South Korea, saw Washington and Beijing agree to keep the tariff rate low and ease export restrictions, such as on China’s rare earth products. Continue reading...",
-    "pre_relevance_score": 4,
-    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\bimport|\\bexport\\b",
     "detected_at": "2026-12-25T05:01:31.850Z",
+    "status": "ready",
     "event_type": "Trade agreement",
     "event_breadth": "tariff",
-    "summary": "The US and China have extended their rare‑earth trade truce, keeping tariffs low and easing export restrictions. UK manufacturers that import these materials from China settle in USD or CNY, so a weaker GBP today would raise their landed cost. The timing aligns with upcoming invoice payments, creating an immediate FX conversation opportunity.",
     "currency_pairs": [
       "GBP/USD",
       "GBP/CNY"
@@ -152768,51 +152839,40 @@
       "UK wind‑turbine generator makers"
     ],
     "why_now": "Companies with rare‑earth orders placed before the truce extension will settle invoices under the existing low‑tariff regime, but any GBP/USD or GBP/CNY move before payment can materially affect their cost.",
-    "discovery_recommendation": "Limited run — two to three distinct import‑focused niches with clear payment‑flow exposure.",
     "confidence_level": "medium",
     "confidence_reason": "The trade‑truce news is concrete and recent, but the FX hook is indirect via import payments rather than a sharp currency move.",
+    "discovery_recommendation": "Limited run — two to three distinct import‑focused niches with clear payment‑flow exposure.",
     "what_happened": "The United States and China have agreed to extend their Busan trade truce for another six months, keeping tariff rates low and easing export restrictions on Chinese rare‑earth products.",
     "what_changed_financially": "Tariff rates on Chinese rare‑earth exports to the US remain low and export restrictions are relaxed, preserving current pricing and limiting cost spikes for buyers.",
     "who_pays_more": "UK manufacturers that import rare‑earths from China and pay in USD or CNY face higher GBP costs if the GBP weakens before settlement.",
     "who_receives_less": "none",
-    "margin_risk": "Medium",
-    "payment_timing_risk": "Medium",
     "affected_payment_flow": "GBP → USD/CNY payments to Chinese rare‑earth suppliers for imported materials.",
     "fx_payment_logic": "A UK battery or magnet maker orders rare‑earth powders from a Chinese supplier, receives an invoice in USD (or CNY), and must convert GBP to that currency to pay. Because the truce keeps tariffs low, the price of the material is stable, but the GBP's exchange rate determines the final GBP outlay. If the GBP has weakened since the order was placed, the company will need more GBP to settle the same USD amount, compressing margins.",
-    "sales_angle": "If you have rare‑earth invoices due this month, the current GBP/USD rate could be costing you more than when you placed the order.",
+    "margin_risk": "Medium",
+    "payment_timing_risk": "Medium",
     "business_impact_summary": "UK EV‑battery, magnet and wind‑turbine manufacturers importing rare‑earths from China will see higher GBP costs on upcoming payments if the pound weakens, eroding margins on high‑value products. The trade‑truce extension means material prices stay stable, so the FX move is the primary risk today.",
-    "exposure_types": [
-      "Rare‑earth import cost exposure",
-      "GBP/USD or GBP/CNY FX exposure"
-    ],
+    "sales_angle": "If you have rare‑earth invoices due this month, the current GBP/USD rate could be costing you more than when you placed the order.",
     "overall_sales_angle": "The extended US‑China rare‑earth truce keeps material prices steady, but a weaker pound now means your upcoming USD‑priced rare‑earth invoices will cost more in GBP.",
+    "summary": "The US and China have extended their rare‑earth trade truce, keeping tariffs low and easing export restrictions. UK manufacturers that import these materials from China settle in USD or CNY, so a weaker GBP today would raise their landed cost. The timing aligns with upcoming invoice payments, creating an immediate FX conversation opportunity.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
     "target_segments": [
       {
         "segment_name": "UK EV battery manufacturers importing rare‑earths",
-        "category_priority_score": 82,
         "business_model": "UK battery maker purchases neodymium and dysprosium powders from Chinese suppliers, invoices in USD, sells battery packs in GBP to automotive OEMs.",
         "exposure_level": "Very High",
         "exposure_type": "Import cost exposure – USD‑priced rare‑earths vs GBP revenue",
         "likely_currency_pairs": [
           "GBP/USD"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "Invoice arrives in USD → UK firm converts GBP to USD → if GBP has weakened since order, more GBP needed → margin compressed.",
         "margin_risk": "High — a 2% GBP/USD move on a £2 m annual rare‑earth spend ≈ £40k margin impact if unhedged.",
         "payment_timing_risk": "High — typical 30‑60 day payment terms create a sizeable FX window.",
         "affected_payment_flow": "USD payments to Chinese rare‑earth suppliers, £100k‑£2 m per shipment, quarterly.",
-        "website_validation_signals": [
-          "rare earth",
-          "neodymium",
-          "battery materials",
-          "imported from China",
-          "USD invoicing"
-        ],
-        "avoid_segments": [
-          "battery assemblers that source only domestically",
-          "retail EV‑charging station operators"
-        ],
-        "sales_angle": "Your next batch of rare‑earth powders could cost several thousand pounds more if the pound stays weak.",
-        "exposure_thesis_template": "This company imports rare‑earth powders from China in USD; a weaker GBP raises the GBP cost of those invoices.",
+        "ideal_company_profile": "",
+        "category_priority_score": 82,
         "micro_categories": [
           {
             "name": "UK lithium‑ion battery producers",
@@ -152843,13 +152903,28 @@
             ]
           }
         ],
+        "high_intent_search_queries": [],
+        "companies_house_terms": [],
+        "website_validation_signals": [
+          "rare earth",
+          "neodymium",
+          "battery materials",
+          "imported from China",
+          "USD invoicing"
+        ],
         "segment_signals": [
           "rare earth",
           "neodymium",
           "battery materials",
           "imported from China",
           "USD invoicing"
-        ]
+        ],
+        "avoid_segments": [
+          "battery assemblers that source only domestically",
+          "retail EV‑charging station operators"
+        ],
+        "sales_angle": "Your next batch of rare‑earth powders could cost several thousand pounds more if the pound stays weak.",
+        "exposure_thesis_template": "This company imports rare‑earth powders from China in USD; a weaker GBP raises the GBP cost of those invoices."
       }
     ],
     "companies_house_terms": [
@@ -152867,8 +152942,13 @@
       "\"electric vehicle\" battery manufacturer UK",
       "\"rare earth\" \"EV\" UK"
     ],
-    "status": "ready",
-    "ai_provider": "groq",
+    "raw_summary": "Busan agreement, which keeps tariff rate low and eases export restrictions, now to expire in July 2027 The United States and China have agreed to extend a trade truce for another six months, the Trump administration announced on Wednesday, weeks before it had been due to expire. The Busan agreement, first struck in October 2025 following a bilateral meeting between Donald Trump and Xi Jinping in South Korea, saw Washington and Beijing agree to keep the tariff rate low and ease export restrictions, such as on China’s rare earth products. Continue reading...",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\bimport|\\bexport\\b",
+    "exposure_types": [
+      "Rare‑earth import cost exposure",
+      "GBP/USD or GBP/CNY FX exposure"
+    ],
     "ai_model": "openai/gpt-oss-120b"
   },
   "d56f778e6cc56f80": {
