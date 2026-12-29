@@ -6,6 +6,7 @@ name: Deploy dashboard to Cloudflare
 #
 # Needs these GitHub secrets (Settings → Secrets and variables → Actions):
 #   CLOUDFLARE_API_TOKEN   a token with Account → Cloudflare Pages: Edit and Account → Workers KV Storage: Edit
+#                          (kept in the GitHub environment `production`, main only — docs/data-and-runs.md, 29 Dec 2026)
 #   CLOUDFLARE_ACCOUNT_ID  the account's ID (Cloudflare dashboard → Workers & Pages, right-hand side)
 #   ACCOUNTS_PASSWORD      the Accounts page password (set on the Pages project on each deploy)
 # The first deploys also copy the private data over from Netlify while NETLIFY_SITE_ID / NETLIFY_AUTH_TOKEN exist
@@ -36,6 +37,7 @@ concurrency:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    environment: ${{ github.ref == 'refs/heads/main' && 'production' || '' }}   # the Cloudflare key is main's only (29 Dec 2026)
     timeout-minutes: 15
     steps:
       - name: Cloudflare secrets

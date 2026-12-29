@@ -2,6 +2,18 @@
 
 The store (Cloudflare KV), the database (D1), the workflows, the clock and the freshness strip.
 
+- **The Cloudflare key is main's only** (29 Dec 2026). Zac: "is there a way that only the scanner can see it, i.e. if I wanted to embed a Grok bot on my git it wouldn't be able to see that".
+  - **The problem.** The leads, his marks and the site sit behind `CLOUDFLARE_API_TOKEN`. Until now it was a repo-wide secret, handed to 17 workflows, most of which also ran on any `claude/**` branch push. "Read-only" on those runs was our own code's setting (`STORE_READ_ONLY`), not a lock. So anything able to push a branch or edit a workflow (a bot with write access) could have copied the store out.
+  - **The change.** Every job that uses the key now names `environment: ${{ github.ref == 'refs/heads/main' && 'production' || '' }}`. Outside the deploy workflow, the key falls back to `secrets.CLOUDFLARE_READ_TOKEN`.
+  - **Zac's side, in GitHub:**
+    1. Settings → Environments → `production`: Deployment branches = `main` only, no required reviewers. The first main run creates the environment.
+    2. Add `CLOUDFLARE_API_TOKEN` there.
+    3. Delete the repo-level copy.
+    4. Add a repo-level `CLOUDFLARE_READ_TOKEN`: a Cloudflare token with Workers KV Storage: Read and D1: Read only.
+  - **After that,** branch and pull-request runs read with the read-only key and can't write anything. Main's scheduled and pushed runs use the full key as before.
+  - **Until the read-only key exists,** branch test runs find no key: their store steps skip or fail. The python and typescript checks don't use it and are unaffected.
+  - **What a bot would still see:** the code, the docs and the workflow logs, which were already public and print counts and company names only.
+
 - **The database move** (Zac, 14 Nov 2026: "go ahead with the database move", after the architecture review scored
   the key-value storage 4/10 — 25 MB items forced month splits, detail shards and trimming, and the browser loads and
   scores everything): Cloudflare **D1** (SQLite, free plan), `apps/web/api/db.mjs` (schema `SCHEMA`: `companies` — one
