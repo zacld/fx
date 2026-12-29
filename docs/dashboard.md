@@ -1067,6 +1067,31 @@ preview that names the company and each change.
   the review, the list and the note. A touch logged on a company that was already contacted stays in its history, and
   the undo says so.
 
+### New FD & PE: a run-from-the-UK score on every lead (29 Dec 2026)
+
+Zac: "every single company which has a new finance director … cross checked the same way that we do for the other companies, i.e. if it banks with Barclays or a UK bank, and if it has a financial controller or director named in the UK … give me a score that predicts if it's run from the UK, and then a link to their LinkedIn or their name".
+- **The score** (`control.js` `ukRunScore`) runs from 0 to 100, starting at 50, kept between 5 and 95. Every point carries its reason under **Why** on the card. It uses the same records as the other ownership checks:
+
+  | Evidence | Points |
+  |---|---|
+  | UK-owned / owned from abroad | +20 / −15 |
+  | The accounts say the group runs treasury, FX or a cash pool | −25 |
+  | A UK bank in its own name (main bank, bankers line or a charge) / a foreign group bank | +15 / −15 |
+  | UK bankers named in its accounts (when no bank is on file) | +10 |
+  | Handles its own currency risk | +10 |
+  | Treasury run in the UK | +10 |
+  | Its own revolving credit facility | +5 |
+  | UK board / board mostly abroad | +10 / −10 |
+  | Where the new finance director lives, per the register: the UK / abroad | +15 / −15 |
+  | When the register gives no residence: a finance person named on its records (Companies House occupation, own website, news) | +10 |
+  | Else a finance contact role on the record | +5 |
+
+- **Bands.** 70 and above: "Likely run from the UK". 40 and below: "Likely run from abroad". In between: "Unclear: ask where FX is decided".
+- The weights were set by hand; recalibrate them from his marks on this tab. It is an estimate from public records, and the call confirms it.
+- **Where the FD lives.** The stream and the filing-history watch now keep the director's country of residence on the alert (`based`; a country only).
+- **Order.** "Newest first" (the default) or "Most likely UK-run first".
+- **LinkedIn.** The card links the new FD's own profile when the record holds one for the same person. Otherwise it links a people search with their name, which is shown either way.
+
 ### Add to send-out from Today (29 Dec 2026)
 
 Zac: "on the today's leads add a add to send out button and add all the leads we have added today to that".

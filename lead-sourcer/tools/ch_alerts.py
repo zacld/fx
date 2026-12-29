@@ -194,6 +194,9 @@ def classify(event: dict, tracked: dict[str, str], today: date) -> Optional[dict
                                                        f"New director based in {country.title()}" if abroad else "New director")
             return {**base, "kind": "new_fd" if fd else "director_abroad" if abroad else "new_director", "title": title,
                     "detail": f"{who}{f' ({occupation})' if occupation else ''}", "person": who if role == "director" else "",
+                    # where the new FD lives (29 Dec 2026): a UK-based FD points to finance run from the UK
+                    # (on every director's appointment: the news can confirm a new director as the FD later — confirm_fd)
+                    **({"based": country.title()} if country and role != "secretary" else {}),
                     "url": company_url(number) + "/officers", "hot": fd}
         return None
 
@@ -889,7 +892,7 @@ def merge_alerts(old: list[dict], new: Iterable[dict]) -> list[dict]:
             stream = by_id.pop(alias, None)
             # Preserve an appointment confirmed by news even if the register omitted the occupation.
             if stream and filing["kind"] == "new_director" and stream["kind"] in ("new_fd", "director_abroad"):
-                filing.update({k: stream[k] for k in ("kind", "title", "detail", "hot", "person") if k in stream})
+                filing.update({k: stream[k] for k in ("kind", "title", "detail", "hot", "person", "based") if k in stream})
     return sorted(by_id.values(), key=lambda a: a.get("at") or "", reverse=True)[:ALERTS_MAX]
 
 

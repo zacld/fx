@@ -122,7 +122,9 @@ export function signalsByCompany(items = []) {
     (out[a.company_number] ||= []).push({ kind: a.kind, at: a.at, title: a.title,
       ...(/^https?:\/\//i.test(a.url || "") ? { url: a.url } : {}), ...(a.detail ? { detail: String(a.detail).slice(0, 140) } : {}),
       // the new finance director's name, from the register (29 Dec 2026): the New FD & PE tab names them with a LinkedIn search
-      ...(a.person ? { person: String(a.person).slice(0, 80) } : {}) });
+      ...(a.person ? { person: String(a.person).slice(0, 80) } : {}),
+      // where a new director lives (the register's country of residence): a run-from-the-UK sign (29 Dec 2026)
+      ...(a.based ? { based: String(a.based).slice(0, 40) } : {}) });
   }
   for (const list of Object.values(out)) list.sort((a, b) => String(b.at).localeCompare(String(a.at)));
   return out;

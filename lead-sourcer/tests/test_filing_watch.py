@@ -51,6 +51,7 @@ class TestWatch(unittest.TestCase):
         self.assertIn("/filing-history/tx11/document?", fd["url"])
         # named from the register, for the page's LinkedIn search (29 Dec 2026); the log prints counts only
         self.assertEqual((fd["person"], fd["detail"]), ("Mx Example", "Mx Example (Chief Financial Officer)"))
+        self.assertEqual(fd["based"], "United Kingdom")   # where they live: a UK-run sign (29 Dec 2026)
         left = next(a for a in items if a["kind"] == "fd_left")
         self.assertEqual(left["person"], "Jo Example")
         self.assertTrue(all(a["tracked"] and a["company_number"] == NUMBER for a in items))

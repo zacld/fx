@@ -102,6 +102,9 @@ class Precision(unittest.TestCase):
         for title in ("CFO", "FD", "Finance Director", "Director of Finance"):
             self.assertEqual(self.change(0, occupation=title)["kind"], "new_fd")
         self.assertEqual(self.change(0, officer_role="secretary")["kind"], "new_director")
+        # where the new FD lives, from the register (29 Dec 2026): a UK-run sign on the New FD & PE tab
+        self.assertEqual(self.change(0, occupation="CFO", country_of_residence="ENGLAND")["based"], "England")
+        self.assertNotIn("based", self.change(0, occupation="CFO", officer_role="secretary", country_of_residence="ENGLAND"))
         self.assertEqual(self.change(0, resigned_on="2026-12-11")["kind"], "director_left")
 
     def test_owner_and_creditor_checks(self):

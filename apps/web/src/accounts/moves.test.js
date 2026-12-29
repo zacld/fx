@@ -107,3 +107,36 @@ describe("A new FD the headline doesn't name: the finance person looked up for t
     setKnownFinancePeople({});
   });
 });
+
+describe("Run from the UK? a score on every New FD & PE lead (29 Dec 2026)", () => {
+  it("weighs the owner, the bank, its own hedging, the board and where the new FD lives — each with its reason", async () => {
+    const { ukRunScore, UK_RUN } = await import("./control.js");
+    const uk = ukRunScore({ main_bank: "BARCLAYS BANK PLC", fx_forwards: "yes", board_line: "3 of 3 directors live in the UK" }, { based: "England" });
+    expect(uk.score).toBe(95);   // 50 + 20 + 15 + 10 + 10 + 15, capped
+    expect(uk.band).toBe("Likely run from the UK");
+    expect(uk.why.map(([t]) => t).join(" | ")).toMatch(/UK-owned.*Barclays.*own currency.*UK board.*lives in the UK/);
+    const abroad = ukRunScore({ owners: "ACME GMBH (corporate, Germany)", banking_relationships: "DEUTSCHE BANK AG",
+      control_clues: "x|group_treasury|Treasury is managed centrally by the group", board_line: "1 of 3 directors live in the UK" }, { based: "Germany" });
+    expect(abroad.score).toBeLessThanOrEqual(UK_RUN.unlikely);
+    expect(abroad.band).toBe("Likely run from abroad");
+    expect(abroad.why[0][0]).toMatch(/Owned from Germany/);
+    // no residence on the alert: a finance person named on its records counts instead
+    const named = ukRunScore({}, { finance: { name: "Sam Whitfield", role: "Financial Controller", source: "company website" } });
+    expect(named.why.at(-1)[0]).toMatch(/Sam Whitfield \(Financial Controller, company website\)/);
+  });
+
+  it("rides on each lead in the tab, from the alert's residence, and sorts most likely UK-run first", async () => {
+    const { movesList, fdProfile } = await import("./format.js");
+    setKnownSignals({
+      "00000011": [{ kind: "new_fd", at: "2026-12-26", person: "Sam Whitfield", based: "United Kingdom", detail: "Sam Whitfield (CFO)" }],
+      "00000012": [{ kind: "new_fd", at: "2026-12-27", person: "Alex Example", based: "France", detail: "Alex Example (CFO)" }],
+    });
+    const rows = [lead("00000011", { main_bank: "HSBC UK BANK PLC" }), lead("00000012", { owners: "ACME SAS (corporate, France)" })];
+    const newest = movesList(rows, {}, { today });
+    expect(newest.map((x) => x.r.company_number)).toEqual(["00000012", "00000011"]);
+    const ukFirst = movesList(rows, {}, { today, sort: "uk" });
+    expect(ukFirst.map((x) => [x.r.company_number, x.uk.band])).toEqual([["00000011", "Likely run from the UK"], ["00000012", "Likely run from abroad"]]);
+    expect(fdProfile({ person: "Sam Whitfield" }, { finance_contact_linkedin: "https://www.linkedin.com/in/sam-w", finance_contact_name: "Sam Whitfield" })).toBe("https://www.linkedin.com/in/sam-w");
+    expect(fdProfile({ person: "Sam Whitfield" }, { finance_contact_linkedin: "https://www.linkedin.com/in/jo-e", finance_contact_name: "Jo Example" })).toBe("");
+  });
+});

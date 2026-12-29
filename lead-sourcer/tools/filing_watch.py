@@ -219,7 +219,8 @@ class Company:
             # named, as the stream names them (29 Dec 2026, Zac: "have it naming the new FD … with a LinkedIn link"):
             # the register is public; the name goes to the private store and the page, never the log
             who = alerts._person(officer.get("name") or "")
-            return {**base, "kind": "fd_left" if left else "new_fd", "hot": not left, "person": who,
+            based = (officer.get("country_of_residence") or "").strip().title()
+            return {**base, "kind": "fd_left" if left else "new_fd", "hot": not left, "person": who, **({"based": based} if based and not left else {}),
                     "title": "Finance director left" if left else "New finance director",
                     "detail": f"{who} ({occupation})" if who else occupation,
                     "stream_ids": stream_ids("company-officers", officer, ":left" if left else "")}
