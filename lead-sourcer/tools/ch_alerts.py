@@ -889,7 +889,7 @@ def merge_alerts(old: list[dict], new: Iterable[dict]) -> list[dict]:
             stream = by_id.pop(alias, None)
             # Preserve an appointment confirmed by news even if the register omitted the occupation.
             if stream and filing["kind"] == "new_director" and stream["kind"] in ("new_fd", "director_abroad"):
-                filing.update({k: stream[k] for k in ("kind", "title", "detail", "hot")})
+                filing.update({k: stream[k] for k in ("kind", "title", "detail", "hot", "person") if k in stream})
     return sorted(by_id.values(), key=lambda a: a.get("at") or "", reverse=True)[:ALERTS_MAX]
 
 

@@ -216,8 +216,12 @@ class Company:
                 return {**base, "kind": "new_director", "hot": False, "detail": occupation,
                         "title": "New company secretary" if role == "secretary" else "New director",
                         "stream_ids": stream_ids("company-officers", officer)}
-            return {**base, "kind": "fd_left" if left else "new_fd", "hot": not left,
-                    "title": "Finance director left" if left else "New finance director", "detail": occupation,
+            # named, as the stream names them (29 Dec 2026, Zac: "have it naming the new FD … with a LinkedIn link"):
+            # the register is public; the name goes to the private store and the page, never the log
+            who = alerts._person(officer.get("name") or "")
+            return {**base, "kind": "fd_left" if left else "new_fd", "hot": not left, "person": who,
+                    "title": "Finance director left" if left else "New finance director",
+                    "detail": f"{who} ({occupation})" if who else occupation,
                     "stream_ids": stream_ids("company-officers", officer, ":left" if left else "")}
         if form not in ("PSC01", "PSC02", "PSC05", "PSC07"):
             return None

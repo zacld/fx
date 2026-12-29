@@ -47,6 +47,23 @@ def mail_list(lists: dict) -> list[str]:
     return [n for n, _ in sorted(on, key=lambda x: str(x[1].get("at", "")), reverse=True)]
 
 
+# New FD & PE (29 Dec 2026, Zac: "have it naming the new FD etc with a LinkedIn link"): a lead with a new finance
+# director in the news or an FD advert in the last FD_DAYS, whose alert names no one, is looked up too — after the Mail list
+FD_KINDS = ("news_fd", "hiring_fd", "new_fd")
+FD_DAYS = 60
+
+
+def fd_companies(alerts: dict, tracked: dict, today: date) -> list[str]:
+    """Tracked companies with a recent unnamed new-FD alert, newest first."""
+    since = (today - timedelta(days=FD_DAYS)).isoformat()
+    items = [a for a in (alerts or {}).get("items") or [] if isinstance(a, dict)]
+    named = {a.get("company_number") for a in items if a.get("kind") == "new_fd" and a.get("person")}
+    hits = sorted((a for a in items if a.get("kind") in FD_KINDS and str(a.get("at") or "") >= since
+                   and a.get("company_number") in tracked and a.get("company_number") not in named),
+                  key=lambda a: str(a.get("at") or ""), reverse=True)
+    return list(dict.fromkeys(a["company_number"] for a in hits))
+
+
 def due(entry, today: date) -> bool:
     if not entry:
         return True
@@ -97,6 +114,7 @@ def main() -> None:
     ap.add_argument("--cache", default="")
     ap.add_argument("--out", required=True)
     ap.add_argument("--max", type=int, default=40)
+    ap.add_argument("--alerts", default="", help="alerts.json: leads with an unnamed new FD are looked up after the Mail list")
     args = ap.parse_args()
 
     today = date.today()
@@ -105,7 +123,9 @@ def main() -> None:
     tracked = tracked.get("companies", tracked) if isinstance(tracked, dict) else {}
     names = {n: (v.get("name") if isinstance(v, dict) else v) or "" for n, v in tracked.items()}
     sites = {n: s.get("website") for n, s in ((_load(args.domains, {}) or {}).get("sites") or {}).items() if isinstance(s, dict) and s.get("website")}
-    on = mail_list(_load(args.lists, {}) or {})
+    mail = mail_list(_load(args.lists, {}) or {})
+    fds = [n for n in fd_companies(_load(args.alerts, {}) if args.alerts else {}, names, today) if n not in mail]
+    on = mail + fds
     queue = [n for n in on if due(cache.get(n), today)]
     key = companies_house.get_api_key()
     found = failed = 0
@@ -124,10 +144,10 @@ def main() -> None:
             continue
         cache[n] = {"checked": today.isoformat(), **got}
         found += bool(got["best"])
-    # only the companies still on the Mail list are kept
+    # only the companies still on the Mail list, or with a recent new FD, are kept
     kept = {n: cache[n] for n in on if n in cache}
     json.dump({"made_at": today.isoformat(), "companies": kept}, open(args.out, "w"))
-    print(f"Finance people: {len(on)} on the Mail list, {min(len(queue), args.max) if key else 0} looked up this run, "
+    print(f"Finance people: {len(mail)} on the Mail list, {len(fds)} with a new FD to name, {min(len(queue), args.max) if key else 0} looked up this run, "
           f"{found} with a named finance contact, {failed} failed; {max(0, len(queue) - args.max)} still to look up")
 
 

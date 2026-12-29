@@ -1293,6 +1293,13 @@ const MOVE_KINDS = {
   new_owner: ["owner", "New owner", "A new corporate owner on the register", "persons-with-significant-control", 2],
 };
 const isoDay = (d) => d.toISOString().slice(0, 10);
+// the finance people looked up for a lead (tools/finance_people.py: the Mail list, and since 29 Dec 2026 every lead with an
+// unnamed new FD): {number: {people: [{name, role, source, url}]}} — names a new FD the alert didn't
+let knownFinancePeople = {};
+export const setKnownFinancePeople = (map) => { knownFinancePeople = map || {}; };
+const FINANCE_ROLE = /\b(?:financ\w*|CFO|FD|treasur\w*|controller)\b/i;
+const financeNamed = (n) => (knownFinancePeople[n]?.people || [])
+  .find((p) => p?.name && FINANCE_ROLE.test(p.role || "") && !/secretary|fallback/i.test(`${p.role} ${p.source}`)) || null;
 export function movesOf(r = {}, { today = new Date(), days = MOVES_DEFAULT_DAYS } = {}) {
   const end = isoDay(today), start = isoDay(new Date(today.getTime() - days * 864e5));
   const ch = chCompanyUrl(r.company_number);
@@ -1309,12 +1316,20 @@ export function movesOf(r = {}, { today = new Date(), days = MOVES_DEFAULT_DAYS 
     if (!k) continue;
     const [type, label, means, section, firm] = k;
     const url = s.url || (section ? `${ch}/${section}` : "");
-    add({ type, kind: s.kind, label, detail: s.title || means, means, day: String(s.at || "").slice(0, 10), url, firm });
+    // the alert's own detail first: the person and their title, the buyer, the headline
+    add({ type, kind: s.kind, label, detail: s.detail || s.title || means, means, day: String(s.at || "").slice(0, 10), url, firm,
+      ...(type === "fd" && s.person ? { person: s.person } : {}) });
   }
   if (r.new_fd_in_accounts) {
     add({ type: "fd", kind: "accounts_fd", label: "New FD", detail: `${r.new_fd_in_accounts} (the directors' list in its accounts)`,
       means: "A finance director the accounts show as appointed", day: appointedIso(r.new_fd_in_accounts),
       url: r.accounts_url || `${ch}/filing-history?category=accounts`, firm: 2 });
+  }
+  // a new FD the record doesn't name: the finance person found for the company (register, own website or news), with where from
+  const fd = best.get("fd");
+  if (fd && !fd.person && fd.kind !== "fd_left") {
+    const p = financeNamed(r.company_number);
+    if (p) best.set("fd", { ...fd, person: p.name, named: `${p.role}, ${p.source}` });
   }
   return [...best.values()].map((m) => ({ ...m, ago: Math.max(0, Math.round((Date.parse(end) - Date.parse(m.day)) / 864e5)) }))
     .sort((a, b) => b.day.localeCompare(a.day) || b.firm - a.firm);
@@ -1327,6 +1342,14 @@ export function movesList(rows, marks = {}, { today = new Date(), days = MOVES_D
     .filter((x) => x.moves.length && (!type || x.moves.some((m) => m.type === type)))
     .sort((a, b) => b.moves[0].day.localeCompare(a.moves[0].day) || (b.r.lead_score || 0) - (a.r.lead_score || 0));
 }
+// A LinkedIn people search (made, never fetched — CLAUDE.md): the person at the company, or the company's finance director
+// when the record names no one. Zac opens it himself.
+export function linkedinPeople(person = "", r = {}) {
+  const company = naturalCompany(r.company_name || "") || r.company_name || "";
+  return "https://www.linkedin.com/search/results/people/?" + new URLSearchParams({ keywords: person ? `${person} ${company}` : `${company} finance director` });
+}
+// the newest named new finance director on a lead (not one who left), for the card and the LinkedIn note
+export const newFdPerson = (r, opts = {}) => movesOf(r, opts).find((m) => m.type === "fd" && m.person && m.kind !== "fd_left") || null;
 // what the card says: "New FD 12 days ago — Jane Smith, CFO · Bought by PE 40 days ago — by Acme Bidco Ltd"
 export const agoLabel = (n) => (n === 0 ? "today" : n === 1 ? "yesterday" : `${n} days ago`);
 

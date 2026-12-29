@@ -120,7 +120,9 @@ export function signalsByCompany(items = []) {
   for (const a of items) {
     if (!a?.company_number) continue;
     (out[a.company_number] ||= []).push({ kind: a.kind, at: a.at, title: a.title,
-      ...(/^https?:\/\//i.test(a.url || "") ? { url: a.url } : {}), ...(a.detail ? { detail: String(a.detail).slice(0, 140) } : {}) });
+      ...(/^https?:\/\//i.test(a.url || "") ? { url: a.url } : {}), ...(a.detail ? { detail: String(a.detail).slice(0, 140) } : {}),
+      // the new finance director's name, from the register (29 Dec 2026): the New FD & PE tab names them with a LinkedIn search
+      ...(a.person ? { person: String(a.person).slice(0, 80) } : {}) });
   }
   for (const list of Object.values(out)) list.sort((a, b) => String(b.at).localeCompare(String(a.at)));
   return out;
