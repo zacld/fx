@@ -1067,6 +1067,14 @@ preview that names the company and each change.
   the review, the list and the note. A touch logged on a company that was already contacted stays in its history, and
   the undo says so.
 
+### The new FD by name, with a LinkedIn link (29 Dec 2026)
+
+Zac: "have it naming the new FD etc with a LinkedIn link".
+- **Where the name comes from.** The Companies House officers register: both the live stream and the filing-history watch now keep the appointee's name (`person`) on the alert, and the page passes it through (`signalsByCompany`). A headline, an advert or the accounts' directors list usually names no one: those leads go to the finance-people lookup (`tools/finance_people.py --alerts`, every 2 hours, after the Mail list; the register, the company's own website, the news), and the card uses the finance person it found, saying where from: "(named from Chief Financial Officer, company website)". The fallback lead director and the company secretary are never used as the new FD.
+- **On the card.** "New FD 4 days ago — Sam Whitfield (Chief Financial Officer) · Record ↗ · Sam Whitfield on LinkedIn ↗". The link is a LinkedIn people search for the name and the company, made and never fetched. With no name: "Find the FD on LinkedIn ↗" (the company and "finance director").
+- **The LinkedIn button** on these cards addresses the note to the new FD when Zac's note names no one, congratulating first: "Hi Sam, congratulations on the new role at Acme Steels. I look after FX for companies like Acme Steels at Investec. Once you've settled in, worth a quick chat about how you manage the currency side?" It opens their search. He sends it himself.
+- Names live in the private store and on the page only; the workflow logs still print counts.
+
 ### New FD & PE: a seventh tab, and their own block on Today (29 Dec 2026)
 
 Zac: "I think we need to go hard on the companies which have a new FD or been bought by a PE", then "lets build this as a separate tab as well on the dash". A new finance director or a new owner opens a window of roughly 100 days when the company looks again at its bank and how it handles currency.

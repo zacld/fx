@@ -70,3 +70,40 @@ describe("Openers for a new FD and a new owner: good news only", () => {
       { kind: "hiring_fd", at: "2026-12-01", title: "Hiring a finance director", url: "https://example.org/ad" }])).toEqual([]);
   });
 });
+
+describe("The new FD by name, with a LinkedIn search (29 Dec 2026)", () => {
+  it("the register's name rides the alert to the card, with a people search made for them", async () => {
+    const { signalsByCompany } = await import("../../api/accounts.mjs");
+    const { linkedinPeople, newFdPerson } = await import("./format.js");
+    setKnownSignals(signalsByCompany([{ company_number: "00000008", kind: "new_fd", at: "2026-12-20", title: "New finance director",
+      detail: "Sam Whitfield (Chief Financial Officer)", person: "Sam Whitfield", url: `${CH}/00000008/officers` }]));
+    const r = lead("00000008", { company_name: "ACME STEELS LIMITED" });
+    const [m] = movesOf(r, { today });
+    expect(m).toMatchObject({ label: "New FD", detail: "Sam Whitfield (Chief Financial Officer)", person: "Sam Whitfield" });
+    expect(newFdPerson(r, { today }).person).toBe("Sam Whitfield");
+    expect(decodeURIComponent(linkedinPeople("Sam Whitfield", r)).replace(/\+/g, " ")).toContain("keywords=Sam Whitfield Acme Steels");
+    expect(decodeURIComponent(linkedinPeople("", r)).replace(/\+/g, " ")).toContain("keywords=Acme Steels finance director");
+  });
+
+  it("the LinkedIn note goes to the new FD, congratulating first, and opens their search", async () => {
+    const { linkedinFor } = await import("./AccountsApp.jsx");
+    setKnownSignals({ "00000009": [{ kind: "new_fd", at: new Date(Date.now() - 5 * 864e5).toISOString(), title: "New finance director",
+      detail: "Sam Whitfield (Finance Director)", person: "Sam Whitfield" }] });
+    const m = linkedinFor(lead("00000009", { company_name: "ACME STEELS LIMITED" }));
+    expect(m.text).toMatch(/^Hi Sam, congratulations on the new role at Acme Steels\./);
+    expect(decodeURIComponent(m.url).replace(/\+/g, " ")).toContain("Sam Whitfield");
+  });
+});
+
+describe("A new FD the headline doesn't name: the finance person looked up for the company", () => {
+  it("names them, says where from, and never uses the fallback director or the secretary", async () => {
+    const { setKnownFinancePeople } = await import("./format.js");
+    setKnownSignals({ "00000010": [{ kind: "news_fd", at: "2026-12-22", title: "In the news: new finance director", detail: "Acme appoints CFO (2026-12-22)", url: "https://example.org/n" }] });
+    setKnownFinancePeople({ "00000010": { people: [{ name: "Jo Example", role: "Company secretary (often finance)", source: "Companies House" },
+      { name: "Sam Whitfield", role: "Chief Financial Officer", source: "company website" }] } });
+    expect(movesOf(lead("00000010"), { today })[0]).toMatchObject({ person: "Sam Whitfield", named: "Chief Financial Officer, company website" });
+    setKnownFinancePeople({ "00000010": { people: [{ name: "Jo Example", role: "Managing Director", source: "Companies House (fallback: the lead director)" }] } });
+    expect(movesOf(lead("00000010"), { today })[0].person).toBeUndefined();
+    setKnownFinancePeople({});
+  });
+});

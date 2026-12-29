@@ -49,10 +49,11 @@ jobs:
           npm ci --workspace apps/web --no-audit --no-fund > /dev/null
           cd apps/web
           node scripts/alerts-store.mjs get lists ../../lead-sourcer/lists.json
+          node scripts/alerts-store.mjs get alerts ../../lead-sourcer/alerts.json || echo '{}' > ../../lead-sourcer/alerts.json
           node scripts/alerts-store.mjs tracked ../../lead-sourcer/tracked.json
           node scripts/alerts-store.mjs get domains ../../lead-sourcer/domains.json || echo '{}' > ../../lead-sourcer/domains.json
           node scripts/alerts-store.mjs get finance_people ../../lead-sourcer/finance_people_cache.json || echo '{}' > ../../lead-sourcer/finance_people_cache.json
           cd ../../lead-sourcer
           python3 tools/finance_people.py --lists lists.json --tracked tracked.json --domains domains.json \
-            --cache finance_people_cache.json --out finance_people.json --max $([ "$STORE_READ_ONLY" = 1 ] && echo 3 || echo 40)
+            --cache finance_people_cache.json --alerts alerts.json --out finance_people.json --max $([ "$STORE_READ_ONLY" = 1 ] && echo 3 || echo 40)
           cd ../apps/web && node scripts/alerts-store.mjs put finance_people ../../lead-sourcer/finance_people.json

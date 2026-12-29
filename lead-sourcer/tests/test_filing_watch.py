@@ -49,6 +49,10 @@ class TestWatch(unittest.TestCase):
         fd = items[0]
         self.assertEqual((fd["id"], fd["at"]), ("filing-history:tx11", "2026-12-13"))
         self.assertIn("/filing-history/tx11/document?", fd["url"])
+        # named from the register, for the page's LinkedIn search (29 Dec 2026); the log prints counts only
+        self.assertEqual((fd["person"], fd["detail"]), ("Mx Example", "Mx Example (Chief Financial Officer)"))
+        left = next(a for a in items if a["kind"] == "fd_left")
+        self.assertEqual(left["person"], "Jo Example")
         self.assertTrue(all(a["tracked"] and a["company_number"] == NUMBER for a in items))
 
     def test_replay_after_checkpoint_and_no_repeat_lookups(self):
