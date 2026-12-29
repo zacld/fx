@@ -435,7 +435,8 @@ def scan_streams(key, state, tracked, today, seconds, reader=read_stream):
             _, state[name], why = reader(path, key, state.get(name), seconds, throttle=state, consume=consume)
             if why in ("HTTP 401", "HTTP 403"):
                 blocked = "skipped after " + why
-        print(f"{name}: {count} events")
+        # the reason too (29 Dec 2026): a month of "0 events" hid a refused key; a code like "HTTP 401" is safe in a public log
+        print(f"{name}: {count} events" + (f" ({why})" if why else ""))
         report[name] = {"events": count, "reason": why}
     return found, report
 

@@ -2,6 +2,8 @@
 
 What tells us it's time to call, and where new companies come from (`tools/ch_alerts.py`, `sourcer/owners.py`, `sourcer/deals.py`, `sourcer/jobs.py`, `sourcer/hmrc.py`).
 
+- **The stream log says why** (29 Dec 2026). Each feed's line in the Alerts log now carries its reason ("officers: 0
+  events (HTTP 401)", "time up", "caught up"). For a month the log said only "0 events" while the key was refused.
 - **Moments to call from filing history** (13 Dec 2026; merged 29 Dec 2026 at one call a second, with the New FD & PE
   tab — `dashboard.md`). The Alerts job now checks the free Companies House
   REST filing history even if the streaming key is missing or refused. Each run starts with good leads and Today's
