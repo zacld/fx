@@ -1,0 +1,28 @@
+{
+  "filing-history": {"total_count": 11, "items": [
+    {"transaction_id":"tx11","type":"AP01","date":"2026-12-13","description_values":{"officer_name":"Mx Example","appointment_date":"2026-12-10"}},
+    {"transaction_id":"tx10","type":"AP03","date":"2026-12-13","description_values":{"officer_name":"Alex Sample","appointment_date":"2026-12-10"}},
+    {"transaction_id":"tx09","type":"TM01","date":"2026-12-12","description_values":{"officer_name":"Jo Example","termination_date":"2026-12-09"}},
+    {"transaction_id":"tx08","type":"MR01","date":"2026-12-11","description_values":{"charge_code":"0000 0011 0001"}},
+    {"transaction_id":"tx07","type":"PSC01","date":"2026-12-10","description_values":{"notification_date":"2026-12-09"}},
+    {"transaction_id":"tx06","type":"PSC02","date":"2026-12-10","description_values":{"notification_date":"2026-12-08","corporate_name":"Acme Example Bidco Limited"}},
+    {"transaction_id":"tx05","type":"PSC05","date":"2026-12-09"},
+    {"transaction_id":"tx04","type":"PSC07","date":"2026-12-09"},
+    {"transaction_id":"tx03","type":"AA","date":"2026-12-09"},
+    {"transaction_id":"tx02","type":"SH01","date":"2026-12-08"},
+    {"transaction_id":"tx01","type":"CS01","date":"2026-11-01"}
+  ]},
+  "officers": {"items":[
+    {"name":"EXAMPLE, Mx","officer_role":"director","occupation":"Chief Financial Officer","appointed_on":"2026-12-10","links":{"self":"/company/00000011/appointments/role1"}},
+    {"name":"SAMPLE, Alex","officer_role":"secretary","occupation":"Company Secretary","appointed_on":"2026-12-10","links":{"self":"/company/00000011/appointments/role2"}},
+    {"name":"EXAMPLE, Jo","officer_role":"director","occupation":"Finance Director","resigned_on":"2026-12-09","links":{"self":"/company/00000011/appointments/role3"}}
+  ]},
+  "charges": {"items":[
+    {"charge_code":"000000110001","created_on":"2026-12-05","delivered_on":"2026-12-11","links":{"self":"/company/00000011/charges/credit1"},"transactions":[{"links":{"filing":"/company/00000011/filing-history/tx08"}}]}
+  ]},
+  "charges/credit1":{"status":"outstanding","persons_entitled":[{"name":"Acme Sample Bank Ltd"}],"classification":{"description":"Debenture"}},
+  "persons-with-significant-control":{"items":[
+    {"kind":"individual-person-with-significant-control","notified_on":"2026-12-09","links":{"self":"/company/00000011/persons-with-significant-control/individual/psc1"}},
+    {"kind":"corporate-entity-person-with-significant-control","notified_on":"2026-12-08","name":"Acme Example Bidco Limited","links":{"self":"/company/00000011/persons-with-significant-control/corporate-entity/psc2"}}
+  ]}
+}

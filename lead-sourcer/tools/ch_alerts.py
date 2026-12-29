@@ -166,6 +166,8 @@ def classify(event: dict, tracked: dict[str, str], today: date) -> Optional[dict
         return None
 
     if kind.startswith("filing-history"):
+        if data.get("transaction_id"):
+            base["id"] = f"filing-history:{data['transaction_id']}"
         return filing_alert(base, data, today)
 
     if kind.startswith("company-insolvency"):
@@ -203,7 +205,7 @@ def classify(event: dict, tracked: dict[str, str], today: date) -> Optional[dict
             return None
         base["at"] = data["notified_on"]
         if psc.startswith("individual-"):
-            return {**base, "kind": "new_owner", "title": "New individual with significant control",
+            return {**base, "kind": "new_owner_individual", "title": "New individual with significant control",
                     "detail": "", "url": company_url(number) + "/persons-with-significant-control", "hot": False}
         if "corporate" not in psc and "legal-person" not in psc:
             return None
@@ -872,13 +874,21 @@ def _save(path: str, data) -> None:
 
 
 def merge_alerts(old: list[dict], new: Iterable[dict]) -> list[dict]:
-    by_id = {a["id"]: a for a in old}
-    for a in new:
+    # Filing transactions and stream resources have different IDs. Keep the filing
+    # date and document, irrespective of which feed delivered the event first.
+    by_id = {}
+    for a in (*old, *new):
         old_item = by_id.get(a["id"])
         newer_ad = (old_item and a.get("kind", "").startswith("hiring")
                     and a.get("at", "") > old_item.get("at", ""))
-        if not old_item or newer_ad or (a.get("hot") and not old_item.get("hot")):
+        if not old_item or newer_ad or a.get("stream_ids") or (a.get("hot") and not old_item.get("hot")):
             by_id[a["id"]] = {**by_id.get(a["id"], {}), **a}
+    for filing in list(by_id.values()):
+        for alias in filing.get("stream_ids", []):
+            stream = by_id.pop(alias, None)
+            # Preserve an appointment confirmed by news even if the register omitted the occupation.
+            if stream and filing["kind"] == "new_director" and stream["kind"] in ("new_fd", "director_abroad"):
+                filing.update({k: stream[k] for k in ("kind", "title", "detail", "hot")})
     return sorted(by_id.values(), key=lambda a: a.get("at") or "", reverse=True)[:ALERTS_MAX]
 
 
@@ -1038,7 +1048,8 @@ def main() -> None:
     found += [f for f in funding_rounds(merge_alerts(alerts, found)) if f["id"] not in {a["id"] for a in alerts}]
     old_ids = {a["id"] for a in alerts}
     alerts = merge_alerts(alerts, found)
-    fresh = [a for a in found if a["id"] not in old_ids]
+    published = {a["id"] for a in alerts}
+    fresh = [a for a in found if a["id"] not in old_ids and a["id"] in published]
     sent = send_hot([a for a in fresh if a.get("hot") and (a["tracked"] or a["kind"] in ("fx_charge", "pe_debt"))],
                     "New hot alerts from Companies House") if args.telegram else "nothing (test run)"
     _save(args.state, state)

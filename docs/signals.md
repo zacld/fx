@@ -2,6 +2,23 @@
 
 What tells us it's time to call, and where new companies come from (`tools/ch_alerts.py`, `sourcer/owners.py`, `sourcer/deals.py`, `sourcer/jobs.py`, `sourcer/hmrc.py`).
 
+- **Moments to call from filing history** (13 Dec 2026). The Alerts job now checks the free Companies House
+  REST filing history even if the streaming key is missing or refused. Each run starts with good leads and Today's
+  60, then takes a daily share of the top 3,000 by score and a weekly share of the rest. That means a lower-ranked
+  company can take a week to surface. The 13-minute budget, rate limit and any refusals can extend those times.
+  The first check looks back 14 days. Later checks read back to the last transaction, even after a missed run.
+  The private checkpoint includes unpublished alerts so a failed write can be replayed. A refusal stops the watch,
+  and a 429 also saves the wait until the next permitted check.
+  - The filing date and document link follow the alert. A matching stream record counts once. Only clear finance
+    director or CFO occupations qualify for appointment and departure calls. New charges use the existing lender,
+    trade finance, private equity and bank switch checks. New shares count as funding. Filing accounts alone
+    gives an alert and needs separate FX evidence for a call.
+  - Corporate appointments and cessations count as ownership changes. A change of corporate controller details
+    (PSC05) alone does not prove a takeover. New individual controllers have their own hit rate. UK-named and
+    foreign-owned companies can now earn a moment place under the same selection rules.
+  - The status strip shows companies checked, new filings, alerts by kind, waiting companies, incomplete checks
+    and refusals beside the streams. Two consecutive failed or empty checks turn red. A successful check with
+    no new filings is healthy. The daily 06:41 run also saves the stream positions.
 - **FX line: loss-first labels and lines split by where they're booked** (2 Dec 2026). Checking the FX-signals spec
   against a scanned filing (a US-owned distributor's 2025 accounts), the FX line reader (`sourcer/fx_text.py`) missed
   "Loss/(gain) on foreign exchange (included in cost of sales) 128 (51)" and the admin-expenses line under it. It now
