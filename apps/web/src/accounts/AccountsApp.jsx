@@ -3,7 +3,7 @@ import { FILINGS_SECTION, learningRows } from "./ranking.js";
 import ParentAudit from "./ParentAudit.jsx";
 import ProspectCohorts from "./ProspectCohorts.jsx";
 import { callSheet, phoneScript, scriptText } from "./callsheet.js";
-import { agoLabel, fdProfile, setKnownFinancePeople, linkedinPeople, newFdPerson, movesList, MOVES_DAYS, MOVES_DEFAULT_DAYS, MOVE_TYPES, callMoments, familyRun, setKnownAbroad, todayAlarms, setKnownWins, todaysPlan, TODAY_PLAN, RISING, sourceHealth, openHint, OPEN_HINT, groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, TODAYS_NICHES, nicheBlock, nicheTradeLine, whyHere, RATINGS, MAX_RATING, EXTRA_GOOD, CONTACT_POINTS, CONTACT_GROUPS_OF_LEADS, contactGroupOf, contactPointsOf, contactPointsLabel, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, zintCsv, zintRows, mailRecipient, mailAddressee, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
+import { agoLabel, fdProfile, fdWhereSearch, FD_BASED_NAME, setKnownFinancePeople, linkedinPeople, newFdPerson, movesList, MOVES_DAYS, MOVES_DEFAULT_DAYS, MOVE_TYPES, callMoments, familyRun, setKnownAbroad, todayAlarms, setKnownWins, todaysPlan, TODAY_PLAN, RISING, sourceHealth, openHint, OPEN_HINT, groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, TODAYS_NICHES, nicheBlock, nicheTradeLine, whyHere, RATINGS, MAX_RATING, EXTRA_GOOD, CONTACT_POINTS, CONTACT_GROUPS_OF_LEADS, contactGroupOf, contactPointsOf, contactPointsLabel, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, zintCsv, zintRows, mailRecipient, mailAddressee, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
 import { setKnownArmClues, parentCheck, ukArmFit, UK_RUN } from "./control.js";
 import { FX_SIGNAL_WEIGHTS, OGL_CREDIT, fxInsight, fxSignals, fxSignalScore } from "./fxsignals.js";
 import { glance } from "./glance.js";
@@ -541,6 +541,13 @@ function Accounts({ data, password }) {
   const todayDue = useMemo(() => { const q = todayQueue(allRows, lists, { perDay: 0 }); return q.calls.length + q.emails.length + q.linkedin.length; }, [allRows, lists]);
   const verdictCtx = useMemo(() => ({ verdicts, setVerdict, setRating, setContacts, lists, setList, setSequence, moves }), [verdicts, setVerdict, setRating, setContacts, lists, setList, setSequence, moves]);
 
+  // where a new FD is based, from his LinkedIn check on New FD & PE (29 Dec 2026): "UK" | "US" | null
+  const setFdBased = useCallback(async (number, value) => {
+    setSaveError("");
+    const before = checks;
+    setChecks((c) => { const e = { ...(c[number] || {}) }; if (value) e.fd_based = value; else delete e.fd_based; return { ...c, [number]: e }; });
+    try { await save(number, { fd_based: value }); } catch (e) { setChecks(before); setSaveError(`Couldn't save where the FD is based (${e.message}) — try again.`); }
+  }, [save, checks]);
   const saveNote = useCallback(async (number, text) => {
     setSaveError("");
     try { await save(number, { notes: text }); return true; } catch (e) {
@@ -881,7 +888,7 @@ function Accounts({ data, password }) {
        : filters.view === "uk" ? <FitTiming mode="uk" rows={ukRows.filter((r) => !contacted[r.company_number])} onOpen={openCompany} onContact={contact} onEmail={toEmail} />
        : filters.view === "fit" || filters.view === "now" ? <FitTiming mode={filters.view} rows={open} onOpen={openCompany} onContact={contact} onEmail={toEmail} />
        : filters.view === "shy" ? <HardToBroker rows={open} shyOf={ranked.shy_of || {}} onOpen={openCompany} onContact={contact} onEmail={toEmail} />
-       : filters.view === "fdpe" ? <TodaysList moves known={signals} onSendout={addToSendout} onSendoutSet={onSendoutSet} sendoutBatches={sendoutBatches} password={password} status={data.status} rows={rows} allRows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} onOpen={openCompany}
+       : filters.view === "fdpe" ? <TodaysList moves known={signals} setFdBased={setFdBased} onSendout={addToSendout} onSendoutSet={onSendoutSet} sendoutBatches={sendoutBatches} password={password} status={data.status} rows={rows} allRows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} onOpen={openCompany}
                                               setVerdict={setVerdict} setReview={setReview} setList={setList} notes={notes} saveNote={saveNote} />
        : filters.view === "money" ? <NewMoney password={password} listed={listedNumbers} onOpen={openCompany} rows={rows} />
        : filters.view === "alerts" ? <Alerts password={password} listed={listedNumbers} onOpen={openCompany} />
@@ -2796,7 +2803,7 @@ const TYPING = (el) => el && (el.isContentEditable || /^(?:INPUT|TEXTAREA|SELECT
 // moves: the New FD & PE tab (29 Dec 2026) — the same cards, marks and keys as Today, its list every new finance director
 // and new owner on the leads in the window picked, newest first
 function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, checks, verdicts, lists, onOpen, setVerdict, setReview, setList, notes = {}, saveNote, onWrap, onFinish, status = null, moves = false, known = null,
-  onSendout = null, onSendoutSet = new Set(), sendoutBatches = null }) {
+  onSendout = null, onSendoutSet = new Set(), sendoutBatches = null, setFdBased = null }) {
   // "Add to send-out" (29 Dec 2026): one lead from its card, or every lead marked good today from the top
   const [sendoutNote, setSendoutNote] = useState({});   // {number | "all": "saving" | "added" | error}
   const addSendout = async (key, numbers) => {
@@ -2817,7 +2824,7 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
   const [moveType, setMoveType] = useState("");
   const [moveSort, setMoveSort] = useState("new");   // newest first, or most likely run from the UK first (29 Dec 2026)
   const movesNow = useMemo(() => (moves ? movesList(allRows, { contacted, checks, verdicts, lists }, { days: moveDays, type: moveType, sort: moveSort }) : []),
-    [moves, allRows, contacted, checks, verdicts, lists, moveDays, moveType, known]);   // eslint-disable-line react-hooks/exhaustive-deps
+    [moves, allRows, contacted, checks, verdicts, lists, moveDays, moveType, moveSort, known]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [shown, setShown] = useState(TODAYS_LIST);
   const [last, setLast] = useState(null);   // the last mark, to undo: {number, name, key, rating?}
   const [rating, setRatingFor] = useState("");   // the company whose ✓ asked "how good?" (1–4) and its points of contact
@@ -3025,7 +3032,7 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
           and where the new FD lives; an estimate from public records, with its reasons.
           A new FD or owner usually reviews the bank and how the business handles currency in their first 100 days: call early.
           Not on your lists yet? See <b>New money</b> beside this tab.</p>
-        <ol className="daily-rows">{movesNow.map(({ r, moves: ms, uk }, i) => row(r, i, { node: (
+        <ol className="daily-rows">{movesNow.map(({ r, moves: ms, uk, fd }, i) => row(r, i, { node: (
           <span className="daily-trigger trigger-focus moves-line">
             <span><b className={`uk-run uk-run-${uk.score >= UK_RUN.likely ? "yes" : uk.score <= UK_RUN.unlikely ? "no" : "ask"}`}>UK-run {uk.score}/100</b> {uk.band}
               <details className="uk-run-why"><summary>Why</summary><ul>{uk.why.map(([t, p]) => <li key={t}>{p > 0 ? "+" : ""}{p} {t}</li>)}</ul></details></span>
@@ -3035,6 +3042,13 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
                 title={m.person ? `Search LinkedIn for ${m.person} at ${r.company_name}` : `Search LinkedIn for ${r.company_name}'s finance director`}>
                 {m.person ? `${m.person} on LinkedIn ↗` : "Find the FD on LinkedIn ↗"}</a>
                 {m.named && <span className="muted"> (named from {m.named})</span>}</>}</span>)}
+            {/* where the new FD is based (29 Dec 2026, Zac: "a simple Google search … it will appear on LinkedIn. It'll be either UK or
+                America"): he searches, reads it, and clicks — the score takes his answer over the register's */}
+            {fd && setFdBased && <span className="fd-based">Based: {["UK", "US"].map((k) => (
+              <button key={k} className={`btn-xs${checks[r.company_number]?.fd_based === k ? " on" : ""}`} aria-pressed={checks[r.company_number]?.fd_based === k}
+                title={`The new FD is based in the ${FD_BASED_NAME[k]}`} onClick={() => setFdBased(r.company_number, checks[r.company_number]?.fd_based === k ? null : k)}>{k}</button>))}
+              {" "}{checks[r.company_number]?.fd_based ? <span className="muted">you checked</span> : fd.based ? <span className="muted">register: {fd.based}</span> : null}
+              {" · "}<a href={fdWhereSearch(fd.person, r)} target="_blank" rel="noreferrer" title="A Google search for their LinkedIn, which shows where they're based">Check on Google ↗</a></span>}
           </span>) }))}</ol>
         {!movesNow.length && <div className="empty">No new finance directors or owners on your unmarked leads in the last {moveDays} days{moveDays < 120 ? " — try a longer window" : ""}.</div>}
       </>}
@@ -5797,6 +5811,8 @@ kbd{font:600 11px ui-monospace,monospace;padding:0 4px;border:1px solid var(--li
 @media(max-width:560px){.sections{display:grid;grid-template-columns:repeat(4,1fr)}.section-btn{border-bottom:1px solid var(--line)}
   .section-btn:nth-child(4n){border-right:0}.section-btn:nth-last-child(-n+3){border-bottom:0}}
 .moves-line>span{display:block}.moves-line>span+span{margin-top:3px}
+.fd-based .btn-xs{font-size:12px;padding:1px 8px;margin:0 2px;border:1px solid #bbb;border-radius:9px;background:#fff;cursor:pointer}
+.fd-based .btn-xs.on{background:#1d6b38;border-color:#1d6b38;color:#fff}
 .uk-run{display:inline-block;padding:1px 7px;border-radius:9px;margin-right:4px;font-weight:600}
 .uk-run-yes{background:#e3f4e8;color:#1d6b38}.uk-run-ask{background:#fdf3dc;color:#8a5a00}.uk-run-no{background:#f9e3e3;color:#9b2c2c}
 .uk-run-why{display:inline-block;margin-left:6px;font-weight:400}.uk-run-why summary{cursor:pointer;color:#555}.uk-run-why ul{margin:4px 0 2px 18px;padding:0}

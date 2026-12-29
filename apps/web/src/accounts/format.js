@@ -1336,6 +1336,12 @@ export function movesOf(r = {}, { today = new Date(), days = MOVES_DEFAULT_DAYS 
 }
 // The tab's list: every unmarked desk-sized lead with a change in the window (owned abroad too: a new owner abroad is one
 // of them), newest change first, then the lead score. `type` keeps one kind (fd / pe / owner).
+export const FD_BASED_NAME = { UK: "United Kingdom", US: "United States" };
+// a Google search for where the new FD is based — their LinkedIn shows in the results (made, never fetched: he opens it)
+export function fdWhereSearch(person = "", r = {}) {
+  const company = naturalCompany(r.company_name || "") || r.company_name || "";
+  return "https://www.google.com/search?" + new URLSearchParams({ q: person ? `"${person}" "${company}" linkedin` : `"${company}" finance director linkedin` });
+}
 // each with its run-from-the-UK score (control.js ukRunScore, 29 Dec 2026): newest first, or the most likely UK-run first
 export function movesList(rows, marks = {}, { today = new Date(), days = MOVES_DEFAULT_DAYS, type = "", sort = "new" } = {}) {
   return todaysList(rows, marks, { abroad: true })
@@ -1343,7 +1349,10 @@ export function movesList(rows, marks = {}, { today = new Date(), days = MOVES_D
     .filter((x) => x.moves.length && (!type || x.moves.some((m) => m.type === type)))
     .map((x) => {
       const fd = x.moves.find((m) => m.type === "fd" && m.kind !== "fd_left");
-      return { ...x, uk: ukRunScore(x.r, { based: fd?.based || "", finance: financeNamed(x.r.company_number) }) };
+      // his own check on LinkedIn (29 Dec 2026) beats the register's residence
+      const mine = FD_BASED_NAME[marks.checks?.[x.r.company_number]?.fd_based] || "";
+      return { ...x, fd, uk: ukRunScore(x.r, { based: mine || fd?.based || "", basedFrom: mine ? "you checked LinkedIn" : "on the register",
+        finance: financeNamed(x.r.company_number) }) };
     })
     .sort((a, b) => (sort === "uk" ? b.uk.score - a.uk.score : 0) || b.moves[0].day.localeCompare(a.moves[0].day) || (b.r.lead_score || 0) - (a.r.lead_score || 0));
 }
