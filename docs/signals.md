@@ -2,7 +2,8 @@
 
 What tells us it's time to call, and where new companies come from (`tools/ch_alerts.py`, `sourcer/owners.py`, `sourcer/deals.py`, `sourcer/jobs.py`, `sourcer/hmrc.py`).
 
-- **Moments to call from filing history** (13 Dec 2026). The Alerts job now checks the free Companies House
+- **Moments to call from filing history** (13 Dec 2026; merged 29 Dec 2026 at one call a second, with the New FD & PE
+  tab — `dashboard.md`). The Alerts job now checks the free Companies House
   REST filing history even if the streaming key is missing or refused. Each run starts with good leads and Today's
   60, then takes a daily share of the top 3,000 by score and a weekly share of the rest. That means a lower-ranked
   company can take a week to surface. The 13-minute budget, rate limit and any refusals can extend those times.

@@ -18,8 +18,9 @@ it("admits UK-named and foreign-owned moment leads without changing other gates"
     kind: ["new_fd", "new_charge", "new_owner"][i], title: i === 1 ? "New charge to a lender" : "Appointment" }));
   setKnownSignals(signalsByCompany(signals));
   const plan = todaysPlan([], marks, { abroadRows: rows });
-  expect(plan.picks.map(p => [p.source, p.r.company_number])).toEqual([["moment", "11"], ["moment", "12"]]);
-  expect(cardTrigger(rows[0])).toMatchObject({ key: "moment", url });
+  // the new FD in its own source since 29 Dec 2026 (New FD & PE); the new charge stays a moment
+  expect(plan.picks.map(p => [p.source, p.r.company_number]).sort()).toEqual([["fdpe", "11"], ["moment", "12"]]);
+  expect(cardTrigger(rows[0])).toMatchObject({ key: "fdpe", url });
   expect(priorities(rows, { ...marks, verdicts: { "14": { verdict: "good" } } }).priority.sort()).toEqual(["11", "12", "14"]);
 });
 

@@ -17,9 +17,10 @@ it("puts a tracked appointment into the 60 ahead of FD, preserves wins and uses 
   setKnownSignals(signalsByCompany(rows.map(r => signal("new_fd", { company_number: r.company_number }))));
   const marks = { verdicts: { B: { verdict: "good", at } } };
   const plan = todaysPlan(rows, marks);
-  expect(plan.picks.map(p => [p.r.company_number, p.source])).toEqual(expect.arrayContaining([["A", "moment"], ["C", "won"]]));
+  // a new FD has its own source since 29 Dec 2026 (New FD & PE); wins still claim first
+  expect(plan.picks.map(p => [p.r.company_number, p.source])).toEqual(expect.arrayContaining([["A", "fdpe"], ["C", "won"]]));
   expect(plan.picks).toHaveLength(2);
-  expect(cardTrigger(rows[0])).toMatchObject({ key: "moment", detail: expect.stringContaining(at), url });
+  expect(cardTrigger(rows[0])).toMatchObject({ key: "fdpe", label: "New FD today", url });
   expect(cardTrigger(rows[2]).key).toBe("won");
   expect(blockResults(rows, marks).find(s => s.key === "moment")).toMatchObject({ good: 1, rate: 100 });
   expect(sourceHealth(rows, marks, plan).find(s => s.key === "moment")).toMatchObject({ recentJudged: 1, recentRate: 1 });
