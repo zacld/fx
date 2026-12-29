@@ -13,7 +13,7 @@ import { TEMPLATES, fillTemplate, stepTemplate } from "./templates.js";
 import { GRID_COLUMNS, ROLES, SEQUENCE, callScript, gridCells, nextStep, plan, sequenceRank, todayQueue } from "./sequence.js";
 import { firstName } from "./email.js";
 import { columnsFor, downloadSheet } from "./xlsx.js";
-import { pendingSendout, CEDAR_COLUMNS, DEFAULT_MESSAGE, SENDOUT, addWeeks, addressFlags, cedarRow, companyLabel, contactFor, handWeek, matchSent, sendoutBatch, sendoutCheck, sendoutLive, sentOut, sendoutPick, sendoutWeek, sendTo, splitAddress } from "./sendout.js";
+import { chooseWeek, goodMarkedToday, onSendoutAlready, pendingSendout, CEDAR_COLUMNS, DEFAULT_MESSAGE, SENDOUT, addWeeks, addressFlags, cedarRow, companyLabel, contactFor, handWeek, matchSent, sendoutBatch, sendoutCheck, sendoutLive, sentOut, sendoutPick, sendoutWeek, sendTo, splitAddress } from "./sendout.js";
 import { emailDraft } from "./email.js";
 import { openingLines } from "./opener.js";
 import { actionLabel, addToNote, commandCompanies, readCommand } from "./commands.js";
@@ -142,6 +142,18 @@ function Accounts({ data, password }) {
     return () => { live = false; };
   }, [password]);
   const sent = useMemo(() => sentOut(sendoutBatches || []), [sendoutBatches]);
+  // Today's "Add to send-out" (29 Dec 2026): his own picks onto this week's send-out (next week's once it's marked sent)
+  const onSendoutSet = useMemo(() => onSendoutAlready(sendoutBatches || []), [sendoutBatches]);
+  const addToSendout = useCallback(async (numbers) => {
+    if (!sendoutBatches) return { error: "The send-out history is still loading — try again in a moment." };
+    const week = chooseWeek(sendoutBatches);
+    const res = await fetch(API, { method: "POST", headers: { authorization: `Bearer ${password}`, "content-type": "application/json" },
+      body: JSON.stringify({ sendout_choose: { week, companies: numbers } }) }).catch(() => null);
+    const got = res && (await res.json().catch(() => null));
+    if (!res?.ok) return { error: got?.error || "Couldn't save — try again." };
+    setSendoutBatches((got.batches || []).map(sendoutBatch));
+    return { week };
+  }, [password, sendoutBatches]);
   // his base: the open leads he owns, from the export he pastes on Good leads → My open leads (company numbers only)
   const [base, setBase] = useState({ numbers: [], at: "" });
   useEffect(() => {
@@ -835,7 +847,7 @@ function Accounts({ data, password }) {
             <summary>Follow-ups due today <span className="tab-n">{todayDue}</span></summary>
             <Today rows={allRows} lists={lists} onOpen={openCompany} />
           </details>}
-          <TodaysList password={password} status={data.status} onSearchTab={() => set({ section: "", view: "search" })} rows={rows} allRows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} onOpen={openCompany}
+          <TodaysList onSendout={addToSendout} onSendoutSet={onSendoutSet} sendoutBatches={sendoutBatches} password={password} status={data.status} onSearchTab={() => set({ section: "", view: "search" })} rows={rows} allRows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} onOpen={openCompany}
                       setVerdict={setVerdict} setReview={setReview} setList={setList} notes={notes} saveNote={saveNote}
                       onWrap={() => set({ section: "", view: "wrapped" })}
                       onFinish={() => { setFinishing(true); set({ section: "", view: "wrapped" }); }} />
@@ -869,7 +881,7 @@ function Accounts({ data, password }) {
        : filters.view === "uk" ? <FitTiming mode="uk" rows={ukRows.filter((r) => !contacted[r.company_number])} onOpen={openCompany} onContact={contact} onEmail={toEmail} />
        : filters.view === "fit" || filters.view === "now" ? <FitTiming mode={filters.view} rows={open} onOpen={openCompany} onContact={contact} onEmail={toEmail} />
        : filters.view === "shy" ? <HardToBroker rows={open} shyOf={ranked.shy_of || {}} onOpen={openCompany} onContact={contact} onEmail={toEmail} />
-       : filters.view === "fdpe" ? <TodaysList moves known={signals} password={password} status={data.status} rows={rows} allRows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} onOpen={openCompany}
+       : filters.view === "fdpe" ? <TodaysList moves known={signals} onSendout={addToSendout} onSendoutSet={onSendoutSet} sendoutBatches={sendoutBatches} password={password} status={data.status} rows={rows} allRows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} onOpen={openCompany}
                                               setVerdict={setVerdict} setReview={setReview} setList={setList} notes={notes} saveNote={saveNote} />
        : filters.view === "money" ? <NewMoney password={password} listed={listedNumbers} onOpen={openCompany} rows={rows} />
        : filters.view === "alerts" ? <Alerts password={password} listed={listedNumbers} onOpen={openCompany} />
@@ -2783,7 +2795,24 @@ function KeyLines({ r, note = "" }) {
 const TYPING = (el) => el && (el.isContentEditable || /^(?:INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
 // moves: the New FD & PE tab (29 Dec 2026) — the same cards, marks and keys as Today, its list every new finance director
 // and new owner on the leads in the window picked, newest first
-function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, checks, verdicts, lists, onOpen, setVerdict, setReview, setList, notes = {}, saveNote, onWrap, onFinish, status = null, moves = false, known = null }) {
+function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, checks, verdicts, lists, onOpen, setVerdict, setReview, setList, notes = {}, saveNote, onWrap, onFinish, status = null, moves = false, known = null,
+  onSendout = null, onSendoutSet = new Set(), sendoutBatches = null }) {
+  // "Add to send-out" (29 Dec 2026): one lead from its card, or every lead marked good today from the top
+  const [sendoutNote, setSendoutNote] = useState({});   // {number | "all": "saving" | "added" | error}
+  const addSendout = async (key, numbers) => {
+    setSendoutNote((s) => ({ ...s, [key]: "saving" }));
+    const got = await onSendout(numbers);
+    setSendoutNote((s) => ({ ...s, [key]: got.error || `added:${got.week}:${numbers.length}` }));
+  };
+  const goodToday = useMemo(() => (sendoutBatches ? goodMarkedToday(verdicts, sendoutBatches) : []), [verdicts, sendoutBatches]);
+  const sendoutLink = (r) => {
+    const n = r.company_number, st = sendoutNote[n];
+    if (!onSendout) return null;
+    if (onSendoutSet.has(n)) return <span className="muted" title="On a send-out list already (or sent a gift)">On send-out ✓</span>;
+    if (st && st !== "saving" && !st.startsWith("added")) return <span className="save-error">{st}</span>;
+    return <button className="linkish" disabled={st === "saving" || !sendoutBatches} onClick={() => addSendout(n, [n])}
+      title={`Put ${r.company_name} on this week's gift send-out (next week's if this week's is marked sent)`}>Add to send-out</button>;
+  };
   const [moveDays, setMoveDays] = useState(MOVES_DEFAULT_DAYS);
   const [moveType, setMoveType] = useState("");
   const movesNow = useMemo(() => (moves ? movesList(allRows, { contacted, checks, verdicts, lists }, { days: moveDays, type: moveType }) : []),
@@ -2939,6 +2968,7 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
                 <a href={googleCompany(r)} target="_blank" rel="noreferrer">Google it ↗</a>
                 <a href={googleFd(r)} target="_blank" rel="noreferrer">Check for FD ↗</a>
                 <LinkedInButton r={r} note={notes[r.company_number]?.text || ""} />
+                {sendoutLink(r)}
               </span>
               <LineNote note={notes[r.company_number]} onSave={(text) => saveNote(r.company_number, text)} r={r} />
             </div>
@@ -2957,6 +2987,17 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
           <kbd>Enter</kbd> open · <kbd>g</kbd> Google · <kbd>f</kbd> find FD · <kbd>l</kbd> LinkedIn (note copied) · <kbd>u</kbd> undo · <kbd>Esc</kbd> cancel</span></details>
         <MomentsExport password={password} />
         <ZintButton rows={visible} name="today" />
+        {onSendout && !moves && (() => {
+          const st = sendoutNote.all || "";
+          const [, week, k] = st.startsWith("added") ? st.split(":") : [];
+          return <>
+            {goodToday.length > 0 && <button className="btn-sm" disabled={st === "saving"} title="Every lead you marked ✓ good today, onto this week's gift send-out"
+              onClick={() => { if (window.confirm(`Add the ${goodToday.length} lead${goodToday.length === 1 ? "" : "s"} you marked good today to the send-out?`)) addSendout("all", goodToday); }}>
+              Add today's {goodToday.length} good lead{goodToday.length === 1 ? "" : "s"} to send-out</button>}
+            {week && <span className="muted" role="status">{k} added to the send-out for the week of {weekLabel(week)} — on the Send-out tab.</span>}
+            {st && st !== "saving" && !week && <span className="save-error" role="alert">{st}</span>}
+          </>;
+        })()}
         {onFinish && <button className="btn-sm wrap-primary" onClick={onFinish} title="Compile today's report and a document of the good leads to paste into Notion">Finish day</button>}
       </div>
       {alarms.length > 0 && <div className="today-alarm" role="alert">
@@ -3858,7 +3899,8 @@ function SendOut({ rows, contacted, checks, verdicts, lists, notes = {}, passwor
   // freeze this week's batch the first time the tab opens after Wednesday 18:00 (once every lead has loaded)
   const freezing = useRef(false);
   useEffect(() => {
-    if (!live || !batches || !ready || freezing.current || batches.some((b) => b.week === week && b.companies.length)) return;
+    // a week holding only the leads he chose from Today isn't picked yet: the pick goes on top of them
+    if (!live || !batches || !ready || freezing.current || batches.some((b) => b.week === week && (b.picked_at || b.sent_at || (b.companies.length && !b.chosen)))) return;
     const companies = sendoutPick(rows, marks, { contacted, batches, shared: sharedOf, addresses });
     if (!companies.length) return;
     freezing.current = true;
@@ -3892,7 +3934,8 @@ function SendOut({ rows, contacted, checks, verdicts, lists, notes = {}, passwor
   useEffect(() => {
     const b = (batches || []).find((x) => x.week === week);
     if (!ready || !b?.companies.length || b.sent_at || rechecking.current) return;
-    const failing = b.companies.filter((n) => sentBeforeThisWeek.has(n) || (byNumber.has(n) && sendoutCheck(byNumber.get(n), { shared: Number(sharedOf[n]) || 0, to: addresses[n] || null }).length));
+    // the ones he chose himself stay (their flags show): only the pick's are swapped
+    const failing = b.companies.filter((n) => sentBeforeThisWeek.has(n) || (!(b.chosen || []).includes(n) && byNumber.has(n) && sendoutCheck(byNumber.get(n), { shared: Number(sharedOf[n]) || 0, to: addresses[n] || null }).length));
     if (!failing.length) return;
     rechecking.current = true;
     (async () => {
@@ -3985,7 +4028,8 @@ function SendOut({ rows, contacted, checks, verdicts, lists, notes = {}, passwor
         </>
         : !batch?.companies.length ? <p className="empty">{ready ? "No good leads left to send — mark more leads good on Today's list." : `Picking this week's ${SENDOUT.n}…`}</p> : <>
           <p className="sendout-status">
-            <b>{listed.length} companies</b> · picked {weekLabel(String(batch.picked_at).slice(0, 10))}
+            <b>{listed.length} companies</b>{batch.picked_at ? <> · picked {weekLabel(String(batch.picked_at).slice(0, 10))}</> : <> · the pick comes Wednesday from 6pm</>}
+            {batch.chosen?.length ? <> · {batch.chosen.filter((n) => listed.includes(n)).length} added by you from Today</> : null}
             {batch.sent_at ? <> · gifts sent {weekLabel(String(batch.sent_at).slice(0, 10))}</> : null}
             <button className="btn-sm" onClick={() => {
               if (!batch.sent_at && !window.confirm(`Mark these ${listed.length} as sent? They move to Sent out and the list can't change after.`)) return;
@@ -4014,6 +4058,7 @@ function SendOut({ rows, contacted, checks, verdicts, lists, notes = {}, passwor
                   <div className="daily-main">
                     <SendOutPlace r={r} n={n} shared={Number(sharedOf[n]) || 0} to={addresses[n]} onOpen={onOpen}
                       onSave={current === week && !batch.sent_at ? (a) => saveAddress(n, a) : null} />
+                    {(batch.chosen || []).includes(n) && <span className="chip" title="You added it from Today: kept on even if its address is flagged — check it">Added by you</span>}
                     <div className="sendout-names">
                       <input className="input" placeholder="First name" aria-label={`Contact's first name at ${r.company_name}`} value={nameOf(n, "first")} onChange={(e) => setName(n, "first", e.target.value)} />
                       <input className="input" placeholder="Last name" aria-label={`Contact's last name at ${r.company_name}`} value={nameOf(n, "last")} onChange={(e) => setName(n, "last", e.target.value)} />

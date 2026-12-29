@@ -230,6 +230,7 @@ export const SENDOUT_BATCHES_MAX = 52;
 export const SENDOUT_COMPANIES_MAX = 30;   // a week's pick
 export const SENDOUT_WEEK_MAX = 60;        // with "Add 30 more" on top (Zac, 9 Dec 2026)
 export const SENDOUT_ADD_MAX = 60;   // a hand-sent week pasted in
+export const SENDOUT_CHOSEN_MAX = 150;   // a week with the leads he adds himself from Today (29 Dec 2026)
 const WEEK = /^\d{4}-\d{2}-\d{2}$/;
 // One save to the send-out batches: {sendout: {week, companies}} freezes the week's batch (the first save of a week
 // wins, so two devices can't pick two batches); {sendout_swap: {week, out, in}} swaps one company for the next best
@@ -252,8 +253,12 @@ export function applySendout(batches = [], body = {}, at = new Date().toISOStrin
     }
     const picked = [...new Set(companies.map((n) => n.toUpperCase()))];
     const had = list.find((b) => b.week === week);
-    if (had?.companies.length) return { batches: list };   // already frozen: keep the first
-    if (had) { Object.assign(had, { picked_at: at, companies: picked.filter((n) => !(had.hand || []).includes(n)) }); return { batches: list }; }
+    // already frozen: keep the first (a week holding only the leads he chose himself isn't frozen yet: the pick goes on top)
+    if (had && (had.picked_at || had.sent_at || (had.companies.length && !had.chosen))) return { batches: list };
+    if (had) {
+      Object.assign(had, { picked_at: at, companies: [...had.companies, ...picked.filter((n) => !had.companies.includes(n) && !(had.hand || []).includes(n))] });
+      return { batches: list };
+    }
     return { batches: [{ week, picked_at: at, companies: picked }, ...list]
       .sort((a, b) => b.week.localeCompare(a.week)).slice(0, SENDOUT_BATCHES_MAX) };
   }
@@ -277,6 +282,26 @@ export function applySendout(batches = [], body = {}, at = new Date().toISOStrin
     if (b.companies.length + add.length > SENDOUT_WEEK_MAX) return { error: `at most ${SENDOUT_WEEK_MAX} a week` };
     b.companies = [...b.companies, ...add];
     return { batches: list };
+  }
+  if ("sendout_choose" in body) {
+    // {sendout_choose: {week, companies}}: leads he adds himself (Zac, 29 Dec 2026: "on today's leads add an add to send
+    // out button"), on the week's list beside the pick — and kept there: the address re-check flags them, never swaps them
+    const { week, companies } = body.sendout_choose || {};
+    if (!WEEK.test(week || "") || !Array.isArray(companies) || !companies.length || companies.length > SENDOUT_CHOSEN_MAX || !companies.every(ok)) {
+      return { error: `send {sendout_choose: {week: "YYYY-MM-DD", companies: [company numbers, at most ${SENDOUT_CHOSEN_MAX}]}}` };
+    }
+    let b = list.find((x) => x.week === week);
+    if (b?.sent_at) return { error: "that week's gifts are marked sent — press Not sent yet on Send-out first" };
+    const add = [...new Set(companies.map((n) => n.toUpperCase()))].filter((n) => !(b?.companies || []).includes(n) && !(b?.hand || []).includes(n));
+    if ((b?.companies.length || 0) + add.length > SENDOUT_CHOSEN_MAX) return { error: `at most ${SENDOUT_CHOSEN_MAX} on a week's send-out` };
+    if (!b) {
+      b = { week, companies: [] };
+      list.push(b);
+      list.sort((x, y) => y.week.localeCompare(x.week));
+    }
+    b.companies = [...b.companies, ...add];
+    b.chosen = [...new Set([...(b.chosen || []), ...add])];
+    return { batches: list.slice(0, SENDOUT_BATCHES_MAX) };
   }
   if ("sendout_unsend" in body) {
     // {sendout_unsend: {week, company}}: one in a week marked sent that didn't go — off that week, back on good leads
@@ -727,7 +752,7 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
       await blobs.setJSON(SENDOUT_KEY, { ...stored, batches: stored.batches || [], addresses: result.addresses });
       return reply({ batches: stored.batches || [], addresses: result.addresses }, 200);
     }
-    if (["sendout", "sendout_swap", "sendout_sent", "sendout_add", "sendout_unhand", "sendout_hand_exactly", "sendout_more", "sendout_unsend"].some((k) => k in body)) {
+    if (["sendout", "sendout_swap", "sendout_sent", "sendout_add", "sendout_unhand", "sendout_hand_exactly", "sendout_more", "sendout_unsend", "sendout_choose"].some((k) => k in body)) {
       const stored = (await blobs.get(SENDOUT_KEY, { type: "json" })) || {};
       const result = applySendout(stored.batches || [], body);
       if (result.error) return reply({ error: result.error }, 400);
