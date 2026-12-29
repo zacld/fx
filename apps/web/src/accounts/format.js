@@ -1,4 +1,4 @@
-import { financeSeat, foreignOwner, runFromUk, ukArmFit, SEAT_LABEL, ownershipOf, OWNERSHIP_LABEL, setKnownParentRegister, ukBankOwn as ukBankOwnOf } from "./control.js";
+import { financeSeat, foreignOwner, runFromUk, ukArmFit, ukRunScore, SEAT_LABEL, ownershipOf, OWNERSHIP_LABEL, setKnownParentRegister, ukBankOwn as ukBankOwnOf } from "./control.js";
 import { naturalCompany } from "./email.js";
 // Helpers for the Accounts page: money, filters and CSV export over the
 // finder's rows (lead-sourcer/tools/to_accounts_json.py).
@@ -1318,7 +1318,7 @@ export function movesOf(r = {}, { today = new Date(), days = MOVES_DEFAULT_DAYS 
     const url = s.url || (section ? `${ch}/${section}` : "");
     // the alert's own detail first: the person and their title, the buyer, the headline
     add({ type, kind: s.kind, label, detail: s.detail || s.title || means, means, day: String(s.at || "").slice(0, 10), url, firm,
-      ...(type === "fd" && s.person ? { person: s.person } : {}) });
+      ...(type === "fd" && s.person ? { person: s.person } : {}), ...(type === "fd" && s.based ? { based: s.based } : {}) });
   }
   if (r.new_fd_in_accounts) {
     add({ type: "fd", kind: "accounts_fd", label: "New FD", detail: `${r.new_fd_in_accounts} (the directors' list in its accounts)`,
@@ -1336,17 +1336,28 @@ export function movesOf(r = {}, { today = new Date(), days = MOVES_DEFAULT_DAYS 
 }
 // The tab's list: every unmarked desk-sized lead with a change in the window (owned abroad too: a new owner abroad is one
 // of them), newest change first, then the lead score. `type` keeps one kind (fd / pe / owner).
-export function movesList(rows, marks = {}, { today = new Date(), days = MOVES_DEFAULT_DAYS, type = "" } = {}) {
+// each with its run-from-the-UK score (control.js ukRunScore, 29 Dec 2026): newest first, or the most likely UK-run first
+export function movesList(rows, marks = {}, { today = new Date(), days = MOVES_DEFAULT_DAYS, type = "", sort = "new" } = {}) {
   return todaysList(rows, marks, { abroad: true })
     .map((r) => ({ r, moves: movesOf(r, { today, days }) }))
     .filter((x) => x.moves.length && (!type || x.moves.some((m) => m.type === type)))
-    .sort((a, b) => b.moves[0].day.localeCompare(a.moves[0].day) || (b.r.lead_score || 0) - (a.r.lead_score || 0));
+    .map((x) => {
+      const fd = x.moves.find((m) => m.type === "fd" && m.kind !== "fd_left");
+      return { ...x, uk: ukRunScore(x.r, { based: fd?.based || "", finance: financeNamed(x.r.company_number) }) };
+    })
+    .sort((a, b) => (sort === "uk" ? b.uk.score - a.uk.score : 0) || b.moves[0].day.localeCompare(a.moves[0].day) || (b.r.lead_score || 0) - (a.r.lead_score || 0));
 }
 // A LinkedIn people search (made, never fetched — CLAUDE.md): the person at the company, or the company's finance director
 // when the record names no one. Zac opens it himself.
 export function linkedinPeople(person = "", r = {}) {
   const company = naturalCompany(r.company_name || "") || r.company_name || "";
   return "https://www.linkedin.com/search/results/people/?" + new URLSearchParams({ keywords: person ? `${person} ${company}` : `${company} finance director` });
+}
+// their LinkedIn profile when the record has one for the same person (else the card links a search with their name)
+export function fdProfile(m = {}, r = {}) {
+  const url = /^https:\/\/(?:[a-z]+\.)?linkedin\.com\/in\//i.test(r.finance_contact_linkedin || "") ? r.finance_contact_linkedin : "";
+  const last = (s) => String(s || "").trim().split(/\s+/).pop().toLowerCase();
+  return url && m.person && last(m.person) === last(r.finance_contact_name) ? url : "";
 }
 // the newest named new finance director on a lead (not one who left), for the card and the LinkedIn note
 export const newFdPerson = (r, opts = {}) => movesOf(r, opts).find((m) => m.type === "fd" && m.person && m.kind !== "fd_left") || null;

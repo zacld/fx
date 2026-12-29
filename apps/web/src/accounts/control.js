@@ -232,6 +232,42 @@ export function ukArmFit(r = {}) {
   return { fit: score >= UK_ARM.min, score, why, owner: { ...own, country }, parent: parentCheck(r) };
 }
 
+// Run from the UK? A score for every company on New FD & PE (Zac, 29 Dec 2026: "cross checked the same way that we do for
+// the other companies — if it banks with Barclays or a UK bank, and if it has a financial controller or director named in
+// the UK … give me a score that predicts if it's run from the UK"). 0–100 from 50, each point with its reason: who owns it,
+// the bank in its own name (from its accounts and charges), its own hedging, what its accounts say about group treasury,
+// the board's residence, and where the new finance director lives (the register) or a finance person named on its own
+// records. An estimate from public records, not a fact: the call confirms it. Weights set by hand on 29 Dec 2026, to be
+// recalibrated from his marks on this tab.
+export const UK_RUN = { start: 50, likely: 70, unlikely: 40 };
+const UK_PLACE = /\b(?:united kingdom|england|scotland|wales|northern ireland|great britain|uk|britain)\b/i;
+export function ukRunScore(r = {}, { based = "", finance = null } = {}) {
+  const why = [];
+  let score = UK_RUN.start;
+  const add = (points, text) => { if (points) { score += points; why.push([text, points]); } };
+  const owner = foreignOwner(r);
+  add(owner ? -15 : 20, owner ? `Owned from ${owner.country} (${owner.name})` : "UK-owned: no parent abroad on the register");
+  const kinds = clueKinds(r);
+  if (kinds.some((k) => GROUP_RUN.has(k))) add(-25, "Its accounts say the group runs its treasury, FX or cash pool");
+  const lent = lenders(r);
+  const foreign = FOREIGN_BANKS.find(([rx]) => rx.test(lent));
+  const bank = ukBankOwn(r);
+  if (foreign) add(-15, `Banks with ${titleCase(foreign[0].exec(lent)[0])}, a ${foreign[1]} bank: the group likely banks abroad`);
+  else if (bank) add(15, `Banks with ${titleCase(bank)}, a UK bank, in its own name`);
+  else if (kinds.includes("uk_bankers")) add(10, "UK bankers named in its accounts");
+  if (r.fx_forwards || /^Uses/i.test(r.fx_today || "") || kinds.includes("own_fx_policy")) add(10, "Handles its own currency risk");
+  if (kinds.includes("uk_treasury") || /treasury/.test(r.regional_role_kind || "")) add(10, "Treasury run in the UK");
+  if (kinds.includes("own_rcf")) add(5, "Its own revolving credit facility");
+  const board = /^(\d+) of (\d+) directors/.exec(r.board_line || "");
+  if (board && Number(board[2]) > 0) add(Number(board[1]) / Number(board[2]) >= 0.5 ? 10 : -10, Number(board[1]) / Number(board[2]) >= 0.5 ? `UK board: ${r.board_line}` : `Board mostly abroad: ${r.board_line}`);
+  if (based) add(UK_PLACE.test(based) ? 15 : -15, UK_PLACE.test(based) ? `The new finance director lives in the UK (${based}, on the register)` : `The new finance director lives abroad (${based}, on the register)`);
+  else if (finance?.name) add(10, `A finance person named here: ${finance.name} (${finance.role}${finance.source ? `, ${finance.source}` : ""})`);
+  else if (/financ|cfo|controller/i.test(r.finance_contact_role || "")) add(5, `A finance contact on its record: ${r.finance_contact_role}`);
+  score = Math.max(5, Math.min(95, score));
+  const band = score >= UK_RUN.likely ? "Likely run from the UK" : score <= UK_RUN.unlikely ? "Likely run from abroad" : "Unclear: ask where FX is decided";
+  return { score, band, why };
+}
+
 export const SEAT_LABEL = { "uk-owned": "UK-owned", uk: "Decides in UK", abroad: "Run from abroad", unclear: "Ask where decided" };
 
 // Who owns it, all the way up, and is that in the UK (Zac, 16 Nov 2026: "figure out if they're based in the UK —

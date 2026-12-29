@@ -3361,12 +3361,13 @@ class TestChAlerts(unittest.TestCase):
 
     def test_news_confirms_a_new_finance_director(self):
         alert = {"kind": "new_director", "company_name": "ACME TRADING LIMITED", "person": "Jane Smith", "detail": "Jane Smith",
-                 "hot": False, "title": "New director"}
+                 "hot": False, "title": "New director", "based": "United Kingdom"}
         rss = ("<rss><channel><item><title>Acme Trading appoints Jane Smith as Finance Director - Insider Media</title>"
                "<pubDate>Mon, 02 Nov 2026 09:00:00 GMT</pubDate><source>Insider Media</source></item></channel></rss>")
         out = self.m.confirm_fd(alert, fetcher=lambda url: rss, today=self.TODAY)
         self.assertEqual((out["kind"], out["hot"]), ("new_fd", True))
         self.assertIn("Finance Director", out["detail"])
+        self.assertEqual(out["based"], "United Kingdom")   # where they live rides along (29 Dec 2026)
         none = self.m.confirm_fd(alert, fetcher=lambda url: "<rss><channel></channel></rss>", today=self.TODAY)
         self.assertEqual(none["kind"], "new_director")
 

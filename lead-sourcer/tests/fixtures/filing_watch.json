@@ -13,7 +13,7 @@
     {"transaction_id":"tx01","type":"CS01","date":"2026-11-01"}
   ]},
   "officers": {"items":[
-    {"name":"EXAMPLE, Mx","officer_role":"director","occupation":"Chief Financial Officer","appointed_on":"2026-12-10","links":{"self":"/company/00000011/appointments/role1"}},
+    {"name":"EXAMPLE, Mx","officer_role":"director","occupation":"Chief Financial Officer","appointed_on":"2026-12-10","country_of_residence":"United Kingdom","links":{"self":"/company/00000011/appointments/role1"}},
     {"name":"SAMPLE, Alex","officer_role":"secretary","occupation":"Company Secretary","appointed_on":"2026-12-10","links":{"self":"/company/00000011/appointments/role2"}},
     {"name":"EXAMPLE, Jo","officer_role":"director","occupation":"Finance Director","resigned_on":"2026-12-09","links":{"self":"/company/00000011/appointments/role3"}}
   ]},
