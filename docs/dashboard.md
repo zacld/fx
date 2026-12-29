@@ -1102,7 +1102,12 @@ Zac: "on the today's leads add a add to send out button and add all the leads we
 - **Each card** on Today (and New FD & PE) has an **Add to send-out** link next to LinkedIn. It turns into "On send-out ✓" once the lead is on a send-out list or has been sent a gift.
 - **At the top of Today**, **Add today's N good leads to send-out** adds every lead he marked ✓ good today. A list pasted in bulk doesn't count, and leads already on a send-out are skipped.
 - **Where they go.** This week's send-out list; next week's if this week's gifts are marked sent. A week holding only his own picks isn't picked yet: Wednesday 6pm's pick of the best 30 goes on top of them (`applySendout` `sendout_choose`, `sendout.js` `chooseWeek`).
-- **They stay on.** The Send-out tab's re-check flags a doubtful address on them but never swaps them out, as it does with its own picks. They carry an "Added by you" chip. Up to 150 a week.
+- **They stay on.** The Send-out tab's re-check flags a doubtful address on them but never swaps them out, as it does with its own picks. They carry an "Added by you" chip. Up to 250 a week (150 until the pasted list below).
+- **A pasted list** (29 Dec 2026). Zac: "any lead which hasn't been contacted will be used for send-outs", from his own list of leads in Notion (sorted there into the not-contacted ones).
+  - The Send-out tab's **Add a list of companies to send to** box takes names or numbers, matched to the lists (`matchSent`).
+  - It adds the matches to this week's send-out, or next week's once it's marked sent (`chooseWeek`, `sendout_choose`).
+  - It says how many were left off: already gifted or on a send-out, or not on our lists (no registered office to send to).
+  - Only company numbers are saved. Nothing else from the pasted text is kept.
 
 ### The new FD by name, with a LinkedIn link (29 Dec 2026)
 
