@@ -363,3 +363,20 @@ export function cedarRow(r, { owner = "", email = "", phone = "", gift = "", tem
     message: message || fillMessage(template, { first, team: to?.team || teamName(r.company_name), owner }),
   };
 }
+
+// Leads he adds to the send-out himself (Zac, 29 Dec 2026: "on today's leads add an add to send out button and add all
+// the leads we have added today to that"): onto this week's list, or next week's once this week's gifts are marked sent
+// (Wednesday's pick then goes on top of them). They stay on: the re-check flags a doubtful address, never swaps them.
+export function chooseWeek(batches = [], week = sendoutWeek()) {
+  return batches.find((b) => b.week === week)?.sent_at ? addWeeks(week, 1) : week;
+}
+// every company on a send-out already: sent, or on a list not yet sent (this week's, or next week's he added to)
+export function onSendoutAlready(batches = []) {
+  return new Set([...sentOut(batches).keys(), ...batches.filter((b) => !b.sent_at).flatMap((b) => b.companies || [])]);
+}
+// the leads he marked good today (one at a time, not a pasted list), not on a send-out already
+export function goodMarkedToday(verdicts = {}, batches = [], today = new Date().toISOString().slice(0, 10)) {
+  const already = onSendoutAlready(batches);
+  return Object.entries(verdicts).filter(([n, v]) => v?.verdict === "good" && !v.bulk && String(v.at || "").startsWith(today) && !already.has(n))
+    .map(([n]) => n);
+}

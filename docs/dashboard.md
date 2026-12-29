@@ -1067,6 +1067,14 @@ preview that names the company and each change.
   the review, the list and the note. A touch logged on a company that was already contacted stays in its history, and
   the undo says so.
 
+### Add to send-out from Today (29 Dec 2026)
+
+Zac: "on the today's leads add a add to send out button and add all the leads we have added today to that".
+- **Each card** on Today (and New FD & PE) has an **Add to send-out** link next to LinkedIn. It turns into "On send-out ✓" once the lead is on a send-out list or has been sent a gift.
+- **At the top of Today**, **Add today's N good leads to send-out** adds every lead he marked ✓ good today. A list pasted in bulk doesn't count, and leads already on a send-out are skipped.
+- **Where they go.** This week's send-out list; next week's if this week's gifts are marked sent. A week holding only his own picks isn't picked yet: Wednesday 6pm's pick of the best 30 goes on top of them (`applySendout` `sendout_choose`, `sendout.js` `chooseWeek`).
+- **They stay on.** The Send-out tab's re-check flags a doubtful address on them but never swaps them out, as it does with its own picks. They carry an "Added by you" chip. Up to 150 a week.
+
 ### The new FD by name, with a LinkedIn link (29 Dec 2026)
 
 Zac: "have it naming the new FD etc with a LinkedIn link".

@@ -269,3 +269,30 @@ describe("a batch not marked sent stays on the send-out (14 Dec 2026)", () => {
     expect(pendingSendout(batches, "2026-12-09").sort()).toEqual(["A1", "A2", "B1"]);   // a future week's isn't pending yet
   });
 });
+
+describe("Add to send-out from Today (29 Dec 2026)", () => {
+  it("goes on this week's list, or next week's once this week's is marked sent; Wednesday's pick goes on top", async () => {
+    const { applySendout } = await import("../../api/accounts.mjs");
+    const { chooseWeek, goodMarkedToday, onSendoutAlready } = await import("./sendout.js");
+    const week = "2026-12-23", next = "2026-12-30";
+    expect(chooseWeek([{ week, companies: ["00000001"], picked_at: "x" }], week)).toBe(week);
+    expect(chooseWeek([{ week, companies: ["00000001"], picked_at: "x", sent_at: "y" }], week)).toBe(next);
+    // onto next week's, not yet picked: a list of his own
+    let { batches } = applySendout([{ week, companies: ["00000001"], picked_at: "x", sent_at: "y" }], { sendout_choose: { week: next, companies: ["00000002", "00000003"] } });
+    expect(batches[0]).toMatchObject({ week: next, companies: ["00000002", "00000003"], chosen: ["00000002", "00000003"] });
+    expect(applySendout(batches, { sendout_choose: { week, companies: ["00000004"] } }).error).toMatch(/marked sent/);
+    // Wednesday's pick keeps his and adds the best on top
+    ({ batches } = applySendout(batches, { sendout: { week: next, companies: ["00000005", "00000002"] } }));
+    expect(batches[0]).toMatchObject({ companies: ["00000002", "00000003", "00000005"], picked_at: expect.any(String) });
+    // and only once
+    expect(applySendout(batches, { sendout: { week: next, companies: ["00000006"] } }).batches[0].companies).toHaveLength(3);
+    // adding again is a no-op for one already on it
+    expect(applySendout(batches, { sendout_choose: { week: next, companies: ["00000003"] } }).batches[0].companies).toHaveLength(3);
+    expect([...onSendoutAlready(batches)].sort()).toEqual(["00000001", "00000002", "00000003", "00000005"]);
+    // today's good marks, one at a time, not on a send-out already
+    const verdicts = { "00000003": { verdict: "good", at: "2026-12-29T10:00:00Z" }, "00000007": { verdict: "good", at: "2026-12-29T11:00:00Z" },
+      "00000008": { verdict: "good", at: "2026-12-28T11:00:00Z" }, "00000009": { verdict: "good", at: "2026-12-29T11:00:00Z", bulk: true },
+      "00000010": { verdict: "not_fit", at: "2026-12-29T11:00:00Z" } };
+    expect(goodMarkedToday(verdicts, batches, "2026-12-29")).toEqual(["00000007"]);
+  });
+});
