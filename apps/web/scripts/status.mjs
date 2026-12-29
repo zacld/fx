@@ -27,8 +27,16 @@ export function streamStatus(report, previous = {}, saved = true) {
   return { streams, state, note: [!saved && "Alerts run failed", note].filter(Boolean).join(" · ") };
 }
 
+export function watchStatus(streams, report, prior = {}) {
+  const issue = !report ? "missing report" : report.reason || (!report.checked ? "no companies checked" : "");
+  const streak = issue ? (prior.streak || 0) + 1 : 0;
+  const state = streams.state === "failed" || streak >= 2 ? "failed" : issue ? "partial" : streams.state;
+  return { ...streams, state, watch: { ...report, issue, streak },
+    note: [streams.note, issue && `Filing watch ${issue} (${streak} consecutive)`].filter(Boolean).join(" · ") };
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [job, state, note = "", extraPath = ""] = process.argv.slice(2);
+  const [job, state, note = "", extraPath = "", watchPath = ""] = process.argv.slice(2);
   if (!job || !["ok", "partial", "failed"].includes(state)) {
     console.error("usage: node scripts/status.mjs <job> <ok|partial|failed> [note] [extra.json]");
     process.exit(2);
@@ -46,6 +54,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const store = await openStore(STORE);
   const previous = await store.get(STATUS_KEY);
   if (job === "alerts") extra = streamStatus(extra, previous?.jobs?.alerts?.streams, state === "ok");
+  if (job === "alerts" && watchPath) {
+    let report;
+    try { report = JSON.parse(await readFile(watchPath, "utf8")); } catch { /* explicitly flag a missing report */ }
+    extra = watchStatus(extra, report, previous?.jobs?.alerts?.watch);
+  }
   const status = recordStatus(previous, job, { at: new Date().toISOString(), state, note, run, ...extra });
   await store.set(STATUS_KEY, status);
   console.log(`status: ${job} ${status.jobs[job].state}`);

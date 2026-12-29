@@ -3,7 +3,7 @@ import { FILINGS_SECTION, learningRows } from "./ranking.js";
 import ParentAudit from "./ParentAudit.jsx";
 import ProspectCohorts from "./ProspectCohorts.jsx";
 import { callSheet, phoneScript, scriptText } from "./callsheet.js";
-import { callMoments, familyRun, setKnownAbroad, todayAlarms, setKnownWins, todaysPlan, TODAY_PLAN, RISING, sourceHealth, openHint, OPEN_HINT, groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, TODAYS_NICHES, nicheBlock, nicheTradeLine, whyHere, RATINGS, MAX_RATING, EXTRA_GOOD, CONTACT_POINTS, CONTACT_GROUPS_OF_LEADS, contactGroupOf, contactPointsOf, contactPointsLabel, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, zintCsv, zintRows, mailRecipient, mailAddressee, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
+import { agoLabel, movesList, MOVES_DAYS, MOVES_DEFAULT_DAYS, MOVE_TYPES, callMoments, familyRun, setKnownAbroad, todayAlarms, setKnownWins, todaysPlan, TODAY_PLAN, RISING, sourceHealth, openHint, OPEN_HINT, groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, TODAYS_NICHES, nicheBlock, nicheTradeLine, whyHere, RATINGS, MAX_RATING, EXTRA_GOOD, CONTACT_POINTS, CONTACT_GROUPS_OF_LEADS, contactGroupOf, contactPointsOf, contactPointsLabel, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, zintCsv, zintRows, mailRecipient, mailAddressee, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
 import { setKnownArmClues, parentCheck, ukArmFit } from "./control.js";
 import { FX_SIGNAL_WEIGHTS, OGL_CREDIT, fxInsight, fxSignals, fxSignalScore } from "./fxsignals.js";
 import { glance } from "./glance.js";
@@ -263,6 +263,8 @@ function Accounts({ data, password }) {
   }, [filters.view]);   // eslint-disable-line react-hooks/exhaustive-deps
   const goodCount = useMemo(() => goodLeadsList(allRows, { checks, verdicts, lists }).filter((x) => !onSendout(x.r.company_number)).length,
     [allRows, checks, verdicts, lists, onSendout]);
+  // the New FD & PE tab's count: its default window; signals arrive after the list, so they're a dependency too
+  const movesCount = useMemo(() => movesList(allRows, { contacted, checks, verdicts, lists }).length, [allRows, contacted, checks, verdicts, lists, signals]);   // eslint-disable-line react-hooks/exhaustive-deps
   const inTabs = (view) => !["today", "leads"].includes(tabSection) && TAB_SECTIONS.find(([k]) => k === tabSection)[2].includes(view);
   // When the Alerts tab was last opened (this browser): the banner counts hot alerts newer than that.
   const [alertsSeen, setAlertsSeen] = useState(() => { try { return localStorage.getItem("fx-alerts-seen") || ""; } catch { return ""; } });
@@ -711,8 +713,13 @@ function Accounts({ data, password }) {
                   onClick={() => set({ section: "", view: "research" })}>
             Research harder <span className="tab-n">{researchList(allRows, { checks, lists, contacted }).length}</span>
           </button>
+          <button role="tab" hidden={!inTabs("fdpe")} style={{ order: tabOrder(tabSection, "fdpe") }} aria-selected={filters.view === "fdpe"} className={`tab${filters.view === "fdpe" ? " on" : ""}`}
+                  title="Your leads with a new finance director, a private equity buyer or a new owner — newest first, with the record"
+                  onClick={() => set({ section: "", view: "fdpe" })}>
+            New FD & PE <span className="tab-n">{movesCount}</span>
+          </button>
           <button role="tab" hidden={!inTabs("money")} style={{ order: tabOrder(tabSection, "money") }} aria-selected={filters.view === "money"} className={`tab money-tab${filters.view === "money" ? " on" : ""}`}
-                  title="Just bought by private equity, buying companies, just funded, a new overseas owner"
+                  title="Every deal on the ownership register and in the news — including companies not on your lists yet"
                   onClick={() => set({ section: "", view: "money" })}>
             New money
           </button>
@@ -761,7 +768,7 @@ function Accounts({ data, password }) {
             Email drafts <span className="tab-n">{emailItems.length}</span>
           </button>
         </div>
-        {!["daily", "wrapped", "goodleads", "sendout", "research", "cohorts", "fresh", "filings", "email", "losses", "alerts", "niches", "search", "emerging", "jobs", "scoreboard", "hits", "money", "shy", "fit", "now", "uk", "foreign", "today", "new", "hidden", "simple"].includes(filters.view) && !filters.view?.startsWith("list-") && <>
+        {!["daily", "wrapped", "goodleads", "sendout", "research", "cohorts", "fresh", "filings", "email", "losses", "alerts", "niches", "search", "emerging", "jobs", "scoreboard", "hits", "money", "fdpe", "shy", "fit", "now", "uk", "foreign", "today", "new", "hidden", "simple"].includes(filters.view) && !filters.view?.startsWith("list-") && <>
         <div className="filters">
           <input className="input search" placeholder="Search company, person, niche, bank…" value={filters.query}
                  onChange={(e) => set({ query: e.target.value })} aria-label="Search" />
@@ -862,6 +869,8 @@ function Accounts({ data, password }) {
        : filters.view === "uk" ? <FitTiming mode="uk" rows={ukRows.filter((r) => !contacted[r.company_number])} onOpen={openCompany} onContact={contact} onEmail={toEmail} />
        : filters.view === "fit" || filters.view === "now" ? <FitTiming mode={filters.view} rows={open} onOpen={openCompany} onContact={contact} onEmail={toEmail} />
        : filters.view === "shy" ? <HardToBroker rows={open} shyOf={ranked.shy_of || {}} onOpen={openCompany} onContact={contact} onEmail={toEmail} />
+       : filters.view === "fdpe" ? <TodaysList moves known={signals} password={password} status={data.status} rows={rows} allRows={allRows} contacted={contacted} checks={checks} verdicts={verdicts} lists={lists} onOpen={openCompany}
+                                              setVerdict={setVerdict} setReview={setReview} setList={setList} notes={notes} saveNote={saveNote} />
        : filters.view === "money" ? <NewMoney password={password} listed={listedNumbers} onOpen={openCompany} rows={rows} />
        : filters.view === "alerts" ? <Alerts password={password} listed={listedNumbers} onOpen={openCompany} />
        : filters.view === "losses" ? <FxLosses password={password} listRows={rows} contacted={contacted} onContact={contact} onOpen={openCompany} onEmail={toEmail} />
@@ -2772,7 +2781,13 @@ function KeyLines({ r, note = "" }) {
 // the buttons' order, Enter opens, g Googles it, f searches for its FD, u undoes the last mark, Esc cancels. After ✓ (1):
 // its points of contact by number (1–6, the dropdown's order), then how good, 1–4. Never while typing in a box.
 const TYPING = (el) => el && (el.isContentEditable || /^(?:INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
-function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, checks, verdicts, lists, onOpen, setVerdict, setReview, setList, notes = {}, saveNote, onWrap, onFinish, status = null }) {
+// moves: the New FD & PE tab (29 Dec 2026) — the same cards, marks and keys as Today, its list every new finance director
+// and new owner on the leads in the window picked, newest first
+function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, checks, verdicts, lists, onOpen, setVerdict, setReview, setList, notes = {}, saveNote, onWrap, onFinish, status = null, moves = false, known = null }) {
+  const [moveDays, setMoveDays] = useState(MOVES_DEFAULT_DAYS);
+  const [moveType, setMoveType] = useState("");
+  const movesNow = useMemo(() => (moves ? movesList(allRows, { contacted, checks, verdicts, lists }, { days: moveDays, type: moveType }) : []),
+    [moves, allRows, contacted, checks, verdicts, lists, moveDays, moveType, known]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [shown, setShown] = useState(TODAYS_LIST);
   const [last, setLast] = useState(null);   // the last mark, to undo: {number, name, key, rating?}
   const [rating, setRatingFor] = useState("");   // the company whose ✓ asked "how good?" (1–4) and its points of contact
@@ -2848,7 +2863,7 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
   ];
   const pickNow = picks.find((p) => p.key === picked) || picks.find((p) => p.n) || picks[picks.length - 1];
   // the leads on screen, in order — what the keys move through
-  const visible = pickNow?.key === "plan" ? plan.picks.map((x) => x.r) : pickNow?.block ? pickNow.block.rows
+  const visible = moves ? movesNow.map((x) => x.r) : pickNow?.key === "plan" ? plan.picks.map((x) => x.r) : pickNow?.block ? pickNow.block.rows
     : pickNow?.niche ? [...pickNow.niche.nb.leads, ...pickNow.niche.nb.fresh] : pickNow?.key === "ranked" ? all.slice(0, shown) : [];
   const focused = visible.some((r) => r.company_number === focusNo) ? focusNo : visible[0]?.company_number || "";
   const keyState = useRef({});
@@ -2914,7 +2929,7 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
                 <a className="co" href={companyPath(r.company_number)} onClick={(e) => open(e, r.company_number)}>{r.company_name}</a>
                 {r.lead_score !== undefined && <span className="daily-score" title={`Score ${score100(r.lead_score)} out of 100: better than ${score100(r.lead_score)}% of all the leads ranked`}>{score100(r.lead_score)}</span>}
               </span>
-              {why ? <span className="daily-trigger trigger-focus"><b>{why.label}</b> — {why.detail}</span> : <CardTrigger r={r} />}
+              {why?.node || (why ? <span className="daily-trigger trigger-focus"><b>{why.label}</b> — {why.detail}</span> : <CardTrigger r={r} />)}
               <span className="daily-sub">{[industryOf(r), r.turnover_gbp ? `${money(r.turnover_gbp)}${r.turnover_basis === "group" ? " (group)" : ""}` : "no turnover filed", fxSizeLabel(r)].filter(Boolean).join(" · ")}
                 {hint.on && hint.predict(r) >= OPEN_HINT.threshold && <span className="chip chip-double" title="A hint from your own marks: companies like this were mostly already open. Your mark decides.">Probably open</span>}</span>
               <KeyLines r={r} note={notes[r.company_number]?.text || ""} />
@@ -2948,6 +2963,27 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
         {alarms.map((a) => <div key={a.label}>⚠ <b>{a.label}:</b> {a.text}{a.run && <> · <a href={a.run} target="_blank" rel="noreferrer">the run ↗</a></>}</div>)}
       </div>}
       {last && <div className="daily-undo" role="status">{last.name}: {labelOf(last.key, last.rating)}. <button className="linkish" onClick={undo}>Undo</button></div>}
+      {moves && <>
+        <div className="filters filings-bar">
+          <div className="seg" role="group" aria-label="Which changes">
+            {[["", "All"], ...Object.entries(MOVE_TYPES)].map(([k, l]) => (
+              <button key={k || "all"} className={moveType === k ? "on" : ""} aria-pressed={moveType === k} onClick={() => setMoveType(k)}>{l}</button>))}
+          </div>
+          <div className="seg" role="group" aria-label="How recent">
+            {MOVES_DAYS.map((d) => (
+              <button key={d} className={moveDays === d ? "on" : ""} aria-pressed={moveDays === d} onClick={() => setMoveDays(d)}>{d} days</button>))}
+          </div>
+        </div>
+        <p className="muted block-note">{movesNow.length} leads with a new finance director or a new owner in the last {moveDays} days, newest first.
+          A new FD or owner usually reviews the bank and how the business handles currency in their first 100 days: call early.
+          Not on your lists yet? See <b>New money</b> beside this tab.</p>
+        <ol className="daily-rows">{movesNow.map(({ r, moves: ms }, i) => row(r, i, { node: (
+          <span className="daily-trigger trigger-focus moves-line">
+            {ms.map((m) => <span key={m.type}><b>{m.label}</b> {agoLabel(m.ago)} — {m.detail} · <a href={m.url} target="_blank" rel="noreferrer">Record ↗</a></span>)}
+          </span>) }))}</ol>
+        {!movesNow.length && <div className="empty">No new finance directors or owners on your unmarked leads in the last {moveDays} days{moveDays < 120 ? " — try a longer window" : ""}.</div>}
+      </>}
+      {!moves && <>
       {/* One block at a time, picked from one row (9 Dec 2026, Zac: "it's the sub categories"): today's niches, the blocks
           of each kind, and the whole list ranked — not nine sections stacked down the page */}
       <div className="seg today-pick" role="group" aria-label="Which leads">
@@ -3024,6 +3060,7 @@ function TodaysList({ password, onSearchTab, rows, allRows = rows, contacted, ch
         </table>
         <p className="muted panel-p">A company counts in every block whose sign it has, read from the lead again — nothing extra is saved. Mark the blocks evenly for a fair test.</p>
       </details>
+      </>}
     </div>
   );
 }
@@ -4611,7 +4648,9 @@ const TAB_SECTIONS = [
   ["good", "Good leads", ["goodleads", "extragood", "base", "notbase", "targeted", "research", "sendout", "sent"]],
   ["pipeline", "Pipeline", ["list-call", "list-email", "list-post", "contacted", "email"]],
   ["leads", "Leads", ["", "cohorts", "fit", "now", "hits", "losses", "new", "fresh", "hidden", "emerging", "filings", "shy", "foreign", "uk", "simple"]],
-  ["sources", "Sources", ["money", "alerts", "jobs", "search"]],
+  // New FD & PE (29 Dec 2026, Zac: "lets build this as a separate tab as well"): a seventh, with New money moved in
+  ["fdpe", "New FD & PE", ["fdpe", "money"]],
+  ["sources", "Sources", ["alerts", "jobs", "search"]],
   ["day", "Your day", ["wrapped", "scoreboard", "niches"]],
 ];
 // remembered from the layouts before (five sections, and the first four) — and the two views that went
@@ -4981,8 +5020,17 @@ function StatusStrip({ status }) {
     const counts = Object.entries(streams).map(([name, s]) =>
       `${name === "psc" ? "PSC" : name} ${s.events}${s.issue ? ` (${s.issue}, ${s.streak} run${s.streak === 1 ? "" : "s"})` : ""}`);
     const state = status.jobs.alerts.state;
-    const prefix = state === "partial" ? "Check streams" : alerts.text;
+    const prefix = state === "partial" ? "Check alerts" : alerts.text;
     const key = Object.values(streams).some(s => /^HTTP 40[13]/.test(s.issue)) ? ["Check CH_STREAM_KEY (Streaming API)"] : [];
+    const watch = status.jobs.alerts.watch;
+    if (watch) {
+      const labels = { new_owner_individual: "New individual owner", new_fd: "FD / CFO", fd_left: "FD / CFO departure",
+        new_charge: "Borrowing", new_owner: "Ownership", new_owner_pe: "PE owner", fx_charge: "FX charge", pe_debt: "PE debt" };
+      const found = Object.entries(watch.found || {}).map(([kind, count]) => `${labels[kind] || kind.replaceAll("_", " ")} ${count}`);
+      counts.push(`Filing watch: ${watch.checked || 0} companies, ${watch.filings || 0} new filings, ${watch.waiting || 0} waiting, ${watch.errors || 0} incomplete, ${watch.refusals || 0} refusals`,
+        found.length ? found.join(", ") : "No filing alerts");
+      if (watch.issue) counts.push(`${watch.issue} (${watch.streak} consecutive)`);
+    }
     alerts.text = [prefix, ...key, ...counts].join(" · ");
   }
   if (lines.every((l) => l.level === "unknown")) return null;
@@ -5682,8 +5730,9 @@ kbd{font:600 11px ui-monospace,monospace;padding:0 4px;border:1px solid var(--li
 .section-btn:hover{background:var(--surface-2);color:var(--text)}
 .section-btn.on{background:#e8f0fe;color:#174ea6}
 /* six tabs by job: two rows of three on a phone, so every name reads in full */
-@media(max-width:560px){.sections{display:grid;grid-template-columns:repeat(3,1fr)}.section-btn{border-bottom:1px solid var(--line)}
-  .section-btn:nth-child(3n){border-right:0}.section-btn:nth-last-child(-n+3){border-bottom:0}}
+@media(max-width:560px){.sections{display:grid;grid-template-columns:repeat(4,1fr)}.section-btn{border-bottom:1px solid var(--line)}
+  .section-btn:nth-child(4n){border-right:0}.section-btn:nth-last-child(-n+3){border-bottom:0}}
+.moves-line>span{display:block}.moves-line>span+span{margin-top:3px}
 .show-pick{display:inline-flex;align-items:center;gap:8px;font:600 13px 'Inter',sans-serif;color:var(--text-2);margin-right:6px}
 .show-pick select{min-width:220px}
 /* on a phone the Leads tab's Show list takes its own line and the section chips wrap under it */

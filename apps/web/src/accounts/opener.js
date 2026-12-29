@@ -5,7 +5,7 @@
 // each line rests on one or two facts with a source he can open (the accounts, the register, the article); never an
 // estimate, and never a forward contract, lender, borrowing or FX loss (the email's golden rule: researched, not
 // invasive). Good news only. [{key, line, basis, url}], the most timely first; the page offers them all as options.
-import { abroadOf, chCompanyUrl, familyRun, foreignOwned, goingAbroad, industryOf, money, signalsOf, turnoverYears } from "./format.js";
+import { abroadOf, appointedIso, chCompanyUrl, familyRun, foreignOwned, goingAbroad, industryOf, money, signalsOf, turnoverYears } from "./format.js";
 import { naturalCompany, regionsAbroad } from "./email.js";
 
 export const OPENER = { growthMin: 10, bigGrowth: 20, recentDays: 120, overseasMin: 30, overseasRiseMin: 5, yearsMin: 20, max: 5 };
@@ -94,6 +94,22 @@ export function openingLines(r = {}, { signals = signalsOf(r.company_number), to
   if (bought) add("deal", `Congratulations on the ${target ? `acquisition of ${target}` : "recent acquisition"} — an exciting time for ${name}.`,
     `${bought.title} (${String(bought.at).slice(0, 10)})`, bought.url);
   if (funding) add("funding", `Congratulations on the recent investment — exciting times for ${name}.`, `${funding.title} (${String(funding.at).slice(0, 10)})`, funding.url);
+  // A new finance director or a new owner (29 Dec 2026, Zac: "go hard on the companies which have a new FD or been bought
+  // by a PE"): good news only — never the debt behind a buyout, and nothing for an FD who left or a role still advertised
+  const fd = recent("new_fd") || recent("news_fd");
+  const fdFiled = r.new_fd_in_accounts && appointedIso(r.new_fd_in_accounts) >= cutoff ? appointedIso(r.new_fd_in_accounts) : "";
+  if (fd || fdFiled) {
+    const basis = fd ? `${fd.title} (${String(fd.at).slice(0, 10)})` : `${r.new_fd_in_accounts} (the directors' list in their accounts)`;
+    const url = fd ? fd.url : accounts || `${ch}/officers`;
+    add("fd", `Congratulations on joining ${name} — an exciting time to be taking on the finance role.`, basis, url);
+    add("fd", `Congratulations on your recent appointment at ${name}.`, basis, url);
+  }
+  const pe = recent("pe_buyout") || recent("new_owner_pe") || recent("news_pe");
+  if (pe) add("owner", `Congratulations on the new investment — an exciting new chapter for ${name}.`, `${pe.title} (${String(pe.at).slice(0, 10)})`, pe.url);
+  const eot = recent("eot");
+  if (eot) add("owner", `Congratulations on becoming employee-owned — a great move for the team at ${name}.`, `${eot.title} (${String(eot.at).slice(0, 10)})`, eot.url);
+  const joined = !pe && !eot && recent("overseas_buyer");
+  if (joined) add("owner", `Congratulations on the recent change of ownership — an exciting new chapter for ${name}.`, `${joined.title} (${String(joined.at).slice(0, 10)})`, joined.url);
 
   // 2. Family-run (two or more directors or owners share a surname — the register), with what it has built
   const family = familyRun(r);

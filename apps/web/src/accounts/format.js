@@ -1198,7 +1198,10 @@ const likeWinPart = (r) => (r.lead_parts || []).find(([w, p]) => p > 0 && /^Like
 const CALL_TYPES = {
   new_fd: ["FD / CFO", "Finance director or CFO appointed", "officers"],
   news_fd: ["FD / CFO", "Finance appointment reported"],
-  new_owner: ["Ownership", "New person or company with significant control", "persons-with-significant-control"],
+  fd_left: ["FD / CFO departure", "Finance director or CFO left", "officers"],
+  new_owner: ["Ownership", "New corporate owner", "persons-with-significant-control"],
+  new_owner_individual: ["New individual owner", "New individual with significant control", "persons-with-significant-control"],
+  owner_left: ["Ownership", "Person with significant control ceased", "persons-with-significant-control"],
   new_owner_pe: ["Ownership", "New corporate owner", "persons-with-significant-control"],
   overseas_buyer: ["Ownership", "Overseas buyer"], pe_buyout: ["Ownership", "Private equity buyout"],
   eot: ["Ownership", "Employee ownership trust takeover"], news_pe: ["Ownership", "Private equity deal reported"],
@@ -1208,6 +1211,7 @@ const CALL_TYPES = {
   bank_switch: ["Borrowing", "Bank switch", "charges"],
   news_refinance: ["Borrowing", "Refinancing reported"],
   acquired: ["Acquisition", "Company acquired a business"],
+  shares_allotted: ["Funding", "New shares issued", "filing-history"],
   news_funding: ["Funding", "Funding announced"], funding_round: ["Funding", "Possible funding round", "filing-history"],
   hiring_treasury: ["Treasury / FX hire", "Treasury or FX vacancy advertised"],
 };
@@ -1227,7 +1231,8 @@ export function callMoments(r, today = new Date()) {
   };
   const ch = chCompanyUrl(r.company_number);
   for (const s of signals) {
-    const kind = s.kind === "hiring" && /:\s*[^:]*\b(?:treasury|treasurer|foreign exchange|FX)\b/i.test(s.title) ? "hiring_treasury" : s.kind;
+    const kind = s.kind === "new_owner" && s.title === "New individual with significant control" ? "new_owner_individual"
+      : s.kind === "hiring" && /:\s*[^:]*\b(?:treasury|treasurer|foreign exchange|FX)\b/i.test(s.title) ? "hiring_treasury" : s.kind;
     if (!Object.hasOwn(CALL_TYPES, kind)) continue;
     // Earlier versions treated every outstanding charge as refinancing, even without a lender.
     if (kind === "new_charge" && s.title !== "New charge to a lender") continue;
@@ -1266,6 +1271,65 @@ export function goingAbroad(r = {}, today = new Date()) {
   return a.what.split(" · ").filter(Boolean);
 }
 
+// New FD & PE (29 Dec 2026, Zac: "go hard on the companies which have a new FD or been bought by a PE … build this as a
+// separate tab as well"): a new finance director and a new owner each open a window of about 100 days when the company
+// looks again at who it banks with and how it handles currency. Every such change on a lead in the last `days`, one line
+// a type (the newest; the firmer record on the same day), each with its record: the register, the news, the advert or the
+// accounts. [type, label, what it means, register section, firmness]
+export const MOVES_DAYS = [14, 30, 60, 120];
+export const MOVES_DEFAULT_DAYS = 60;
+export const MOVE_TYPES = { fd: "New FD", pe: "Private equity", owner: "New owner" };
+const MOVE_KINDS = {
+  new_fd: ["fd", "New FD", "Finance director or CFO appointed", "officers", 4],
+  news_fd: ["fd", "New FD", "Finance appointment in the news", "", 3],
+  hiring_fd: ["fd", "Hiring an FD", "Advertising for a finance director: a new one is coming", "", 1],
+  fd_left: ["fd", "FD left", "Finance director or CFO left: a new one is coming", "officers", 1],
+  pe_buyout: ["pe", "Bought by PE", "A private equity buyout vehicle became its owner", "persons-with-significant-control", 4],
+  new_owner_pe: ["pe", "Bought by PE", "A private equity owner joined the register", "persons-with-significant-control", 4],
+  news_pe: ["pe", "PE deal", "Private equity deal in the news", "", 3],
+  pe_debt: ["pe", "Buyout-style debt", "A new charge to a private credit lender, the usual sign of a buyout", "charges", 2],
+  overseas_buyer: ["owner", "New owner abroad", "Bought by a company abroad", "persons-with-significant-control", 3],
+  eot: ["owner", "Employee-owned", "Sold to an employee ownership trust", "persons-with-significant-control", 3],
+  new_owner: ["owner", "New owner", "A new corporate owner on the register", "persons-with-significant-control", 2],
+};
+const isoDay = (d) => d.toISOString().slice(0, 10);
+export function movesOf(r = {}, { today = new Date(), days = MOVES_DEFAULT_DAYS } = {}) {
+  const end = isoDay(today), start = isoDay(new Date(today.getTime() - days * 864e5));
+  const ch = chCompanyUrl(r.company_number);
+  const best = new Map();
+  const add = (m) => {
+    if (!/^\d{4}-\d\d-\d\d$/.test(m.day) || m.day < start || m.day > end || !/^https?:\/\//i.test(m.url || "")) return;
+    const prior = best.get(m.type);
+    if (!prior || m.day > prior.day || (m.day === prior.day && m.firm > prior.firm)) best.set(m.type, m);
+  };
+  for (const s of signalsOf(r.company_number)) {
+    // the stream's new individual owner is a person, not a buyer
+    if (s.kind === "new_owner" && s.title === "New individual with significant control") continue;
+    const k = MOVE_KINDS[s.kind];
+    if (!k) continue;
+    const [type, label, means, section, firm] = k;
+    const url = s.url || (section ? `${ch}/${section}` : "");
+    add({ type, kind: s.kind, label, detail: s.title || means, means, day: String(s.at || "").slice(0, 10), url, firm });
+  }
+  if (r.new_fd_in_accounts) {
+    add({ type: "fd", kind: "accounts_fd", label: "New FD", detail: `${r.new_fd_in_accounts} (the directors' list in its accounts)`,
+      means: "A finance director the accounts show as appointed", day: appointedIso(r.new_fd_in_accounts),
+      url: r.accounts_url || `${ch}/filing-history?category=accounts`, firm: 2 });
+  }
+  return [...best.values()].map((m) => ({ ...m, ago: Math.max(0, Math.round((Date.parse(end) - Date.parse(m.day)) / 864e5)) }))
+    .sort((a, b) => b.day.localeCompare(a.day) || b.firm - a.firm);
+}
+// The tab's list: every unmarked desk-sized lead with a change in the window (owned abroad too: a new owner abroad is one
+// of them), newest change first, then the lead score. `type` keeps one kind (fd / pe / owner).
+export function movesList(rows, marks = {}, { today = new Date(), days = MOVES_DEFAULT_DAYS, type = "" } = {}) {
+  return todaysList(rows, marks, { abroad: true })
+    .map((r) => ({ r, moves: movesOf(r, { today, days }) }))
+    .filter((x) => x.moves.length && (!type || x.moves.some((m) => m.type === type)))
+    .sort((a, b) => b.moves[0].day.localeCompare(a.moves[0].day) || (b.r.lead_score || 0) - (a.r.lead_score || 0));
+}
+// what the card says: "New FD 12 days ago — Jane Smith, CFO · Bought by PE 40 days ago — by Acme Bidco Ltd"
+export const agoLabel = (n) => (n === 0 ? "today" : n === 1 ? "yesterday" : `${n} days ago`);
+
 export const TEST_BLOCKS = {
   per: 20,
   blocks: [
@@ -1277,6 +1341,10 @@ export const TEST_BLOCKS = {
     // Like your wins (13 Dec 2026): companies like the ones that became a meeting or an opportunity, and their sister companies
     ["won", "Like your wins", (r) => Boolean(likeWinPart(r)) || Boolean(sisterOfWin(r)), 20,
       "Companies like the ones that became a meeting or an opportunity, and the other UK companies in their groups"],
+    // New FD & PE (29 Dec 2026): every new finance director or new owner of the last 30 days, its own block and up to
+    // TODAY_PLAN.moves places in the 60 before the hit rates share out the rest — not rationed with the other moments
+    ["fdpe", "New FD or new owner", (r) => movesOf(r, { days: 30 }).length > 0, 1000,
+      "A new finance director, a private equity buyer or a new owner in the last 30 days: the window when they look again at their bank and their currency"],
     ["moment", "Moment to call", (r) => callMoments(r).length > 0, 20, "Recent changes with a record to check · last 14 days"],
     // UK arms nobody calls (12 Dec 2026): ranked by how closely each fits (ukArmFit), not the lead score
     ["ukarm", "UK arms nobody calls", (r) => ukArmFit(r).fit, 40,
@@ -1296,8 +1364,8 @@ export const TEST_BLOCKS = {
     ["like", "Like your good leads", (r) => partsOf(r).some((w) => /^(?:Like your good lead|Same business model)/.test(w))],
   ],
 };
-const ABROAD_BLOCKS = new Set(["abroad", "won", "ukarm", "focus", "ukdecides"]);
-const CLAIM_ORDER = ["abroad", "won", "moment", "ukarm", "focus", "fd", "jobs", "hub", "ukdecides", "deals", "loss", "like", "niche"];
+const ABROAD_BLOCKS = new Set(["fdpe", "abroad", "won", "moment", "ukarm", "focus", "ukdecides"]);
+const CLAIM_ORDER = ["abroad", "won", "fdpe", "moment", "ukarm", "focus", "fd", "jobs", "hub", "ukdecides", "deals", "loss", "like", "niche"];
 // `abroadRows`: every lead, the owned-abroad and "UK"-named ones too (the page's other lists leave them to their own tabs).
 export function todaysBlocks(rows, marks = {}, per = TEST_BLOCKS.per, { abroadRows = rows } = {}) {
   const list = todaysList(rows, marks);
@@ -1345,6 +1413,8 @@ export function cardTrigger(r = {}) {
   if (sister) return { key: "won", label: "Same group as a win", focus: true, detail: `${sister.name} in its group became ${winWord(sister.stage)}` };
   const won = likeWinPart(r);
   if (won) return { key: "won", label: "Like your wins", focus: true, detail: won[0].replace(/ \(.*\)$/, "") };
+  const [move] = movesOf(r, { days: 30 });
+  if (move) return { key: "fdpe", label: `${move.label} ${agoLabel(move.ago)}`, detail: move.detail, url: move.url, focus: true };
   const moment = callMoments(r)[0];
   if (moment) return { key: "moment", label: "Moment to call", detail: `${moment.detail} · ${moment.day}`, url: moment.url, focus: false };
   const arm = ukArmFit(r);
@@ -1516,7 +1586,7 @@ export function risingNiches(abroadRows, marks = {}, gated = [], { today = new D
 // towards his overall rate by `prior` pseudo-marks so a new or quiet source isn't judged on two marks; places follow the
 // rate squared (22% earns about three times 13%'s), every source with leads keeps `floor` places so it's still tested.
 // One list, best sources' best leads first, interleaved. Nothing stored: worked out from the same data on every device.
-export const TODAY_PLAN = { total: 60, floor: 2, prior: 10 };
+export const TODAY_PLAN = { total: 60, floor: 2, prior: 10, moves: 15 };
 export function todaysPlan(rows, marks = {}, { abroadRows = rows, total = TODAY_PLAN.total, plan = TODAY_PLAN, today = new Date() } = {}) {
   const results = blockResults(abroadRows, marks, "");
   // recent form counts for half once a source has HEALTH.minRecent judged in the last HEALTH.days (the self-check's
@@ -1538,7 +1608,7 @@ export function todaysPlan(rows, marks = {}, { abroadRows = rows, total = TODAY_
     const rj = rec.marked - rec.neutral;
     const smoothed = rj >= HEALTH.minRecent ? (longRun + (rec.good + plan.prior * longRun) / (rj + plan.prior)) / 2 : longRun;
     return { key: b.key, label: b.label, rows: b.rows, available: b.rows.length, good: res.good, judged,
-      rate: judged ? res.good / judged : null, smoothed, weight: smoothed ** 2, places: Math.min(plan.floor, b.rows.length) };
+      rate: judged ? res.good / judged : null, smoothed, weight: smoothed ** 2, places: Math.min(b.key === "fdpe" ? plan.moves ?? plan.floor : plan.floor, b.rows.length) };
   })];
   // like your wins: counted at least as good as his best source until its own marks say otherwise (13 Dec 2026)
   const won = sources.find((x) => x.key === "won");

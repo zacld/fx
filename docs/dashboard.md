@@ -1067,6 +1067,27 @@ preview that names the company and each change.
   the review, the list and the note. A touch logged on a company that was already contacted stays in its history, and
   the undo says so.
 
+### New FD & PE: a seventh tab, and their own block on Today (29 Dec 2026)
+
+Zac: "I think we need to go hard on the companies which have a new FD or been bought by a PE", then "lets build this as a separate tab as well on the dash". A new finance director or a new owner opens a window of roughly 100 days when the company looks again at its bank and how it handles currency.
+
+**What a check found first.** The Companies House streams had answered nothing since mid-November (0 events on all five feeds on every run): the same-day alerts for new directors, new owners and buyout debt weren't running. The backup written on 13 Dec 2026 (the filing-history watch, `tools/filing_watch.py`, below in `signals.md`) had never been merged. It is now, at one call a second (300 in 5 minutes) so the finder, Going abroad and the rest keep half the key's 600. The stream key itself needs a **Streaming API** key in `CH_STREAM_KEY` (Zac).
+
+**The tab** (`TodaysList` with `moves`; `format.js movesOf` / `movesList`). A seventh section, **New FD & PE**, with two views: **New FD & PE** and **New money** (moved here from Sources; it holds the deals not on the lists yet).
+- Every unmarked desk-sized lead (Today's own gates, owned abroad included) with a new finance director, a private equity buyer or a new owner in the window: 14, 30, 60 (the default) or 120 days. Newest first, then the lead score.
+- Filters: All, New FD, Private equity, New owner.
+- Each card says what changed, how long ago and links the record: "New FD 4 days ago — … · Record ↗". One line a kind (the newest; the firmer record on the same day).
+- What counts: a finance director or CFO appointed (the register, the news, or the directors' list in accounts), an FD advert or an FD leaving (a new one is coming); a PE buyout on the ownership register or in the news, buyout-style debt; a new owner abroad, an employee ownership trust, a new corporate owner. A person who becomes an owner doesn't count.
+- The same cards, marks, keys, notes and LinkedIn button as Today. A mark takes the company off.
+
+**On Today.** A block, **New FD or new owner** (the last 30 days), claims its leads after Going abroad and Like your wins, and gets up to 15 places in the 60 before the hit rates share out the rest (`TODAY_PLAN.moves`), so they are never rationed out. The card's headline says it: "Bought by PE 12 days ago".
+
+**Openers** (`opener.js`). A new FD: "Congratulations on joining Acme — an exciting time to be taking on the finance role." or "Congratulations on your recent appointment at Acme." A PE buyer: "Congratulations on the new investment — an exciting new chapter for Acme." An employee ownership trust and a new owner abroad have their own. Good news only: nothing for the debt behind a buyout, an FD who left, or a role still advertised.
+
+**On a phone** the section bar is now two rows of four and three.
+
+Tests: `moves.test.js`; the two older tests that expected a new FD under "Moment to call" now expect the new block.
+
 ### Email opener (16 Dec 2026)
 
 Zac first asked: "above the CRM we also want a good 1 liner we can add to the email that shows we have taken the time to look at the business, ie if they have had 20% rev growth last year mention that". After the first version he sent examples and said: "we just want a good 1 liner like say its a family run business or increased revenue etc, offer alternatives like this". So each line is a genuine compliment that recognises an achievement, not their business explained back to them.
