@@ -66,6 +66,11 @@ recalibrated from Zac's marks.
 **Safety.**
 - A push to a working branch is a test: the data workflows run read-only on a sample (`STORE_READ_ONLY`); only main
   writes live data.
+- The Cloudflare key (`CLOUDFLARE_API_TOKEN`, which reads and writes the leads, the marks and the site) lives in the
+  GitHub environment `production`, which only `main` can use. Every job that needs it names that environment on main and
+  none elsewhere; branch and pull-request runs get `CLOUDFLARE_READ_TOKEN`, a read-only key, instead (29 Dec 2026, Zac:
+  "only the scanner can see it", so a bot added to the repo can't). Never give a bot or app Actions, workflow or secrets
+  access, and never add a job that uses the key without the environment line.
 - `lead-sourcer/` is standard-library Python (plus pdftotext / Tesseract installed by the workflow); ask before adding a
   package anywhere.
 - Companies House: keep to the key's rate limit; a refusal is never worked around.
