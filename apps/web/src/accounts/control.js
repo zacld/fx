@@ -241,7 +241,7 @@ export function ukArmFit(r = {}) {
 // recalibrated from his marks on this tab.
 export const UK_RUN = { start: 50, likely: 70, unlikely: 40 };
 const UK_PLACE = /\b(?:united kingdom|england|scotland|wales|northern ireland|great britain|uk|britain)\b/i;
-export function ukRunScore(r = {}, { based = "", finance = null } = {}) {
+export function ukRunScore(r = {}, { based = "", basedFrom = "on the register", finance = null } = {}) {
   const why = [];
   let score = UK_RUN.start;
   const add = (points, text) => { if (points) { score += points; why.push([text, points]); } };
@@ -260,7 +260,7 @@ export function ukRunScore(r = {}, { based = "", finance = null } = {}) {
   if (kinds.includes("own_rcf")) add(5, "Its own revolving credit facility");
   const board = /^(\d+) of (\d+) directors/.exec(r.board_line || "");
   if (board && Number(board[2]) > 0) add(Number(board[1]) / Number(board[2]) >= 0.5 ? 10 : -10, Number(board[1]) / Number(board[2]) >= 0.5 ? `UK board: ${r.board_line}` : `Board mostly abroad: ${r.board_line}`);
-  if (based) add(UK_PLACE.test(based) ? 15 : -15, UK_PLACE.test(based) ? `The new finance director lives in the UK (${based}, on the register)` : `The new finance director lives abroad (${based}, on the register)`);
+  if (based) add(UK_PLACE.test(based) ? 15 : -15, UK_PLACE.test(based) ? `The new finance director is based in the UK (${based}, ${basedFrom})` : `The new finance director is based abroad (${based}, ${basedFrom})`);
   else if (finance?.name) add(10, `A finance person named here: ${finance.name} (${finance.role}${finance.source ? `, ${finance.source}` : ""})`);
   else if (/financ|cfo|controller/i.test(r.finance_contact_role || "")) add(5, `A finance contact on its record: ${r.finance_contact_role}`);
   score = Math.max(5, Math.min(95, score));

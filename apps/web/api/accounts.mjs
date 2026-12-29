@@ -232,7 +232,8 @@ export const SENDOUT_BATCHES_MAX = 52;
 export const SENDOUT_COMPANIES_MAX = 30;   // a week's pick
 export const SENDOUT_WEEK_MAX = 60;        // with "Add 30 more" on top (Zac, 9 Dec 2026)
 export const SENDOUT_ADD_MAX = 60;   // a hand-sent week pasted in
-export const SENDOUT_CHOSEN_MAX = 150;   // a week with the leads he adds himself from Today (29 Dec 2026)
+export const SENDOUT_CHOSEN_MAX = 150;
+export const FD_BASED = ["UK", "US"];   // the new FD's country, from his LinkedIn check (Zac, 29 Dec 2026: "either UK or America")   // a week with the leads he adds himself from Today (29 Dec 2026)
 const WEEK = /^\d{4}-\d{2}-\d{2}$/;
 // One save to the send-out batches: {sendout: {week, companies}} freezes the week's batch (the first save of a week
 // wins, so two devices can't pick two batches); {sendout_swap: {week, out, in}} swaps one company for the next best
@@ -851,6 +852,19 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
       const checks = await (await openMarks(blobs, db)).change("check", (checks) => {
         if (body.crm_checked) checks[number] = { ...(checks[number] || {}), crm: new Date().toISOString() };
         else if (checks[number]) { delete checks[number].crm; if (!Object.keys(checks[number]).length) delete checks[number]; }
+        return checks;
+      });
+      return reply({ checks }, 200);
+    }
+    if ("fd_based" in body) {   // where the new FD is based, as Zac read it on their LinkedIn (29 Dec 2026): "UK" | "US" | null
+      if (!COMPANY_NUMBER.test(number || "") || !(body.fd_based === null || FD_BASED.includes(body.fd_based))) {
+        return reply({ error: `send {company_number, fd_based: ${FD_BASED.map((x) => `"${x}"`).join(" | ")} | null}` }, 400);
+      }
+      const checks = await (await openMarks(blobs, db)).change("check", (checks) => {
+        const entry = { ...(checks[number] || {}) };
+        if (body.fd_based) Object.assign(entry, { fd_based: body.fd_based, fd_based_at: new Date().toISOString() });
+        else { delete entry.fd_based; delete entry.fd_based_at; }
+        if (Object.keys(entry).length) checks[number] = entry; else delete checks[number];
         return checks;
       });
       return reply({ checks }, 200);

@@ -114,7 +114,7 @@ describe("Run from the UK? a score on every New FD & PE lead (29 Dec 2026)", () 
     const uk = ukRunScore({ main_bank: "BARCLAYS BANK PLC", fx_forwards: "yes", board_line: "3 of 3 directors live in the UK" }, { based: "England" });
     expect(uk.score).toBe(95);   // 50 + 20 + 15 + 10 + 10 + 15, capped
     expect(uk.band).toBe("Likely run from the UK");
-    expect(uk.why.map(([t]) => t).join(" | ")).toMatch(/UK-owned.*Barclays.*own currency.*UK board.*lives in the UK/);
+    expect(uk.why.map(([t]) => t).join(" | ")).toMatch(/UK-owned.*Barclays.*own currency.*UK board.*based in the UK/);
     const abroad = ukRunScore({ owners: "ACME GMBH (corporate, Germany)", banking_relationships: "DEUTSCHE BANK AG",
       control_clues: "x|group_treasury|Treasury is managed centrally by the group", board_line: "1 of 3 directors live in the UK" }, { based: "Germany" });
     expect(abroad.score).toBeLessThanOrEqual(UK_RUN.unlikely);
@@ -138,5 +138,18 @@ describe("Run from the UK? a score on every New FD & PE lead (29 Dec 2026)", () 
     expect(ukFirst.map((x) => [x.r.company_number, x.uk.band])).toEqual([["00000011", "Likely run from the UK"], ["00000012", "Likely run from abroad"]]);
     expect(fdProfile({ person: "Sam Whitfield" }, { finance_contact_linkedin: "https://www.linkedin.com/in/sam-w", finance_contact_name: "Sam Whitfield" })).toBe("https://www.linkedin.com/in/sam-w");
     expect(fdProfile({ person: "Sam Whitfield" }, { finance_contact_linkedin: "https://www.linkedin.com/in/jo-e", finance_contact_name: "Jo Example" })).toBe("");
+  });
+});
+
+describe("Where the new FD is based, from his LinkedIn check (29 Dec 2026)", () => {
+  it("his UK / US click beats the register, says so, and a Google search is made for it", async () => {
+    const { movesList, fdWhereSearch } = await import("./format.js");
+    setKnownSignals({ "00000013": [{ kind: "new_fd", at: "2026-12-26", person: "Sam Whitfield", based: "United Kingdom", detail: "Sam Whitfield (CFO)" }] });
+    const rows = [lead("00000013", { company_name: "ACME STEELS LIMITED" })];
+    const reg = movesList(rows, {}, { today })[0];
+    const mine = movesList(rows, { checks: { "00000013": { fd_based: "US" } } }, { today })[0];
+    expect(mine.uk.score).toBe(reg.uk.score - 30);
+    expect(mine.uk.why.at(-1)[0]).toBe("The new finance director is based abroad (United States, you checked LinkedIn)");
+    expect(decodeURIComponent(fdWhereSearch("Sam Whitfield", rows[0])).replace(/\+/g, " ")).toContain('q="Sam Whitfield" "Acme Steels" linkedin');
   });
 });

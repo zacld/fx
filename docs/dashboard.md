@@ -1089,7 +1089,11 @@ Zac: "every single company which has a new finance director … cross checked th
 - **Bands.** 70 and above: "Likely run from the UK". 40 and below: "Likely run from abroad". In between: "Unclear: ask where FX is decided".
 - The weights were set by hand; recalibrate them from his marks on this tab. It is an estimate from public records, and the call confirms it.
 - **Where the FD lives.** The stream and the filing-history watch now keep the director's country of residence on the alert (`based`; a country only).
-- **Order.** "Newest first" (the default) or "Most likely UK-run first".
+- **His own check of where the FD is based** (29 Dec 2026). Zac: "we can find out where they live from a simple Google search because it will appear on LinkedIn. It'll be either UK or America".
+  - Each new-FD card has **Based: UK | US** and **Check on Google ↗**: a search for the name, the company and "linkedin", made and never fetched.
+  - His click is saved with his marks (`checks[n].fd_based`, the API's `fd_based`) and beats the register's residence in the score: "(United States, you checked LinkedIn)". A second click on the same button clears it.
+  - The dashboard never fetches Google or LinkedIn (CLAUDE.md, Banned).
+- **Order.** "Newest first" (the default) or "Most likely UK-run first". Until 29 Dec 2026 the order button only took effect once something else changed (a missing memo dependency); fixed.
 - **LinkedIn.** The card links the new FD's own profile when the record holds one for the same person. Otherwise it links a people search with their name, which is shown either way.
 
 ### Add to send-out from Today (29 Dec 2026)
