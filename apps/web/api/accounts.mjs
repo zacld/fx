@@ -232,7 +232,7 @@ export const SENDOUT_BATCHES_MAX = 52;
 export const SENDOUT_COMPANIES_MAX = 30;   // a week's pick
 export const SENDOUT_WEEK_MAX = 60;        // with "Add 30 more" on top (Zac, 9 Dec 2026)
 export const SENDOUT_ADD_MAX = 60;   // a hand-sent week pasted in
-export const SENDOUT_CHOSEN_MAX = 150;
+export const SENDOUT_CHOSEN_MAX = 250;   // a week with the leads he adds himself: from Today, or a pasted list (29 Dec 2026)
 export const FD_BASED = ["UK", "US"];   // the new FD's country, from his LinkedIn check (Zac, 29 Dec 2026: "either UK or America")   // a week with the leads he adds himself from Today (29 Dec 2026)
 const WEEK = /^\d{4}-\d{2}-\d{2}$/;
 // One save to the send-out batches: {sendout: {week, companies}} freezes the week's batch (the first save of a week

@@ -296,3 +296,14 @@ describe("Add to send-out from Today (29 Dec 2026)", () => {
     expect(goodMarkedToday(verdicts, batches, "2026-12-29")).toEqual(["00000007"]);
   });
 });
+
+describe("A pasted list onto the send-out (29 Dec 2026)", () => {
+  it("takes a list of his not-contacted leads, up to 250 a week", async () => {
+    const { applySendout, SENDOUT_CHOSEN_MAX } = await import("../../api/accounts.mjs");
+    expect(SENDOUT_CHOSEN_MAX).toBe(250);
+    const many = Array.from({ length: 118 }, (_, i) => String(10000000 + i));
+    const { batches } = applySendout([{ week: "2026-12-23", companies: ["00000001"], picked_at: "x" }], { sendout_choose: { week: "2026-12-23", companies: many } });
+    expect(batches[0].companies).toHaveLength(119);
+    expect(batches[0].chosen).toHaveLength(118);
+  });
+});

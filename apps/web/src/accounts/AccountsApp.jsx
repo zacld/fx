@@ -3976,6 +3976,26 @@ function SendOut({ rows, contacted, checks, verdicts, lists, notes = {}, passwor
   // a send-out done by hand (last week's went out before the tab picked any): pasted in, saved as that week's, sent —
   // never picked again, and swapped out of this week's batch if it's already there and not yet sent
   const [hand, setHand] = useState({ text: "", week: "", note: "" });
+  // a pasted list of companies to send to (29 Dec 2026, Zac: "any lead which hasn't been contacted will be used for
+  // send-outs"): matched to the lists, onto this week's send-out (next week's once it's marked sent) like Today's Add to
+  // send-out — company numbers only are saved; ones already gifted or on a send-out are left off and said so
+  const [paste, setPaste] = useState({ text: "", note: "", saving: false });
+  const pasteFound = useMemo(() => {
+    if (!paste.text.trim() || !rows.length || !batches) return null;
+    const got = matchSent(paste.text, rows), already = onSendoutAlready(batches);
+    const fresh = got.rows.filter((r) => !already.has(r.company_number));
+    return { ...got, fresh, already: got.rows.length - fresh.length };
+  }, [paste.text, rows, batches]);
+  const pasteTo = batches ? chooseWeek(batches, week) : "";
+  const savePaste = async () => {
+    setPaste((p) => ({ ...p, saving: true }));
+    const add = pasteFound.fresh.map((r) => r.company_number);
+    const all = await post({ sendout_choose: { week: pasteTo, companies: add } });
+    setPaste(all ? { text: "", saving: false, note: `${add.length} added to the send-out for the week of ${weekLabel(pasteTo)}`
+      + `${pasteFound.already ? ` · ${pasteFound.already} already gifted or on a send-out, left off` : ""}`
+      + `${pasteFound.unmatched.length ? ` · ${pasteFound.unmatched.length} not on our lists (no registered office to send to), left off` : ""}.` }
+      : { ...paste, saving: false });
+  };
   const handFound = useMemo(() => (hand.text.trim() && rows.length ? matchSent(hand.text, rows) : null), [hand.text, rows]);
   const handTo = hand.week || (batches ? handWeek(batches, week) : "");
   const saveHand = async () => {
@@ -4021,6 +4041,18 @@ function SendOut({ rows, contacted, checks, verdicts, lists, notes = {}, passwor
             <textarea className="input" rows={7} value={settings.message || DEFAULT_MESSAGE} onChange={(e) => setSetting("message", e.target.value)} /></label>
         </div>
         <p className="muted">Kept on this device only.</p>
+      </details>
+      <details className="sendout-settings sendout-paste">
+        <summary>Add a list of companies to send to — paste names or numbers</summary>
+        <textarea className="input" rows={5} value={paste.text} placeholder="Paste the companies — names or numbers, one a line, or rows copied from a sheet"
+          aria-label="Companies to add to the send-out" onChange={(e) => setPaste({ text: e.target.value, note: "", saving: false })} />
+        {pasteFound && <p className="muted">{pasteFound.fresh.length} to add
+          {pasteFound.already ? ` · ${pasteFound.already} already gifted or on a send-out` : ""}
+          {pasteFound.unmatched.length ? ` · ${pasteFound.unmatched.length} not on our lists: ${pasteFound.unmatched.slice(0, 12).join(", ")}${pasteFound.unmatched.length > 12 ? " …" : ""}` : ""}</p>}
+        <button className="btn-sm" disabled={!pasteFound?.fresh.length || paste.saving || !pasteTo} onClick={savePaste}>
+          Add {pasteFound?.fresh.length || 0} to the send-out for the week of {pasteTo ? weekLabel(pasteTo) : "…"}</button>
+        {paste.note && <p className="muted" role="status">{paste.note}</p>}
+        <p className="muted">They stay on the list (a doubtful address is flagged, never swapped) and are marked "Added by you". Only company numbers are saved.</p>
       </details>
       <details className="sendout-settings sendout-hand">
         <summary>Add a send-out you did by hand — so those companies are never picked again</summary>
