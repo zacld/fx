@@ -58,8 +58,10 @@ on:
 
 # One run at a time; a run that starts while another is going waits for it rather than cancelling it
 # (GitHub's schedule fires hours late, so runs overlapped and the later one killed the earlier one's work).
-# a run by hand with a small max_enrich is a test: labelled so it never stands in for the nightly run (gate.yml)
-run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.max_enrich != '' && format('FX company finder (test, {0})', inputs.max_enrich) || 'FX company finder' }}
+# a run by hand with a small max_enrich (under 200) is a test: labelled so it never stands in for the nightly run
+# (gate.yml). Not the clock's start, which sends the default 5000: until 30 Dec 2026 any max_enrich read as a test, so
+# the clock's 19:43 run never counted and GitHub's late schedule ran the whole finder again after midnight.
+run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.max_enrich != '' && fromJSON(inputs.max_enrich) < 200 && format('FX company finder (test, {0})', inputs.max_enrich) || 'FX company finder' }}
 
 concurrency:
   group: fx-company-finder
