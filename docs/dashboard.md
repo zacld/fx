@@ -1169,3 +1169,25 @@ Zac first asked: "above the CRM we also want a good 1 liner we can add to the em
 **What it never uses:** an estimate, a customs-derived country, an FX loss, a lender, a borrowing or a forward contract. Good news only.
 
 **Coverage:** on the 16 Dec list, 5,626 of 6,191 leads have at least one line.
+
+## One message button, email or LinkedIn, written like a good cold email (30 Dec 2026)
+
+Zac sent screenshots of a cold email he'd saved ("6 things this cold email does so well"): a subject that reads like a thread they're already in, a first line about their own news, the history between you, the provider they already use named with a one-line reason to switch, a short ask, and a way to say no. The one criticism was the length. He asked: "say I click the LinkedIn message, it will either send an email or LinkedIn message … like this".
+
+**The button.** The card's "LinkedIn ↗" button is now **"Message ↗"**. It opens the message, with a line listing what it was built from (each part linked to its source), and two buttons:
+- **Email it** opens his mail app with the subject and body filled. He adds the address from Cognism, which stays in Cognism.
+- **LinkedIn** copies the short note (300 characters, LinkedIn's limit for a connection note) and opens the person's profile or a people search.
+
+**Rules.** He sends it himself; nothing is sent from the page, per Priority 15 and CLAUDE.md's LinkedIn rule (one at a time, on his click, never automated). "I sent it" logs the touch with the channel he used.
+
+**How it's written.** `message.js` `personalMessage`, rule-based (no AI per company):
+- **Subject:** their news as a thread, e.g. "Your new role at Acme", "Bramble Foods' new chapter", or "Revisiting FX at Acme" when he's been in touch before.
+- **First line:** the best of the opening lines (`opener.js`: good news only, each from a source).
+- **History:** his own logged touches on this page ("We spoke back in September, so I wanted to revisit it."). Only his own clicks, never the bank's CRM.
+- **The bank they use, by name:** the UK bank on its own record (a charge or its accounts). Investec itself never counts. The reason to talk: "We sit alongside Barclays: a dedicated dealer who watches your USD flows and calls you first, and a second price to keep everyone sharp." With no bank on record it says "their main bank".
+- **The ask:** "Worth 15 minutes to compare?", or "…worth revisiting?" after a touch. It ends with "Not the right time? Just reply and I'll stop reaching out."
+- **Length:** kept to about six short lines, one sentence a line, as he writes them.
+
+**Left out on purpose.**
+- A greeting in the person's own language: we'd be guessing their language from the parent's country or the register's nationality, and a wrong guess reads worse than none.
+- Accents restored on names: the register spells names in capitals without them.
