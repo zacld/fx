@@ -443,3 +443,19 @@ So the rule is safe: it removes the clear cases and none of his good leads. It i
 - `abroadCheck` uses his three: barely any staff (`STAFF_FEW`, 10 to start), no UK bank, no finance person living in the UK (and nothing saying finance is decided here). With the staff known, a UK director no longer keeps a company: 87% of his "Owned abroad" marks had one. More than 10 staff is a UK operation and keeps it.
 - With the staff unknown, a UK director still keeps it, as before.
 - The rows carry the staff from the next finder run (31 Dec 2026). The nightly log then measures the threshold on his marks: "10 staff or fewer", "25 or fewer", "its finance person living in the UK", "marked down now" for his good leads and for his "Owned abroad" marks. Set `STAFF_FEW` from that.
+
+**The staff threshold measured on his marks (30 Dec 2026, the first night with staff numbers on the rows).**
+
+The finder put `employees` on 222 of the 481 unmarked owned-abroad leads. Among the leads he has marked:
+
+| | His good leads | His "Owned abroad" marks |
+|---|---|---|
+| Staff known | 32 | 23 |
+| 10 staff or fewer | 4 | 0 |
+| 25 staff or fewer | 9 | 0 |
+
+So staff numbers don't separate his calls the way "barely any people working in the UK" suggests: none of his "Owned abroad" marks are that small. Raising `STAFF_FEW` to 25 would catch none of them and put 9 of his good leads at risk. It stays at 10.
+
+The rule still marks down none of his 72 good owned-abroad leads. On the unmarked leads it marks down 138 of 481, keeps 333, and has 10 left to read (116 the night before).
+
+`finance_contact_based` is filled on only 1 lead: the named finance person is rarely a Companies House officer, so the register's residence is seldom there. His third test, "no obvious FD that lives in the UK", rests on the finance signs in the accounts until a better source of where the FD lives exists.
