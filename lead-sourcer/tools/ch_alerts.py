@@ -9,7 +9,8 @@ charges feed (a charge in favour of an FX provider or for trade finance proves F
     python3 tools/ch_alerts.py --alerts alerts.json --digest        # the 7am summary of the last 24 hours
 
 Alerts:
-  new_fd          a new director at a tracked company whom the news names as its finance director / CFO (hot)
+  new_fd          a new director at a tracked company filed or named in the news as its finance director / CFO (hot;
+                  at a company not on the lists, filed as FD / CFO: a discovery the finder checks first — FD_FINDS_MAX)
   new_director    a new director at a tracked company (role unknown: Companies House no longer shows occupations)
   director_left   a director resigned — a finance director leaving opens the door to the next one
   new_charge      new security for a named lender, a possible refinancing
@@ -66,6 +67,12 @@ STREAMS = {"officers": "/officers", "charges": "/charges", "psc": "/persons-with
 RECENT_DAYS = 30            # an appointment, charge or change dated within this of the event counts as new
 OWNER_RECENT_DAYS = 60
 ALERTS_MAX = 2000
+# A new finance director at a company not on the lists (30 Dec 2026, Zac: "go hard on the companies which have a new FD";
+# the New FD & PE tab only ever saw the ~11,000 companies already on the lists, and the register rarely names an FD
+# there): a director appointed with a finance director / CFO occupation, anywhere in the UK, is kept as an alert and a
+# discovery — the finder checks it first (main.py NEW_FIRST_SOURCES) and keeps it only if it is sized for the desk with
+# FX, when the alert shows on the tab. At most FD_FINDS_MAX of them on file, the newest.
+FD_FINDS_MAX = 200
 NEWS_CHECKS_MAX = 25        # new directors checked against the news a run (Google News RSS: keep it gentle)
 FD_NEWS_DAYS = 150          # a news appointment this recent confirms the new director as the finance director
 HOT = {"new_fd", "fx_charge", "new_owner_pe", "pe_debt", "hiring_fd", "funding_round", "bank_switch"}
@@ -162,7 +169,7 @@ def classify(event: dict, tracked: dict[str, str], today: date) -> Optional[dict
                     "url": charge_url, "hot": False}
         return None
 
-    if number not in tracked:
+    if number not in tracked and not kind.startswith("company-officers"):
         return None
 
     if kind.startswith("filing-history"):
@@ -181,6 +188,11 @@ def classify(event: dict, tracked: dict[str, str], today: date) -> Optional[dict
         if role not in ("director", "corporate-director", "secretary"):
             return None
         who = _person(data.get("name") or "")
+        if number not in tracked:   # a company not on the lists: only a new finance director (FD_FINDS_MAX)
+            occupation = data.get("occupation") or ""
+            if role != "director" or data.get("resigned_on") or not _within(data.get("appointed_on") or "", today, RECENT_DAYS) \
+                    or not FINANCE_DIRECTOR.search(occupation) or jobs.NOT_FD.search(occupation):
+                return None
         if data.get("resigned_on") and _within(data["resigned_on"], today, RECENT_DAYS):
             return {**base, "id": base["id"] + ":left", "kind": "director_left", "title": "Director resigned" if role != "secretary" else "Company secretary left",
                     "detail": who, "person": who, "url": company_url(number) + "/officers", "hot": False}
@@ -877,6 +889,20 @@ def _save(path: str, data) -> None:
         json.dump(data, f)
 
 
+def keep_fd_finds(alerts: list[dict], tracked: dict) -> list[dict]:
+    """The alerts with at most FD_FINDS_MAX new finance directors at companies still not on the lists (the newest), so
+    they never crowd out the lists' own alerts under ALERTS_MAX."""
+    outside = 0
+    kept = []
+    for a in alerts:   # newest first (merge_alerts)
+        if a.get("kind") == "new_fd" and a.get("company_number") not in tracked:
+            outside += 1
+            if outside > FD_FINDS_MAX:
+                continue
+        kept.append(a)
+    return kept
+
+
 def merge_alerts(old: list[dict], new: Iterable[dict]) -> list[dict]:
     # Filing transactions and stream resources have different IDs. Keep the filing
     # date and document, irrespective of which feed delivered the event first.
@@ -1033,6 +1059,18 @@ def main() -> None:
                                                    **({"fx_today": f"Uses an FX provider: {a['detail']}"} if fx else
                                                       {"pe_backed": a["detail"].removeprefix("in favour of ")}),
                                                    "filed_fx_score": 60 if fx else 55})
+    # a new finance director anywhere in the UK (FD_FINDS_MAX): the finder sizes it and reads its accounts first
+    fd_finds = 0
+    for a in found:
+        if a["kind"] == "new_fd" and not a["tracked"] and a["company_number"] not in rows:
+            rows[a["company_number"]] = {"company_number": a["company_number"], "company_name": a["company_name"],
+                                         "discovered": a["at"][:10], "source": "new_fd", "source_url": a["url"],
+                                         "discovered_by": "New finance director appointed " + a["at"][:10],
+                                         "filed_fx_score": 50}
+            fd_finds += 1
+    fd_rows = sorted((r for r in rows.values() if r.get("source") == "new_fd"), key=lambda r: r.get("discovered", ""), reverse=True)
+    for r in fd_rows[FD_FINDS_MAX:]:
+        rows.pop(r["company_number"], None)
     # A charge moving: read that company's charges register once to see whether it changed bank
     checked = set()
     for a in list(found):
@@ -1051,7 +1089,7 @@ def main() -> None:
                               "url": company_url(a["company_number"]) + "/charges", "hot": True})
     found += [f for f in funding_rounds(merge_alerts(alerts, found)) if f["id"] not in {a["id"] for a in alerts}]
     old_ids = {a["id"] for a in alerts}
-    alerts = merge_alerts(alerts, found)
+    alerts = keep_fd_finds(merge_alerts(alerts, found), tracked)
     published = {a["id"] for a in alerts}
     fresh = [a for a in found if a["id"] not in old_ids and a["id"] in published]
     sent = send_hot([a for a in fresh if a.get("hot") and (a["tracked"] or a["kind"] in ("fx_charge", "pe_debt"))],
@@ -1063,7 +1101,8 @@ def main() -> None:
     for a in fresh:
         kinds[a["kind"]] = kinds.get(a["kind"], 0) + 1
     print(f"New alerts: {len(fresh)} ({', '.join(f'{k} {n}' for k, n in sorted(kinds.items())) or 'none'}); "
-          f"news checks {news_checked}; charges registers read {len(checked)}; sent: {sent}; discoveries on file {len(rows)}; tracked companies {len(tracked):,}")
+          f"news checks {news_checked}; charges registers read {len(checked)}; sent: {sent}; discoveries on file {len(rows)} "
+          f"(new finance directors not on the lists: {fd_finds} new, {min(len(fd_rows), FD_FINDS_MAX)} on file); tracked companies {len(tracked):,}")
 
 
 if __name__ == "__main__":

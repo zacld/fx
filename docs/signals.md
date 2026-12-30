@@ -290,3 +290,16 @@ every hour, because the Accounts list's filing date ran ahead of the filing the 
 of the two. And a branch's test run no longer shares the live runs' queue (one had bumped the 14:20 run). About 1 lead in 140 is going abroad; the rest of the ~9,000 still to read take about two more days.
 
 **Still to come:** the website going international (new language or country versions, prices in €/$) needs a weekly re-check of the sites we know, so it's the next step rather than this one.
+
+## A new finance director anywhere in the UK (30 Dec 2026)
+
+Zac, of the New FD & PE tab: "isn't very good". Two days of run logs showed why.
+- **It only watched the companies already on the lists** (about 11,300). The Companies House officers stream carries tens of thousands of appointments every few hours across the UK, and every one outside the lists was thrown away.
+- **The register rarely names an FD on the lists' companies.** About 70 new directors in two days, none filed as finance director or CFO. Most file "Director". So the tab leaned on weak signs (private-credit charges, plain owner changes, FD job adverts).
+
+What changed (`tools/ch_alerts.py`):
+- A director appointed at **any** UK company, filed as finance director / CFO (`FINANCE_DIRECTOR`, not a deputy, `jobs.NOT_FD`), is kept as a `new_fd` alert and a discovery (`source: new_fd`). Nothing else from companies off the lists is kept (owners and ordinary charges stay the lists' only).
+- At most `FD_FINDS_MAX` (200) of them, the newest, both in the discoveries and in the alerts (`keep_fd_finds`), so they never crowd out the lists' own alerts.
+- The finder checks them first (`main.py` `NEW_FIRST_SOURCES`, with the LEI finds, up to 400 never-read finds a night). Only those sized for the desk with FX join the Accounts list, and then the alert puts them on the New FD & PE tab, with "found via: New finance director appointed …".
+- PE buyouts across the UK were already found this way (`tools/psc_deals.py` from the ownership snapshot, checked first by the finder), so nothing new there.
+- The log counts them: "new finance directors not on the lists: N new, N on file". No names.

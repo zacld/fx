@@ -125,3 +125,7 @@ The store (Cloudflare KV), the database (D1), the workflows, the clock and the f
   leaves the best-ranked showing with "part of the list didn't load — refresh" in the top bar. Next: the finder's
   slots raised to fill its time budget once a night's run time at 6,000 is known, then the page served from the
   database a page at a time.
+
+## The finder ran twice a night (fixed 30 Dec 2026)
+
+The clock starts the finder at 19:43 with the form's default `max_enrich` (5000), but the run's name called any run with a `max_enrich` a test. `gate.yml` leaves tests out, so the clock's run never counted, and GitHub's late 19:43 schedule (around 01:00) ran the whole finder again: twice the Actions time and Companies House calls, and the page's list replaced at 01:40. Now only a `max_enrich` under 200 is a test, as the form says.
