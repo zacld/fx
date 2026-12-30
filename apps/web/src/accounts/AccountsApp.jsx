@@ -540,7 +540,14 @@ function Accounts({ data, password }) {
     }
   }, [save, lists]);
   const todayDue = useMemo(() => { const q = todayQueue(allRows, lists, { perDay: 0 }); return q.calls.length + q.emails.length + q.linkedin.length; }, [allRows, lists]);
-  const verdictCtx = useMemo(() => ({ verdicts, setVerdict, setRating, setContacts, lists, setList, setSequence, moves }), [verdicts, setVerdict, setRating, setContacts, lists, setList, setSequence, moves]);
+  // a personalised message he sent (30 Dec 2026): its own record, not a follow-up — "email" | "linkedin" | null
+  const setPersonal = useCallback(async (number, channel) => {
+    setSaveError("");
+    const before = checks;
+    setChecks((c) => { const e = { ...(c[number] || {}) }; if (channel) Object.assign(e, { personal: channel, personal_at: new Date().toISOString() }); else { delete e.personal; delete e.personal_at; } return { ...c, [number]: e }; });
+    try { await save(number, { personal_sent: channel }); } catch (e) { setChecks(before); setSaveError(`Couldn't save the personalised message (${e.message}) — try again.`); }
+  }, [save, checks]);
+  const verdictCtx = useMemo(() => ({ verdicts, setVerdict, setRating, setContacts, lists, setList, setSequence, moves, checks, setPersonal }), [verdicts, setVerdict, setRating, setContacts, lists, setList, setSequence, moves, checks, setPersonal]);
 
   // where a new FD is based, from his LinkedIn check on New FD & PE (29 Dec 2026): "UK" | "US" | null
   const setFdBased = useCallback(async (number, value) => {
@@ -721,6 +728,11 @@ function Accounts({ data, password }) {
                   onClick={() => set({ section: "", view: "sent" })}>
             Sent out <span className="tab-n">{sent.size}</span>
           </button>
+          <button role="tab" hidden={!inTabs("personal")} style={{ order: tabOrder(tabSection, "personal") }} aria-selected={filters.view === "personal"} className={`tab${filters.view === "personal" ? " on" : ""}`}
+                  title="Every company you've sent a personalised first message to (the button on the cards) — its own list, not a follow-up"
+                  onClick={() => set({ section: "", view: "personal" })}>
+            Personalised messages <span className="tab-n">{Object.values(checks).filter((c) => c?.personal).length}</span>
+          </button>
           {Object.entries(LIST_NAMES).map(([key, name]) => (
             <button key={key} role="tab" hidden={!inTabs(`list-${key}`) || (!Object.values(lists).some((v) => v.list === key) && filters.view !== `list-${key}`)} style={{ order: tabOrder(tabSection, `list-${key}`) }} aria-selected={filters.view === `list-${key}`} className={`tab${filters.view === `list-${key}` ? " on" : ""}`}
                     title={`Your ${name.toLowerCase()} — sent here from any card's “+ ${name}” button`}
@@ -788,7 +800,7 @@ function Accounts({ data, password }) {
             Email drafts <span className="tab-n">{emailItems.length}</span>
           </button>
         </div>
-        {!["daily", "wrapped", "goodleads", "sendout", "research", "cohorts", "fresh", "filings", "email", "losses", "alerts", "niches", "search", "emerging", "jobs", "scoreboard", "hits", "money", "fdpe", "shy", "fit", "now", "uk", "foreign", "today", "new", "hidden", "simple"].includes(filters.view) && !filters.view?.startsWith("list-") && <>
+        {!["daily", "wrapped", "goodleads", "sendout", "research", "cohorts", "fresh", "filings", "email", "losses", "alerts", "niches", "search", "emerging", "jobs", "scoreboard", "hits", "money", "fdpe", "shy", "fit", "now", "uk", "foreign", "today", "new", "hidden", "simple", "personal"].includes(filters.view) && !filters.view?.startsWith("list-") && <>
         <div className="filters">
           <input className="input search" placeholder="Search company, person, niche, bank…" value={filters.query}
                  onChange={(e) => set({ query: e.target.value })} aria-label="Search" />
@@ -873,6 +885,7 @@ function Accounts({ data, password }) {
                                               batches={sendoutBatches} setBatches={setSendoutBatches} loadError={sendoutError} sent={sent}
                                               addresses={sendoutAddresses} setAddresses={setSendoutAddresses}
                                               sharedOf={ranked.shared_of || {}} ready={Boolean(ranked.made_at) && Boolean(signals.alerts_summary)} onOpen={openCompany} />
+       : filters.view === "personal" ? <PersonalSent rows={allRows} checks={checks} onOpen={openCompany} />
        : filters.view === "sent" ? <SentOut rows={allRows} batches={sendoutBatches} setBatches={setSendoutBatches} sent={sent} password={password} loadError={sendoutError} onOpen={openCompany} />
        : filters.view === "research" ? <ResearchHarder rows={allRows} contacted={contacted} checks={checks} lists={lists} onOpen={openCompany}
                                               setVerdict={setVerdict} setReview={setReview} setList={setList} notes={notes} saveNote={saveNote} />
@@ -3769,7 +3782,7 @@ function GoodLeads({ rows, contacted, checks, verdicts, lists, notes = {}, sent 
                   <a href={googleCompany(r)} target="_blank" rel="noreferrer">Google it ↗</a>
                   <a href={googleFd(r)} target="_blank" rel="noreferrer">Check for FD ↗</a>
                   <a href={ownership(r).searches[0][1]} target="_blank" rel="noreferrer">Who owns it? ↗</a>
-                  <LinkedInButton r={r} note={notes[n]?.text || ""} onContact={onContact} contacted={contacted[n]} />
+                  <LinkedInButton r={r} note={notes[n]?.text || ""} />
                   <button className="linkish" onClick={() => copy(x, b)}>{copied === n ? "Copied" : "Copy brief"}</button>
                 </span>
                 <LineNote note={notes[n]} onSave={(text) => saveNote(n, text)} r={r} />
@@ -3820,19 +3833,23 @@ function linkedinFor(r = {}, note = "") {
   return { text: text.length > LINKEDIN_MAX ? `${text.slice(0, LINKEDIN_MAX - 1)}…` : text, url: fd ? search : profile || search, profile: Boolean(profile) && !fd };
 }
 export { linkedinFor };
-// One click, two ways to send it (30 Dec 2026, Zac, of a cold email he saved: "say I click the LinkedIn message, it will
-// either send an email or LinkedIn message … like this"): the personal message (message.js — their news, his history with
-// them, the bank they use named, a short ask, a way to say no) shown for him to read, then Email (his mail app opens with
-// it; he adds the address) or LinkedIn (the short note copied, LinkedIn opened on the person or a people search). He
-// sends it himself — nothing is sent from the page — and "I sent it" logs the touch with the channel he used.
-function LinkedInButton({ r, note = "", onContact = null, contacted = null }) {
+// Personalised message (30 Dec 2026, Zac, of a cold email he saved: "say I click the LinkedIn message, it will either send an
+// email or LinkedIn message … like this", then: "this isn't a follow-up, this is like a brand-new message … call it
+// personalised message … a new section … nothing to do with follow-ups"): the first message (message.js — their news, the
+// bank they use named, what we'd talk about, a short ask, a way to say no) shown for him to read, then Email (his mail app
+// opens with it; he adds the address) or LinkedIn (the short note copied, LinkedIn opened on the person or a people
+// search). He sends it himself — nothing is sent from the page — and "I sent it" puts the company on Pipeline's
+// Personalised messages list (its own record, checks.personal: no follow-up is made).
+function LinkedInButton({ r, note = "" }) {
+  const { checks = {}, setPersonal } = useContext(VerdictContext);
   const [open, setOpen] = useState(false);
   const [state, setState] = useState("");
+  const done = checks[r.company_number]?.personal;
   const li = linkedinFor(r, note);
   const c = contactFor(r, note);
   const fd = c.first ? null : newFdPerson(r, { days: 120 });
   const first = c.first || (fd ? fd.person.split(" ")[0] : "") || firstName(r);
-  const m = personalMessage(r, { first, touches: touchesOf(contacted) });
+  const m = personalMessage(r, { first });
   const viaLinkedIn = async () => {
     try { await navigator.clipboard.writeText(m.linkedin); setState("linkedin"); } catch { setState("nocopy"); }
     window.open(li.url, "_blank", "noopener");
@@ -3841,7 +3858,8 @@ function LinkedInButton({ r, note = "", onContact = null, contacted = null }) {
   const sent = state === "email" ? "email" : "linkedin";
   return (
     <span className="li-wrap">
-      <button className="linkish" onClick={() => setOpen((o) => !o)} title={`A personal message for ${r.company_name}: send it by email or LinkedIn — you send it yourself`}>Message ↗</button>
+      <button className="linkish" onClick={() => setOpen((o) => !o)} title={`A personalised first message for ${r.company_name}: send it by email or LinkedIn — you send it yourself`}>Personalised message ↗</button>
+      {done && <span className="muted"> · sent by {done === "email" ? "email" : "LinkedIn"} {agoLabel(Math.max(0, Math.floor((Date.now() - Date.parse(checks[r.company_number].personal_at)) / 864e5)) || 0)}</span>}
       {open && (
         <div className="message-box">
           <p className="message-subject"><b>Subject:</b> {m.subject}</p>
@@ -3853,8 +3871,8 @@ function LinkedInButton({ r, note = "", onContact = null, contacted = null }) {
           {state === "linkedin" && <p className="muted">LinkedIn note copied — paste it in LinkedIn: “{m.linkedin}”</p>}
           {state === "nocopy" && <p className="muted">Couldn't copy — the note: “{m.linkedin}”</p>}
           {state === "email" && <p className="muted">Opened in your mail app — add their address and send.</p>}
-          {state && state !== "logged" && onContact && !contacted && <button className="linkish" onClick={() => { onContact(r.company_number, { contacted: true, channel: sent, company_name: r.company_name }); setState("logged"); }}>I sent it</button>}
-          {state === "logged" && <span className="muted">Logged as {sent === "email" ? "an email" : "a LinkedIn"} touch</span>}
+          {state && state !== "logged" && setPersonal && <button className="linkish" onClick={() => { setPersonal(r.company_number, sent); setState("logged"); }}>I sent it</button>}
+          {state === "logged" && <span className="muted">On Pipeline → Personalised messages</span>}
         </div>
       )}
     </span>
@@ -4168,6 +4186,27 @@ function SendOut({ rows, contacted, checks, verdicts, lists, notes = {}, passwor
 // off good leads, give them their own page"): every company already sent a gift, by week, newest first — logged by hand
 // on Send-out, or in a week marked sent. Off Good leads and never picked again; one logged by mistake goes back with
 // "Not sent".
+// Pipeline → Personalised messages (30 Dec 2026, Zac: "we'll have a new section … nothing to do with follow-ups"): every
+// company he sent a personalised first message to, newest first, how and when; Undo takes one off.
+function PersonalSent({ rows, checks, onOpen }) {
+  const { setPersonal } = useContext(VerdictContext);
+  const byNumber = useMemo(() => new Map(rows.map((r) => [r.company_number, r])), [rows]);
+  const sent = Object.entries(checks).filter(([, c]) => c?.personal).sort((a, b) => String(b[1].personal_at).localeCompare(String(a[1].personal_at)));
+  const by = (ch) => sent.filter(([, c]) => c.personal === ch).length;
+  return (
+    <section className="list daily personal-sent">
+      <h2>Personalised messages <span className="muted">{sent.length}</span></h2>
+      <p className="muted">Every company you sent a personalised first message to, from the <b>Personalised message ↗</b> button on the cards{sent.length ? ` — ${by("email")} by email, ${by("linkedin")} on LinkedIn` : ""}. Its own list: nothing here makes a follow-up.</p>
+      {!sent.length ? <p>None yet. Press <b>Personalised message ↗</b> on a card, send it, then <b>I sent it</b>.</p> : (
+        <table className="personal-table"><thead><tr><th>Company</th><th>How</th><th>Sent</th><th></th></tr></thead>
+          <tbody>{sent.map(([n, c]) => { const r = byNumber.get(n); return (
+            <tr key={n}><td>{r ? <button className="linkish" onClick={() => onOpen(n)}>{r.company_name}</button> : n}</td>
+              <td>{c.personal === "email" ? "Email" : "LinkedIn"}</td><td>{String(c.personal_at || "").slice(0, 10)}</td>
+              <td><button className="btn-xs" onClick={() => setPersonal(n, null)} title="Take it off this list">Undo</button></td></tr>); })}</tbody>
+        </table>)}
+    </section>
+  );
+}
 function SentOut({ rows, batches, setBatches, sent, password, loadError = "", onOpen }) {
   const [error, setError] = useState(loadError);
   const byNumber = useMemo(() => new Map(rows.map((r) => [r.company_number, r])), [rows]);
@@ -4786,7 +4825,7 @@ function MyLists({ which, rows, lists, notes = {}, onOpen, onContact, onEmail, o
 const TAB_SECTIONS = [
   ["today", "Today", ["daily", "today"]],
   ["good", "Good leads", ["goodleads", "extragood", "base", "notbase", "targeted", "research", "sendout", "sent"]],
-  ["pipeline", "Pipeline", ["list-call", "list-email", "list-post", "contacted", "email"]],
+  ["pipeline", "Pipeline", ["list-call", "list-email", "list-post", "contacted", "email", "personal"]],
   ["leads", "Leads", ["", "cohorts", "fit", "now", "hits", "losses", "new", "fresh", "hidden", "emerging", "filings", "shy", "foreign", "uk", "simple"]],
   // New FD & PE (29 Dec 2026, Zac: "lets build this as a separate tab as well"): a seventh, with New money moved in
   ["fdpe", "New FD & PE", ["fdpe", "money"]],
@@ -5637,6 +5676,7 @@ a.co:hover{color:#188038}
 .panel .follow{margin-top:8px}
 .follow-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:rgba(0,0,0,0.83)}
 .follow-next b{color:var(--text)}
+.personal-table{border-collapse:collapse;margin-top:8px}.personal-table th,.personal-table td{text-align:left;padding:4px 12px 4px 0;border-bottom:1px solid rgba(0,0,0,0.08)}
 .message-box{margin:6px 0;padding:8px 10px;border:1px solid rgba(0,0,0,0.12);border-radius:8px;background:#fff;max-width:640px}
 .message-box .call-email{white-space:pre-wrap}
 .message-parts{font-size:12px}

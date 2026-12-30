@@ -19,12 +19,11 @@ describe("The personal message (30 Dec 2026)", () => {
     expect(lines.length).toBeLessThanOrEqual(8);
     expect(m.parts.map((p) => p.what)).toEqual(["Their news", "The bank they use", "What we'd talk about"]);
   });
-  it("brings in his history with them and makes the ask a revisit", () => {
+  it("is a first message: no follow-up history, whatever was logged", () => {
     const m = personalMessage(r, { first: "Sam", signals, today, touches: [{ at: "2026-09-14T10:00:00Z", channel: "phone" }] });
-    expect(m.subject).toBe("Picking up with Acme Trading");
-    expect(m.email).toMatch(/We spoke back in September, so I wanted to revisit it\./);
-    expect(m.email).toMatch(/Worth 15 minutes to pick it back up\?/);
-    expect(m.linkedin).toMatch(/We spoke a while back\./);
+    expect(m.subject).toBe("Your new role at Acme Trading");
+    expect(m.email).not.toMatch(/back in|revisit|pick it back up/i);
+    expect(m.email).toMatch(/Worth 15 minutes for a quick introduction\?/);
   });
   it("keeps the LinkedIn note within LinkedIn's 300 characters, and says the bank generally when none is on record", () => {
     const m = personalMessage({ ...r, main_bank: "" }, { signals, today });

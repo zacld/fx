@@ -1366,3 +1366,13 @@ describe("contact coverage labels (8 Dec 2026)", () => {
     expect(s.parts.find(([w]) => w.startsWith("Contact"))).toEqual(["Contact: Direct — email + mobile", 10]);
   });
 });
+
+describe("Today's list leaves out a company sent a personalised message (30 Dec 2026)", async () => {
+  const { todaysList } = await import("./format.js");
+  it("treats the personalised message as done with", () => {
+    const rows = [{ company_number: "1", company_name: "ACME LIMITED", lead_fit: 50, lead_score: 60, filed_fx_score: 60, turnover_gbp: 40e6 }, { company_number: "2", company_name: "BRAMBLE LIMITED", lead_fit: 50, lead_score: 50, filed_fx_score: 60, turnover_gbp: 40e6 }];
+    const names = (marks) => todaysList(rows, marks).map((r) => r.company_name);
+    expect(names({})).toEqual(["ACME LIMITED", "BRAMBLE LIMITED"]);
+    expect(names({ checks: { 1: { personal: "email", personal_at: "2026-12-30T10:00:00Z" } } })).toEqual(["BRAMBLE LIMITED"]);
+  });
+});

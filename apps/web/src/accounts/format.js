@@ -1135,7 +1135,7 @@ export function leadFacts(r, max = 10) {
 const armCustomsFx = (r) => { const w = ukArmFit(r).why.map(([x]) => x); return w.some((x) => x.startsWith("Buys from")) && w.some((x) => x.startsWith("Pays mostly")); };
 // `nofx`: keep the ones with no FX in their accounts yet (Going abroad: the FX need before it shows)
 export function todaysList(rows, { contacted = {}, checks = {}, verdicts = {}, lists = {} } = {}, { abroad = false, arm = false, nofx = false } = {}) {
-  const marked = (n) => contacted[n] || checks[n]?.review || verdicts[n]?.verdict || lists[n];
+  const marked = (n) => contacted[n] || checks[n]?.review || checks[n]?.personal || verdicts[n]?.verdict || lists[n];
   const judged = new Set(rows.filter((r) => marked(r.company_number)).map(groupKey));
   const seen = new Set();
   return rows
@@ -2923,7 +2923,7 @@ export function nicheTraders(result, listed, n = TODAYS_NICHE.shown) {
 // The block: the leads on the lists in the niche or trading its kit, then the sized traders not on the lists yet (New),
 // each left out once marked — the same as the rest of Today's list.
 export function nicheBlock(rows, { contacted = {}, checks = {}, verdicts = {}, lists = {} } = {}, result, listed, niche = TODAYS_NICHE) {
-  const marked = (n) => contacted[n] || checks[n]?.review || verdicts[n]?.verdict || lists[n];
+  const marked = (n) => contacted[n] || checks[n]?.review || checks[n]?.personal || verdicts[n]?.verdict || lists[n];
   const trading = new Set((result?.rows || []).map((r) => r.company_number));
   const named = niche.nameWords?.length ? new RegExp(`\\b(?:${niche.nameWords.join("|")})\\b`, "i") : null;
   const leads = rows.filter((r) => !r.dropped && !isOut(r) && !marked(r.company_number)
