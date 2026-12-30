@@ -235,6 +235,7 @@ export const SENDOUT_COMPANIES_MAX = 30;   // a week's pick
 export const SENDOUT_WEEK_MAX = 60;        // with "Add 30 more" on top (Zac, 9 Dec 2026)
 export const SENDOUT_ADD_MAX = 60;   // a hand-sent week pasted in
 export const SENDOUT_CHOSEN_MAX = 250;   // a week with the leads he adds himself: from Today, or a pasted list (29 Dec 2026)
+export const PERSONAL_CHANNELS = ["email", "linkedin"];   // how a personalised message went (30 Dec 2026)
 export const FD_BASED = ["UK", "US"];   // the new FD's country, from his LinkedIn check (Zac, 29 Dec 2026: "either UK or America")   // a week with the leads he adds himself from Today (29 Dec 2026)
 const WEEK = /^\d{4}-\d{2}-\d{2}$/;
 // One save to the send-out batches: {sendout: {week, companies}} freezes the week's batch (the first save of a week
@@ -854,6 +855,19 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
       const checks = await (await openMarks(blobs, db)).change("check", (checks) => {
         if (body.crm_checked) checks[number] = { ...(checks[number] || {}), crm: new Date().toISOString() };
         else if (checks[number]) { delete checks[number].crm; if (!Object.keys(checks[number]).length) delete checks[number]; }
+        return checks;
+      });
+      return reply({ checks }, 200);
+    }
+    if ("personal_sent" in body) {   // a personalised message he sent (30 Dec 2026): "email" | "linkedin" | null to take it off
+      if (!COMPANY_NUMBER.test(number || "") || !(body.personal_sent === null || PERSONAL_CHANNELS.includes(body.personal_sent))) {
+        return reply({ error: `send {company_number, personal_sent: ${PERSONAL_CHANNELS.map((x) => `"${x}"`).join(" | ")} | null}` }, 400);
+      }
+      const checks = await (await openMarks(blobs, db)).change("check", (checks) => {
+        const entry = { ...(checks[number] || {}) };
+        if (body.personal_sent) Object.assign(entry, { personal: body.personal_sent, personal_at: new Date().toISOString() });
+        else { delete entry.personal; delete entry.personal_at; }
+        if (Object.keys(entry).length) checks[number] = entry; else delete checks[number];
         return checks;
       });
       return reply({ checks }, 200);

@@ -4,7 +4,7 @@
 // they already use named with a one-line reason to talk, a short ask, a way to say no; "the only thing I'd change: the
 // length"): "say I click the LinkedIn message, it will either send an email or LinkedIn message … like this".
 // Rule-based from the company's own records (no AI per company — Priority 1): the news is the best of openingLines (each
-// with its source), the history is his own logged touches on this page, the provider is the UK bank on its own record.
+// with its source), the provider is the UK bank on its own record.
 // Two versions of one message: an email (subject + a few short lines) and a LinkedIn note (300 characters, LinkedIn's
 // limit for a connection note). Nothing is sent from here: the page opens his mail app or LinkedIn with it, he sends it
 // himself (Priority 15; CLAUDE.md: never auto-send, never in bulk).
@@ -21,8 +21,6 @@ const GENERAL = ["lending", "FX", "deposits"];
 const listOf = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 
 export const LINKEDIN_MAX = 300;
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const CHANNEL_SAID = { email: "emailed", phone: "spoke", linkedin: "messaged", letter: "wrote", in_person: "met" };
 // "BARCLAYS BANK UK PLC" -> "Barclays", "HSBC UK BANK PLC" -> "HSBC", "NATWEST" -> "NatWest"
 const BANK_SAID = [[/barclays/i, "Barclays"], [/hsbc/i, "HSBC"], [/natwest|national westminster/i, "NatWest"], [/lloyds/i, "Lloyds"],
   [/santander/i, "Santander"], [/royal bank of scotland|\bRBS\b/i, "RBS"], [/bank of scotland/i, "Bank of Scotland"],
@@ -35,21 +33,16 @@ const SUBJECT = { abroad: (n) => `${its(n)} move abroad`, deal: (n) => `${its(n)
   fd: (n) => `Your new role at ${n}`, owner: (n) => `${its(n)} new chapter`, growth: (n) => `${its(n)} growth`,
   international: (n) => `${n} abroad`, family: (n) => n, independent: (n) => n, years: (n) => n };
 
-// {subject, email, linkedin, parts: [{what, basis, url}]} — `touches` his logged touches with this company (followups.js
-// touchesOf), `first` the person's first name when known
-export function personalMessage(r = {}, { first = "", touches = [], signals, today = new Date() } = {}) {
+// A first message, never a follow-up (Zac, 30 Dec 2026: "this isn't a follow-up, this is like a brand-new message … we can
+// call it personalised message … a new section … nothing to do with follow-ups"): no history line.
+// {subject, email, linkedin, parts: [{what, basis, url}]} — `first` the person's first name when known
+export function personalMessage(r = {}, { first = "", signals, today = new Date() } = {}) {
   const name = naturalCompany(r.company_name || "") || "the business";
   const parts = [];
   // 1. their news, the opening line (openingLines: good news only, each with its source)
   const [news] = openingLines(r, { ...(signals ? { signals } : {}), today });
   if (news) parts.push({ what: "Their news", basis: news.basis, url: news.url });
-  // 2. the history: the last time he was in touch (his own clicks on this page)
-  const last = [...touches].filter((t) => t?.at).sort((a, b) => String(b.at).localeCompare(String(a.at)))[0];
-  const lastDay = last ? new Date(last.at) : null;
-  const history = lastDay && !Number.isNaN(lastDay.getTime()) && today - lastDay > 7 * 864e5
-    ? `We ${CHANNEL_SAID[last.channel] || "were in touch"} back in ${MONTHS[lastDay.getUTCMonth()]}${lastDay.getUTCFullYear() !== today.getUTCFullYear() ? ` ${lastDay.getUTCFullYear()}` : ""}, so I wanted to revisit it.` : "";
-  if (history) parts.push({ what: "Your history", basis: `your last touch: ${String(last.at).slice(0, 10)}` });
-  // 3. the provider they use, named, with the one-line reason: sit alongside, a second price, a dealer who calls first
+  // 2. the provider they use, named, with the one-line reason: sit alongside, a second price, a dealer who calls first
   const bank = bankSaid(ukBankOwn(r) || r.main_bank || "");
   // what we'd talk about: the products its own records point to (pitch.js, each from a fact), in plain words, FX one of
   // them at most — Zac, 30 Dec 2026: "we want the message way more general because we are not just FX"
@@ -63,13 +56,13 @@ export function personalMessage(r = {}, { first = "", touches = [], signals, tod
   parts.push({ what: "What we'd talk about", basis: areas.length ? pitchFor(r).filter((p) => AREA[p.key]).slice(0, 3).map((p) => p.why.split(" — ")[0]).join("; ") : "nothing specific on its record — said generally" });
   const hi = `Hi ${first || "[First name]"},`;
   const opener = news ? news.line : `I've taken some time to understand a little more about ${name}.`;
-  const ask = history ? "Worth 15 minutes to pick it back up?" : "Worth 15 minutes for a quick introduction?";
-  const email = [hi, `${opener} I'm Zac from Investec.`, history, alongside, ask,
+  const ask = "Worth 15 minutes for a quick introduction?";
+  const email = [hi, `${opener} I'm Zac from Investec.`, alongside, ask,
     "Not the right time? Just reply and I'll stop reaching out.", "Best,", "Zac"].filter(Boolean).join("\n");
-  const subject = history ? `Picking up with ${name}` : news ? (SUBJECT[news.key] || (() => name))(name) : `Investec and ${name}`;
+  const subject = news ? (SUBJECT[news.key] || (() => name))(name) : `Investec and ${name}`;
   // LinkedIn: the news, who he is, the bank in one clause, the ask — cut to fit
   const shortBank = bank ? ` We work alongside banks like ${bank} on ${topics}.` : ` We work alongside the big banks on ${topics}.`;
-  const pieces = [hi, opener, history ? "We spoke a while back." : "", `I'm Zac from Investec.${shortBank}`, "Open to a quick chat?"];
+  const pieces = [hi, opener, `I'm Zac from Investec.${shortBank}`, "Open to a quick chat?"];
   let linkedin = pieces.filter(Boolean).join(" ");
   if (linkedin.length > LINKEDIN_MAX) linkedin = [hi, opener, `I'm Zac from Investec.${shortBank}`, "Open to a quick chat?"].join(" ");
   if (linkedin.length > LINKEDIN_MAX) linkedin = [hi, opener, "I'm Zac from Investec. Open to a quick chat?"].join(" ");
