@@ -1184,8 +1184,8 @@ Zac sent screenshots of a cold email he'd saved ("6 things this cold email does 
 - **Subject:** their news as a thread, e.g. "Your new role at Acme", "Bramble Foods' new chapter", or "Revisiting FX at Acme" when he's been in touch before.
 - **First line:** the best of the opening lines (`opener.js`: good news only, each from a source).
 - **History:** his own logged touches on this page ("We spoke back in September, so I wanted to revisit it."). Only his own clicks, never the bank's CRM.
-- **The bank they use, by name:** the UK bank on its own record (a charge or its accounts). Investec itself never counts. The reason to talk: "We sit alongside Barclays: a dedicated dealer who watches your USD flows and calls you first, and a second price to keep everyone sharp." With no bank on record it says "their main bank".
-- **The ask:** "Worth 15 minutes to compare?", or "…worth revisiting?" after a touch. It ends with "Not the right time? Just reply and I'll stop reaching out."
+- **The bank they use, by name, and Investec as a whole.** Zac, the same day: "we want the message way more general because we are not just FX". The bank is the UK bank on its own record (a charge or its accounts); Investec itself never counts. The line: "Lots of businesses like Acme bank with Barclays and use Investec alongside them: a specialist bank with one team across deposits, FX and commodity hedging, who get to know the business properly." The three areas are the products its own records point to (`pitch.js`: cash, currency, debt, growth, sector), with FX named once at most. With nothing on its record, the three are "lending, FX and deposits", and with no bank on record it says "their main bank".
+- **The ask:** "Worth 15 minutes for a quick introduction?", or "…to pick it back up?" after a touch. The subject with no news is "Investec and Acme", after a touch "Picking up with Acme". It ends with "Not the right time? Just reply and I'll stop reaching out."
 - **Length:** kept to about six short lines, one sentence a line, as he writes them.
 
 **Left out on purpose.**

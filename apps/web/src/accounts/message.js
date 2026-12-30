@@ -1,4 +1,5 @@
-// The personal message (Zac, 30 Dec 2026, from a cold email he saved — "6 things this cold email does so well": a subject
+// The personal message — about Investec as a whole, not only FX (Zac, same day: "way more general because we are not just
+// FX": the products its records point to, pitch.js) — (Zac, 30 Dec 2026, from a cold email he saved — "6 things this cold email does so well": a subject
 // that reads like a thread they're already in, a first line about their own news, the history between you, the provider
 // they already use named with a one-line reason to talk, a short ask, a way to say no; "the only thing I'd change: the
 // length"): "say I click the LinkedIn message, it will either send an email or LinkedIn message … like this".
@@ -10,7 +11,14 @@
 import { naturalCompany } from "./email.js";
 import { openingLines } from "./opener.js";
 import { ukBankOwn } from "./control.js";
-import { ownCurrency } from "./format.js";
+import { pitchFor } from "./pitch.js";
+
+// each product (pitch.js) as a person would say it; FX once
+const AREA = { deposits: "deposits", currencyDeposits: "deposits", fxForwards: "FX", fxOptions: "FX", rateHedging: "interest rate hedging",
+  fxDebt: "lending", commodityHedging: "commodity hedging", workingCapital: "working capital", refinance: "lending",
+  acquisitionFinance: "acquisition finance", growthFinance: "growth finance", assetFinance: "asset finance" };
+const GENERAL = ["lending", "FX", "deposits"];
+const listOf = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 
 export const LINKEDIN_MAX = 300;
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -43,26 +51,28 @@ export function personalMessage(r = {}, { first = "", touches = [], signals, tod
   if (history) parts.push({ what: "Your history", basis: `your last touch: ${String(last.at).slice(0, 10)}` });
   // 3. the provider they use, named, with the one-line reason: sit alongside, a second price, a dealer who calls first
   const bank = bankSaid(ukBankOwn(r) || r.main_bank || "");
-  const cur = ownCurrency(r);
-  const flows = cur && cur !== "GBP" ? `your ${cur} flows` : "your currency";
+  // what we'd talk about: the products its own records point to (pitch.js, each from a fact), in plain words, FX one of
+  // them at most — Zac, 30 Dec 2026: "we want the message way more general because we are not just FX"
+  const areas = [...new Set(pitchFor(r).map((p) => AREA[p.key]).filter(Boolean))].slice(0, 3);
+  const topics = areas.length >= 2 ? listOf(areas) : listOf([...new Set([...areas, ...GENERAL])].slice(0, 3));
   const alongside = bank
-    ? `Most businesses like ${name} keep their FX with ${bank} by default. We sit alongside ${bank}: a dedicated dealer who watches ${flows} and calls you first, and a second price to keep everyone sharp.`
-    : `Most businesses like ${name} leave FX with their main bank by default. We sit alongside it: a dedicated dealer who watches ${flows} and calls you first, and a second price to keep everyone sharp.`;
+    ? `Lots of businesses like ${name} bank with ${bank} and use Investec alongside them: a specialist bank with one team across ${topics}, who get to know the business properly.`
+    : `Lots of businesses like ${name} use Investec alongside their main bank: a specialist bank with one team across ${topics}, who get to know the business properly.`;
   parts.push(bank ? { what: "The bank they use", basis: `${bank}, on its record (a charge or its accounts)`, url: r.incumbent_bank_url || r.accounts_url || "" }
     : { what: "The bank they use", basis: "not on its record — said generally" });
-  if (cur && cur !== "GBP") parts.push({ what: "Their currency", basis: `${cur} (${r.currency_source || "its records"})` });
+  parts.push({ what: "What we'd talk about", basis: areas.length ? pitchFor(r).filter((p) => AREA[p.key]).slice(0, 3).map((p) => p.why.split(" — ")[0]).join("; ") : "nothing specific on its record — said generally" });
   const hi = `Hi ${first || "[First name]"},`;
-  const opener = news ? news.line : `I've been reading about ${name}.`;
-  const ask = history ? "Worth 15 minutes to see if it's worth revisiting?" : "Worth 15 minutes to compare?";
-  const email = [hi, `${opener} I'm Zac, I look after FX for businesses like yours at Investec.`, history, alongside, ask,
+  const opener = news ? news.line : `I've taken some time to understand a little more about ${name}.`;
+  const ask = history ? "Worth 15 minutes to pick it back up?" : "Worth 15 minutes for a quick introduction?";
+  const email = [hi, `${opener} I'm Zac from Investec.`, history, alongside, ask,
     "Not the right time? Just reply and I'll stop reaching out.", "Best,", "Zac"].filter(Boolean).join("\n");
-  const subject = history ? `Revisiting FX at ${name}` : news ? (SUBJECT[news.key] || (() => name))(name) : `FX at ${name}`;
+  const subject = history ? `Picking up with ${name}` : news ? (SUBJECT[news.key] || (() => name))(name) : `Investec and ${name}`;
   // LinkedIn: the news, who he is, the bank in one clause, the ask — cut to fit
-  const shortBank = bank ? ` We sit alongside ${bank} with a dedicated FX dealer.` : " We sit alongside your bank with a dedicated FX dealer.";
-  const pieces = [hi, opener, history ? "We spoke a while back." : "", `I look after FX for businesses like ${name} at Investec.${shortBank}`, "Open to a quick chat?"];
+  const shortBank = bank ? ` We work alongside banks like ${bank} on ${topics}.` : ` We work alongside the big banks on ${topics}.`;
+  const pieces = [hi, opener, history ? "We spoke a while back." : "", `I'm Zac from Investec.${shortBank}`, "Open to a quick chat?"];
   let linkedin = pieces.filter(Boolean).join(" ");
-  if (linkedin.length > LINKEDIN_MAX) linkedin = [hi, opener, `I look after FX at Investec.${shortBank}`, "Open to a quick chat?"].join(" ");
-  if (linkedin.length > LINKEDIN_MAX) linkedin = [hi, opener, "I look after FX at Investec. Open to a quick chat?"].join(" ");
+  if (linkedin.length > LINKEDIN_MAX) linkedin = [hi, opener, `I'm Zac from Investec.${shortBank}`, "Open to a quick chat?"].join(" ");
+  if (linkedin.length > LINKEDIN_MAX) linkedin = [hi, opener, "I'm Zac from Investec. Open to a quick chat?"].join(" ");
   if (linkedin.length > LINKEDIN_MAX) linkedin = `${linkedin.slice(0, LINKEDIN_MAX - 1)}…`;
   return { subject, email, linkedin, parts };
 }
