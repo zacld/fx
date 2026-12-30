@@ -105074,24 +105074,46 @@
   },
   "90acaf9993a2344a": {
     "id": "90acaf9993a2344a",
+    "headline": "The interest rate and mortgage pain that awaits in 2027",
     "source": "CityAM",
     "source_url": "https://www.cityam.com/the-interest-rate-and-mortgage-pain-that-awaits-in-2027/",
-    "headline": "The interest rate and mortgage pain that awaits in 2027",
-    "raw_summary": "British borrowers were taken for a volatile ride in 2026 that strayed from the path many in the City had originally forecast. Looking ahead to the new year, Samuel Norman takes a look at how monetary policy might unfold and what could be in store for the mortgage market. The Bank of England avoided playing [...]",
-    "pre_relevance_score": 4,
-    "pre_relevance_reason": "+4 \\bbank of england|\\bboe\\b|\\bba; +3 \\binterest rate|\\brate decisio",
     "detected_at": "2026-12-29T14:09:49.152Z",
     "status": "low_relevance",
+    "event_type": "",
+    "event_breadth": "sector_specific",
+    "currency_pairs": [],
+    "urgency_score": 1,
+    "commercial_relevance": 1,
+    "commercial_relevance_reason": "The article discusses future UK mortgage rates, which affect domestic borrowers, not cross‑border FX payments.",
     "trigger_strength": "reject",
     "trigger_score": 8,
     "discovery_mode": "reject",
     "recommended_query_budget": 0,
-    "urgency_score": 1,
-    "commercial_relevance": 1,
-    "commercial_relevance_reason": "The article discusses future UK mortgage rates, which affect domestic borrowers, not cross‑border FX payments.",
+    "likely_affected_businesses": [],
+    "why_now": "",
     "confidence_level": "high",
     "confidence_reason": "The piece is a forward‑looking commentary with no concrete rate change or currency movement, so no UK B2B FX exposure.",
+    "discovery_recommendation": "",
+    "what_happened": "",
+    "what_changed_financially": "",
+    "who_pays_more": "",
+    "who_receives_less": "",
+    "affected_payment_flow": "",
+    "fx_payment_logic": "",
+    "margin_risk": "",
+    "payment_timing_risk": "",
+    "business_impact_summary": "",
+    "sales_angle": "",
+    "overall_sales_angle": "",
+    "summary": "",
     "ai_provider": "groq",
+    "fallback_mode": false,
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "raw_summary": "British borrowers were taken for a volatile ride in 2026 that strayed from the path many in the City had originally forecast. Looking ahead to the new year, Samuel Norman takes a look at how monetary policy might unfold and what could be in store for the mortgage market. The Bank of England avoided playing [...]",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+4 \\bbank of england|\\bboe\\b|\\bba; +3 \\binterest rate|\\brate decisio",
     "ai_model": "openai/gpt-oss-120b"
   },
   "90ccf0f6dd256f8d": {
@@ -135327,16 +135349,13 @@
   },
   "b9c3f648816a667a": {
     "id": "b9c3f648816a667a",
+    "headline": "Tanker Giants Rake In $27 Billion as Hormuz Crisis Sends Rates Soaring",
     "source": "OilPrice.com",
     "source_url": "https://oilprice.com/Latest-Energy-News/World-News/Tanker-Giants-Rake-In-27-Billion-as-Hormuz-Crisis-Sends-Rates-Soaring.html",
-    "headline": "Tanker Giants Rake In $27 Billion as Hormuz Crisis Sends Rates Soaring",
-    "raw_summary": "The world’s top tanker operators and owners more than doubled their combined profits for the first nine months of 2026, with windfall earnings expected at year-end, too, as the Hormuz crisis and record-high freight rates boosted incomes. The 20 biggest listed tanker companies saw their combined net profits top $27 billion for January to September, up by nearly $15 billion compared to the first nine months of 2025, according to a Financial Times analysis of data from market intelligence platform AlphaSense. The cost of shipping crude oil soared…",
-    "pre_relevance_score": 4,
-    "pre_relevance_reason": "+4 \\bshipping cost|\\bfreight|\\bsu; +3 \\boil price|\\bcrude oil|\\bwti|",
     "detected_at": "2026-12-29T14:10:15.340Z",
+    "status": "ready",
     "event_type": "Commodity/shipping shock",
     "event_breadth": "commodity",
-    "summary": "The Hormuz crisis has sent tanker freight rates soaring in USD, inflating the shipping cost of crude oil, LNG and other bulk imports. UK businesses that pay USD freight invoices now face a sharp increase in GBP outlays, compressing margins on upcoming shipments. The timing aligns with contracts and invoices due in the next few weeks, making it a compelling reason to call today.",
     "currency_pairs": [
       "GBP/USD"
     ],
@@ -135355,51 +135374,40 @@
       "UK bulk commodity traders/importers"
     ],
     "why_now": "Many firms have freight contracts or shipments scheduled for the next 30‑90 days, so the rate spike will hit invoices due this quarter.",
-    "discovery_recommendation": "Full run — clear USD freight exposure across multiple UK import‑heavy sectors, with public website evidence of import activity and supplier language.",
     "confidence_level": "high",
     "confidence_reason": "The Hormuz Strait crisis is a concrete geopolitical event that has caused observable, record‑high USD freight rates, directly impacting UK businesses that pay USD shipping invoices.",
+    "discovery_recommendation": "Full run — clear USD freight exposure across multiple UK import‑heavy sectors, with public website evidence of import activity and supplier language.",
     "what_happened": "The Hormuz Strait crisis has driven global oil‑tanker charter rates to record highs, pushing daily freight costs in USD up by more than 50% in September 2026.",
     "what_changed_financially": "USD‑denominated tanker freight rates surged, increasing the USD cost of shipping crude oil, LNG and other bulk commodities.",
     "who_pays_more": "UK oil refiners, petrochemical feedstock importers, power generators and bulk‑commodity importers that settle freight invoices in USD.",
     "who_receives_less": "None directly; the impact is higher costs for UK importers.",
-    "margin_risk": "High",
-    "payment_timing_risk": "High",
     "affected_payment_flow": "GBP‑based firms converting GBP to USD to settle freight invoices for tanker shipments.",
     "fx_payment_logic": "A UK refinery orders crude oil priced in USD and books a tanker charter also quoted in USD. When the invoice arrives, the refinery must convert GBP to USD to settle the freight bill. Because the GBP has weakened against the USD and freight rates have jumped, the GBP amount required per USD of freight has risen sharply, eroding the refinery's margin unless hedged.",
-    "sales_angle": "If you have tanker freight invoices due this month, the current USD rates are far higher than when you placed the orders.",
+    "margin_risk": "High",
+    "payment_timing_risk": "High",
     "business_impact_summary": "UK oil refiners, petrochemical plants and bulk‑commodity importers will see higher landed costs on shipments booked before the Hormuz crisis. The surge in USD freight rates can shave millions off annual margins, especially for firms with thin spreads. Immediate review of hedging or renegotiating freight contracts is advisable.",
-    "exposure_types": [
-      "USD freight cost exposure",
-      "Import margin pressure"
-    ],
+    "sales_angle": "If you have tanker freight invoices due this month, the current USD rates are far higher than when you placed the orders.",
     "overall_sales_angle": "Record‑high USD tanker rates mean your upcoming freight invoices will cost significantly more in GBP – a timely opportunity to discuss hedging or rate‑locking solutions.",
+    "summary": "The Hormuz crisis has sent tanker freight rates soaring in USD, inflating the shipping cost of crude oil, LNG and other bulk imports. UK businesses that pay USD freight invoices now face a sharp increase in GBP outlays, compressing margins on upcoming shipments. The timing aligns with contracts and invoices due in the next few weeks, making it a compelling reason to call today.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
     "target_segments": [
       {
         "segment_name": "UK crude oil refiners",
-        "category_priority_score": 90,
         "business_model": "UK refinery purchases crude oil in USD, pays USD freight to move the cargo, then sells refined products domestically in GBP.",
         "exposure_level": "Very High",
         "exposure_type": "Import cost exposure – USD freight and crude purchase vs GBP revenue",
         "likely_currency_pairs": [
           "GBP/USD"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "Refinery receives a USD invoice for tanker charter, converts GBP to USD at the spot rate, and pays the freight provider. A weaker GBP and higher freight rates increase the GBP outlay.",
         "margin_risk": "High — a 50% jump in freight rates can add £5‑£10 m of cost on a £100 m annual freight spend if unhedged.",
         "payment_timing_risk": "High — typical 30‑60 day payment terms create a large FX window.",
         "affected_payment_flow": "USD freight invoices for crude oil shipments, usually £20‑£200 k per voyage, quarterly to annual frequency.",
-        "website_validation_signals": [
-          "crude oil import",
-          "tanker charter",
-          "USD invoiced",
-          "refinery",
-          "imported from"
-        ],
-        "avoid_segments": [
-          "retail fuel stations without own import operations",
-          "companies that only buy domestically refined products"
-        ],
-        "sales_angle": "Your upcoming crude oil freight invoices are now significantly more expensive in GBP.",
-        "exposure_thesis_template": "This refinery imports crude oil and pays USD tanker freight; the Hormuz‑driven rate spike raises GBP costs of those invoices.",
+        "ideal_company_profile": "",
+        "category_priority_score": 90,
         "micro_categories": [
           {
             "name": "Valero UK",
@@ -135430,13 +135438,28 @@
             ]
           }
         ],
+        "high_intent_search_queries": [],
+        "companies_house_terms": [],
+        "website_validation_signals": [
+          "crude oil import",
+          "tanker charter",
+          "USD invoiced",
+          "refinery",
+          "imported from"
+        ],
         "segment_signals": [
           "crude oil import",
           "tanker charter",
           "USD invoiced",
           "refinery",
           "imported from"
-        ]
+        ],
+        "avoid_segments": [
+          "retail fuel stations without own import operations",
+          "companies that only buy domestically refined products"
+        ],
+        "sales_angle": "Your upcoming crude oil freight invoices are now significantly more expensive in GBP.",
+        "exposure_thesis_template": "This refinery imports crude oil and pays USD tanker freight; the Hormuz‑driven rate spike raises GBP costs of those invoices."
       }
     ],
     "companies_house_terms": [
@@ -135455,8 +135478,13 @@
       "\"Greenergy\" fuel import",
       "\"Greenergy\" tanker"
     ],
-    "status": "ready",
-    "ai_provider": "groq",
+    "raw_summary": "The world’s top tanker operators and owners more than doubled their combined profits for the first nine months of 2026, with windfall earnings expected at year-end, too, as the Hormuz crisis and record-high freight rates boosted incomes. The 20 biggest listed tanker companies saw their combined net profits top $27 billion for January to September, up by nearly $15 billion compared to the first nine months of 2025, according to a Financial Times analysis of data from market intelligence platform AlphaSense. The cost of shipping crude oil soared…",
+    "pre_relevance_score": 4,
+    "pre_relevance_reason": "+4 \\bshipping cost|\\bfreight|\\bsu; +3 \\boil price|\\bcrude oil|\\bwti|",
+    "exposure_types": [
+      "USD freight cost exposure",
+      "Import margin pressure"
+    ],
     "ai_model": "openai/gpt-oss-120b"
   },
   "b9ccd445b5130145": {
@@ -171306,6 +171334,144 @@
     "ai_model": "llama-3.3-70b-versatile",
     "web_discovery_done": true,
     "web_discovery_at": "2026-05-20T15:29:27.128Z"
+  },
+  "f4060939923074a9": {
+    "id": "f4060939923074a9",
+    "source": "OilPrice.com",
+    "source_url": "https://oilprice.com/Energy/Energy-General/Wars-Cost-Energy-Importers-680-Billion-in-Extra-Fuel-Costs.html",
+    "headline": "Wars Cost Energy Importers $680 Billion in Extra Fuel Costs",
+    "raw_summary": "Energy importers have paid $680 billion more on buying crude oil, natural gas, and fuels this year as the Iran war and the crippled Russian refining capacity hiked benchmark oil and gas prices to 2022 highs and fuel prices to record highs in many countries. The energy price spike this year, triggered by the U.S-Israel attacks on Iran and the subsequent closure of the Strait of Hormuz, made energy imports much more expensive than they would have been if the Middle East conflict had not begun. The War Fuel Bill The additional $680 billion to the…",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+3 \\bimport|\\bexport\\b; +3 \\boil price|\\bcrude oil|\\bwti|; +3 \\benergy price|\\bgas price|\\bf",
+    "detected_at": "2026-12-30T05:01:13.264Z",
+    "event_type": "Commodity price shock",
+    "event_breadth": "commodity",
+    "summary": "Benchmark oil and gas prices have jumped to 2022 highs after the U.S.–Israel attacks on Iran and the Strait of Hormuz closure. UK businesses that import energy in USD now face substantially higher GBP costs, threatening margins on upcoming purchases. The timing aligns with contract renewals and spot buys, making immediate outreach valuable.",
+    "currency_pairs": [
+      "GBP/USD"
+    ],
+    "urgency_score": 7,
+    "commercial_relevance": 8,
+    "commercial_relevance_reason": "Sharp USD‑priced energy cost rise – UK importers face higher GBP outlays immediately",
+    "trigger_strength": "strong",
+    "trigger_score": 80,
+    "discovery_mode": "full",
+    "recommended_query_budget": 30,
+    "likely_affected_businesses": [
+      "UK electricity and gas utilities",
+      "UK airlines",
+      "UK shipping and freight operators",
+      "UK chemical manufacturers",
+      "UK heavy‑industry producers"
+    ],
+    "why_now": "Many firms have upcoming fuel contracts or spot purchases that will be settled at current elevated USD rates, compressing margins today.",
+    "discovery_recommendation": "Full run — clear payment flow, multiple identifiable importer niches, public websites should show energy procurement language",
+    "confidence_level": "high",
+    "confidence_reason": "Commodity price shock is explicit and the payment flow (GBP→USD for oil/gas) is concrete",
+    "what_happened": "The U.S.–Israel attacks on Iran and the closure of the Strait of Hormuz have driven benchmark oil and gas prices to 2022 highs, adding $680 billion in extra fuel costs for global energy importers this year.",
+    "what_changed_financially": "Crude oil, natural gas and fuel prices have surged, increasing the USD cost of energy imports for UK companies.",
+    "who_pays_more": [
+      "UK electricity and gas utilities",
+      "UK airlines",
+      "UK shipping and freight operators",
+      "UK chemical manufacturers",
+      "UK heavy‑industry producers (steel, cement)"
+    ],
+    "who_receives_less": "none",
+    "margin_risk": "High",
+    "payment_timing_risk": "High",
+    "affected_payment_flow": "GBP to USD payments for crude oil, natural gas and fuel purchases",
+    "fx_payment_logic": "UK utilities, airlines, shippers and manufacturers buy oil, gas or bunker fuel that is priced in USD. They must convert GBP into USD to settle invoices; with the recent commodity price surge the amount of GBP needed per USD has risen sharply, eroding profit margins unless hedged.",
+    "sales_angle": "If you have upcoming fuel or energy purchases, the current USD price spike means you'll need significantly more GBP to cover the same volume.",
+    "business_impact_summary": "Electricity and gas utilities will see higher input costs for gas‑fired generation, airlines will face higher jet‑fuel bills, shipping firms will pay more for bunker fuel, chemical makers will see feedstock cost spikes, and steel or cement producers will feel higher fuel expenses. All these pressures are immediate because contracts are being priced or settled this quarter.",
+    "exposure_types": [
+      "USD‑priced energy import exposure",
+      "fuel cost margin compression"
+    ],
+    "overall_sales_angle": "The surge in USD‑priced oil and gas costs means your upcoming energy bills will be far higher in GBP – let’s discuss how to protect your margins.",
+    "target_segments": [
+      {
+        "segment_name": "UK electricity and gas utilities",
+        "category_priority_score": 90,
+        "business_model": "UK utility buys natural gas and oil in USD for power generation and domestic gas supply, sells electricity and gas to UK customers in GBP",
+        "exposure_level": "Very High",
+        "exposure_type": "Import cost exposure – USD‑priced fuel vs GBP revenue",
+        "likely_currency_pairs": [
+          "GBP/USD"
+        ],
+        "fx_payment_logic": "Utility receives USD invoice for gas/oil → converts GBP to USD → higher GBP needed per USD after price spike → margin compressed",
+        "margin_risk": "High — a 10% USD fuel price rise on £1bn annual fuel spend ≈ £100m extra cost if unhedged",
+        "payment_timing_risk": "High — 30‑90 day invoicing window creates open FX exposure",
+        "affected_payment_flow": "USD payments for gas, crude oil and fuel, typically £10‑100 million per month",
+        "website_validation_signals": [
+          "\"imported gas\"",
+          "\"fuel procurement\"",
+          "\"energy purchases\"",
+          "\"USD pricing\""
+        ],
+        "avoid_segments": [
+          "retail electricity suppliers without own generation",
+          "small local gas distributors"
+        ],
+        "sales_angle": "Your upcoming gas contracts are now costing more GBP per MWh due to the USD fuel price surge.",
+        "exposure_thesis_template": "This utility imports gas/oil priced in USD; the recent commodity price jump increases the GBP cost of those purchases.",
+        "micro_categories": [
+          {
+            "name": "UK gas‑fired power generators",
+            "why": "Pay USD‑priced natural gas for electricity generation – direct margin hit",
+            "search_queries": [
+              "\"gas fired power\" UK",
+              "\"natural gas procurement\" UK",
+              "\"power generator\" \"USD\" UK"
+            ],
+            "companies_house_terms": [
+              "gas fired",
+              "power generator",
+              "natural gas"
+            ]
+          },
+          {
+            "name": "UK oil refineries",
+            "why": "Buy crude oil in USD to process domestically – higher USD cost translates to higher GBP spend",
+            "search_queries": [
+              "\"oil refinery\" UK",
+              "\"crude oil\" \"procurement\" UK",
+              "\"refinery\" \"USD\""
+            ],
+            "companies_house_terms": [
+              "oil refinery",
+              "crude oil",
+              "refinery"
+            ]
+          }
+        ],
+        "segment_signals": [
+          "\"imported gas\"",
+          "\"fuel procurement\"",
+          "\"energy purchases\"",
+          "\"USD pricing\""
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "gas fired",
+      "power generator",
+      "natural gas",
+      "oil refinery",
+      "crude oil",
+      "refinery"
+    ],
+    "all_search_queries": [
+      "\"gas fired power\" UK",
+      "\"natural gas procurement\" UK",
+      "\"power generator\" \"USD\" UK",
+      "\"oil refinery\" UK",
+      "\"crude oil\" \"procurement\" UK",
+      "\"refinery\" \"USD\""
+    ],
+    "status": "ready",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
   },
   "f430f159876a6c70": {
     "id": "f430f159876a6c70",
