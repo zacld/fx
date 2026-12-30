@@ -84,6 +84,9 @@ export function parentCheck(r = {}) {
 let knownArmClues = {};
 export const setKnownArmClues = (map) => { knownArmClues = map || {}; };
 const cluesOf = (r) => [r.control_clues, knownArmClues[r.company_number]].filter(Boolean).join(" ‖ ");
+// the companies whose whole latest accounts tools/arm_clues.py has read (clues found or not): the second check below
+let knownArmRead = new Set();
+export const setKnownArmRead = (list) => { knownArmRead = new Set(list || []); };
 const lenders = (r) => [r.incumbent_bank, r.main_bank, r.banking_relationships, r.bankers].filter(Boolean).join(" ; ");
 // A UK bank it deals with in its own name — its main bank, the accounts' bankers line, or a bank holding a charge over
 // it (Investec itself doesn't count: that's an existing client). "" when none is on its record.
@@ -345,3 +348,41 @@ export function ownershipOf(r = {}, group = null, lei = null, search = null) {
   return { status, owner, country, chain, source, says, agree, searches, kind: found?.kind || "", evidence: found ? { quote: found.quote, url: found.url } : null };
 }
 export const OWNERSHIP_LABEL = { uk: "UK-owned", foreign: "Foreign-owned", unknown: "Owner not known" };
+
+// The second check on a company owned abroad (30 Dec 2026, Zac: "for the companies which are owned abroad … if we do a
+// second check into the accounts and if they don't have a director in the UK or decision-maker finance in the UK or UK
+// bank we can just mark it down instead of me manually doing it"). His three checks, in his words:
+//   a director in the UK            any current director whose country of residence is the UK (the register)
+//   finance decided in the UK       its records lean UK (financeSeat "uk"), or any one sign of it: its own facility, its
+//                                   own hedging, UK treasury or management, a regional role
+//   a UK bank                       a UK bank in its own name, or UK bankers named in its accounts (runFromUk)
+// "abroad" — marked down: none of the three, once each has been read: the directors' residence on the register and the
+// whole of its latest accounts (tools/arm_clues.py — the nightly finder reads only some pages, so a bankers line it missed
+// would mark down a UK-run company); or its accounts say the group runs its treasury, FX or a cash pool. "uk": one of the
+// three. "unknown": not read enough yet (`missing` says what) — the nightly ranking queues the accounts read. Not owned
+// abroad: "" (nothing to check).
+export function abroadCheck(r = {}) {
+  const owner = foreignOwner(r);
+  if (!owner) return { state: "", why: [], missing: [] };
+  const u = runFromUk(r);
+  const seat = financeSeat(r);
+  const board = /^(\d+) of (\d+) directors/.exec(r.board_line || "");
+  const ukDirectors = board ? Number(board[1]) : null;
+  const read = knownArmRead.has(r.company_number);
+  // finance decided here: the lean says so, or any one of its signs for the UK besides the board (its own hedging, its own
+  // facility, money run here, UK management in its accounts) — the doubt goes to keeping it
+  const ukFinance = seat.lean === "uk" ? "its records say finance is decided here"
+    : seat.signs.find((x) => x.points > 0 && !/^UK board/.test(x.text))?.text || "";
+  const uk = [ukDirectors > 0 && `${r.board_line}`, ukFinance, u.bank && `a UK bank: ${u.bank}`].filter(Boolean);
+  if (uk.length && !u.groupRun) return { state: "uk", why: uk, missing: [] };
+  const owned = `Owned from ${owner.country}`;
+  if (u.groupRun) {
+    const clue = cluesOf(r).split(" ‖ ").map((c) => c.split("|")).find(([, k]) => GROUP_RUN.has(k));
+    return { state: "abroad", why: [owned, `its accounts say the group runs its money${clue?.[2] ? `: “${clue[2].slice(0, 140)}”` : ""}`], missing: [] };
+  }
+  const missing = [!board && "where its directors live", !read && "the whole of its latest accounts (bank, who decides finance)"].filter(Boolean);
+  if (missing.length) return { state: "unknown", why: [], missing };
+  return { state: "abroad", why: [owned, `no director lives in the UK (${r.board_line})`, "nothing in its records says finance is decided here",
+    "no UK bank in its own name or its accounts"], missing: [] };
+}
+

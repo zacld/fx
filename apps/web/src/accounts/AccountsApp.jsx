@@ -4,7 +4,7 @@ import ParentAudit from "./ParentAudit.jsx";
 import ProspectCohorts from "./ProspectCohorts.jsx";
 import { callSheet, phoneScript, scriptText } from "./callsheet.js";
 import { agoLabel, fdProfile, fdWhereSearch, FD_BASED_NAME, setKnownFinancePeople, linkedinPeople, newFdPerson, movesList, MOVES_DAYS, MOVES_DEFAULT_DAYS, MOVE_TYPES, callMoments, familyRun, setKnownAbroad, todayAlarms, setKnownWins, todaysPlan, TODAY_PLAN, RISING, sourceHealth, openHint, OPEN_HINT, groupKey, markClass, rankGoodLeads, findPhrase, searchLeads, markLabel, pasteComparison, comparisonLine, recentPastes, MARK_HEADINGS, alsoGoodLeads, cardTrigger, leadFacts, todaysBlocks, blockResults, TEST_BLOCKS, fxSizeOf, fxSizeLine, byRecentLoss, recentFxLoss, whyGood, score100, setScoreScale, TODAYS_NICHES, nicheBlock, nicheTradeLine, whyHere, RATINGS, MAX_RATING, EXTRA_GOOD, CONTACT_POINTS, CONTACT_GROUPS_OF_LEADS, contactGroupOf, contactPointsOf, contactPointsLabel, ratingOf, stars, leadBrief, goodLeadsList, topGoodLeads, topGoodLine, TOP_GOOD, GOOD_MARKS, markSections, matchCompanies, scoreboard, likeGoodLeads, goodLeads, groupActivity, activityLine, FIT, HIDDEN_KINDS, hiddenFromFilters, overseasOps, LEAD_SOURCES, leadSource, reviewLearnings, SIMPLE_COLUMNS, NEW_LEAD_DAYS, addedOn, newLead, TODAYS_LIST, TODAYS_MARKS, todaysList, researchList, markedToday, googleCompany, FRESH_DAYS, FRESH_KINDS, freshFind, setKnownLei, setKnownOwnerSearch, setKnownParents, foreignOwned, elsewhere, keyPoints, ownership, OWNERSHIP_LABEL, financeSeat, ukNamed, filedIso, filedLabel, leadLine, setKnownSites, setKnownSignals, movesByCurrency, siteOf, setKnownGroups, groupOf, groupName, peBackedOf, industryOf, INDUSTRIES, collapseGroups, nicheTiers, withLeadScores, SHEET_COLUMNS, regionBars, sizePosition, turnoverYears, COGNISM_COLUMNS, COGNISM_COMPANY_COLUMNS, cognismCompanyRows, zintCsv, zintRows, mailRecipient, mailAddressee, EXPORT_FIELDS, cognismRow, checklistLine, leadChecklist, reasonsNotToProgress, companyAndFd, searchAllowance, statusLines, LOSS_SORTS, filterLosses, lossGrew, lossRows, sortLosses, CONTACT_GROUPS, ROLE_GROUPS, SORTS, askFor, chCompanyUrl, monthLabel, filedWhen, filingRow, filterFilings, sortFilings, isGroupFiling, turnoverSearch, fxFacts, fxGroup, fxScore, companyPath, contactClues, presentedContact, detailSections, numberFromPath, roleGroup, sourceDocuments, bankUrl, contactGroup, factUrl, filterRows, fxShare, googleFd, isNew, isOut, money, parts, sortRows, wallet } from "./format.js";
-import { setKnownArmClues, parentCheck, ukArmFit, UK_RUN } from "./control.js";
+import { abroadCheck, setKnownArmClues, setKnownArmRead, parentCheck, ukArmFit, UK_RUN } from "./control.js";
 import { FX_SIGNAL_WEIGHTS, OGL_CREDIT, fxInsight, fxSignals, fxSignalScore } from "./fxsignals.js";
 import { glance } from "./glance.js";
 import { pitchFor, pitchLine } from "./pitch.js";
@@ -196,7 +196,7 @@ function Accounts({ data, password }) {
     let live = true;
     fetch(`${API}?view=signals`, { headers: { authorization: `Bearer ${password}` }, cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null)).then((body) => {
-        if (live && body) { setKnownSites(body.websites); setKnownOwnerSearch(body.owners_search); setKnownParents(body.parents_of); setKnownArmClues(body.arm_clues); setKnownAbroad(body.going_abroad); setKnownFinancePeople(body.finance_people); setKnownSignals(body.signals); setSignals(body); }
+        if (live && body) { setKnownSites(body.websites); setKnownOwnerSearch(body.owners_search); setKnownParents(body.parents_of); setKnownArmClues(body.arm_clues); setKnownArmRead(body.arm_read); setKnownAbroad(body.going_abroad); setKnownFinancePeople(body.finance_people); setKnownSignals(body.signals); setSignals(body); }
       }).catch(() => {});
     return () => { live = false; };
   }, [password]);
@@ -1342,6 +1342,7 @@ function Chips({ r }) {
       {peBackedOf(r) && <span className="chip warn" title={peBackedOf(r).why}>PE-backed: {peBackedOf(r).name}</span>}
       {overseasOps(r) && <span className="chip" title="Payroll and supplier payments abroad every month">Teams abroad: {overseasOps(r).text}</span>}
       {(() => { const seat = financeSeat(r); return seat.lean !== "uk-owned" && <span className={`chip${seat.lean === "abroad" ? " warn" : ""}`} title={seat.signs.map((x) => x.text).join("\n")}>{seat.verdict}</span>; })()}
+      {(() => { const c = abroadCheck(r); return c.state === "abroad" && <span className="chip warn" title={c.why.join("\n")}>Marked down: run from abroad</span>; })()}
       {r.lead_flags?.newFd && <span className="chip trig" title={r.lead_flags.fdWhy}>New FD</span>}
       {r.run_from_abroad && <span className="chip warn" title={r.run_from_abroad}>Owned abroad: pitch the UK team</span>}
       {familyRun(r) && <span className="chip">Family-run</span>}
@@ -2466,7 +2467,7 @@ function FitTiming({ mode, rows, onOpen, onContact, onEmail, links }) {
   // Discovery tabs open Fit first (the right company), the timely ones first among equals
   const [order, setOrder] = useState(fresh || hidden || finds ? "fit" : key);
   const [industry, setIndustry] = useState("");
-  const base = rows.filter((r) => !isOut(r) && !r.dropped && (!fresh || (newLead(r, days) && (!source || leadSource(r) === source))) && (!foreign || !seat || financeSeat(r).lean === seat) && (!hidden || hiddenFromFilters(r).some((h) => !why || h.key === why)) && (!finds || ((kind ? freshFind(r).includes(kind) : freshFind(r).length) && (!source || leadSource(r) === source))) && (uk || ((r.lead_fit || 0) >= FIT.min && (fitOnly || (r.lead_timing || 0) > 0))));
+  const base = rows.filter((r) => !isOut(r) && !r.dropped && (!fresh || (newLead(r, days) && (!source || leadSource(r) === source))) && (!foreign || (seat === "down" ? abroadCheck(r).state === "abroad" : abroadCheck(r).state !== "abroad" && (!seat || financeSeat(r).lean === seat))) && (!hidden || hiddenFromFilters(r).some((h) => !why || h.key === why)) && (!finds || ((kind ? freshFind(r).includes(kind) : freshFind(r).length) && (!source || leadSource(r) === source))) && (uk || ((r.lead_fit || 0) >= FIT.min && (fitOnly || (r.lead_timing || 0) > 0))));
   const counts = {};
   for (const r of base) { const k = industryOf(r); counts[k] = (counts[k] || 0) + 1; }
   const list = base.filter((r) => !industry || industryOf(r) === industry)
@@ -2520,7 +2521,9 @@ function FitTiming({ mode, rows, onOpen, onContact, onEmail, links }) {
                             title="From its own records: its own forward contracts or facilities, a UK board, the accounts' words on group treasury">
           <option value="">Wherever finance is decided</option>
           {[["uk", "Decides in the UK"], ["unclear", "Unclear — ask"], ["abroad", "Likely run from abroad"]].map(([k, label]) => (
-            <option key={k} value={k}>{label} ({rows.filter((r) => !isOut(r) && !r.dropped && financeSeat(r).lean === k).length})</option>))}
+            <option key={k} value={k}>{label} ({rows.filter((r) => !isOut(r) && !r.dropped && financeSeat(r).lean === k && abroadCheck(r).state !== "abroad").length})</option>))}
+          {/* the second check (30 Dec 2026): no UK director, no UK finance, no UK bank — marked down, kept here to look over */}
+          <option value="down">Marked down: checked, run from abroad ({rows.filter((r) => !isOut(r) && !r.dropped && abroadCheck(r).state === "abroad").length})</option>
         </select>}
         {fresh && <select value={source} onChange={(e) => setSource(e.target.value)} aria-label="Found via">
           <option value="">Any source</option>
@@ -4441,6 +4444,9 @@ function SeatPanel({ r }) {
   return (
     <section className="panel">
       <h2 className="panel-h">Where finance decisions sit: {seat.verdict}</h2>
+      {(() => { const c = abroadCheck(r); return c.state && <p className={`panel-p${c.state === "abroad" ? " warn-text" : ""}`}>
+        <b>The second check: </b>{c.state === "abroad" ? `marked down, run from abroad — ${c.why.join("; ")}.`
+          : c.state === "uk" ? `kept — ${c.why.join("; ")}.` : `not decided yet — still to read ${c.missing.join(" and ")}.`}</p>; })()}
       <div className="score-groups open">
         {forUk.length > 0 && <div className="score-group"><h4>Decided in the UK</h4><ul>{forUk.map((x) => <li key={x.text}><span className="lead-p">+{x.points}</span>{x.text}</li>)}</ul></div>}
         {against.length > 0 && <div className="score-group"><h4>Run from abroad</h4><ul>{against.map((x) => <li key={x.text}><span className="lead-p neg">−{-x.points}</span>{x.text}</li>)}</ul></div>}
@@ -5514,6 +5520,7 @@ select.input option{background:#ffffff}
 .chip.trig{background:rgba(245,158,11,.1);color:#a87b00}
 .chip.own{background:rgba(16,185,129,.12);color:#188038}
 .chip.warn{background:rgba(244,114,182,.1);color:#b80672}
+.warn-text{color:#b80672}
 .alert-banner{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;width:100%;text-align:left;margin:0 0 12px;padding:10px 14px;border-radius:8px;border:1px solid rgba(245,158,11,.25);background:rgba(245,158,11,.06);color:inherit;font:inherit;font-size:13px;cursor:pointer}
 .alert-banner.fresh{border-color:rgba(245,158,11,.55);background:rgba(245,158,11,.12)}
 .alert-banner b{color:#a87b00}

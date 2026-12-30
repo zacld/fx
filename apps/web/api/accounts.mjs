@@ -161,6 +161,8 @@ export const RANKED_KEY = "leads/ranked";   // {made_at, rows, ruled_out, niches
 // Where each UK-arm candidate has its money run, from the whole of its latest accounts (tools/arm_clues.py, 12 Dec 2026):
 // {made_at, companies: {number: {clues: "side|kind|quote ‖ …", how, read}}}
 export const ARM_CLUES_KEY = "arm_clues";
+// the companies tools/arm_clues.py has read a filing for (not "none": no accounts found), for control.js abroadCheck
+export const armRead = (arms) => Object.entries(arms?.companies || {}).filter(([, a]) => a?.read && a.how && a.how !== "none").map(([n]) => n);
 // The Mail list's finance decision makers (tools/finance_people.py, 15 Dec 2026): {made_at, companies: {number: {checked,
 // best: {name, role, source, url} | null, people: [...], clues: [...]}}} — public register / own-website / news names only
 export const FINANCE_PEOPLE_KEY = "finance_people";
@@ -958,6 +960,8 @@ export async function handle(req, { password = "", store, db = null, delay = WRO
                    going_abroad: Object.fromEntries(Object.entries(abroad?.companies || {}).filter(([, a]) => a?.expanding_abroad)
                      .map(([n, a]) => [n, { expanding_abroad: a.expanding_abroad, evidence: a.evidence || "", url: a.url || "", filed: a.filed || "" }])),
                    arm_clues: Object.fromEntries(Object.entries(arms?.companies || {}).filter(([, a]) => a?.clues).map(([n, a]) => [n, a.clues])),
+                   // the companies whose whole accounts it has read, clues or not: the owned-abroad second check (control.js abroadCheck)
+                   arm_read: armRead(arms),
                    alerts_summary: alertsSummary(alerts?.items || []),
                    signals: signalsByCompany([...(alerts?.items || []), ...dealSignals(deals?.items || []), ...(moments?.items || [])]) }, 200);
   }
