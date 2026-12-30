@@ -170,6 +170,7 @@ jobs:
           node scripts/alerts-store.mjs get niches ../../lead-sourcer/niche_stats.json || true
           # purchases from the ownership register (niche-hits.yml): PE buyouts and companies buying subsidiaries first
           node scripts/alerts-store.mjs get deals ../../lead-sourcer/deals.json || true
+          node scripts/alerts-store.mjs get alerts ../../lead-sourcer/alerts.json || true   # the New FD & PE moves, checked first (30 Dec 2026)
           # companies new to importing / exporting (niche-hits.yml, HMRC's monthly lists): a brand-new currency flow
           node scripts/alerts-store.mjs get moments ../../lead-sourcer/moments.json || true
           # companies found by what they trade: the page's Niche search, and lookalikes of Zac's good leads
@@ -186,6 +187,7 @@ jobs:
           LEI_FINDS_FILE: lei_finds.json
           NICHE_STATS_FILE: niche_stats.json
           DEALS_FILE: deals.json
+          ALERTS_FILE: alerts.json
           MOMENTS_FILE: moments.json
           NICHE_SEARCH_FILE: search_results.json
           LOOKALIKES_FILE: lookalikes.json

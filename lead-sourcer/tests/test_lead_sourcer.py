@@ -503,6 +503,35 @@ class TestFxFilingsFirst(PipelineTestCase):
             # new to customs: a source few bankers see, ahead of the FX filings scan's finds (FRESH_LIFT)
             self.assertEqual(main.priority_from_filings(path), {"11": 155.0, "12": 150.0})
 
+    def test_priority_from_new_fd_and_pe_moves(self):
+        # 30 Dec 2026: a new FD or a PE buyer in the last 60 days goes ahead of everything (MOVE_LIFT), from the alerts
+        # and the ownership deals — 232 of the tab's 306 such companies were never checked
+        path = os.path.join(self.tmp.name, "filings.json")
+        alerts = os.path.join(self.tmp.name, "alerts.json")
+        deals = os.path.join(self.tmp.name, "deals.json")
+        today = date.today()
+        day = lambda n: (today - timedelta(days=n)).isoformat()  # noqa: E731
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"rows": [{"company_number": "40", "filed_fx_score": 90}]}, f)
+        with open(alerts, "w", encoding="utf-8") as f:
+            json.dump({"items": [{"company_number": "41", "kind": "news_fd", "at": day(3) + "T07:00:00", "title": "In the news: new finance director"},
+                                 {"company_number": "42", "kind": "hiring_fd", "at": day(20)},
+                                 {"company_number": "43", "kind": "news_fd", "at": day(90)},          # too old
+                                 {"company_number": "44", "kind": "accounts_filed", "at": day(1)},     # not a move
+                                 {"company_number": "45", "kind": "new_owner", "at": day(2), "title": "New individual with significant control"}]}, f)
+        with open(deals, "w", encoding="utf-8") as f:
+            json.dump({"items": [{"company_number": "46", "kind": "pe_buyout", "date": day(10)},
+                                 {"company_number": "47", "kind": "acquired", "date": day(10)}]}, f)
+        with mock.patch.dict(os.environ, {"ALERTS_FILE": alerts, "DEALS_FILE": deals}):
+            got = main.priority_from_filings(path)
+        lifted = {n for n, s in got.items() if s >= main.MOVE_LIFT}
+        self.assertEqual(lifted, {"41", "42", "46"})
+        self.assertEqual(got["40"], 90.0)
+        self.assertNotIn("43", got)
+        self.assertNotIn("45", got)
+        self.assertEqual(main.FOUND_VIA["41"]["source"], "move")
+        self.assertEqual(main.MOVES, {"41", "42", "46"})
+
     def test_priority_from_niche_search_and_lookalikes(self):
         # 21 Nov 2026: sized companies found by the Niche search or as lookalikes of good leads, not on the lists yet
         path = os.path.join(self.tmp.name, "filings.json")

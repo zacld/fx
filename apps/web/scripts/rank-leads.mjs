@@ -6,7 +6,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { ALERTS_KEY, CHECKS_KEY, DEALS_KEY, FEED_KEY, FILINGS_KEY, KEY, LISTS_KEY, MOMENTS_KEY, NICHES_KEY, RANKED_KEY, STORE, VERDICTS_KEY, dealSignals, filingsMonthKey, signalsByCompany, readList } from "../api/accounts.mjs";
 import { KEY as MARKET_KEY, STORE as MARKET_STORE } from "../api/market.mjs";
-import { leadSource, likeGoodLeads, markClass, movesByCurrency, reasonsNotToProgress, reviewLearnings, score100, setKnownGroups, setKnownLei, setScoreScale } from "../src/accounts/format.js";
+import { FIT, groupKey, isOut, leadSource, likeGoodLeads, markClass, movesByCurrency, movesList, movesOf, reasonsNotToProgress, reviewLearnings, score100, setKnownGroups, setKnownLei, setKnownSignals, setScoreScale } from "../src/accounts/format.js";
 import { feedRows, filedMonth, leadRows, learningRows, nicheLearnings, rankLeads, verdictLearnings } from "../src/accounts/ranking.js";
 import { SENDOUT } from "../src/accounts/sendout.js";
 import { runFromUk, ukArmFit } from "../src/accounts/control.js";
@@ -198,3 +198,38 @@ for (const [k, list] of Object.entries(reasons).sort((a, b) => b[1].length - a[1
   const top = list.filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 5).map((s) => `${s.company_name} (${s.score})`).join("; ");
   console.log(`  ${list.length.toString().padStart(4)}  ${k}: ${top}`);
 }
+
+// The New FD & PE tab's funnel (30 Dec 2026, Zac: "two leads on there yesterday … I want to improve that massively"):
+// every company with a new FD, PE buyer or new owner in the tab's window, and where each drops out before the tab — not on
+// the lists, marked, Fit too low, a serious reason not to progress. Counts only (the repo is public); Contacted marks live
+// in the database, so the last step is an upper bound.
+try {
+  const signals = signalsByCompany([...(alerts?.items || []), ...dealSignals(deals?.items || []), ...(moments?.items || [])]);
+  setKnownSignals(signals);
+  const withMove = Object.keys(signals).filter((n) => movesOf({ company_number: n }).length);
+  const kindsOf = (ns) => { const c = {}; for (const n of ns) for (const m of movesOf({ company_number: n })) c[m.kind] = (c[m.kind] || 0) + 1;
+    return Object.entries(c).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(", ") || "none"; };
+  const fitOf = new Map(scored.map((x) => [x.company_number, x]));
+  const pageRows = learningRows(listRows, { rows, ruled_out, niche_of }).map((r) => {
+    const x = fitOf.get(r.company_number);
+    return x ? { ...r, lead_score: x.score, lead_fit: x.fit } : r;
+  });
+  const byNumber = new Map(pageRows.map((r) => [r.company_number, r]));
+  const marks = { checks, verdicts, lists };
+  const why = {};
+  const out = (k, n) => (why[k] ||= []).push(n);
+  for (const n of withMove) {
+    const r = byNumber.get(n);
+    if (!r) out("not on the lists (never found, or the finder didn't keep it)", n);
+    else if (r.dropped || isOut(r)) out("ruled out (Out)", n);
+    else if (markClass(n, marks)) out("already marked by you", n);
+    else if ((r.lead_fit || 0) < FIT.min) out(`Fit under ${FIT.min}`, n);
+    else if (reasonsNotToProgress(r).some((x) => x.serious && x.kind !== "abroad")) out("a serious reason not to progress", n);
+    else out("passes", n);
+  }
+  const tab = movesList(pageRows, marks);
+  console.log(`\nNew FD & PE funnel (last 60 days): ${withMove.length} companies with a move — ${kindsOf(withMove)}`);
+  for (const [k, ns] of Object.entries(why).sort((a, b) => b[1].length - a[1].length)) console.log(`  ${String(ns.length).padStart(5)}  ${k}: ${kindsOf(ns)}`);
+  console.log(`  on the tab (before Contacted marks and one a group): ${tab.length} — ${kindsOf(tab.map((x) => x.r.company_number))}`);
+} catch (e) { console.log(`New FD & PE funnel: couldn't count (${e.message})`); }
+
