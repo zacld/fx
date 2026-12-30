@@ -393,3 +393,24 @@ describe("The owned-abroad second check (30 Dec 2026)", async () => {
     setKnownArmRead([]);
   });
 });
+
+describe("The second check, sharpened: staff, a UK bank, an FD living in the UK (30 Dec 2026)", async () => {
+  const { abroadCheck, setKnownArmRead, setKnownArmClues, STAFF_FEW } = await import("./control.js");
+  const arm = { company_number: "88", company_name: "ACME EUROPE LIMITED", owners: "ACME HOLDING GMBH (corporate, Germany)", board_line: "1 of 3 directors live in the UK" };
+  it("marks down barely any staff, no UK bank, no UK finance person — even with a UK director", () => {
+    setKnownArmRead(["88"]); setKnownArmClues({});
+    const c = abroadCheck({ ...arm, employees: "6" });
+    expect(c.state).toBe("abroad");
+    expect(c.why.join(" ")).toMatch(/barely any people in the UK \(6 staff/);
+    expect(STAFF_FEW).toBe(10);
+  });
+  it("keeps a real UK operation, a UK-based finance person or a UK bank", () => {
+    setKnownArmRead(["88"]); setKnownArmClues({});
+    expect(abroadCheck({ ...arm, employees: "40" }).state).toBe("uk");
+    expect(abroadCheck({ ...arm, employees: "6", finance_contact_role: "Finance Director", finance_contact_based: "England" }).state).toBe("uk");
+    expect(abroadCheck({ ...arm, employees: "6", finance_contact_role: "Finance Director", finance_contact_based: "Germany" }).state).toBe("abroad");
+    expect(abroadCheck({ ...arm, employees: "6", main_bank: "BARCLAYS BANK PLC" }).state).toBe("uk");
+    expect(abroadCheck(arm).state).toBe("uk");   // staff unknown: the UK director still keeps it
+    setKnownArmRead([]);
+  });
+});

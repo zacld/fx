@@ -9,7 +9,7 @@ import { KEY as MARKET_KEY, STORE as MARKET_STORE } from "../api/market.mjs";
 import { FIT, groupKey, isOut, leadSource, likeGoodLeads, markClass, movesByCurrency, movesList, movesOf, reasonsNotToProgress, reviewLearnings, score100, setKnownGroups, setKnownLei, setKnownSignals, setScoreScale } from "../src/accounts/format.js";
 import { feedRows, filedMonth, leadRows, learningRows, nicheLearnings, rankLeads, verdictLearnings } from "../src/accounts/ranking.js";
 import { SENDOUT } from "../src/accounts/sendout.js";
-import { abroadCheck, foreignOwner, runFromUk, setKnownArmClues, setKnownArmRead, ukArmFit } from "../src/accounts/control.js";
+import { STAFF_FEW, abroadCheck, foreignOwner, runFromUk, setKnownArmClues, setKnownArmRead, ukArmFit } from "../src/accounts/control.js";
 import { fxSignals } from "../src/accounts/fxsignals.js";
 import { openStore } from "./store.mjs";
 
@@ -112,13 +112,17 @@ if (armPath) {
   const signsOf = (r) => { const u = runFromUk(r); const b = /^(\d+) of (\d+)/.exec(r.board_line || "");
     const ab = abroadCheck(r); const fin = ab.why.find((w) => !/directors live|UK bank/.test(w)) || "";
     return { anyUk: b ? Number(b[1]) > 0 : null, halfUk: b ? Number(b[1]) / Number(b[2]) >= 0.5 : null, allAbroad: b ? Number(b[1]) === 0 : null,
-      bank: Boolean(u.bank), finance: ab.state === "uk" && Boolean(fin), group: u.groupRun, read: ab.state !== "unknown" }; };
+      bank: Boolean(u.bank), finance: ab.state === "uk" && Boolean(fin), group: u.groupRun, read: ab.state !== "unknown",
+      // his sharper three (30 Dec 2026): barely any staff, a finance person living in the UK — staff known only
+      fewStaff: Number(r.employees) ? Number(r.employees) <= STAFF_FEW : null, staff25: Number(r.employees) ? Number(r.employees) <= 25 : null,
+      fdUk: r.finance_contact_based ? /united kingdom|england|scotland|wales|northern ireland/i.test(r.finance_contact_based) : null }; };
   const share = (rs, k) => { const xs = rs.map(signsOf).filter((x) => x[k] !== null); return `${xs.filter((x) => x[k]).length}/${xs.length}`; };
   for (const [label, rs] of [["good", listRows.filter((r) => live2.has(r.company_number) && foreignOwner(r) && markClass(r.company_number, { checks, verdicts, lists }) === "good")],
     ["marked Owned abroad", listRows.filter((r) => live2.has(r.company_number) && foreignOwner(r) && checks[r.company_number]?.review === "abroad")]]) {
     console.log(`  signs on your ${label} (owned abroad): a UK director ${share(rs, "anyUk")}, half the board in the UK ${share(rs, "halfUk")}, `
       + `no UK director ${share(rs, "allAbroad")}, a UK bank ${share(rs, "bank")}, a UK finance sign ${share(rs, "finance")}, group runs its money ${share(rs, "group")}, `
-      + `accounts read whole ${share(rs, "read")}`);
+      + `accounts read whole ${share(rs, "read")}, ${STAFF_FEW} staff or fewer ${share(rs, "fewStaff")}, 25 or fewer ${share(rs, "staff25")}, `
+      + `its finance person living in the UK ${share(rs, "fdUk")}, marked down now ${rs.filter((r) => abroadCheck(r).state === "abroad").length}/${rs.length}`);
   }
   console.log(`Owned-abroad second check (unmarked leads): ${checked.length} owned abroad — ${n("uk")} with a UK sign, ${n("abroad")} marked down `
     + `as run from abroad, ${n("unknown")} not read enough yet (${checked.filter(([, c]) => c.missing.some((m) => /directors/.test(m))).length} without the directors' residence)`);

@@ -437,3 +437,9 @@ A marked-down company gets a serious reason of its own kind (`runabroad`, "Marke
   | Group runs its money | 0 | 0 |
 
 So the rule is safe: it removes the clear cases and none of his good leads. It is not a copy of his "Owned abroad" judgement, which rests on something the register and the accounts don't carry. Next: ask him what he sees when he marks one "Owned abroad", and measure that.
+
+**Sharpened the same day.** Zac, asked what he sees when he marks one "Owned abroad": "if they have barely any people working in the UK, no UK bank and no obvious FD that lives in the UK".
+- The finder now puts on each row the staff its accounts report (`employees`, already read, never shown before) and where its named finance person lives (`finance_contact_based`, the register's country of residence when they are an officer).
+- `abroadCheck` uses his three: barely any staff (`STAFF_FEW`, 10 to start), no UK bank, no finance person living in the UK (and nothing saying finance is decided here). With the staff known, a UK director no longer keeps a company: 87% of his "Owned abroad" marks had one. More than 10 staff is a UK operation and keeps it.
+- With the staff unknown, a UK director still keeps it, as before.
+- The rows carry the staff from the next finder run (31 Dec 2026). The nightly log then measures the threshold on his marks: "10 staff or fewer", "25 or fewer", "its finance person living in the UK", "marked down now" for his good leads and for his "Owned abroad" marks. Set `STAFF_FEW` from that.
