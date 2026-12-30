@@ -16,6 +16,7 @@ import { columnsFor, downloadSheet } from "./xlsx.js";
 import { chooseWeek, goodMarkedToday, onSendoutAlready, pendingSendout, CEDAR_COLUMNS, DEFAULT_MESSAGE, SENDOUT, addWeeks, addressFlags, cedarRow, companyLabel, contactFor, handWeek, matchSent, sendoutBatch, sendoutCheck, sendoutLive, sentOut, sendoutPick, sendoutWeek, sendTo, splitAddress } from "./sendout.js";
 import { emailDraft } from "./email.js";
 import { openingLines } from "./opener.js";
+import { mailtoFor, personalMessage } from "./message.js";
 import { actionLabel, addToNote, commandCompanies, readCommand } from "./commands.js";
 import { VERDICT_REASONS, applyEmail } from "../../api/accounts.mjs";
 import { CHANNELS, RESPONSES, STATES, applyContact, followUp, sortFollowUps, touchesOf } from "./followups.js";
@@ -3819,20 +3820,43 @@ function linkedinFor(r = {}, note = "") {
   return { text: text.length > LINKEDIN_MAX ? `${text.slice(0, LINKEDIN_MAX - 1)}…` : text, url: fd ? search : profile || search, profile: Boolean(profile) && !fd };
 }
 export { linkedinFor };
+// One click, two ways to send it (30 Dec 2026, Zac, of a cold email he saved: "say I click the LinkedIn message, it will
+// either send an email or LinkedIn message … like this"): the personal message (message.js — their news, his history with
+// them, the bank they use named, a short ask, a way to say no) shown for him to read, then Email (his mail app opens with
+// it; he adds the address) or LinkedIn (the short note copied, LinkedIn opened on the person or a people search). He
+// sends it himself — nothing is sent from the page — and "I sent it" logs the touch with the channel he used.
 function LinkedInButton({ r, note = "", onContact = null, contacted = null }) {
+  const [open, setOpen] = useState(false);
   const [state, setState] = useState("");
-  const go = async () => {
-    const m = linkedinFor(r, note);
-    try { await navigator.clipboard.writeText(m.text); setState("copied"); } catch { setState("nocopy"); }
-    window.open(m.url, "_blank", "noopener");
+  const li = linkedinFor(r, note);
+  const c = contactFor(r, note);
+  const fd = c.first ? null : newFdPerson(r, { days: 120 });
+  const first = c.first || (fd ? fd.person.split(" ")[0] : "") || firstName(r);
+  const m = personalMessage(r, { first, touches: touchesOf(contacted) });
+  const viaLinkedIn = async () => {
+    try { await navigator.clipboard.writeText(m.linkedin); setState("linkedin"); } catch { setState("nocopy"); }
+    window.open(li.url, "_blank", "noopener");
   };
+  const viaEmail = () => { window.location.href = mailtoFor(m); setState("email"); };
+  const sent = state === "email" ? "email" : "linkedin";
   return (
     <span className="li-wrap">
-      <button className="linkish" onClick={go} title={`Copies a LinkedIn note for ${r.company_name} and opens LinkedIn — you paste and send it`}>LinkedIn ↗</button>
-      {state === "copied" && <span className="muted"> message copied — paste it in LinkedIn</span>}
-      {state === "nocopy" && <span className="muted"> (couldn't copy — the note: “{linkedinFor(r, note).text}”)</span>}
-      {state && onContact && !contacted && <> · <button className="linkish" onClick={() => { onContact(r.company_number, { contacted: true, channel: "linkedin", company_name: r.company_name }); setState("logged"); }}>I sent it</button></>}
-      {state === "logged" && <span className="muted"> · logged as a LinkedIn touch</span>}
+      <button className="linkish" onClick={() => setOpen((o) => !o)} title={`A personal message for ${r.company_name}: send it by email or LinkedIn — you send it yourself`}>Message ↗</button>
+      {open && (
+        <div className="message-box">
+          <p className="message-subject"><b>Subject:</b> {m.subject}</p>
+          <pre className="call-email">{m.email}</pre>
+          <p className="muted message-parts">Built from: {m.parts.map((x, i) => <Fragment key={x.what}>{i ? " · " : ""}{x.url ? <a href={x.url} target="_blank" rel="noreferrer">{x.what}</a> : x.what}: {x.basis}</Fragment>)}</p>
+          <button className="btn-sm" onClick={viaEmail} title="Opens your mail app with this email — add their address and send">Email it</button>{" "}
+          <button className="btn-sm" onClick={viaLinkedIn} title={`Copies the short version (${m.linkedin.length} characters) and opens LinkedIn — paste and send`}>LinkedIn</button>
+          {/\[[^\]]+\]/.test(m.email) && <span className="muted"> Fill in the [brackets] before sending.</span>}
+          {state === "linkedin" && <p className="muted">LinkedIn note copied — paste it in LinkedIn: “{m.linkedin}”</p>}
+          {state === "nocopy" && <p className="muted">Couldn't copy — the note: “{m.linkedin}”</p>}
+          {state === "email" && <p className="muted">Opened in your mail app — add their address and send.</p>}
+          {state && state !== "logged" && onContact && !contacted && <button className="linkish" onClick={() => { onContact(r.company_number, { contacted: true, channel: sent, company_name: r.company_name }); setState("logged"); }}>I sent it</button>}
+          {state === "logged" && <span className="muted">Logged as {sent === "email" ? "an email" : "a LinkedIn"} touch</span>}
+        </div>
+      )}
     </span>
   );
 }
@@ -5613,6 +5637,9 @@ a.co:hover{color:#188038}
 .panel .follow{margin-top:8px}
 .follow-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:rgba(0,0,0,0.83)}
 .follow-next b{color:var(--text)}
+.message-box{margin:6px 0;padding:8px 10px;border:1px solid rgba(0,0,0,0.12);border-radius:8px;background:#fff;max-width:640px}
+.message-box .call-email{white-space:pre-wrap}
+.message-parts{font-size:12px}
 .follow-touches{font-size:12px;color:rgba(0,0,0,0.56)}
 .follow .angle{margin-top:0}
 .follow-btns{display:flex;align-items:center;gap:6px;flex-wrap:wrap}

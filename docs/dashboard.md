@@ -1169,3 +1169,25 @@ Zac first asked: "above the CRM we also want a good 1 liner we can add to the em
 **What it never uses:** an estimate, a customs-derived country, an FX loss, a lender, a borrowing or a forward contract. Good news only.
 
 **Coverage:** on the 16 Dec list, 5,626 of 6,191 leads have at least one line.
+
+## One message button, email or LinkedIn, written like a good cold email (30 Dec 2026)
+
+Zac sent screenshots of a cold email he'd saved ("6 things this cold email does so well"): a subject that reads like a thread they're already in, a first line about their own news, the history between you, the provider they already use named with a one-line reason to switch, a short ask, and a way to say no. The one criticism was the length. He asked: "say I click the LinkedIn message, it will either send an email or LinkedIn message … like this".
+
+**The button.** The card's "LinkedIn ↗" button is now **"Message ↗"**. It opens the message, with a line listing what it was built from (each part linked to its source), and two buttons:
+- **Email it** opens his mail app with the subject and body filled. He adds the address from Cognism, which stays in Cognism.
+- **LinkedIn** copies the short note (300 characters, LinkedIn's limit for a connection note) and opens the person's profile or a people search.
+
+**Rules.** He sends it himself; nothing is sent from the page, per Priority 15 and CLAUDE.md's LinkedIn rule (one at a time, on his click, never automated). "I sent it" logs the touch with the channel he used.
+
+**How it's written.** `message.js` `personalMessage`, rule-based (no AI per company):
+- **Subject:** their news as a thread, e.g. "Your new role at Acme", "Bramble Foods' new chapter", or "Revisiting FX at Acme" when he's been in touch before.
+- **First line:** the best of the opening lines (`opener.js`: good news only, each from a source).
+- **History:** his own logged touches on this page ("We spoke back in September, so I wanted to revisit it."). Only his own clicks, never the bank's CRM.
+- **The bank they use, by name, and Investec as a whole.** Zac, the same day: "we want the message way more general because we are not just FX". The bank is the UK bank on its own record (a charge or its accounts); Investec itself never counts. The line: "Lots of businesses like Acme bank with Barclays and use Investec alongside them: a specialist bank with one team across deposits, FX and commodity hedging, who get to know the business properly." The three areas are the products its own records point to (`pitch.js`: cash, currency, debt, growth, sector), with FX named once at most. With nothing on its record, the three are "lending, FX and deposits", and with no bank on record it says "their main bank".
+- **The ask:** "Worth 15 minutes for a quick introduction?", or "…to pick it back up?" after a touch. The subject with no news is "Investec and Acme", after a touch "Picking up with Acme". It ends with "Not the right time? Just reply and I'll stop reaching out."
+- **Length:** kept to about six short lines, one sentence a line, as he writes them.
+
+**Left out on purpose.**
+- A greeting in the person's own language: we'd be guessing their language from the parent's country or the register's nationality, and a wrong guess reads worse than none.
+- Accents restored on names: the register spells names in capitals without them.
