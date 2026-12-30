@@ -4,12 +4,12 @@
 // Reads the Accounts list, the Recent FX filings list, the measured niches and the alerts from the site's private store.
 // Prints counts, company names, scores and niche learnings — no people's names (the repo is public).
 import { readFile, writeFile } from "node:fs/promises";
-import { ALERTS_KEY, CHECKS_KEY, DEALS_KEY, FEED_KEY, FILINGS_KEY, KEY, LISTS_KEY, MOMENTS_KEY, NICHES_KEY, RANKED_KEY, STORE, VERDICTS_KEY, dealSignals, filingsMonthKey, signalsByCompany, readList } from "../api/accounts.mjs";
+import { ALERTS_KEY, ARM_CLUES_KEY, CHECKS_KEY, DEALS_KEY, FEED_KEY, FILINGS_KEY, KEY, LISTS_KEY, MOMENTS_KEY, NICHES_KEY, RANKED_KEY, STORE, VERDICTS_KEY, armRead, dealSignals, filingsMonthKey, signalsByCompany, readList } from "../api/accounts.mjs";
 import { KEY as MARKET_KEY, STORE as MARKET_STORE } from "../api/market.mjs";
 import { FIT, groupKey, isOut, leadSource, likeGoodLeads, markClass, movesByCurrency, movesList, movesOf, reasonsNotToProgress, reviewLearnings, score100, setKnownGroups, setKnownLei, setKnownSignals, setScoreScale } from "../src/accounts/format.js";
 import { feedRows, filedMonth, leadRows, learningRows, nicheLearnings, rankLeads, verdictLearnings } from "../src/accounts/ranking.js";
 import { SENDOUT } from "../src/accounts/sendout.js";
-import { runFromUk, ukArmFit } from "../src/accounts/control.js";
+import { abroadCheck, runFromUk, setKnownArmClues, setKnownArmRead, ukArmFit } from "../src/accounts/control.js";
 import { fxSignals } from "../src/accounts/fxsignals.js";
 import { openStore } from "./store.mjs";
 
@@ -46,6 +46,10 @@ const checks = (await store.get(CHECKS_KEY, "json")) || {};
 const lists = (await store.get(LISTS_KEY, "json")) || {};
 setKnownGroups(groupOf);   // PE up the chain, a holding company's group activity: read by the score as on the page
 setKnownLei(gleifOf);      // holds an LEI (needed to trade FX forwards): read by the score as on the page
+// the whole-accounts read (tools/arm_clues.py): its clues and which companies it has read — the owned-abroad second check
+const armStore = (await store.get(ARM_CLUES_KEY, "json")) || {};
+setKnownArmClues(Object.fromEntries(Object.entries(armStore.companies || {}).filter(([, a]) => a?.clues).map(([n, a]) => [n, a.clues])));
+setKnownArmRead(armRead(armStore));
 // each company once, with the niche the page shows — the rows the page learns from too (ranking.js learningRows; until
 // 24 Nov 2026 every list row plus every filings row, so a company on both lists counted twice)
 const marked = learningRows(listRows, leadRows(listRows, filingRows, { enrich, niches: niches?.niches || {}, groups: groupOf }));
@@ -85,8 +89,19 @@ if (orderPath) await writeFile(orderPath, JSON.stringify([...good, ...topFit, ..
 if (goodPath) await writeFile(goodPath, JSON.stringify({ companies: good.map((s) => s.company_number) }));
 if (armPath) {
   const arms = rows.map((r) => [r.company_number, ukArmFit(r).score]).filter(([n, s]) => n && s >= 40).sort((a, b) => b[1] - a[1]);
-  await writeFile(armPath, JSON.stringify({ companies: arms.map(([n]) => n) }));
-  console.log(`UK-arm candidates for the accounts read: ${arms.length}`);
+  // then the owned-abroad leads the second check can't decide without their whole accounts (30 Dec 2026, abroadCheck),
+  // best lead first: read, they are marked down or kept
+  const armSet = new Set(arms.map(([n]) => n));
+  const live2 = new Map(live.map((s) => [s.company_number, s.score]));
+  const checkRows = listRows.filter((r) => live2.has(r.company_number) && !markClass(r.company_number, { checks, verdicts, lists }));
+  const checked = checkRows.map((r) => [r, abroadCheck(r)]).filter(([, c]) => c.state);
+  const toRead = checked.filter(([r, c]) => c.state === "unknown" && c.missing.some((m) => /accounts/.test(m)) && !armSet.has(r.company_number))
+    .sort((a, b) => live2.get(b[0].company_number) - live2.get(a[0].company_number)).map(([r]) => r.company_number);
+  await writeFile(armPath, JSON.stringify({ companies: [...arms.map(([n]) => n), ...toRead] }));
+  const n = (st) => checked.filter(([, c]) => c.state === st).length;
+  console.log(`UK-arm candidates for the accounts read: ${arms.length}; then ${toRead.length} owned-abroad leads for the second check`);
+  console.log(`Owned-abroad second check (unmarked leads): ${checked.length} owned abroad — ${n("uk")} with a UK sign, ${n("abroad")} marked down `
+    + `as run from abroad, ${n("unknown")} not read enough yet (${checked.filter(([, c]) => c.missing.some((m) => /directors/.test(m))).length} without the directors' residence)`);
 }
 console.log(`Lookup order: ${good.length.toLocaleString()} of your new prospects first, then ${topFit.length.toLocaleString()} leads with Fit 90+, then `
   + `${(live.length - topFit.length - good.filter((s) => !s.absurd).length).toLocaleString()} by lead score`);

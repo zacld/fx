@@ -362,3 +362,34 @@ describe("Today's alarm (13 Dec 2026)", () => {
     expect(todayAlarms(fine, now)).toEqual([]);
   });
 });
+
+describe("The owned-abroad second check (30 Dec 2026)", async () => {
+  const { abroadCheck, setKnownArmRead, setKnownArmClues } = await import("./control.js");
+  const { reasonsNotToProgress } = await import("./format.js");
+  const arm = { company_number: "77", company_name: "ACME EUROPE LIMITED", owners: "ACME HOLDING GMBH (corporate, Germany)", board_line: "0 of 3 directors live in the UK" };
+  it("marks down only when all three are read and none is UK", () => {
+    setKnownArmRead([]); setKnownArmClues({});
+    expect(abroadCheck(arm)).toMatchObject({ state: "unknown", missing: ["the whole of its latest accounts (bank, who decides finance)"] });
+    setKnownArmRead(["77"]);
+    const down = abroadCheck(arm);
+    expect(down.state).toBe("abroad");
+    expect(down.why.join(" ")).toMatch(/no director lives in the UK \(0 of 3/);
+    expect(reasonsNotToProgress(arm).find((x) => x.kind === "runabroad")?.serious).toBe(true);
+  });
+  it("keeps it on any one of his three: a UK director, finance decided here, a UK bank", () => {
+    setKnownArmRead(["77"]); setKnownArmClues({});
+    expect(abroadCheck({ ...arm, board_line: "1 of 3 directors live in the UK" }).state).toBe("uk");
+    expect(abroadCheck({ ...arm, main_bank: "HSBC UK BANK PLC" }).state).toBe("uk");
+    expect(abroadCheck({ ...arm, fx_forwards: "Forward contracts" }).state).toBe("uk");
+    setKnownArmClues({ 77: "uk|uk_bankers|Bankers: Barclays Bank plc" });
+    expect(abroadCheck(arm).state).toBe("uk");
+  });
+  it("marks down a group-run one at once, and leaves UK-owned and unread boards alone", () => {
+    setKnownArmRead([]); setKnownArmClues({ 77: "abroad|cash_pool|The company participates in the group cash pool" });
+    expect(abroadCheck({ ...arm, board_line: "2 of 3 directors live in the UK" }).state).toBe("abroad");
+    setKnownArmClues({}); setKnownArmRead(["77"]);
+    expect(abroadCheck({ ...arm, board_line: "" })).toMatchObject({ state: "unknown", missing: ["where its directors live"] });
+    expect(abroadCheck({ company_number: "78", owners: "ACME GROUP LIMITED (corporate, England)" }).state).toBe("");
+    setKnownArmRead([]);
+  });
+});

@@ -1,4 +1,4 @@
-import { financeSeat, foreignOwner, runFromUk, ukArmFit, ukRunScore, SEAT_LABEL, ownershipOf, OWNERSHIP_LABEL, setKnownParentRegister, ukBankOwn as ukBankOwnOf } from "./control.js";
+import { abroadCheck, financeSeat, foreignOwner, runFromUk, ukArmFit, ukRunScore, SEAT_LABEL, ownershipOf, OWNERSHIP_LABEL, setKnownParentRegister, ukBankOwn as ukBankOwnOf } from "./control.js";
 import { naturalCompany } from "./email.js";
 // Helpers for the Accounts page: money, filters and CSV export over the
 // finder's rows (lead-sourcer/tools/to_accounts_json.py).
@@ -1970,6 +1970,10 @@ export function reasonsNotToProgress(r, { today = new Date(), signals = knownSig
   // kind "abroad": the one serious reason this week's niche (owned abroad, run from the UK) sets aside — todaysList's `abroad`
   if (ukNamed(r)) add("“UK” in its name — kept in the UK in name tab, out of the other lists", true, "abroad");
   else if (foreignOwned(r)) add(`Owned from abroad${ownership(r).owner ? ` (${ownership(r).owner}${ownership(r).country ? `, ${ownership(r).country}` : ""})` : ""} — kept in the Foreign-owned tab, out of the other lists`, true, "abroad");
+  // the second check (30 Dec 2026, control.js abroadCheck): owned abroad, and no director in the UK, nothing saying finance
+  // is decided here and no UK bank, all read — marked down everywhere (the owned-abroad blocks too: kind "runabroad")
+  const away = abroadCheck(r);
+  if (away.state === "abroad") add(`Marked down, run from abroad: ${away.why.slice(1).join("; ")}`, true, "runabroad");
   if (trouble) add(`${trouble.title}${trouble.at ? ` (${String(trouble.at).slice(0, 10)})` : ""} — hold off`, true);
   if (r.qualified === "Out") add(`Qualified out${r.qualify_reason ? `: ${r.qualify_reason}` : ""}`, true);
   if (t > CORE_BAND[1]) add(`Turnover ${money(t)} — above £300m (check the desk's upper limit)`, true);

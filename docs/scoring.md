@@ -406,3 +406,19 @@ The UK footprint counts loaded companies sharing an LEI after the next ranking r
 1. **Name matches in one group aren't ambiguous** (sourcer/gleif.py). A family's operating company and its holding company ("Acme S.p.A." and "Acme Holding S.p.A.") both match the owner's name once "Holding" is dropped. Until now that counted as ambiguous, and the parent went unfound: the very groups the UK-arms block looks for. Now several matches count as ambiguous only when they lead to different top parents. When they share one, the top parent is the answer.
 2. **Zac's hand checks are saved** (store key `parent_checks`, POST `{parent_check: {company, month, answer, parent, label}}`, `?view=parent_checks`). Each month's sample of 50 keeps his answers (both correct, wrong parent, wrong type). The panel shows the month's figure and the figure across every month, so accuracy builds up. Each answer is his own click on the scanner's public-register answer.
 3. **The panel matches the page:** styled table and lists, folded, below the alerts and counts on Sources. The summary now says what it counts: every company owned abroad or "UK"-named, not only the UK-arm candidates.
+
+## The owned-abroad second check: marked down automatically (30 Dec 2026)
+
+Zac: "for the companies which are owned abroad … if we do a second check into the accounts and if they don't have a director in the UK or decision-maker finance in the UK or UK bank we can just mark it down instead of me manually doing it."
+
+`control.js` `abroadCheck(r)`, for a company with a parent abroad (`foreignOwner`), uses his three checks:
+- **A director in the UK.** Any current director whose country of residence is the UK (`board_line`, from the register).
+- **Finance decided in the UK.** `financeSeat` leans UK, or shows any one UK sign besides the board: its own facility, its own hedging, money run here, UK management or treasury in its accounts. Where in doubt, it keeps the company.
+- **A UK bank.** A UK bank in its own name, or UK bankers named in its accounts (`runFromUk`).
+
+Results:
+- **abroad (marked down):** none of the three, after each has been read. That means the directors' residence on the register *and* the whole of its latest accounts (`tools/arm_clues.py`). The finder reads only some pages, so a bankers line it missed would otherwise mark down a UK-run company. Also marked down at once if its accounts say the group runs its treasury, FX or a cash pool.
+- **uk:** at least one of the three. Kept.
+- **unknown:** not read enough yet. The nightly ranking (`rank-leads.mjs`) queues its accounts for the whole read, behind the UK-arm candidates. That read now takes 150 a night (from 80) for 40 minutes, and each is kept 180 days.
+
+A marked-down company gets a serious reason of its own kind (`runabroad`, "Marked down, run from abroad: …"), which the owned-abroad blocks don't set aside. So it leaves Today, New FD & PE and the lists. It stays on the Foreign-owned tab under "Marked down: checked, run from abroad", with a chip on its card, and its company page says which checks failed. The page learns which companies have had the whole read from the signals view's new `arm_read`. The nightly ranking log counts them: "Owned-abroad second check (unmarked leads): N owned abroad — N with a UK sign, N marked down, N not read enough yet".

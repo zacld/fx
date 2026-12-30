@@ -202,6 +202,7 @@ jobs:
       # Where each UK-arm candidate (the dashboard's "UK arms nobody calls") has its money run, from the whole of its latest
       # accounts — OCR for scanned ones: a group cash pool, a rate the group sets, hedges with the parent leave it out of
       # the block (Zac, 12 Dec 2026: "why can't the scanner do this"). Best matches first, ~30 minutes a day until read.
+      # + the owned-abroad leads the second check needs read whole (30 Dec 2026: 150 a run, from 80)
       - name: UK arms' accounts
         continue-on-error: true
         env:
@@ -210,7 +211,7 @@ jobs:
         run: |
           sudo apt-get install -y -qq poppler-utils tesseract-ocr > /dev/null || echo "OCR not installed: scanned accounts skipped"
           cd apps/web && (node scripts/alerts-store.mjs get arm_clues ../../lead-sourcer/arm_clues_cache.json || echo '{}' > ../../lead-sourcer/arm_clues_cache.json)
-          cd ../../lead-sourcer && python3 tools/arm_clues.py --candidates arm_candidates.json --cache arm_clues_cache.json --out arm_clues.json --max $([ "$STORE_READ_ONLY" = 1 ] && echo 3 || echo 80) --minutes $([ "$STORE_READ_ONLY" = 1 ] && echo 4 || echo 30)
+          cd ../../lead-sourcer && python3 tools/arm_clues.py --candidates arm_candidates.json --cache arm_clues_cache.json --out arm_clues.json --max $([ "$STORE_READ_ONLY" = 1 ] && echo 3 || echo 150) --minutes $([ "$STORE_READ_ONLY" = 1 ] && echo 4 || echo 40)
           cd ../apps/web && node scripts/alerts-store.mjs put arm_clues ../../lead-sourcer/arm_clues.json
       # Who really owns each lead (a PE house, a founder, the group abroad) by web search — Zac's good leads first, every
       # one of them even when its accounts name a parent (23 Nov 2026), then the best leads — the registers stop at the UK
