@@ -361,6 +361,13 @@ export const OWNERSHIP_LABEL = { uk: "UK-owned", foreign: "Foreign-owned", unkno
 // would mark down a UK-run company); or its accounts say the group runs its treasury, FX or a cash pool. "uk": one of the
 // three. "unknown": not read enough yet (`missing` says what) — the nightly ranking queues the accounts read. Not owned
 // abroad: "" (nothing to check).
+// Sharpened the same day (Zac: "if they have barely any people working in the UK, no UK bank and no obvious FD that lives
+// in the UK"): with its staff known (the accounts' average employees, `employees`), more than STAFF_FEW is a UK operation
+// and a UK sign, STAFF_FEW or fewer is "barely any people" and the directors no longer count (one UK director on a
+// foreign arm is common and said nothing on his marks: 87% of his "Owned abroad" marks had one); a finance person on the
+// register living in the UK (finance_contact_based) is a UK sign. Staff unknown: a UK director still keeps it.
+export const STAFF_FEW = 10;
+const FINANCE_TITLE = /\b(?:financ\w*|CFO|FD|controller|treasur\w*|accountant)\b/i;
 export function abroadCheck(r = {}) {
   const owner = foreignOwner(r);
   if (!owner) return { state: "", why: [], missing: [] };
@@ -373,7 +380,11 @@ export function abroadCheck(r = {}) {
   // facility, money run here, UK management in its accounts) — the doubt goes to keeping it
   const ukFinance = seat.lean === "uk" ? "its records say finance is decided here"
     : seat.signs.find((x) => x.points > 0 && !/^UK board/.test(x.text))?.text || "";
-  const uk = [ukDirectors > 0 && `${r.board_line}`, ukFinance, u.bank && `a UK bank: ${u.bank}`].filter(Boolean);
+  const staff = Number(r.employees) || 0;
+  const fdUk = FINANCE_TITLE.test(r.finance_contact_role || "") && UK_PLACE.test(r.finance_contact_based || "")
+    ? `a finance person living in the UK: ${r.finance_contact_role} (${r.finance_contact_based})` : "";
+  const uk = [staff ? staff > STAFF_FEW && `${staff.toLocaleString("en-GB")} staff in its accounts` : ukDirectors > 0 && `${r.board_line}`,
+    ukFinance, fdUk, u.bank && `a UK bank: ${u.bank}`].filter(Boolean);
   if (uk.length && !u.groupRun) return { state: "uk", why: uk, missing: [] };
   const owned = `Owned from ${owner.country}`;
   if (u.groupRun) {
@@ -382,7 +393,8 @@ export function abroadCheck(r = {}) {
   }
   const missing = [!board && "where its directors live", !read && "the whole of its latest accounts (bank, who decides finance)"].filter(Boolean);
   if (missing.length) return { state: "unknown", why: [], missing };
-  return { state: "abroad", why: [owned, `no director lives in the UK (${r.board_line})`, "nothing in its records says finance is decided here",
+  return { state: "abroad", why: [owned, staff ? `barely any people in the UK (${staff} staff in its accounts)` : `no director lives in the UK (${r.board_line})`,
+    "no finance person on the register living in the UK, and nothing in its records says finance is decided here",
     "no UK bank in its own name or its accounts"], missing: [] };
 }
 

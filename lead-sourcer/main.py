@@ -139,6 +139,11 @@ CSV_FIELDS = [
     "new_fd_in_accounts_evidence",
     "control_clues",
     "board_line",
+    # 30 Dec 2026 (Zac, of the owned-abroad ones he marks down: "barely any people working in the UK, no UK bank and no
+    # obvious FD that lives in the UK"): the staff its accounts report, and where its named finance person lives (the
+    # register's country of residence, when they are an officer) — read by the page's second check (control.js)
+    "employees",
+    "finance_contact_based",
     "ultimate_parent",
     "ultimate_parent_country",
     "ultimate_parent_evidence",
@@ -1011,6 +1016,8 @@ def company_row(
                                                     company["company_name"])),
         finance_contact=contact["name"] if contact else "",
         finance_contact_role=contact["role"] if contact else "",
+        finance_contact_based=((contact.get("officer") or {}).get("country_of_residence") or "").strip().title() if contact else "",
+        employees=str(int(f["employees"])) if checked and f.get("employees") else "",
         finance_contact_source=contact["source"] if contact else "",
         finance_contact_confidence=proof["confidence"],
         finance_contact_evidence="; ".join(proof["evidence"]),
