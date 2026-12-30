@@ -422,3 +422,18 @@ Results:
 - **unknown:** not read enough yet. The nightly ranking (`rank-leads.mjs`) queues its accounts for the whole read, behind the UK-arm candidates. That read now takes 150 a night (from 80) for 40 minutes, and each is kept 180 days.
 
 A marked-down company gets a serious reason of its own kind (`runabroad`, "Marked down, run from abroad: …"), which the owned-abroad blocks don't set aside. So it leaves Today, New FD & PE and the lists. It stays on the Foreign-owned tab under "Marked down: checked, run from abroad", with a chip on its card, and its company page says which checks failed. The page learns which companies have had the whole read from the signals view's new `arm_read`. The nightly ranking log counts them: "Owned-abroad second check (unmarked leads): N owned abroad — N with a UK sign, N marked down, N not read enough yet".
+
+**Checked against his marks (30 Dec 2026, totals only, the nightly ranking log):**
+- Of the 69 owned-abroad leads he marked good, the rule marks down **none** (1 not read enough). Of 234 already open, 1. Of the 71 he marked "Owned abroad", also none.
+- On the unmarked leads it marks down 120 of 610. 372 have a UK sign and 118 wait for the whole read.
+- The signs barely separate his calls:
+
+  | Sign | His good leads | His "Owned abroad" marks |
+  |---|---|---|
+  | A UK director | 61/68 | 62/71 |
+  | Half the board in the UK | 52/68 | 56/71 |
+  | A UK bank | 33/69 | 27/71 |
+  | A UK finance sign | 33/69 | 31/71 |
+  | Group runs its money | 0 | 0 |
+
+So the rule is safe: it removes the clear cases and none of his good leads. It is not a copy of his "Owned abroad" judgement, which rests on something the register and the accounts don't carry. Next: ask him what he sees when he marks one "Owned abroad", and measure that.
