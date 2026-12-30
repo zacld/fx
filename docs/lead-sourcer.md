@@ -570,3 +570,16 @@ The best pick is `people.choose_finance_contact`.
 - The Mail list card shows "Finance decision makers": each name with its role, its source linked and a LinkedIn search (made, never fetched).
 - The best one becomes the letter's addressee and fills the export's name and job title.
 - Until the first run it says it's looking them up.
+
+## New FD & PE moves checked first, every night (30 Dec 2026)
+
+Zac, of the New FD & PE tab: "there was two leads on there yesterday … I want to improve that massively". The nightly ranking now counts the tab's funnel (`apps/web/scripts/rank-leads.mjs`, counts only). Its first count:
+- 306 companies had a new FD, a PE buyer or a new owner in the last 60 days: 118 FDs named in the news, 108 FD adverts, 30 overseas buyers, 25 private-credit charges, 9 PE buyouts, 16 others.
+- **232 of them (76%) were never on the lists**, including 102 of the 118 news FDs and 73 of the 108 FD adverts. Their discoveries waited at a score of 50 behind thousands of FX filings finds, and the finder never reached them.
+- 22 were already marked by him, 21 had a Fit under 30, 14 were ruled out or had a serious reason, and 15 reached the tab.
+
+What changed (`main.py` `recent_moves`, `MOVE_LIFT`):
+- Every company with one of the tab's moves in the last 60 days goes to the front of the finder's queue every night, ahead of the LEI finds and everything else. That's from the alerts (now fetched by the finder, `ALERTS_FILE`) and the ownership deals.
+- They are a few hundred, and most are read from the cache after the first night.
+- Their "found via" is the move itself. The finder's log counts them: "New FD & PE moves (last 60 days): N companies, N active on the register, checked first".
+- Next: watch the funnel's "not on the lists" line fall. The rest are Fit and marks, which is the tab's own filtering.

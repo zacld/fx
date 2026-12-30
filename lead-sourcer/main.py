@@ -555,6 +555,43 @@ NEW_FIRST_SOURCES = ("lei_register",)
 NEW_FIRST_MAX = int(os.environ.get("FINDER_NEW_FIRST", "400"))   # discoveries (DISCOVERIES_FILE) by source; the Niche search, lookalikes and customs moments below count too
 
 
+# The New FD & PE tab's moves (30 Dec 2026, Zac: "two leads on there yesterday … I want to improve that massively"): the
+# nightly ranking's funnel found 306 companies with a new FD, a PE buyer or a new owner in 60 days and 232 of them never on
+# the lists — named in the news or advertising for an FD, their discoveries waited at a score of 50 behind thousands of
+# filings finds and were never checked. Every company with one of these moves in the last MOVES_DAYS (the store's alerts,
+# ALERTS_FILE, and the ownership deals, DEALS_FILE) goes first, MOVE_LIFT ahead of everything, every night — a few hundred,
+# most of them read from the cache — so the tab sees them. The same kinds as the tab (format.js MOVE_KINDS).
+MOVE_ALERT_KINDS = ("new_fd", "news_fd", "hiring_fd", "fd_left", "pe_buyout", "new_owner_pe", "news_pe", "pe_debt",
+                    "overseas_buyer", "eot", "new_owner")
+MOVE_DEAL_KINDS = ("pe_buyout", "overseas_buyer", "eot")
+MOVES_DAYS = 60
+MOVE_LIFT = 300
+MOVES: set = set()   # filled by priority_from_filings: companies with a move, for the log
+
+
+def recent_moves(alerts_path: str, deals_path: str, today: Optional[date] = None) -> dict[str, dict]:
+    """{company number: {"company_name", "by", "url"}} — every company with a new FD, PE buyer or new owner dated within
+    MOVES_DAYS, from the alerts (ALERTS_FILE) and the ownership deals (DEALS_FILE); {} without them."""
+    since = ((today or date.today()) - timedelta(days=MOVES_DAYS)).isoformat()
+    out: dict[str, dict] = {}
+
+    def load(path: str) -> list:
+        try:
+            with open(path or os.devnull, encoding="utf-8") as f:
+                return (json.load(f) or {}).get("items") or []
+        except (OSError, ValueError, AttributeError):
+            return []
+    for a in load(alerts_path):
+        n, at = a.get("company_number", ""), str(a.get("at") or "")[:10]
+        if n and a.get("kind") in MOVE_ALERT_KINDS and at >= since and a.get("title") != "New individual with significant control":
+            out.setdefault(n, {"company_name": a.get("company_name", ""), "by": a.get("title") or a["kind"], "url": a.get("url", "")})
+    for d in load(deals_path):
+        n, at = d.get("company_number", ""), str(d.get("date") or "")[:10]
+        if n and d.get("kind") in MOVE_DEAL_KINDS and at >= since:
+            out.setdefault(n, {"company_name": d.get("company_name", ""), "by": d.get("detail") or d["kind"], "url": ""})
+    return out
+
+
 def new_first(ranked: list, found_via: dict, known, cap: Optional[int] = None) -> tuple[list, int, list]:
     """(the queue with up to `cap` never-read finds from NEW_FIRST_SOURCES moved to the front in their order, how many
     such finds weren't read yet, the ones moved) — `known(number)`: read on an earlier run (register_cache.known)."""
@@ -646,6 +683,12 @@ def priority_from_filings(path: str, min_score: int = FILINGS_PRIORITY_MIN_SCORE
                                          "url": "", "source": "lookalike"})
     except (OSError, ValueError, AttributeError):
         pass
+    moves = recent_moves(os.environ.get("ALERTS_FILE", ""), os.environ.get("DEALS_FILE", ""))
+    MOVES.clear()
+    MOVES.update(moves)
+    for n, m in moves.items():
+        rows.append({"company_number": n, "company_name": m["company_name"], "filed_fx_score": FILINGS_PRIORITY_MIN_SCORE})
+        FOUND_VIA.setdefault(n, {"by": m["by"], "url": m["url"], "source": "move"})
     if os.environ.get("MSS_DISCOVERY", "0") == "1":   # on in the finder workflow (a network download)
         from sourcer import mss
         MSS_FOUND.update(mss.load())
@@ -665,10 +708,10 @@ def priority_from_filings(path: str, min_score: int = FILINGS_PRIORITY_MIN_SCORE
     out: dict[str, float] = {}
     for r in rows:
         n = r.get("company_number")
-        if not n or not (filings.rank_score(r) >= min_score or r.get("moved_up") or big_loss(r)):
+        if not n or not (filings.rank_score(r) >= min_score or r.get("moved_up") or big_loss(r) or n in moves):
             continue
         score = (float(filings.rank_score(r)) + (25 if r.get("moved_up") else 0) + (20 if big_loss(r) else 0)
-                 + (FRESH_LIFT if n in fresh else 0))
+                 + (FRESH_LIFT if n in fresh else 0) + (MOVE_LIFT if n in moves else 0))
         out[n] = max(score, out.get(n, score))   # a company in two sources keeps its best
     return out
 
@@ -1174,12 +1217,16 @@ def run_pipeline(
         ranked = sorted((q for q in queue if q[1]["company_number"] in priority),
                         key=lambda q: -priority[q[1]["company_number"]])
         ranked, unread, front = new_first(ranked, FOUND_VIA, register_cache.known)
+        # the New FD & PE moves ahead of everything, the LEI register's new finds too
+        ranked = [q for q in ranked if q[1]["company_number"] in MOVES] + [q for q in ranked if q[1]["company_number"] not in MOVES]
         if front:
             print(f"  LEI register: {unread:,} of its finds not read yet, {len(front):,} first tonight "
                   f"({sum(1 for q in front if 'sister company' in FOUND_VIA[q[1]['company_number']]['by']):,} sister companies)")
         quota = int(budget * FILINGS_PRIORITY_SHARE) if budget else len(ranked)
         first = {id(q) for q in ranked[:quota]}
         queue = ranked[:quota] + [q for q in queue if id(q) not in first]
+        moved = sum(1 for q in ranked if q[1]["company_number"] in MOVES)
+        print(f"  New FD & PE moves (last {MOVES_DAYS} days): {len(MOVES):,} companies, {moved:,} active on the register, checked first")
         print(f"  FX filings scan: {len(priority):,} strong finds, {len(ranked):,} active on the register, "
               f"{min(quota, len(ranked)):,} checked first")
 
