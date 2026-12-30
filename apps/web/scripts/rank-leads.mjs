@@ -100,6 +100,14 @@ if (armPath) {
   await writeFile(armPath, JSON.stringify({ companies: [...arms.map(([n]) => n), ...toRead] }));
   const n = (st) => checked.filter(([, c]) => c.state === st).length;
   console.log(`UK-arm candidates for the accounts read: ${arms.length}; then ${toRead.length} owned-abroad leads for the second check`);
+  // checked against his own marks, in totals only (30 Dec 2026): how often the rule would have marked down a lead he
+  // judged good, or one he marked owned abroad / not a fit — the rule is only as good as that split
+  const judged = listRows.filter((r) => live2.has(r.company_number) && markClass(r.company_number, { checks, verdicts, lists }))
+    .map((r) => [markClass(r.company_number, { checks, verdicts, lists }), abroadCheck(r).state]).filter(([, st]) => st);
+  const tally = (cls) => { const xs = judged.filter(([c]) => c === cls); return `${xs.length} (${xs.filter(([, st]) => st === "abroad").length} would be marked down, ${xs.filter(([, st]) => st === "unknown").length} not read enough)`; };
+  const judgedAbroad = listRows.filter((r) => live2.has(r.company_number) && checks[r.company_number]?.review === "abroad").map((r) => abroadCheck(r).state).filter(Boolean);
+  console.log(`Owned-abroad second check against your marks: good ${tally("good")}; already open ${tally("taken")}; not a fit or owned abroad ${tally("bad")} `
+    + `— of those you marked "Owned abroad" ${judgedAbroad.length}: ${judgedAbroad.filter((st) => st === "abroad").length} would be marked down`);
   console.log(`Owned-abroad second check (unmarked leads): ${checked.length} owned abroad — ${n("uk")} with a UK sign, ${n("abroad")} marked down `
     + `as run from abroad, ${n("unknown")} not read enough yet (${checked.filter(([, c]) => c.missing.some((m) => /directors/.test(m))).length} without the directors' residence)`);
 }
