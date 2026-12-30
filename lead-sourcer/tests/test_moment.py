@@ -114,14 +114,7 @@ class Precision(unittest.TestCase):
         self.assertIsNone(self.change(2, kind="persons-with-significant-control-statement"))
         self.assertEqual(self.change(2, kind="individual-person-with-significant-control")["detail"], "")
         self.assertIsNone(ch.classify({**RECORDS[2], "event": {"type": "deleted"}}, TRACKED, DAY))
-        # a company not on the lists (30 Dec 2026): only a new finance director is kept, as a find for the finder
-        found = ch.classify(RECORDS[0], {}, DAY)
-        self.assertEqual((found["kind"], found["tracked"]), ("new_fd", False))
-        ev = RECORDS[0]
-        for fields in ({"occupation": "Director"}, {"occupation": "Deputy CFO"}, {"resigned_on": "2026-12-11"}, {"officer_role": "secretary"}):
-            self.assertIsNone(ch.classify({**ev, "data": {**ev["data"], **fields}}, {}, DAY))
-        self.assertIsNone(ch.classify(RECORDS[1], {}, DAY))   # an ordinary charge, an owner: still the lists only
-        self.assertIsNone(ch.classify(RECORDS[2], {}, DAY))
+        self.assertIsNone(ch.classify(RECORDS[0], {}, DAY))
 
     def test_role_confirmation_requires_same_person_and_title(self):
         alert = self.change(0, name="EXAMPLE, Alex", occupation="")
@@ -152,13 +145,3 @@ class Precision(unittest.TestCase):
                     ("Treasury Manager", "2026-12-11"), ("Treasury Analyst", "2026-12-09")])]
         alerts, _ = ch.job_signals(TRACKED, "", ads, today=DAY)
         self.assertEqual([a["url"].split("/")[-1] for a in alerts], ["1", "2"])
-
-
-class FdFinds(unittest.TestCase):
-    def test_new_fds_outside_the_lists_are_capped(self):
-        out = [{"id": f"o{i}", "kind": "new_fd", "company_number": f"9{i:07d}", "at": f"2026-12-{(i % 28) + 1:02d}"} for i in range(ch.FD_FINDS_MAX + 5)]
-        mine = [{"id": "m", "kind": "new_fd", "company_number": "00000011", "at": "2026-11-01"}]
-        kept = ch.keep_fd_finds(ch.merge_alerts([], out + mine), TRACKED)
-        self.assertEqual(sum(a["company_number"] != "00000011" for a in kept), ch.FD_FINDS_MAX)
-        self.assertIn("m", {a["id"] for a in kept})
-

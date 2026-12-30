@@ -551,7 +551,7 @@ FRESH_SOURCES = ("job_advert",)
 # before go to the front of the priority queue, up to NEW_FIRST_MAX a night (30 Nov 2026: of 5,656 checked a night 4,900
 # came from the cache and only 100 were new — the LEI finds sat behind companies already read; ~400 reads is under an
 # hour of the run's time budget). The rest of them, and every company read before, keep their usual place.
-NEW_FIRST_SOURCES = ("lei_register", "new_fd")   # + a new finance director anywhere in the UK (30 Dec 2026, ch_alerts FD_FINDS_MAX)
+NEW_FIRST_SOURCES = ("lei_register",)
 NEW_FIRST_MAX = int(os.environ.get("FINDER_NEW_FIRST", "400"))   # discoveries (DISCOVERIES_FILE) by source; the Niche search, lookalikes and customs moments below count too
 
 
