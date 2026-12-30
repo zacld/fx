@@ -125,7 +125,8 @@ if (armPath) {
       + `its finance person living in the UK ${share(rs, "fdUk")}, marked down now ${rs.filter((r) => abroadCheck(r).state === "abroad").length}/${rs.length}`);
   }
   console.log(`Owned-abroad second check (unmarked leads): ${checked.length} owned abroad — ${n("uk")} with a UK sign, ${n("abroad")} marked down `
-    + `as run from abroad, ${n("unknown")} not read enough yet (${checked.filter(([, c]) => c.missing.some((m) => /directors/.test(m))).length} without the directors' residence)`);
+    + `as run from abroad, ${n("unknown")} not read enough yet (${checked.filter(([, c]) => c.missing.some((m) => /directors/.test(m))).length} without the directors' residence); `
+    + `staff known on ${checked.filter(([r]) => Number(r.employees)).length}, a finance person's residence on ${checked.filter(([r]) => r.finance_contact_based).length}`);
 }
 console.log(`Lookup order: ${good.length.toLocaleString()} of your new prospects first, then ${topFit.length.toLocaleString()} leads with Fit 90+, then `
   + `${(live.length - topFit.length - good.filter((s) => !s.absurd).length).toLocaleString()} by lead score`);
