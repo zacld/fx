@@ -733,6 +733,52 @@
     ],
     "ai_model": "llama-3.3-70b-versatile"
   },
+  "0138fd3ad8d228e0": {
+    "id": "0138fd3ad8d228e0",
+    "source": "OilPrice.com",
+    "source_url": "https://oilprice.com/Energy/Energy-General/Trumps-Proposed-50-Tariffs-Threaten-North-Americas-Auto-Industry.html",
+    "headline": "Trump’s Proposed 50% Tariffs Threaten North America’s Auto Industry",
+    "raw_summary": "U.S. auto industry leaders are joining their Canadian counterparts in warning that President Donald Trump’s proposed tariff increases could severely disrupt manufacturing on both sides of the border, according to CBC. Trump threatened in August to double import duties on Canadian vehicles, auto parts and steel to 50 per cent effective Jan. 1. However, the White House has yet to issue formal orders or clarify whether existing exemptions under the Canada-U.S.-Mexico Agreement (CUSMA) would remain in place. Decades of economic integration have…",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\bimport|\\bexport\\b",
+    "detected_at": "2027-01-01T05:03:25.940Z",
+    "event_type": "Tariff announcement",
+    "event_breadth": "tariff",
+    "summary": "Trump’s proposal to impose 50% tariffs on Canadian auto parts could eventually raise US automotive component prices. UK firms buying those parts in USD may see higher costs, but the link is indirect and not urgent.",
+    "currency_pairs": [],
+    "urgency_score": 4,
+    "commercial_relevance": 4,
+    "commercial_relevance_reason": "US tariff on Canadian auto parts may indirectly raise USD prices for UK importers of US‑sourced automotive components",
+    "trigger_strength": "weak",
+    "trigger_score": 32,
+    "discovery_mode": "context_only",
+    "recommended_query_budget": 0,
+    "likely_affected_businesses": [],
+    "why_now": "The tariff proposal is still pending, so UK importers may want to monitor pricing and consider hedging ahead of any price adjustments",
+    "discovery_recommendation": "Context only – the FX hook is indirect; no dedicated discovery run needed",
+    "confidence_level": "medium",
+    "confidence_reason": "The event is a US policy move; the FX link to UK businesses is indirect and requires a second‑order assumption",
+    "what_happened": "President Trump announced a proposal to raise tariffs on Canadian vehicles, auto parts and steel to 50% effective Jan. 1",
+    "what_changed_financially": "Potential 50% import duty on Canadian automotive goods entering the United States",
+    "who_pays_more": "UK companies that import US‑priced automotive components could face higher USD costs if US suppliers pass through higher input prices",
+    "who_receives_less": "None directly; UK exporters are not directly impacted",
+    "margin_risk": "Low to moderate – depends on pass‑through of higher US prices into UK import contracts",
+    "payment_timing_risk": "Low – the tariff is a future policy change, not an immediate rate move",
+    "affected_payment_flow": "GBP → USD payments for automotive parts sourced from US suppliers",
+    "fx_payment_logic": "UK importers receive invoices in USD from US automotive suppliers; if US suppliers face higher costs from Canadian tariffs, they may increase USD prices, meaning UK buyers need more GBP per USD to settle invoices.",
+    "sales_angle": "If you source automotive parts from the US, keep an eye on potential price hikes as US tariffs on Canadian inputs are discussed.",
+    "business_impact_summary": "UK businesses that import US‑priced automotive components could see modest cost increases if US suppliers raise prices due to higher Canadian input tariffs. The effect is indirect and not immediate, but worth monitoring.",
+    "exposure_types": [
+      "Indirect cost pressure on USD‑priced automotive imports"
+    ],
+    "overall_sales_angle": "Watch for possible USD price increases on US automotive parts as US tariffs on Canadian inputs are debated.",
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "status": "context_only",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
+  },
   "013ba5277e0eff2d": {
     "id": "013ba5277e0eff2d",
     "headline": "US October industrial production -0.4% vs +0.1% expected",
@@ -27099,16 +27145,13 @@
   },
   "272793f2c3361ebe": {
     "id": "272793f2c3361ebe",
+    "headline": "Kremlin: New round of Ukraine talks in Abu Dhabi as early as January",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/kremlin-new-round-of-ukraine-talks-in-abu-dhabi-as-early-as-january/",
-    "headline": "Kremlin: New round of Ukraine talks in Abu Dhabi as early as January",
-    "raw_summary": "Trump and Putin spoke by phone today and the headlines are constructive. Trump said Russia has released 1,000 prisoners and that another 1,404 will be swapped tomorrow, 702 from each side. \"I get the strong feeling that President Putin would like to end the War, and see PEACE!\" he wrote on Truth Social. From the Kremlin: The call was held at Russia's initiative Witkoff and Kushner will work to organize a new round of talks in Abu Dhabi as early as January Russia's aim is a comprehensive settlement, not a short-term ceasefire The swap itself isn't new. It completes the 3,404-prisoner deal struc",
-    "pre_relevance_score": 5,
-    "pre_relevance_reason": "+4 \\bsanction|\\btrade ban|\\btrade; +3 \\boil price|\\bcrude oil|\\bwti|",
     "detected_at": "2026-12-31T05:02:44.409Z",
+    "status": "context_only",
     "event_type": "Geopolitical",
     "event_breadth": "sector_specific",
-    "summary": "The Kremlin signalled new peace talks in Abu Dhabi, which could ease geopolitical tensions and modestly affect the Russian ruble. UK firms with direct RUB exposure should watch for any currency movement, though the impact is expected to be limited. No urgent action is required today.",
     "currency_pairs": [],
     "urgency_score": 2,
     "commercial_relevance": 3,
@@ -27122,28 +27165,32 @@
       "UK metal and alloy importers sourcing from Russia"
     ],
     "why_now": "Any RUB‑denominated contracts settling in the next months could be impacted by shifts in ruble volatility after the talks",
-    "discovery_recommendation": "Context only — monitor ruble movements but no immediate discovery run needed",
     "confidence_level": "medium",
     "confidence_reason": "Event is political with indirect FX impact; no clear payment‑flow hook yet",
+    "discovery_recommendation": "Context only — monitor ruble movements but no immediate discovery run needed",
     "what_happened": "The Kremlin announced a new round of Ukraine peace talks to be held in Abu Dhabi as early as January",
     "what_changed_financially": "Potential reduction in geopolitical risk could soften the Russian ruble's risk premium, but no immediate rate movement is evident",
     "who_pays_more": "UK niche importers of Russian‑priced raw materials (e.g., specialty chemicals, certain metals) could face slightly higher RUB costs if the ruble weakens",
     "who_receives_less": "None identified",
-    "margin_risk": "Low",
-    "payment_timing_risk": "Low",
     "affected_payment_flow": "RUB payments to Russian suppliers or conversion of RUB‑denominated revenue into GBP",
     "fx_payment_logic": "A UK company that buys raw material from a Russian supplier receives an invoice in rubles; it must convert GBP to RUB to pay. If the talks change market sentiment, the ruble could move, altering the GBP amount needed and slightly affecting margins.",
-    "sales_angle": "If you have any ruble‑denominated contracts, the upcoming talks could change the conversion rate you’ll need to pay soon.",
+    "margin_risk": "Low",
+    "payment_timing_risk": "Low",
     "business_impact_summary": "UK importers with Russian ruble invoices may see a small shift in costs if the ruble moves after the peace‑talk announcement. The effect is likely modest, but it’s worth checking any upcoming payments. No immediate urgency, just a heads‑up.",
-    "exposure_types": [
-      "RUB payment exposure"
-    ],
+    "sales_angle": "If you have any ruble‑denominated contracts, the upcoming talks could change the conversion rate you’ll need to pay soon.",
     "overall_sales_angle": "Potential ruble volatility shift after the Abu Dhabi talks could affect any UK firm with RUB contracts, so a quick rate check is prudent.",
+    "summary": "The Kremlin signalled new peace talks in Abu Dhabi, which could ease geopolitical tensions and modestly affect the Russian ruble. UK firms with direct RUB exposure should watch for any currency movement, though the impact is expected to be limited. No urgent action is required today.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
     "target_segments": [],
     "companies_house_terms": [],
     "all_search_queries": [],
-    "status": "context_only",
-    "ai_provider": "groq",
+    "raw_summary": "Trump and Putin spoke by phone today and the headlines are constructive. Trump said Russia has released 1,000 prisoners and that another 1,404 will be swapped tomorrow, 702 from each side. \"I get the strong feeling that President Putin would like to end the War, and see PEACE!\" he wrote on Truth Social. From the Kremlin: The call was held at Russia's initiative Witkoff and Kushner will work to organize a new round of talks in Abu Dhabi as early as January Russia's aim is a comprehensive settlement, not a short-term ceasefire The swap itself isn't new. It completes the 3,404-prisoner deal struc",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+4 \\bsanction|\\btrade ban|\\btrade; +3 \\boil price|\\bcrude oil|\\bwti|",
+    "exposure_types": [
+      "RUB payment exposure"
+    ],
     "ai_model": "openai/gpt-oss-120b"
   },
   "2804ba796aa1cd83": {
@@ -32946,6 +32993,326 @@
     "ai_model": "llama-3.3-70b-versatile",
     "web_discovery_done": true,
     "web_discovery_at": "2026-06-23T07:50:09.401Z"
+  },
+  "30a6153e93bd234a": {
+    "id": "30a6153e93bd234a",
+    "source": "The Guardian Biz",
+    "source_url": "https://www.theguardian.com/world/2026/dec/31/us-bans-chinese-car-sales-until-at-least-2042-trump-signs-bill",
+    "headline": "Trump signs bill banning Chinese car sales in US until at least 2042",
+    "raw_summary": "Lawmakers and automotive firms had sounded ​alarm over national security and job concerns Donald Trump has banned the sale of Chinese cars in the US until at least 2042, a step framed as an effort to protect the American automotive sector from cheap electric vehicles and allay national security concerns. The legislation, signed on Wednesday alongside new tariffs on copper imports, bans the manufacture, sale or import of vehicles and certain automotive parts and software linked to China, Russia, Iran or North Korea . Continue reading...",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\bimport|\\bexport\\b",
+    "detected_at": "2027-01-01T05:02:13.465Z",
+    "event_type": "Tariff / commodity shock",
+    "event_breadth": "commodity",
+    "summary": "The US has introduced new tariffs on copper imports, likely driving up global copper prices. UK companies that buy copper in USD will see higher GBP costs on imminent invoices, squeezing margins. The timing is immediate for any pending purchases, making it a strong reason to call.",
+    "currency_pairs": [
+      "GBP/USD"
+    ],
+    "urgency_score": 8,
+    "commercial_relevance": 8,
+    "commercial_relevance_reason": "US copper tariffs lift USD‑priced copper costs, directly hitting UK firms that import copper and pay in dollars",
+    "trigger_strength": "strong",
+    "trigger_score": 78,
+    "discovery_mode": "full",
+    "recommended_query_budget": 30,
+    "likely_affected_businesses": [
+      "UK copper wire manufacturers",
+      "UK wind‑turbine and generator makers",
+      "UK construction contractors",
+      "UK automotive parts suppliers",
+      "UK PCB and electronics producers"
+    ],
+    "why_now": "Upcoming copper orders will be settled at higher USD rates and higher spot prices, eroding margins today",
+    "discovery_recommendation": "Full run — clear dollar‑denominated payment flow, multiple distinct UK importer niches, and public website evidence of copper sourcing",
+    "confidence_level": "high",
+    "confidence_reason": "Legislative tariff is concrete and its impact on USD‑priced copper imports is clear",
+    "what_happened": "The United States signed legislation imposing new tariffs on copper imports, a move expected to push global copper prices higher",
+    "what_changed_financially": "Copper spot prices are forecast to rise, increasing the GBP cost of USD‑denominated copper purchases for UK importers",
+    "who_pays_more": [
+      "UK copper wire manufacturers",
+      "UK renewable‑energy equipment makers",
+      "UK construction firms buying copper",
+      "UK automotive parts producers",
+      "UK electronics manufacturers"
+    ],
+    "who_receives_less": "none",
+    "margin_risk": "High",
+    "payment_timing_risk": "High",
+    "affected_payment_flow": "GBP → USD payments for copper purchases (spot or contract)",
+    "fx_payment_logic": "UK importers receive a copper invoice in USD, convert GBP to USD to pay, and because the US tariff lifts copper prices and the GBP is weaker against the USD, they must spend more pounds for the same amount of copper, directly hurting profit margins.",
+    "sales_angle": "If you have copper purchases scheduled this month, the new US tariff means you’ll pay significantly more in GBP than you expected.",
+    "business_impact_summary": "UK copper wire producers, renewable‑energy equipment makers, construction firms, automotive parts suppliers and electronics manufacturers all face higher input costs as copper prices rise and the GBP weakens against the USD. The price shock is immediate for any invoices due in the next 30‑60 days, creating urgent margin pressure.",
+    "exposure_types": [
+      "USD copper import cost exposure",
+      "commodity price inflation"
+    ],
+    "overall_sales_angle": "US copper tariffs are pushing up USD‑priced copper now – any UK firm buying copper will see higher GBP costs today.",
+    "target_segments": [
+      {
+        "segment_name": "UK copper wire and cable manufacturers",
+        "category_priority_score": 88,
+        "business_model": "UK producer buying copper cathodes in USD, converting to GBP, then manufacturing cables sold domestically in GBP",
+        "exposure_level": "Very High",
+        "exposure_type": "Import cost exposure – USD‑priced copper vs GBP revenue",
+        "likely_currency_pairs": [
+          "GBP/USD"
+        ],
+        "fx_payment_logic": "Invoice from copper supplier in USD → convert GBP to USD → higher GBP amount needed after tariff‑driven price rise → margin compressed",
+        "margin_risk": "High — 5% copper price rise on £2 m annual spend ≈ £100k extra cost if unhedged",
+        "payment_timing_risk": "High — 30‑90 day payment terms create a wide FX window",
+        "affected_payment_flow": "USD payments for copper cathodes, typically £500k‑£2 m per quarter",
+        "website_validation_signals": [
+          "copper cathode supplier",
+          "imported from\",\"copper wire manufacturer\",\"UK based\",\"cable production\"],\n      \"avoid_segments",
+          ":",
+          [
+            "retail electrical retailers",
+            "distributors without own manufacturing"
+          ],
+          "n",
+          "sales_angle",
+          ":",
+          "Your upcoming copper cathode purchases will cost more pounds after the US tariff hike.",
+          "exposure_thesis_template",
+          ":",
+          "This company imports copper in USD to make cables sold in GBP; the tariff‑driven price rise raises GBP costs.",
+          "micro_categories",
+          ":",
+          [
+            {
+              "name": "UK manufacturers of high‑voltage power cables",
+              "why": "Pay USD for copper cathodes; price jump hits large‑scale production margins",
+              "search_queries": [
+                "\"copper cable manufacturer\" UK",
+                "\"power cable producer\" UK",
+                "\"copper cathode\" importer UK"
+              ],
+              "companies_house_terms": [
+                "copper cable",
+                "power cable",
+                "cathode import"
+              ]
+            },
+            {
+              "name": "UK producers of telecom fibre‑optic cable sheathing",
+              "why": "Copper sheathing bought in USD; tariff‑induced price rise erodes profit",
+              "search_queries": [
+                "\"telecom cable\" manufacturer UK",
+                "\"copper sheathing\" supplier UK",
+                "\"fibre optic cable\" UK producer"
+              ],
+              "companies_house_terms": [
+                "telecom cable",
+                "copper sheathing",
+                "fibre optic"
+              ]
+            }
+          ]
+        ],
+        "segment_signals": [
+          "copper cathode supplier",
+          "imported from\",\"copper wire manufacturer\",\"UK based\",\"cable production\"],\n      \"avoid_segments",
+          ":",
+          [
+            "retail electrical retailers",
+            "distributors without own manufacturing"
+          ],
+          "n",
+          "sales_angle",
+          ":",
+          "Your upcoming copper cathode purchases will cost more pounds after the US tariff hike.",
+          "exposure_thesis_template",
+          ":",
+          "This company imports copper in USD to make cables sold in GBP; the tariff‑driven price rise raises GBP costs.",
+          "micro_categories",
+          ":",
+          [
+            {
+              "name": "UK manufacturers of high‑voltage power cables",
+              "why": "Pay USD for copper cathodes; price jump hits large‑scale production margins",
+              "search_queries": [
+                "\"copper cable manufacturer\" UK",
+                "\"power cable producer\" UK",
+                "\"copper cathode\" importer UK"
+              ],
+              "companies_house_terms": [
+                "copper cable",
+                "power cable",
+                "cathode import"
+              ]
+            },
+            {
+              "name": "UK producers of telecom fibre‑optic cable sheathing",
+              "why": "Copper sheathing bought in USD; tariff‑induced price rise erodes profit",
+              "search_queries": [
+                "\"telecom cable\" manufacturer UK",
+                "\"copper sheathing\" supplier UK",
+                "\"fibre optic cable\" UK producer"
+              ],
+              "companies_house_terms": [
+                "telecom cable",
+                "copper sheathing",
+                "fibre optic"
+              ]
+            }
+          ]
+        ]
+      },
+      {
+        "segment_name": "UK renewable‑energy equipment manufacturers (wind turbines, generators)",
+        "category_priority_score": 84,
+        "business_model": "UK firm importing bulk copper wire and bars in USD for turbine generators, selling completed turbines in GBP",
+        "exposure_level": "High",
+        "exposure_type": "Import cost exposure – USD copper vs GBP project revenue",
+        "likely_currency_pairs": [
+          "GBP/USD"
+        ],
+        "fx_payment_logic": "USD invoice for copper → GBP conversion → higher GBP outlay after tariff‑driven price increase → project margin pressure",
+        "margin_risk": "High — £5 m turbine project with 3% copper cost rise adds ~£150k extra cost",
+        "payment_timing_risk": "High — long lead‑times, payments spread over 60‑120 days",
+        "affected_payment_flow": "USD payments for copper wire/bar, typically £1 m‑£5 m per project",
+        "website_validation_signals": [
+          "wind turbine manufacturer",
+          "copper winding",
+          "imported from",
+          "renewable energy equipment"
+        ],
+        "avoid_segments": [
+          "small‑scale solar panel assemblers without copper import"
+        ],
+        "sales_angle": "Your turbine projects will see higher material costs now that US copper tariffs have lifted prices.",
+        "exposure_thesis_template": "This company imports copper in USD for turbine generators sold in GBP; tariff‑driven price rise raises GBP costs.",
+        "micro_categories": [
+          {
+            "name": "UK wind‑turbine blade and generator makers",
+            "why": "Large copper purchases in USD; price shock directly hits bill‑of‑materials",
+            "search_queries": [
+              "\"wind turbine manufacturer\" UK",
+              "\"generator builder\" UK copper",
+              "\"renewable energy equipment\" UK importer"
+            ],
+            "companies_house_terms": [
+              "wind turbine",
+              "generator",
+              "copper import"
+            ]
+          },
+          {
+            "name": "UK hydro‑electric generator manufacturers",
+            "why": "Copper winding for generators bought in USD; tariff‑induced price rise reduces margin",
+            "search_queries": [
+              "\"hydro generator\" UK manufacturer",
+              "\"copper winding\" supplier UK",
+              "\"hydropower equipment\" UK"
+            ],
+            "companies_house_terms": [
+              "hydro generator",
+              "copper winding",
+              "hydropower"
+            ]
+          }
+        ],
+        "segment_signals": [
+          "wind turbine manufacturer",
+          "copper winding",
+          "imported from",
+          "renewable energy equipment"
+        ]
+      },
+      {
+        "segment_name": "UK construction firms purchasing copper for building projects",
+        "category_priority_score": 80,
+        "business_model": "Construction contractor buying copper tubing, wiring and roofing components in USD, billing client in GBP",
+        "exposure_level": "High",
+        "exposure_type": "Import cost exposure – USD copper vs GBP contract revenue",
+        "likely_currency_pairs": [
+          "GBP/USD"
+        ],
+        "fx_payment_logic": "USD invoice for copper building materials → GBP conversion → higher GBP spend after price jump → project margin squeeze",
+        "margin_risk": "Medium — £10 m construction contract with 2% copper cost rise adds ~£200k cost",
+        "payment_timing_risk": "Medium — staggered deliveries over 30‑90 days",
+        "affected_payment_flow": "USD payments for copper tubing/pipe, typically £200k‑£2 m per project",
+        "website_validation_signals": [
+          "copper pipe supplier",
+          "construction contractor",
+          "imported from",
+          "building services"
+        ],
+        "avoid_segments": [
+          "purely domestic brick‑laying firms"
+        ],
+        "sales_angle": "Your upcoming copper‑based building works will cost more in pounds after the US tariff increase.",
+        "exposure_thesis_template": "This contractor imports copper in USD for construction projects billed in GBP; tariff‑driven price rise raises costs.",
+        "micro_categories": [
+          {
+            "name": "UK firms supplying copper pipe for heating systems",
+            "why": "Buy copper pipe in USD; price increase directly raises material cost",
+            "search_queries": [
+              "\"copper pipe\" supplier UK",
+              "\"heating system\" contractor UK copper",
+              "\"copper tubing\" importer UK"
+            ],
+            "companies_house_terms": [
+              "copper pipe",
+              "heating systems",
+              "copper tubing"
+            ]
+          },
+          {
+            "name": "UK electrical installation companies purchasing copper wiring",
+            "why": "USD‑priced copper wire imports become more expensive, hurting project budgets",
+            "search_queries": [
+              "\"electrical contractor\" UK copper wiring",
+              "\"copper cable\" supplier UK construction",
+              "\"electrical installation\" UK importer"
+            ],
+            "companies_house_terms": [
+              "electrical contractor",
+              "copper wiring",
+              "cable import"
+            ]
+          }
+        ],
+        "segment_signals": [
+          "copper pipe supplier",
+          "construction contractor",
+          "imported from",
+          "building services"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "wind turbine",
+      "generator",
+      "copper import",
+      "hydro generator",
+      "copper winding",
+      "hydropower",
+      "copper pipe",
+      "heating systems",
+      "copper tubing",
+      "electrical contractor",
+      "copper wiring",
+      "cable import"
+    ],
+    "all_search_queries": [
+      "\"wind turbine manufacturer\" UK",
+      "\"generator builder\" UK copper",
+      "\"renewable energy equipment\" UK importer",
+      "\"hydro generator\" UK manufacturer",
+      "\"copper winding\" supplier UK",
+      "\"hydropower equipment\" UK",
+      "\"copper pipe\" supplier UK",
+      "\"heating system\" contractor UK copper",
+      "\"copper tubing\" importer UK",
+      "\"electrical contractor\" UK copper wiring",
+      "\"copper cable\" supplier UK construction",
+      "\"electrical installation\" UK importer"
+    ],
+    "status": "ready",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
   },
   "30ae7d6293c5293e": {
     "id": "30ae7d6293c5293e",
@@ -45740,16 +46107,13 @@
   },
   "4164aaa993b2573a": {
     "id": "4164aaa993b2573a",
+    "headline": "investingLive Asia-Pacific market: US to put 15% tariff on refined copper from January 1",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/investinglive-asia-pacific-market-us-to-put-15-tariff-on-refined-copper-from-january-1/",
-    "headline": "investingLive Asia-Pacific market: US to put 15% tariff on refined copper from January 1",
-    "raw_summary": "Summary US to put a 15% tariff on refined copper from January 1, 2027, with 30% planned from January 1, 2028 Brent near $86.90 and WTI near $78.80, both up about 3% Saudi-led coalition says it destroyed a missile aimed at a Riyadh tower China's manufacturing PMI at 49.5, below 50 for a third month; non-manufacturing at 50.0 ASX 200 down about 1.1%, Hang Seng down about 0.4%, Shanghai flat US 10-year yield up about five basis points near 5.11% Gold up about 0.4%; Bitcoin up more than 5% near $50,900 Japan and South Korea closed The United States will impose a 15% tariff on refined copper import",
-    "pre_relevance_score": 5,
-    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\bimport|\\bexport\\b; +4 \\bred sea|\\bsuez|\\bpanama cana",
     "detected_at": "2026-12-31T05:01:29.861Z",
+    "status": "ready",
     "event_type": "Tariff announcement",
     "event_breadth": "tariff",
-    "summary": "The US will impose a 15% tariff on refined copper from 2027, which could dampen US demand for UK copper exports. UK exporters receiving USD payments face margin pressure and may want to hedge the FX risk now.",
     "currency_pairs": [
       "GBP/USD"
     ],
@@ -45766,50 +46130,40 @@
       "UK manufacturers of copper‑based electrical goods exporting to the US"
     ],
     "why_now": "Companies are negotiating 2027 contracts now and may want to lock FX rates before the tariff is reflected in pricing",
-    "discovery_recommendation": "Limited run — two distinct export‑focused segments with clear USD‑GBP exposure",
     "confidence_level": "medium",
     "confidence_reason": "Tariff is a concrete policy shock affecting a clear export payment flow, but impact materialises in 2027 so urgency is moderate",
+    "discovery_recommendation": "Limited run — two distinct export‑focused segments with clear USD‑GBP exposure",
     "what_happened": "The United States announced a 15% tariff on refined copper imports effective Jan 1 2027, increasing to 30% on Jan 1 2028",
     "what_changed_financially": "The tariff raises the landed cost of refined copper in the US, likely reducing demand for UK exporters and affecting the value of USD‑denominated sales",
     "who_pays_more": "UK exporters of refined copper and copper‑based products selling to US customers may see reduced margins or lower sales volumes",
     "who_receives_less": "US importers will pay higher prices; UK exporters may receive less USD revenue if demand falls",
-    "margin_risk": "Medium to High – tariff could compress exporter margins and affect contract pricing",
-    "payment_timing_risk": "Medium – export contracts typically settle 30‑60 days after shipment, exposing firms to FX moves before the tariff is priced in",
     "affected_payment_flow": "USD payments from US buyers to UK exporters, converted to GBP",
     "fx_payment_logic": "UK exporters sell refined copper or copper‑based products to US customers, invoice in USD, then convert the receipts into GBP. The announced tariff is expected to reduce US demand or force price adjustments, meaning exporters will either earn less USD or need to price higher, both of which increase the importance of managing GBP/USD exposure today.",
-    "sales_angle": "If you have USD‑denominated sales to the US next year, the new copper tariff could hit your margins – let’s discuss protecting your GBP exposure now.",
+    "margin_risk": "Medium to High – tariff could compress exporter margins and affect contract pricing",
+    "payment_timing_risk": "Medium – export contracts typically settle 30‑60 days after shipment, exposing firms to FX moves before the tariff is priced in",
     "business_impact_summary": "UK copper exporters and manufacturers selling to the US will face higher US costs that could compress margins or reduce order volumes. The tariff’s announcement gives a clear window to hedge GBP/USD risk before contracts are priced in.",
-    "exposure_types": [
-      "USD revenue exposure",
-      "Tariff‑induced margin pressure"
-    ],
+    "sales_angle": "If you have USD‑denominated sales to the US next year, the new copper tariff could hit your margins – let’s discuss protecting your GBP exposure now.",
     "overall_sales_angle": "The upcoming US copper tariff means your USD sales to the US could be worth less GBP – it’s time to review your hedging strategy.",
+    "summary": "The US will impose a 15% tariff on refined copper from 2027, which could dampen US demand for UK copper exports. UK exporters receiving USD payments face margin pressure and may want to hedge the FX risk now.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
     "target_segments": [
       {
         "segment_name": "UK refined copper exporters",
-        "category_priority_score": 78,
         "business_model": "UK smelter or trader sells refined copper to US manufacturers, invoices in USD, converts receipts to GBP",
         "exposure_level": "High",
         "exposure_type": "Export revenue exposure – USD receipts",
         "likely_currency_pairs": [
           "GBP/USD"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "Exporter receives USD invoice from US buyer, converts to GBP; tariff reduces US demand, so protecting the GBP/USD rate becomes critical",
         "margin_risk": "High – a 15% tariff could cut US demand by up to 10%, directly eroding exporter margins",
         "payment_timing_risk": "Medium – typical 30‑60 day payment terms create an FX window before settlement",
         "affected_payment_flow": "USD payments, often $5‑10 m per year, settled quarterly",
-        "website_validation_signals": [
-          "refined copper",
-          "export",
-          "USA",
-          "smelter",
-          "copper producer"
-        ],
-        "avoid_segments": [
-          "retail copper dealers without export operations"
-        ],
-        "sales_angle": "Your upcoming USD sales to US buyers could be hit by the new copper tariff – let’s lock in a favourable GBP/USD rate now.",
-        "exposure_thesis_template": "This company exports refined copper to the US. The announced tariff may reduce demand, making GBP/USD hedging essential.",
+        "ideal_company_profile": "",
+        "category_priority_score": 78,
         "micro_categories": [
           {
             "name": "UK copper smelters",
@@ -45840,13 +46194,27 @@
             ]
           }
         ],
+        "high_intent_search_queries": [],
+        "companies_house_terms": [],
+        "website_validation_signals": [
+          "refined copper",
+          "export",
+          "USA",
+          "smelter",
+          "copper producer"
+        ],
         "segment_signals": [
           "refined copper",
           "export",
           "USA",
           "smelter",
           "copper producer"
-        ]
+        ],
+        "avoid_segments": [
+          "retail copper dealers without export operations"
+        ],
+        "sales_angle": "Your upcoming USD sales to US buyers could be hit by the new copper tariff – let’s lock in a favourable GBP/USD rate now.",
+        "exposure_thesis_template": "This company exports refined copper to the US. The announced tariff may reduce demand, making GBP/USD hedging essential."
       }
     ],
     "companies_house_terms": [
@@ -45864,8 +46232,13 @@
       "\"copper trading company\" United Kingdom",
       "\"copper export\" UK"
     ],
-    "status": "ready",
-    "ai_provider": "groq",
+    "raw_summary": "Summary US to put a 15% tariff on refined copper from January 1, 2027, with 30% planned from January 1, 2028 Brent near $86.90 and WTI near $78.80, both up about 3% Saudi-led coalition says it destroyed a missile aimed at a Riyadh tower China's manufacturing PMI at 49.5, below 50 for a third month; non-manufacturing at 50.0 ASX 200 down about 1.1%, Hang Seng down about 0.4%, Shanghai flat US 10-year yield up about five basis points near 5.11% Gold up about 0.4%; Bitcoin up more than 5% near $50,900 Japan and South Korea closed The United States will impose a 15% tariff on refined copper import",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\bimport|\\bexport\\b; +4 \\bred sea|\\bsuez|\\bpanama cana",
+    "exposure_types": [
+      "USD revenue exposure",
+      "Tariff‑induced margin pressure"
+    ],
     "ai_model": "openai/gpt-oss-120b"
   },
   "41773733ecfb288b": {
@@ -60526,16 +60899,13 @@
   },
   "539d61a6b38b8156": {
     "id": "539d61a6b38b8156",
+    "headline": "investingLive Americas FX news wrap 30 Dec: It's a Wrap: Hawkish Fed minutes add to stock market woes",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/investinglive-americas-fx-news-wrap-30-dec-it-s-a-wrap-hawkish-fed-minutes-add-to-stock-market-woes/",
-    "headline": "investingLive Americas FX news wrap 30 Dec: It's a Wrap: Hawkish Fed minutes add to stock market woes",
-    "raw_summary": "Oil falls 3%, with Brent near $87, as US crude stocks jump by 5 million barrels Google’s Gemini AI code was stolen. Wall Street still doesn’t know how bad it is Fed minutes: Almost all participants see further rate hikes as appropriate European stocks rise as US stocks slide US crude oil inventories rise 4.960M vs -2.100M expected Morning Kickstart: US dollar mostly higher as markets await the Fed minutes investingLive European session wrap: Markets in a quiet mood as the year winds down The major US stock indices closed lower today, with the hawkish minutes from the December FOMC meeting doin",
-    "pre_relevance_score": 5,
-    "pre_relevance_reason": "+4 \\bgbp\\b|\\bpound\\b|\\bsterling\\b; +3 \\binterest rate|\\brate decisio; +3 \\boil price|\\bcrude oil|\\bwti|",
     "detected_at": "2026-12-31T05:02:00.819Z",
+    "status": "ready",
     "event_type": "Currency move",
     "event_breadth": "broad_currency",
-    "summary": "The Fed’s hawkish minutes lifted the US dollar, making USD‑priced imports more expensive for UK firms. Companies with pending USD invoices should review hedging now, while exporters earning in USD see a modest upside.",
     "currency_pairs": [
       "USD/GBP",
       "USD/EUR"
@@ -60553,50 +60923,40 @@
       "UK SaaS firms with US subscription revenue"
     ],
     "why_now": "Upcoming USD‑denominated invoices were priced before the dollar rose, so settling them now costs more in GBP.",
-    "discovery_recommendation": "Limited run – two to three distinct payment‑flow niches merit targeted outreach.",
     "confidence_level": "medium",
     "confidence_reason": "The minutes are a concrete event that moved the USD; the payment‑flow link is clear but the size of the move is moderate.",
+    "discovery_recommendation": "Limited run – two to three distinct payment‑flow niches merit targeted outreach.",
     "what_happened": "The Federal Reserve released its December meeting minutes, which were broadly hawkish and pushed the US dollar higher against the pound and euro.",
     "what_changed_financially": "USD appreciated roughly 0.4% versus GBP, raising the cost of USD‑denominated purchases for UK importers.",
     "who_pays_more": "UK businesses that settle invoices in US dollars – e.g., electronic component importers, aerospace material buyers, commodity traders.",
     "who_receives_less": "none (UK exporters receiving USD revenue actually benefit from a stronger dollar).",
-    "margin_risk": "High for importers, low for exporters.",
-    "payment_timing_risk": "High – many invoices are due within 30‑90 days, exposing firms to the recent move.",
     "affected_payment_flow": "GBP → USD payments to US suppliers (electronics, raw materials, commodities).",
     "fx_payment_logic": "UK importers receive an invoice from a US supplier in dollars, convert GBP to USD to pay, and because the dollar has strengthened, they need more pounds per dollar, eroding margins unless they hedge.",
-    "sales_angle": "If you have USD invoices coming due this month, the current rate is worse than when you placed the order.",
+    "margin_risk": "High for importers, low for exporters.",
+    "payment_timing_risk": "High – many invoices are due within 30‑90 days, exposing firms to the recent move.",
     "business_impact_summary": "UK firms that buy US‑priced goods – from electronics to aerospace materials – face higher pound costs on recent orders. SaaS companies earning in USD actually gain a few extra pounds per dollar, but may need to adjust pricing for future contracts.",
-    "exposure_types": [
-      "USD supplier payment exposure",
-      "USD revenue conversion benefit"
-    ],
+    "sales_angle": "If you have USD invoices coming due this month, the current rate is worse than when you placed the order.",
     "overall_sales_angle": "The dollar’s recent rise means your upcoming US‑dollar invoices will cost more in pounds – let’s see if a hedge can protect your margin.",
+    "summary": "The Fed’s hawkish minutes lifted the US dollar, making USD‑priced imports more expensive for UK firms. Companies with pending USD invoices should review hedging now, while exporters earning in USD see a modest upside.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
     "target_segments": [
       {
         "segment_name": "UK electronic component importers",
-        "category_priority_score": 78,
         "business_model": "UK wholesaler buying semiconductors, PCBs and other components from US manufacturers, selling to UK OEMs in GBP. Supplier invoices in USD.",
         "exposure_level": "Very High",
         "exposure_type": "Import cost exposure – USD supplier payments vs GBP revenue",
         "likely_currency_pairs": [
           "USD/GBP"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "Invoice arrives in USD → UK importer converts GBP to USD → stronger USD means more GBP required → margin compressed.",
         "margin_risk": "High — a 0.4% USD/GBP move on £2 m annual spend ≈ £8 k extra cost if unhedged.",
         "payment_timing_risk": "High — typical 30‑60 day payment terms create an open FX window.",
         "affected_payment_flow": "USD payments to US component manufacturers, usually £50k‑£500k per shipment, monthly.",
-        "website_validation_signals": [
-          "imported from the United States",
-          "US‑based supplier",
-          "electronics components",
-          "wholesale distributor"
-        ],
-        "avoid_segments": [
-          "retail electronics shops",
-          "UK‑only manufacturers"
-        ],
-        "sales_angle": "Your next batch of US‑priced chips will cost more in pounds than when you ordered them.",
-        "exposure_thesis_template": "This company imports electronic components from the US. A stronger dollar raises the GBP cost of upcoming USD invoices.",
+        "ideal_company_profile": "",
+        "category_priority_score": 78,
         "micro_categories": [
           {
             "name": "UK semiconductor component importers",
@@ -60627,38 +60987,43 @@
             ]
           }
         ],
+        "high_intent_search_queries": [],
+        "companies_house_terms": [],
+        "website_validation_signals": [
+          "imported from the United States",
+          "US‑based supplier",
+          "electronics components",
+          "wholesale distributor"
+        ],
         "segment_signals": [
           "imported from the United States",
           "US‑based supplier",
           "electronics components",
           "wholesale distributor"
-        ]
+        ],
+        "avoid_segments": [
+          "retail electronics shops",
+          "UK‑only manufacturers"
+        ],
+        "sales_angle": "Your next batch of US‑priced chips will cost more in pounds than when you ordered them.",
+        "exposure_thesis_template": "This company imports electronic components from the US. A stronger dollar raises the GBP cost of upcoming USD invoices."
       },
       {
         "segment_name": "UK aerospace manufacturers importing US titanium alloys",
-        "category_priority_score": 73,
         "business_model": "UK aerospace parts maker buying specialised titanium alloys from US producers, paying in USD, selling finished parts to airlines in GBP.",
         "exposure_level": "High",
         "exposure_type": "Import cost exposure – USD raw‑material payments vs GBP sales",
         "likely_currency_pairs": [
           "USD/GBP"
         ],
+        "why_affected": "",
+        "why_financially_exposed": "",
         "fx_payment_logic": "Raw‑material invoice in USD → convert GBP → stronger USD raises material cost per pound of finished part.",
         "margin_risk": "High — 0.4% USD/GBP shift on £5 m annual material spend ≈ £20 k extra cost.",
         "payment_timing_risk": "High — long lead‑times and 60‑90 day payment terms.",
         "affected_payment_flow": "USD payments for titanium alloy purchases, typically £200k‑£2 m per contract, quarterly.",
-        "website_validation_signals": [
-          "imported from the United States",
-          "titanium alloy",
-          "aerospace supplier",
-          "US‑based metal producer"
-        ],
-        "avoid_segments": [
-          "domestic metal suppliers",
-          "UK‑only component makers"
-        ],
-        "sales_angle": "Your upcoming titanium purchases from the US will require more pounds per dollar now.",
-        "exposure_thesis_template": "This aerospace firm sources titanium from the US. A stronger dollar inflates the GBP cost of those USD invoices.",
+        "ideal_company_profile": "",
+        "category_priority_score": 73,
         "micro_categories": [
           {
             "name": "UK manufacturers of aircraft engine components",
@@ -60689,12 +61054,26 @@
             ]
           }
         ],
+        "high_intent_search_queries": [],
+        "companies_house_terms": [],
+        "website_validation_signals": [
+          "imported from the United States",
+          "titanium alloy",
+          "aerospace supplier",
+          "US‑based metal producer"
+        ],
         "segment_signals": [
           "imported from the United States",
           "titanium alloy",
           "aerospace supplier",
           "US‑based metal producer"
-        ]
+        ],
+        "avoid_segments": [
+          "domestic metal suppliers",
+          "UK‑only component makers"
+        ],
+        "sales_angle": "Your upcoming titanium purchases from the US will require more pounds per dollar now.",
+        "exposure_thesis_template": "This aerospace firm sources titanium from the US. A stronger dollar inflates the GBP cost of those USD invoices."
       }
     ],
     "companies_house_terms": [
@@ -60725,8 +61104,13 @@
       "\"US alloy\" supplier UK",
       "\"aerospace metal\" import UK"
     ],
-    "status": "ready",
-    "ai_provider": "groq",
+    "raw_summary": "Oil falls 3%, with Brent near $87, as US crude stocks jump by 5 million barrels Google’s Gemini AI code was stolen. Wall Street still doesn’t know how bad it is Fed minutes: Almost all participants see further rate hikes as appropriate European stocks rise as US stocks slide US crude oil inventories rise 4.960M vs -2.100M expected Morning Kickstart: US dollar mostly higher as markets await the Fed minutes investingLive European session wrap: Markets in a quiet mood as the year winds down The major US stock indices closed lower today, with the hawkish minutes from the December FOMC meeting doin",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+4 \\bgbp\\b|\\bpound\\b|\\bsterling\\b; +3 \\binterest rate|\\brate decisio; +3 \\boil price|\\bcrude oil|\\bwti|",
+    "exposure_types": [
+      "USD supplier payment exposure",
+      "USD revenue conversion benefit"
+    ],
     "ai_model": "openai/gpt-oss-120b"
   },
   "53fa87e7f652e153": {
@@ -100798,6 +101182,58 @@
     ],
     "web_discovery_done": true,
     "web_discovery_at": "2026-09-03T23:44:37.397Z"
+  },
+  "8a79facd97f9f326": {
+    "id": "8a79facd97f9f326",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/it-s-a-wrap-2026-the-year-inflation-returned-yields-surged-and-the-ai-trade-lost-its-momentum/",
+    "headline": "It's a Wrap: 2026 — The year inflation returned, yields surged and the AI trade lost its momentum",
+    "raw_summary": "2026: A year of changing market expectations If there was one development that defined the financial markets in 2026, it was the reversal in interest rate expectations. The year started with expectations for additional Federal Reserve easing. It ended with the Fed raising rates to 4.00%–4.25%, inflation remaining stubbornly high and traders pricing in additional tightening in 2027. The war with Iran, disruptions to global energy supplies, tariffs, rising government borrowing costs and questions about the sustainability of the AI investment boom all contributed to a volatile year. Despite those",
+    "pre_relevance_score": 7,
+    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\bimport|\\bexport\\b; +3 \\binterest rate|\\brate decisio",
+    "detected_at": "2027-01-01T05:01:41.301Z",
+    "event_type": "Macro commentary",
+    "event_breadth": "broad_macro",
+    "summary": "The Fed’s 2026 rate increase to 4.00‑4.25% has strengthened the USD against the GBP. UK firms that pay US‑priced invoices may see higher GBP costs, but the move is already priced and the impact is indirect.",
+    "currency_pairs": [
+      "USD/GBP"
+    ],
+    "urgency_score": 3,
+    "commercial_relevance": 3,
+    "commercial_relevance_reason": "Broad macro backdrop – only indirect impact on UK firms with USD exposure",
+    "trigger_strength": "weak",
+    "trigger_score": 32,
+    "discovery_mode": "context_only",
+    "recommended_query_budget": 0,
+    "likely_affected_businesses": [
+      "UK electronics importers",
+      "UK raw‑material importers from the US",
+      "UK manufacturers sourcing US components"
+    ],
+    "why_now": "Upcoming USD invoices will be settled at the higher USD/GBP rate established after the Fed hike",
+    "discovery_recommendation": "Context only – macro background, no immediate payment‑flow hook for new leads",
+    "confidence_level": "medium",
+    "confidence_reason": "Event is a year‑end review, not a fresh market move, but the Fed rate rise is factual",
+    "what_happened": "The US Federal Reserve raised its policy rate to 4.00‑4.25% in 2026, ending a year of expected easing",
+    "what_changed_financially": "Higher US rates lifted USD yields and pushed the USD stronger against the GBP",
+    "who_pays_more": "UK importers with USD‑denominated supplier invoices (e.g., electronics, raw materials)",
+    "who_receives_less": "none",
+    "margin_risk": "Low to medium",
+    "payment_timing_risk": "Low",
+    "affected_payment_flow": "GBP payments to USD‑priced suppliers",
+    "fx_payment_logic": "UK businesses that order goods or services priced in USD receive an invoice in USD, then convert GBP to USD to pay; with the USD now stronger, more GBP is required per USD, raising costs on those payments.",
+    "sales_angle": "If you have USD‑denominated supplier invoices coming due, the recent Fed rate hikes have pushed the USD higher versus the GBP, increasing your payment cost.",
+    "business_impact_summary": "UK importers of US‑sourced electronics, raw materials or components will need to spend more GBP to settle their USD invoices, though the effect is modest and already reflected in current rates.",
+    "exposure_types": [
+      "USD supplier payment exposure"
+    ],
+    "overall_sales_angle": "The Fed’s rate rise has made USD invoices more expensive in GBP – worth a quick check if you have upcoming US payments",
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "status": "context_only",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
   },
   "8aaf7015ef20bb7c": {
     "id": "8aaf7015ef20bb7c",
@@ -142874,6 +143310,215 @@
     "web_discovery_done": true,
     "web_discovery_at": "2026-09-07T23:53:11.389Z"
   },
+  "c328980e977e1e51": {
+    "id": "c328980e977e1e51",
+    "source": "ForexLive",
+    "source_url": "https://investinglive.com/news/us-yields-surge-in-2026-as-the-fed-markets-gets-it-wrong/",
+    "headline": "US yields surge in 2026 as the Fed/Markets gets it wrong",
+    "raw_summary": "The US bond market is not going quietly into the New Year. Yields are sharply higher across the curve, with the 2-year yield knocking on the door of 5.00% and the 10-year yield now extending above 5.20%. The 5-year yield is leading the move higher among the major maturities. Contributing to the rise in yields: Hawkish FOMC minutes released yesterday reinforced expectations for additional Fed rate hikes in 2027. Sharply higher crude oil prices on concerns about renewed US military action against Iran are adding to inflation fears. A resilient labor market continues to give the Fed flexibility t",
+    "pre_relevance_score": 10,
+    "pre_relevance_reason": "+5 \\btariff|\\btrade war|\\btrade d; +3 \\binterest rate|\\brate decisio; +3 \\boil price|\\bcrude oil|\\bwti|",
+    "detected_at": "2027-01-01T05:00:59.264Z",
+    "event_type": "Currency move",
+    "event_breadth": "broad_currency",
+    "summary": "US Treasury yields jumped sharply after hawkish FOMC minutes and higher oil prices, pushing expectations of further Fed hikes and a stronger USD. UK businesses that pay in USD or service USD debt now face higher GBP costs on upcoming invoices and interest payments.",
+    "currency_pairs": [
+      "USD/GBP"
+    ],
+    "urgency_score": 6,
+    "commercial_relevance": 6,
+    "commercial_relevance_reason": "US yield shock lifts USD expectations, directly raising costs for UK firms paying USD invoices and lowering funding margins for those with USD‑denominated debt",
+    "trigger_strength": "medium",
+    "trigger_score": 62,
+    "discovery_mode": "limited",
+    "recommended_query_budget": 12,
+    "likely_affected_businesses": [
+      "UK electronics component importers",
+      "UK aerospace manufacturers exporting to the US",
+      "UK firms with USD‑denominated loans",
+      "UK oil refineries importing crude oil"
+    ],
+    "why_now": "Upcoming USD invoices and loan interest dates coincide with the fresh USD‑strength signal from the yield spike",
+    "discovery_recommendation": "Limited run – two distinct payment‑flow niches (USD importers and USD‑debt holders) merit quick validation",
+    "confidence_level": "medium",
+    "confidence_reason": "The yield jump and hawkish minutes are factual; the USD impact is logical but not a confirmed rate move yet",
+    "what_happened": "US Treasury yields surged, with the 2‑year near 5.0% and the 10‑year above 5.2% after hawkish FOMC minutes and a spike in crude oil prices",
+    "what_changed_financially": "Higher yields raise expectations of further Fed hikes in 2027, likely strengthening the USD against the GBP",
+    "who_pays_more": "UK importers that settle USD‑denominated supplier invoices and UK borrowers with USD‑denominated debt",
+    "who_receives_less": "none (UK exporters receiving USD may actually benefit from a stronger USD)",
+    "margin_risk": "High for importers, medium for debt‑service firms",
+    "payment_timing_risk": "High – many invoices and loan interest payments are due within the next 30‑90 days",
+    "affected_payment_flow": "GBP → USD payments for imports and debt service; USD → GBP receipts for exporters",
+    "fx_payment_logic": "UK importers receive EUR‑priced goods from US suppliers, get an invoice in USD, then convert GBP to USD to settle; a stronger USD means more GBP per USD, inflating the cost. Similarly, firms with USD‑denominated loans must source more GBP to meet interest and principal payments.",
+    "sales_angle": "If you have USD invoices or loan payments due in the next few weeks, the recent US yield surge means you’ll need more GBP to cover them than a week ago.",
+    "business_impact_summary": "Electronics and aerospace importers will see higher landed‑costs on pending USD purchases, while companies with USD loans will face tighter funding margins. The timing aligns with imminent payment windows, making today the right moment to discuss hedging or financing options.",
+    "exposure_types": [
+      "USD supplier payment exposure",
+      "USD debt service exposure"
+    ],
+    "overall_sales_angle": "The sharp rise in US yields signals a stronger USD, so any UK business with upcoming USD payments should lock in rates now before costs climb further.",
+    "target_segments": [
+      {
+        "segment_name": "UK importers of US electronic components",
+        "category_priority_score": 84,
+        "business_model": "UK wholesaler buying semiconductors, telecom gear, and other electronic parts from US manufacturers, selling to UK OEMs in GBP. Supplier invoices are denominated in USD.",
+        "exposure_level": "Very High",
+        "exposure_type": "Import cost exposure – USD supplier payments vs GBP revenue",
+        "likely_currency_pairs": [
+          "USD/GBP"
+        ],
+        "fx_payment_logic": "Invoice arrives in USD → UK importer converts GBP to USD → stronger USD after yield jump means more GBP needed per USD → margin compressed.",
+        "margin_risk": "High — a 2% USD/GBP move on £2 m annual purchases ≈ £40 k extra cost if unhedged",
+        "payment_timing_risk": "High — typical 30‑60 day payment terms create a wide FX window",
+        "affected_payment_flow": "USD payments to US component manufacturers, usually £100k‑£500k per shipment, quarterly",
+        "website_validation_signals": [
+          "imported from the United States",
+          "US‑based supplier",
+          "electronics components",
+          "wholesale distributor",
+          "sourced from US"
+        ],
+        "avoid_segments": [
+          "retail electronics stores without import operations",
+          "UK manufacturers that source domestically"
+        ],
+        "sales_angle": "Your upcoming USD component invoices will cost more GBP now that the dollar has strengthened after the US yield surge.",
+        "exposure_thesis_template": "This company imports electronic components from US manufacturers. The recent US yield jump lifts USD expectations, increasing the GBP cost of pending USD invoices.",
+        "micro_categories": [
+          {
+            "name": "UK semiconductor importers",
+            "why": "Semiconductor suppliers invoice in USD; a stronger dollar directly raises purchase costs",
+            "search_queries": [
+              "\"semiconductor importer\" UK",
+              "\"US chip supplier\" UK",
+              "\"electronics components\" UK wholesale"
+            ],
+            "companies_house_terms": [
+              "semiconductor",
+              "chip import",
+              "electronics components"
+            ]
+          },
+          {
+            "name": "UK telecom equipment importers",
+            "why": "Telecom gear from US vendors is priced in USD, creating a clear FX mismatch",
+            "search_queries": [
+              "\"telecom equipment importer\" UK",
+              "\"US telecom supplier\" UK",
+              "\"network hardware\" UK distributor"
+            ],
+            "companies_house_terms": [
+              "telecom equipment",
+              "network hardware",
+              "US supplier"
+            ]
+          }
+        ],
+        "segment_signals": [
+          "imported from the United States",
+          "US‑based supplier",
+          "electronics components",
+          "wholesale distributor",
+          "sourced from US"
+        ]
+      },
+      {
+        "segment_name": "UK firms with USD‑denominated debt",
+        "category_priority_score": 78,
+        "business_model": "UK corporates, property developers and mid‑size enterprises that issued bonds or bank loans in USD, servicing interest and principal in USD while generating revenue in GBP",
+        "exposure_level": "High",
+        "exposure_type": "Funding cost exposure – USD debt service vs GBP cash flow",
+        "likely_currency_pairs": [
+          "USD/GBP"
+        ],
+        "fx_payment_logic": "Debt service invoice in USD → company must buy USD with GBP → a stronger USD after the yield spike means more GBP per USD → higher interest and principal outlay",
+        "margin_risk": "Medium‑High — a 1.5% USD/GBP move on £10 m annual debt service ≈ £150 k extra cost if unhedged",
+        "payment_timing_risk": "High — interest payments often quarterly, principal due at maturity; upcoming payments fall within the next 30‑90 days",
+        "affected_payment_flow": "USD payments to lenders, typically £500k‑£5 m per quarter",
+        "website_validation_signals": [
+          "USD‑denominated loan",
+          "bond issuance in USD",
+          "foreign currency debt",
+          "syndicated loan",
+          "US dollar loan"
+        ],
+        "avoid_segments": [
+          "companies with only GBP‑denominated financing",
+          "purely equity‑financed firms"
+        ],
+        "sales_angle": "With USD yields spiking, your USD‑linked loan repayments will require more GBP – now is the time to discuss hedging or refinancing options.",
+        "exposure_thesis_template": "This company carries USD‑denominated debt. The recent US yield surge lifts USD expectations, increasing the GBP cost of upcoming interest and principal payments.",
+        "micro_categories": [
+          {
+            "name": "UK property developers with USD bonds",
+            "why": "Many UK developers issued USD‑linked bonds; a stronger USD raises the GBP cost of coupon payments",
+            "search_queries": [
+              "\"USD bond\" UK developer",
+              "\"US dollar loan\" UK property",
+              "\"USD‑denominated debt\" UK real estate"
+            ],
+            "companies_house_terms": [
+              "property developer",
+              "USD bond",
+              "US dollar loan"
+            ]
+          },
+          {
+            "name": "UK mid‑size manufacturers with USD bank loans",
+            "why": "Manufacturers often finance capital projects with USD loans; the yield move makes servicing those loans more expensive in GBP",
+            "search_queries": [
+              "\"USD loan\" UK manufacturer",
+              "\"US dollar facility\" UK",
+              "\"foreign currency loan\" UK industrial"
+            ],
+            "companies_house_terms": [
+              "manufacturer",
+              "USD loan",
+              "foreign currency debt"
+            ]
+          }
+        ],
+        "segment_signals": [
+          "USD‑denominated loan",
+          "bond issuance in USD",
+          "foreign currency debt",
+          "syndicated loan",
+          "US dollar loan"
+        ]
+      }
+    ],
+    "companies_house_terms": [
+      "semiconductor",
+      "chip import",
+      "electronics components",
+      "telecom equipment",
+      "network hardware",
+      "US supplier",
+      "property developer",
+      "USD bond",
+      "US dollar loan",
+      "manufacturer",
+      "USD loan",
+      "foreign currency debt"
+    ],
+    "all_search_queries": [
+      "\"semiconductor importer\" UK",
+      "\"US chip supplier\" UK",
+      "\"electronics components\" UK wholesale",
+      "\"telecom equipment importer\" UK",
+      "\"US telecom supplier\" UK",
+      "\"network hardware\" UK distributor",
+      "\"USD bond\" UK developer",
+      "\"US dollar loan\" UK property",
+      "\"USD‑denominated debt\" UK real estate",
+      "\"USD loan\" UK manufacturer",
+      "\"US dollar facility\" UK",
+      "\"foreign currency loan\" UK industrial"
+    ],
+    "status": "ready",
+    "ai_provider": "groq",
+    "ai_model": "openai/gpt-oss-120b"
+  },
   "c3b4d7aa7748cd12": {
     "id": "c3b4d7aa7748cd12",
     "headline": "Euro area business activity rises for first time in four months as demand conditions rebound",
@@ -147717,16 +148362,13 @@
   },
   "cb3e59aaf1a8d19c": {
     "id": "cb3e59aaf1a8d19c",
+    "headline": "Spain inflation eases more than expected in December but core pressures persist",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/spain-inflation-eases-more-than-expected-in-december-but-core-pressures-persist/",
-    "headline": "Spain inflation eases more than expected in December but core pressures persist",
-    "raw_summary": "Spain December preliminary CPI +3.5% vs +3.7% y/y expected Prior +4.0% Spain December preliminary HICP +3.4% vs +3.8% y/y expected Prior +4.1% The figures are much softer than estimated, hinting at a decline in headline prices at least. However, core annual inflation continues to remain sticky at 2.6% in December - unchanged from the previous month. The monthly figure also shows a 0.2% drop in CPI in December, marking a back-to-back decline following the 0.6% drop in November. Once again, falling energy prices is the main culprit here with INE attributing the softer inflation numbers to \"the d",
-    "pre_relevance_score": 5,
-    "pre_relevance_reason": "+3 \\benergy price|\\bgas price|\\bf",
     "detected_at": "2026-12-31T05:03:00.304Z",
+    "status": "context_only",
     "event_type": "inflation data",
     "event_breadth": "sector_specific",
-    "summary": "Spain's December CPI eased more than expected, hinting at softer euro‑zone inflation. The surprise could nudge the euro lower, meaning UK firms that pay euro‑denominated suppliers may see higher GBP costs on imminent invoices. The effect is indirect and modest, so treat it as market context rather than a trigger for immediate outreach.",
     "currency_pairs": [
       "EUR/GBP"
     ],
@@ -147743,28 +148385,32 @@
       "UK construction material importers paying in euros"
     ],
     "why_now": "Upcoming euro‑denominated invoices will be settled at the current weaker euro, increasing GBP outlay today.",
-    "discovery_recommendation": "Context only — keep as background for future outreach, not a fresh lead source.",
     "confidence_level": "medium",
     "confidence_reason": "The data release is factual, but the link to GBP/EUR movement is indirect and may be muted.",
+    "discovery_recommendation": "Context only — keep as background for future outreach, not a fresh lead source.",
     "what_happened": "Spain's December CPI fell to 3.5% year‑on‑year, below the 3.7% forecast.",
     "what_changed_financially": "Lower Spanish inflation suggests easing euro‑zone price pressures and may temper expectations of further ECB tightening.",
     "who_pays_more": "UK importers that settle invoices in euros (e.g., food, beverage, fashion importers) could face higher GBP costs if the euro weakens.",
     "who_receives_less": "UK exporters receiving euros may see a modest gain in GBP per euro, but the effect is limited.",
-    "margin_risk": "Low",
-    "payment_timing_risk": "Low",
     "affected_payment_flow": "GBP → EUR supplier payments for EU‑sourced goods",
     "fx_payment_logic": "UK companies that import goods or services priced in euros receive an invoice in EUR, then convert GBP to EUR to pay the supplier. If the euro weakens after the invoice is issued, the UK firm must spend more pounds to buy the same amount of euros, compressing margins on those purchases.",
-    "sales_angle": "If you have euro‑priced supplier invoices coming due, the recent euro weakness means they'll cost more in pounds than when you placed the order.",
+    "margin_risk": "Low",
+    "payment_timing_risk": "Low",
     "business_impact_summary": "UK importers of Spanish food, EU fashion, and other euro‑priced goods face a higher GBP outlay on upcoming payments. Exporters receiving euros see a slight upside, but the overall impact on UK businesses is limited and not urgent.",
-    "exposure_types": [
-      "EUR supplier payment exposure"
-    ],
+    "sales_angle": "If you have euro‑priced supplier invoices coming due, the recent euro weakness means they'll cost more in pounds than when you placed the order.",
     "overall_sales_angle": "The euro’s recent slide could raise the pound cost of your pending euro invoices – worth a quick check before you settle.",
+    "summary": "Spain's December CPI eased more than expected, hinting at softer euro‑zone inflation. The surprise could nudge the euro lower, meaning UK firms that pay euro‑denominated suppliers may see higher GBP costs on imminent invoices. The effect is indirect and modest, so treat it as market context rather than a trigger for immediate outreach.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
     "target_segments": [],
     "companies_house_terms": [],
     "all_search_queries": [],
-    "status": "context_only",
-    "ai_provider": "groq",
+    "raw_summary": "Spain December preliminary CPI +3.5% vs +3.7% y/y expected Prior +4.0% Spain December preliminary HICP +3.4% vs +3.8% y/y expected Prior +4.1% The figures are much softer than estimated, hinting at a decline in headline prices at least. However, core annual inflation continues to remain sticky at 2.6% in December - unchanged from the previous month. The monthly figure also shows a 0.2% drop in CPI in December, marking a back-to-back decline following the 0.6% drop in November. Once again, falling energy prices is the main culprit here with INE attributing the softer inflation numbers to \"the d",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+3 \\benergy price|\\bgas price|\\bf",
+    "exposure_types": [
+      "EUR supplier payment exposure"
+    ],
     "ai_model": "openai/gpt-oss-120b"
   },
   "cb572e169dde2a35": {
@@ -171283,16 +171929,13 @@
   },
   "f38d29b6d4c26ea1": {
     "id": "f38d29b6d4c26ea1",
+    "headline": "Morning Kickstart: US dollar mostly higher as markets await the Fed minutes",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/morning-kickstart-us-dollar-mostly-higher-as-markets-await-the-fed-minutes/",
-    "headline": "Morning Kickstart: US dollar mostly higher as markets await the Fed minutes",
-    "raw_summary": "The US dollar is mostly higher to start the North American session, with the AUD the weakest of the major currencies and the JPY the strongest. US stock futures are implying a mixed opening, with the Nasdaq 100 leading the way higher after two consecutive days of broader market declines. US Treasury yields are also mixed, with the shorter-term yields marginally lower and longer-term yields higher. The highlight on the economic calendar today will be the release of the Fed minutes from the December 8–9 meeting at 2 PM ET. Geopolitical risks remain in focus Vice President JD Vance met with Israe",
-    "pre_relevance_score": 6,
-    "pre_relevance_reason": "+4 \\bgbp\\b|\\bpound\\b|\\bsterling\\b; +3 \\bimport|\\bexport\\b; +3 \\binterest rate|\\brate decisio",
     "detected_at": "2026-12-31T05:00:57.031Z",
+    "status": "context_only",
     "event_type": "Currency move",
     "event_breadth": "broad_currency",
-    "summary": "The dollar is stronger today, which could raise the GBP cost of any USD‑denominated invoices that UK firms need to pay soon. The effect is modest and not tied to a specific rate shock.",
     "currency_pairs": [
       "USD/GBP"
     ],
@@ -171308,28 +171951,32 @@
       "UK SaaS firms paying US cloud providers"
     ],
     "why_now": "Upcoming USD invoices could be settled at a higher exchange rate than when the orders were placed",
-    "discovery_recommendation": "Context only — no immediate actionable trigger",
     "confidence_level": "medium",
     "confidence_reason": "Event is a market commentary without a specific surprise rate change",
+    "discovery_recommendation": "Context only — no immediate actionable trigger",
     "what_happened": "The US dollar was mostly higher in early North American trading as markets awaited the Fed minutes release",
     "what_changed_financially": "USD appreciated against major currencies including the pound",
     "who_pays_more": "UK businesses that pay USD‑denominated supplier invoices (e.g., electronics component importers)",
     "who_receives_less": "None significant; UK exporters receiving USD may see a modest gain",
-    "margin_risk": "Low",
-    "payment_timing_risk": "Low",
     "affected_payment_flow": "GBP→USD payments for imports and USD→GBP receipts for exporters",
     "fx_payment_logic": "UK importers receive invoices in USD, convert GBP to USD to pay, and a stronger dollar means they need more GBP per USD, increasing costs; exporters converting USD receipts back to GBP benefit slightly.",
-    "sales_angle": "If you have USD payments due this week, the dollar’s recent rise means they’ll cost more in pounds than a few days ago.",
+    "margin_risk": "Low",
+    "payment_timing_risk": "Low",
     "business_impact_summary": "UK firms that import US‑priced goods or services may see a small increase in their purchase costs, while exporters receiving USD see a slight upside on conversion. The timing is relevant for invoices due in the next few days.",
-    "exposure_types": [
-      "USD supplier payment exposure"
-    ],
+    "sales_angle": "If you have USD payments due this week, the dollar’s recent rise means they’ll cost more in pounds than a few days ago.",
     "overall_sales_angle": "The dollar’s recent strength could raise the pound cost of any USD invoices you need to settle now.",
+    "summary": "The dollar is stronger today, which could raise the GBP cost of any USD‑denominated invoices that UK firms need to pay soon. The effect is modest and not tied to a specific rate shock.",
+    "ai_provider": "groq",
+    "fallback_mode": false,
     "target_segments": [],
     "companies_house_terms": [],
     "all_search_queries": [],
-    "status": "context_only",
-    "ai_provider": "groq",
+    "raw_summary": "The US dollar is mostly higher to start the North American session, with the AUD the weakest of the major currencies and the JPY the strongest. US stock futures are implying a mixed opening, with the Nasdaq 100 leading the way higher after two consecutive days of broader market declines. US Treasury yields are also mixed, with the shorter-term yields marginally lower and longer-term yields higher. The highlight on the economic calendar today will be the release of the Fed minutes from the December 8–9 meeting at 2 PM ET. Geopolitical risks remain in focus Vice President JD Vance met with Israe",
+    "pre_relevance_score": 6,
+    "pre_relevance_reason": "+4 \\bgbp\\b|\\bpound\\b|\\bsterling\\b; +3 \\bimport|\\bexport\\b; +3 \\binterest rate|\\brate decisio",
+    "exposure_types": [
+      "USD supplier payment exposure"
+    ],
     "ai_model": "openai/gpt-oss-120b"
   },
   "f39f3537e66273ec": {
@@ -173403,24 +174050,46 @@
   },
   "f6ad6f5cb34cdf1d": {
     "id": "f6ad6f5cb34cdf1d",
+    "headline": "UK house prices slip into annual decline as housing market ends 2026 on a soft note",
     "source": "ForexLive",
     "source_url": "https://investinglive.com/news/uk-house-prices-slip-into-annual-decline-as-housing-market-ends-2026-on-a-soft-note/",
-    "headline": "UK house prices slip into annual decline as housing market ends 2026 on a soft note",
-    "raw_summary": "UK December Nationwide house prices -0.4% vs -0.2% m/m expected Prior -0.2% UK December Nationwide house prices -0.1% vs +0.2% y/y expected Prior 0.0% That's a miss on estimates as UK annual house price growth grinds to a halt in 2026. Of note, the 0.1% annual decline marks the weakest&nbsp;outturn since January 2024.&nbsp;The average price of a dwelling in the UK fell in December to&nbsp;£270,693, down from&nbsp;£273,104 in November. Looking to the year ahead, Nationwide noted in a special report that: \"In the near term, the market is likely to remain relatively subdued. Mortgage rates are st",
-    "pre_relevance_score": 5,
-    "pre_relevance_reason": "+4 \\bbank of england|\\bboe\\b|\\bba; +3 \\binterest rate|\\brate decisio; +3 \\benergy price|\\bgas price|\\bf",
     "detected_at": "2026-12-31T05:03:21.346Z",
     "status": "low_relevance",
+    "event_type": "",
+    "event_breadth": "sector_specific",
+    "currency_pairs": [],
+    "urgency_score": 1,
+    "commercial_relevance": 1,
+    "commercial_relevance_reason": "House price decline affects domestic mortgage market only, no foreign‑currency payment flow for UK B2B firms",
     "trigger_strength": "reject",
     "trigger_score": 8,
     "discovery_mode": "reject",
     "recommended_query_budget": 0,
-    "urgency_score": 1,
-    "commercial_relevance": 1,
-    "commercial_relevance_reason": "House price decline affects domestic mortgage market only, no foreign‑currency payment flow for UK B2B firms",
+    "likely_affected_businesses": [],
+    "why_now": "",
     "confidence_level": "high",
     "confidence_reason": "The event is purely domestic real‑estate data with no currency movement or cross‑border trade impact",
+    "discovery_recommendation": "",
+    "what_happened": "",
+    "what_changed_financially": "",
+    "who_pays_more": "",
+    "who_receives_less": "",
+    "affected_payment_flow": "",
+    "fx_payment_logic": "",
+    "margin_risk": "",
+    "payment_timing_risk": "",
+    "business_impact_summary": "",
+    "sales_angle": "",
+    "overall_sales_angle": "",
+    "summary": "",
     "ai_provider": "groq",
+    "fallback_mode": false,
+    "target_segments": [],
+    "companies_house_terms": [],
+    "all_search_queries": [],
+    "raw_summary": "UK December Nationwide house prices -0.4% vs -0.2% m/m expected Prior -0.2% UK December Nationwide house prices -0.1% vs +0.2% y/y expected Prior 0.0% That's a miss on estimates as UK annual house price growth grinds to a halt in 2026. Of note, the 0.1% annual decline marks the weakest&nbsp;outturn since January 2024.&nbsp;The average price of a dwelling in the UK fell in December to&nbsp;£270,693, down from&nbsp;£273,104 in November. Looking to the year ahead, Nationwide noted in a special report that: \"In the near term, the market is likely to remain relatively subdued. Mortgage rates are st",
+    "pre_relevance_score": 5,
+    "pre_relevance_reason": "+4 \\bbank of england|\\bboe\\b|\\bba; +3 \\binterest rate|\\brate decisio; +3 \\benergy price|\\bgas price|\\bf",
     "ai_model": "openai/gpt-oss-120b"
   },
   "f6dcdcf8db239e55": {
